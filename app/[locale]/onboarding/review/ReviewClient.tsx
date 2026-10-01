@@ -30,7 +30,7 @@ const COPY = {
     errorGeneric: 'Insturen is niet gelukt. Probeer het opnieuw.',
     optionalTitle: 'Voordat je live gaat — optioneel',
     depositOptionalLabel: 'Aanbetaling',
-    depositOptionalSummary: 'Vraag gasten een terugbetaalbare aanbetaling bij de boeking om no-shows te voorkomen. Je hebt Mollie gekoppeld maar aanbetalingen nog niet ingeschakeld.',
+    depositOptionalSummary: 'Vraag gasten een aanbetaling bij de boeking om no-shows te voorkomen; bij komst wordt die verrekend met de rekening. Je hebt Mollie gekoppeld maar aanbetalingen nog niet ingeschakeld.',
     depositOptionalCta: 'Instellen',
   },
   en: {
@@ -43,7 +43,7 @@ const COPY = {
     errorGeneric: 'Submission failed. Please try again.',
     optionalTitle: 'Before you go live — optional',
     depositOptionalLabel: 'Prepaid deposit',
-    depositOptionalSummary: 'Charge guests a refundable deposit at booking to discourage no-shows. You connected Mollie but haven\'t enabled deposits yet.',
+    depositOptionalSummary: 'Charge guests a deposit at booking to discourage no-shows; on arrival it\'s deducted from the bill. You connected Mollie but haven\'t enabled deposits yet.',
     depositOptionalCta: 'Set it up',
   },
 } as const

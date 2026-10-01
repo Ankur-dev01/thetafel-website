@@ -50,6 +50,9 @@ const BOOKING_CONFIG_COLUMNS = [
   'confirmation_template_nl',
   'confirmation_template_en',
   'contact_email',
+  'mollie_status',
+  'mollie_access_token',
+  'mollie_organization_id',
 ].join(', ');
 
 interface RawRestaurantRow {
@@ -91,6 +94,9 @@ interface RawRestaurantRow {
   confirmation_template_nl: string | null;
   confirmation_template_en: string | null;
   contact_email: string | null;
+  mollie_status: string | null;
+  mollie_access_token: string | null;
+  mollie_organization_id: string | null;
 }
 
 /** Two-line address block for the email's structured address section — same
@@ -205,6 +211,10 @@ export async function loadBookingConfig(slug: string): Promise<BookingConfigResu
     noShowPrepaidAmountCents: data.noshow_prepaid_amount_cents,
     noShowPrepaidCurrency: data.noshow_prepaid_currency || 'EUR',
     noShowPrepaidThreshold: data.noshow_prepaid_threshold,
+    mollieConnected:
+      data.mollie_status === 'verified' &&
+      !!data.mollie_access_token &&
+      !!data.mollie_organization_id,
     noShowPrepaidWindow:
       data.noshow_prepaid_window && typeof data.noshow_prepaid_window === 'object'
         ? (data.noshow_prepaid_window as Record<string, unknown>)

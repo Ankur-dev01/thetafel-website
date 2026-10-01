@@ -14,6 +14,8 @@ import { assertConsumerWriteAllowed, rejectionPayload } from '@/lib/consumer/gua
 import { auditLog } from '@/lib/consumer/audit';
 import { sendBookingConfirmationNotification } from '@/lib/consumer/notifications/dispatcher';
 import { sendRestaurantNewBookingEmail } from '@/lib/notifications/restaurant/dispatchNewBooking';
+import { refundPaidIntent } from '@/lib/payments/refundIntent';
+import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -48,9 +50,15 @@ export async function POST(req: NextRequest) {
   const input = parsed.data;
 
   // 3. Turnstile verify.
-  const tv = await verifyTurnstileToken(input.turnstileToken, ip);
-  if (!tv.ok) {
-    return NextResponse.json({ ok: false, error: 'turnstile_failed' }, { status: 403 });
+  //    A booking that carries a depositIntentId may omit the token: the guest
+  //    already passed Turnstile at start-deposit and paid real money, and the
+  //    intent itself is re-validated inside createBooking. (The return-from-
+  //    Mollie page has no live widget session.)
+  if (input.turnstileToken || !input.depositIntentId) {
+    const tv = await verifyTurnstileToken(input.turnstileToken, ip);
+    if (!tv.ok) {
+      return NextResponse.json({ ok: false, error: 'turnstile_failed' }, { status: 403 });
+    }
   }
 
   // 4. Load config — serves as doorman (checks live + reservations enabled).
@@ -70,7 +78,12 @@ export async function POST(req: NextRequest) {
 
   // 4c. Per-(email, phone) rate limit — catches a single guest identity
   //     spamming bookings across rotating IPs.
-  const emailPhoneRl = await checkEmailPhoneRateLimit(input.guest.email, input.guest.phone, 'booking');
+  //     Skipped for deposit-backed submits: start-deposit already counted this
+  //     identity, and counting again would lock out a guest who retries a
+  //     failed payment.
+  const emailPhoneRl = input.depositIntentId
+    ? { allowed: true as const, retryAfterSeconds: 0 }
+    : await checkEmailPhoneRateLimit(input.guest.email, input.guest.phone, 'booking');
   if (!emailPhoneRl.allowed) {
     await auditLog({
       restaurantId: config.restaurantId,
@@ -100,12 +113,41 @@ export async function POST(req: NextRequest) {
     // distinguish "try a different slot" (409) from "try again in a moment" (409 with retry)
     // from "our fault" (200 with error body preserved for consumer surfaces).
     const status =
-      result.error === 'slot_no_longer_available' || result.error === 'slot_temporarily_busy'
+      result.error === 'slot_no_longer_available' ||
+      result.error === 'slot_temporarily_busy' ||
+      result.error === 'deposit_required' ||
+      result.error === 'deposit_invalid'
         ? 409
         : 200;
 
+    // The guest paid but the slot is gone: give the money back automatically
+    // (same refund machinery as the dashboard). Whatever happens is audited;
+    // the orphan-deposit cron is the safety net if this refund fails.
+    let depositRefund: 'refunded' | 'refund_failed' | null = null;
+    if (result.depositRefundable) {
+      const admin = await createSupabaseServerClientAdmin();
+      const refund = await refundPaidIntent(admin, {
+        intentId: result.depositRefundable,
+        restaurantId: config.restaurantId,
+        description: `Deposit refund — slot no longer available`,
+      });
+      depositRefund = refund.ok ? 'refunded' : 'refund_failed';
+      await auditLog({
+        restaurantId: config.restaurantId,
+        eventType: refund.ok ? 'deposit.refunded_slot_taken' : 'deposit.refund_failed',
+        eventData: {
+          reason: 'slot_no_longer_available',
+          refundId: refund.ok ? refund.refundId : (refund.refundId ?? null),
+          failure: refund.ok ? null : refund.reason,
+          message: refund.ok ? null : (refund.message ?? null),
+        },
+        actorType: 'system',
+        paymentIntentId: result.depositRefundable,
+      }).catch(() => {});
+    }
+
     return NextResponse.json(
-      { ok: false, error: result.error, errorDetail: result.errorDetail },
+      { ok: false, error: result.error, errorDetail: result.errorDetail, depositRefund },
       { status },
     );
   }
@@ -142,8 +184,8 @@ export async function POST(req: NextRequest) {
           slotTime: input.slotInstant,
           partySize: input.partySize,
           durationMinutes: result.occupancyMinutes,
-          depositAmountCents: null,
-          depositCurrency: null,
+          depositAmountCents: result.depositAmountCents,
+          depositCurrency: result.depositCurrency,
           magicLinkToken: result.magicLinkPlaintext,
           restaurantNotifyBookingConfirmed: config.notifyBookingConfirmed,
         });
@@ -185,6 +227,7 @@ export async function POST(req: NextRequest) {
       slug: input.slug,
       booking_ref: result.bookingRef,
       booking_id: result.bookingId,
+      deposit_intent_id: input.depositIntentId ?? null,
     },
     actorType: 'guest',
     bookingId: result.bookingId,

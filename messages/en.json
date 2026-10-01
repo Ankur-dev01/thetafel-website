@@ -526,7 +526,7 @@
       },
       "prepaid": {
         "title": "Prepaid deposit",
-        "description": "Guest pays a deposit at booking. Refunded on attendance, kept on no-show.",
+        "description": "Guest pays a deposit when booking. On arrival it's deducted from the bill; on a no-show you keep it.",
         "lockedBadge": "Connect Mollie in Step 11",
         "amountLabel": "Deposit per guest (€)",
         "amountPlaceholder": "e.g. 7.50",
@@ -782,7 +782,7 @@
         "bullet3": "Your IBAN and bank details stay with Mollie — we never store them."
       },
       "paymentsConnected": {
-        "depositNudge": "Prepaid deposits are now available on the no-show protection step. You can configure them now to charge guests a refundable deposit at booking, or skip and add later from the dashboard.",
+        "depositNudge": "Prepaid deposits are now available on the no-show protection step. You can set them up now so guests pay a deposit when booking that's deducted from the bill on arrival, or skip and add later from the dashboard.",
         "depositNudgeCta": "Configure prepaid deposit"
       },
       "errorBanner": {
@@ -1356,10 +1356,10 @@
     },
     "r5": {
       "heading": "Reservation deposit",
-      "intro": "This restaurant asks for a deposit to secure larger bookings. It's fully refunded when you show up.",
+      "intro": "This restaurant asks for a deposit to secure your booking. When you visit, it's deducted from your bill.",
       "per_guest_label": "{amount} per guest",
       "total_label": "Total due now",
-      "cancellation_policy": "No refund for cancellations under 24 hours before your reservation.",
+      "cancellation_policy": "You can cancel free of charge up to 24 hours before your reservation and get the deposit back (1–3 business days). Cancel later, or don't show up, and the restaurant keeps the deposit.",
       "pay_ideal": "Pay with iDEAL",
       "pay_card": "Pay with card",
       "processing": "Redirecting to payment…",
@@ -1371,8 +1371,11 @@
         "mollie_not_connected": "This restaurant's payment setup isn't ready yet. Please contact them directly.",
         "mollie_token_refresh_failed": "We couldn't reach the payment provider. Please try again.",
         "mollie_error": "Something went wrong starting the payment. Please try again.",
-        "generic": "Something went wrong. Please try again."
-      }
+        "generic": "Something went wrong. Please try again.",
+        "deposit_required": "This reservation needs a deposit. Go back to the last step and pay to confirm.",
+        "deposit_invalid": "We couldn't link your deposit to this reservation. Please try again."
+      },
+      "pay_note": "You'll be sent to Mollie to pay. Your reservation is only confirmed once the payment succeeds."
     },
     "r6": {
       "heading": "Check your details",
@@ -1476,6 +1479,28 @@
       "errors": {
         "generic": "Something went wrong. Please try again."
       }
+    },
+    "depositReturn": {
+      "checking_title": "Checking your payment…",
+      "checking_body": "One moment. Please don't close this window.",
+      "creating_title": "Payment received",
+      "creating_body": "Confirming your reservation now…",
+      "failed_title": "The payment didn't go through",
+      "failed_body": "Nothing was charged and no reservation was made. Please try again.",
+      "timeout_title": "We haven't seen your payment confirmed yet",
+      "timeout_body": "This can take a moment. Check again shortly. If you did pay but no reservation appears, your deposit is refunded automatically.",
+      "slot_taken_title": "That time was just taken",
+      "slot_taken_refunded": "Your deposit has been refunded automatically (1–3 business days via Mollie). Pick another time to book again.",
+      "slot_taken_refund_pending": "Your reservation was not made. Your deposit will be refunded automatically; this can take a moment. Pick another time to book again.",
+      "lost_title": "We couldn't find your details",
+      "lost_body": "Your payment was received, but your reservation was not completed. Your deposit will be refunded automatically. Please try again.",
+      "already_title": "Your reservation is already made",
+      "already_body": "Check your email for the confirmation.",
+      "error_title": "Something went wrong",
+      "error_body": "If no reservation was made, your deposit is refunded automatically. Please try again.",
+      "try_again": "Try again",
+      "pick_other_time": "Pick another time",
+      "recheck": "Check again"
     }
   },
   "privacy": {
@@ -1993,7 +2018,7 @@
           },
           "prepaid": {
             "label": "Prepaid bookings",
-            "help": "Guest pays a deposit when booking. Refunded on arrival, kept on no-show.",
+            "help": "Guest pays a deposit when booking. On arrival it's deducted from the bill; on a no-show you keep it.",
             "amountLabel": "Amount per guest",
             "thresholdLabel": "Require for parties from",
             "thresholdEvery": "Every reservation",

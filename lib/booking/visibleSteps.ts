@@ -7,13 +7,13 @@
 // R2 = slot picker (always)
 // R3 = zone picker (when guestZoneChoiceEnabled AND >1 zones at picked slot)
 // R4 = guest details (always)
-// R5 = deposit / Mollie (when deposit applies for the chosen party size AND slot)
-// R6 = review (always)
+// R5 = (retired) the deposit is now paid from the review step, see StepR6
+// R6 = review (always) — also hosts the deposit amount + pay buttons when
+//      a deposit is required
 //
 // Order is monotonically increasing.
 
 import type { BookingConfig, BookingDraft } from './types';
-import { depositApplies } from './deposit';
 
 export function computeVisibleSteps(draft: BookingDraft, config: BookingConfig): number[] {
   const steps: number[] = [1, 2];
@@ -23,10 +23,6 @@ export function computeVisibleSteps(draft: BookingDraft, config: BookingConfig):
   }
 
   steps.push(4);
-
-  if (draft.partySize != null && depositApplies(config, draft.partySize, draft.slotInstant)) {
-    steps.push(5);
-  }
 
   steps.push(6);
   return steps;

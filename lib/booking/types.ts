@@ -66,8 +66,14 @@ export interface BookingConfig {
   noShowPrepaidAmountCents: number | null;
   /** ISO 4217 currency for the deposit. Always present (default 'EUR'). */
   noShowPrepaidCurrency: string;
-  /** Party size at or above which the deposit applies. */
+  /** Party size at or above which the deposit applies. null = every booking. */
   noShowPrepaidThreshold: number | null;
+  /**
+   * True when the restaurant has a usable Mollie connection (verified +
+   * tokens + organization). A deposit can only be taken when this is true.
+   * Computed server-side; no token ever reaches the client.
+   */
+  mollieConnected: boolean;
   /** Opaque window jsonb. Narrowed in C4.6. */
   noShowPrepaidWindow: NoShowPrepayWindow;
   /** T-24h reconfirmation flow enabled. */
@@ -181,15 +187,18 @@ export function latestBookableDate(config: BookingConfig, now: Date = new Date()
 }
 
 /**
- * Whether the no-show deposit applies for the given party size.
+ * Whether the no-show deposit applies for the given party size: enabled, an
+ * amount configured, a usable Mollie connection, and the party size at or
+ * above the threshold (threshold null = every booking).
  *
- * Window-based applicability (`noShowPrepaidWindow`) is **not** evaluated here;
- * that lands in C4.6 when we render the deposit step.
+ * Window-based applicability (`noShowPrepaidWindow`) is evaluated by
+ * `depositApplies` in ./deposit.ts, which wraps this.
  */
 export function depositAppliesForParty(config: BookingConfig, partySize: number): boolean {
   if (!config.noShowPrepaidEnabled) return false;
   if (config.noShowPrepaidAmountCents == null || config.noShowPrepaidAmountCents <= 0) return false;
-  if (config.noShowPrepaidThreshold == null) return false;
+  if (!config.mollieConnected) return false;
+  if (config.noShowPrepaidThreshold == null) return true;
   return partySize >= config.noShowPrepaidThreshold;
 }
 

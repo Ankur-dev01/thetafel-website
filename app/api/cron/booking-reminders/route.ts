@@ -16,6 +16,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { runBookingReminders } from '@/lib/consumer/notifications/bookingReminders'
+import { runOrphanDepositRefunds, type OrphanDepositCounts } from '@/lib/payments/orphanDeposits'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -61,6 +62,18 @@ export async function POST(req: NextRequest) {
 
   const counts = await runBookingReminders()
 
+  // D6.2: refund paid deposits whose booking never got created (browser never
+  // returned from Mollie). Isolated so a failure here never affects reminders.
+  let orphanDeposits: OrphanDepositCounts = { found: 0, refunded: 0, failed: 0 }
+  try {
+    orphanDeposits = await runOrphanDepositRefunds()
+  } catch (err) {
+    console.error('[cron/booking-reminders] orphan deposit sweep failed', err)
+  }
+  if (orphanDeposits.found > 0) {
+    console.log('[cron/booking-reminders] orphan deposits', orphanDeposits)
+  }
+
   // auditLog requires a non-null restaurantId (lib/consumer/audit.ts) and a
   // single cron run spans many restaurants, so there's no correct value to
   // pass for a run-level summary row — per-booking email.sent/send_failed
@@ -70,5 +83,5 @@ export async function POST(req: NextRequest) {
     console.log('[cron/booking-reminders]', counts)
   }
 
-  return NextResponse.json({ ok: true, ...counts })
+  return NextResponse.json({ ok: true, ...counts, orphanDeposits })
 }

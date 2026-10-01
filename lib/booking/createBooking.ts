@@ -16,6 +16,8 @@ import { generateBookingRef } from './bookingRef';
 import { generateMagicLinkToken, hashMagicLinkToken } from '@/lib/consumer/magicLinks';
 import { normalizePhone } from '@/lib/consumer/sanitize';
 import { acquireSlotLock, releaseSlotLock } from './slotLock';
+import { depositApplies, computeDepositAmountCents } from './deposit';
+import { checkDepositIntent, type DepositIntentRow } from './depositIntentRules';
 import type { BookingConfig } from './types';
 import type { CreateBookingInput } from './createBookingSchema';
 
@@ -31,6 +33,8 @@ export type CreateBookingResult =
       occupancyMinutes: number;
       magicLinkPlaintext: string;
       idempotentReplay: boolean;
+      depositAmountCents: number | null;
+      depositCurrency: string | null;
     }
   | {
       ok: false;
@@ -42,12 +46,20 @@ export type CreateBookingResult =
         hint?: string;
         details?: string;
       };
+      /**
+       * Set (to the intent id) when the guest had a valid, paid, unused
+       * deposit for this very booking but the slot could not be given to
+       * them — the caller must refund it automatically.
+       */
+      depositRefundable?: string;
     };
 
 export type CreateBookingError =
   | 'slot_no_longer_available'
   | 'slot_temporarily_busy'
-  | 'persistence_failed';
+  | 'persistence_failed'
+  | 'deposit_required'
+  | 'deposit_invalid';
 
 export async function createBooking(
   input: CreateBookingInput,
@@ -58,7 +70,7 @@ export async function createBooking(
   // ── 0. Idempotency check ──────────────────────────────────────────────────
   const { data: existing } = await supabase
     .from('bookings')
-    .select('id, booking_ref, duration_minutes')
+    .select('id, booking_ref, duration_minutes, deposit_amount_cents, deposit_currency')
     .eq('idempotency_key', input.idempotencyKey)
     .gte(
       'created_at',
@@ -75,6 +87,8 @@ export async function createBooking(
       occupancyMinutes: existing.duration_minutes ?? 90,
       magicLinkPlaintext: '',
       idempotentReplay: true,
+      depositAmountCents: existing.deposit_amount_cents ?? null,
+      depositCurrency: existing.deposit_amount_cents ? existing.deposit_currency : null,
     };
   }
 
@@ -96,12 +110,61 @@ export async function createBooking(
   }
 
   try {
+    // ── 1b. Deposit re-check (inside the lock, so two submits can't both
+    //        spend the same intent). The client's depositIntentId is never
+    //        trusted: paid, same restaurant, purpose, amount, slot/party/
+    //        guest, and unused are all verified here. ─────────────────────────
+    const depositRequired = depositApplies(config, input.partySize, input.slotInstant);
+    let depositIntent: DepositIntentRow | null = null;
+    if (depositRequired && !input.depositIntentId) {
+      return { ok: false, error: 'deposit_required' };
+    }
+    if (input.depositIntentId) {
+      const { data: intentRow } = await supabase
+        .from('payment_intents')
+        .select('id, restaurant_id, purpose, status, amount_cents, currency, metadata')
+        .eq('id', input.depositIntentId)
+        .maybeSingle();
+      let alreadyLinked = false;
+      if (intentRow) {
+        const { data: linked } = await supabase
+          .from('bookings')
+          .select('id')
+          .eq('deposit_intent_id', input.depositIntentId)
+          .limit(1);
+        alreadyLinked = (linked ?? []).length > 0;
+      }
+      const check = intentRow
+        ? checkDepositIntent(intentRow as DepositIntentRow, {
+            restaurantId: config.restaurantId,
+            expectedAmountCents: computeDepositAmountCents(config, input.partySize),
+            currency: config.noShowPrepaidCurrency,
+            partySize: input.partySize,
+            slotInstant: input.slotInstant,
+            guestEmail: input.guest.email,
+            alreadyLinked,
+          })
+        : ({ ok: false, reason: 'not_paid' } as const);
+      if (!check.ok) {
+        return {
+          ok: false,
+          error: 'deposit_invalid',
+          errorDetail: { stage: 'deposit_check', code: check.reason },
+        };
+      }
+      depositIntent = intentRow as DepositIntentRow;
+    }
+
     // ── 2. Re-check availability (fresh, inside the lock) ───────────────────
     const inputs = await loadAvailabilityInputs(config, input.date);
     const avail = computeAvailability(config, inputs, input.partySize);
     const stillAvailable = avail.slots.some((s) => s.instant === input.slotInstant);
     if (!stillAvailable) {
-      return { ok: false, error: 'slot_no_longer_available' };
+      return {
+        ok: false,
+        error: 'slot_no_longer_available',
+        ...(depositIntent ? { depositRefundable: depositIntent.id } : {}),
+      };
     }
 
     // ── 3. Pick a specific table (smallest-fits-first + half-full rule) ─────
@@ -134,7 +197,11 @@ export async function createBooking(
     }
 
     if (!pickedTableId || !pickedZoneId) {
-      return { ok: false, error: 'slot_no_longer_available' };
+      return {
+        ok: false,
+        error: 'slot_no_longer_available',
+        ...(depositIntent ? { depositRefundable: depositIntent.id } : {}),
+      };
     }
 
     // ── 4. Upsert guest ───────────────────────────────────────────────────────
@@ -272,6 +339,13 @@ export async function createBooking(
       guest_note: guestNote || null,
       idempotency_key: input.idempotencyKey,
       magic_link_token_hash: magicLinkHash,
+      ...(depositIntent
+        ? {
+            deposit_intent_id: depositIntent.id,
+            deposit_amount_cents: depositIntent.amount_cents,
+            deposit_currency: depositIntent.currency,
+          }
+        : {}),
     };
 
     let { error: bookingErr } = await supabase.from('bookings').insert(bookingPayload);
@@ -312,7 +386,9 @@ export async function createBooking(
         code: btErr.code,
         message: btErr.message,
       });
-      await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', bookingId);
+      // Delete, not cancel: a 'cancelled' row would need cancelled_at/by
+      // (bookings CHECK) and the guest never held this booking anyway.
+      await supabase.from('bookings').delete().eq('id', bookingId);
       return {
         ok: false,
         error: 'persistence_failed',
@@ -324,6 +400,43 @@ export async function createBooking(
           details: (btErr as unknown as { details?: string }).details,
         },
       };
+    }
+
+    // ── 8b. Deposit linkage, other direction: backfill the intent's metadata
+    //        with the booking (booking → intent is already written by the
+    //        insert). Guarded on "no booking_id yet" so it doubles as a claim.
+    //        If it fails the booking is rolled back — both directions or
+    //        neither. ───────────────────────────────────────────────────────────
+    if (depositIntent) {
+      const { data: backfilled, error: backfillErr } = await supabase
+        .from('payment_intents')
+        .update({
+          metadata: {
+            ...(depositIntent.metadata ?? {}),
+            booking_id: bookingId,
+            booking_ref: bookingRef,
+          },
+        })
+        .eq('id', depositIntent.id)
+        .eq('status', 'paid')
+        .is('metadata->>booking_id', null)
+        .select('id')
+        .maybeSingle();
+      if (backfillErr || !backfilled) {
+        console.error('[booking/create] deposit backfill failed; rolling back', {
+          message: backfillErr?.message ?? 'no_row',
+        });
+        await supabase.from('booking_tables').delete().eq('booking_id', bookingId);
+        await supabase.from('bookings').delete().eq('id', bookingId);
+        return {
+          ok: false,
+          error: 'persistence_failed',
+          errorDetail: {
+            stage: 'deposit_backfill',
+            message: backfillErr?.message ?? 'intent_already_linked',
+          },
+        };
+      }
     }
 
     // ── 9. Insert magic_links row (FK satisfied — booking exists) ─────────────
@@ -358,6 +471,8 @@ export async function createBooking(
       occupancyMinutes: avail.occupancyMinutes,
       magicLinkPlaintext,
       idempotentReplay: false,
+      depositAmountCents: depositIntent ? depositIntent.amount_cents : null,
+      depositCurrency: depositIntent ? depositIntent.currency : null,
     };
   } finally {
     // Always release the lock, whether we succeeded, returned early, or threw.

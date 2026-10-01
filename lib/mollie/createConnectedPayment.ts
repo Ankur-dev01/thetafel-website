@@ -13,6 +13,7 @@ import 'server-only';
 import { PaymentMethod } from '@mollie/api-client';
 import { getMollieOAuthClient } from './client';
 import { refreshAccessToken } from './oauth';
+import { isE2EStubToken } from './e2eStub';
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 
 const TOKEN_REFRESH_MARGIN_MS = 60_000; // refresh if expiring within 60s
@@ -54,6 +55,16 @@ export async function createConnectedPayment(
 
   if (fetchErr || !restaurant?.mollie_access_token || !restaurant?.mollie_organization_id) {
     return { ok: false, reason: 'not_connected' };
+  }
+
+  if (isE2EStubToken(restaurant.mollie_access_token as string)) {
+    // Test fixture only (never in production): no Mollie call. The "checkout"
+    // is the return URL itself; ideal → a paid stub payment, card → abandoned.
+    return {
+      ok: true,
+      molliePaymentId: `tr_e2estub_${input.method === 'creditcard' ? 'abandon' : 'ok'}_${crypto.randomUUID()}`,
+      checkoutUrl: input.redirectUrl,
+    };
   }
 
   let accessToken = restaurant.mollie_access_token as string;

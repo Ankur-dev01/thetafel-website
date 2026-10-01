@@ -26,8 +26,11 @@ export const createBookingInputSchema = z.object({
   requests: z.string().max(200).default(''),
   marketingConsent: z.boolean(),
   locale: z.enum(['nl', 'en']),
-  turnstileToken: z.string().min(1),
+  /** Optional only when `depositIntentId` is present: a paid deposit already proves a real guest. */
+  turnstileToken: z.string().min(1).optional(),
   idempotencyKey: z.string().uuid(),
+  /** payment_intents.id of a paid deposit (purpose 'deposit'). Re-validated server-side. */
+  depositIntentId: z.string().uuid().optional(),
 });
 
 export type CreateBookingInput = z.infer<typeof createBookingInputSchema>;

@@ -30,6 +30,7 @@ export const CONSUMER_LIMITS = {
   magic_link_resend:     { window: '1 h',  max: 3,   prefix: 'csm:mlre' },
   deposit_start:         { window: '1 h',  max: 5,   prefix: 'csm:dep' },
   order_status_poll:     { window: '1 m',  max: 30,  prefix: 'csm:ostat' },
+  deposit_status_poll:   { window: '1 m',  max: 40,  prefix: 'csm:depst' },
   data_request:          { window: '1 h',  max: 3,   prefix: 'csm:dreq' },
   booking_email_phone:   { window: '1 h',  max: 3,   prefix: 'csm:bkep' },
   order_email_phone:     { window: '1 h',  max: 5,   prefix: 'csm:orep' },

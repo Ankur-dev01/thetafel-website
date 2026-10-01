@@ -526,7 +526,7 @@
       },
       "prepaid": {
         "title": "Aanbetaling",
-        "description": "Gast betaalt vooraf een aanbetaling. Bij no-show houd je het bedrag.",
+        "description": "Gast betaalt een aanbetaling bij het reserveren. Bij komst wordt die verrekend met de rekening, bij no-show blijft die bij jou.",
         "lockedBadge": "Koppel Mollie in stap 11",
         "amountLabel": "Aanbetaling per gast (€)",
         "amountPlaceholder": "Bijv. 7,50",
@@ -782,7 +782,7 @@
         "bullet3": "Je IBAN en bankgegevens blijven bij Mollie — wij slaan ze nooit op."
       },
       "paymentsConnected": {
-        "depositNudge": "Aanbetalingen zijn nu beschikbaar op de no-show protectie stap. Je kunt ze nu instellen om gasten een terugbetaalbare aanbetaling bij de boeking te laten doen, of overslaan en later toevoegen vanuit het dashboard.",
+        "depositNudge": "Aanbetalingen zijn nu beschikbaar op de no-show protectie stap. Je kunt ze nu instellen zodat gasten bij het reserveren een aanbetaling doen die bij komst wordt verrekend met de rekening, of overslaan en later toevoegen vanuit het dashboard.",
         "depositNudgeCta": "Aanbetaling instellen"
       },
       "errorBanner": {
@@ -1356,10 +1356,10 @@
     },
     "r5": {
       "heading": "Aanbetaling reservering",
-      "intro": "Dit restaurant vraagt een aanbetaling voor grotere reserveringen. Je krijgt dit volledig terug als je komt opdagen.",
+      "intro": "Dit restaurant vraagt een aanbetaling om je reservering vast te leggen. Bij je bezoek wordt die verrekend met de rekening.",
       "per_guest_label": "{amount} per gast",
       "total_label": "Nu te betalen",
-      "cancellation_policy": "Geen restitutie bij annuleren binnen 24 uur voor je reservering.",
+      "cancellation_policy": "Gratis annuleren kan tot 24 uur voor je reservering: dan krijg je de aanbetaling terug (1–3 werkdagen). Annuleer je later, of kom je niet opdagen, dan houdt het restaurant de aanbetaling.",
       "pay_ideal": "Betaal met iDEAL",
       "pay_card": "Betaal met creditcard",
       "processing": "Doorverwijzen naar betaling…",
@@ -1371,8 +1371,11 @@
         "mollie_not_connected": "De betaalinstellingen van dit restaurant zijn nog niet gereed. Neem rechtstreeks contact op.",
         "mollie_token_refresh_failed": "We konden de betaalprovider niet bereiken. Probeer het opnieuw.",
         "mollie_error": "Er ging iets mis bij het starten van de betaling. Probeer het opnieuw.",
-        "generic": "Er ging iets mis. Probeer het opnieuw."
-      }
+        "generic": "Er ging iets mis. Probeer het opnieuw.",
+        "deposit_required": "Voor deze reservering is een aanbetaling nodig. Ga terug naar de laatste stap en betaal om te bevestigen.",
+        "deposit_invalid": "We konden je aanbetaling niet aan deze reservering koppelen. Probeer het opnieuw."
+      },
+      "pay_note": "Je wordt doorgestuurd naar Mollie om te betalen. Je reservering wordt pas bevestigd nadat de betaling is gelukt."
     },
     "r6": {
       "heading": "Controleer je gegevens",
@@ -1476,6 +1479,28 @@
       "errors": {
         "generic": "Er ging iets mis. Probeer het opnieuw."
       }
+    },
+    "depositReturn": {
+      "checking_title": "We controleren je betaling…",
+      "checking_body": "Even geduld. Sluit dit venster niet.",
+      "creating_title": "Betaling ontvangen",
+      "creating_body": "We bevestigen nu je reservering…",
+      "failed_title": "De betaling is niet gelukt",
+      "failed_body": "Er is niets afgeschreven en er is geen reservering gemaakt. Probeer het opnieuw.",
+      "timeout_title": "We hebben je betaling nog niet bevestigd gezien",
+      "timeout_body": "Dit kan even duren. Controleer het zo opnieuw. Heb je wel betaald maar komt er geen reservering, dan krijg je je aanbetaling automatisch terug.",
+      "slot_taken_title": "Dit tijdstip is net vergeven",
+      "slot_taken_refunded": "Je aanbetaling is automatisch teruggestort (1–3 werkdagen via Mollie). Kies een ander tijdstip om opnieuw te reserveren.",
+      "slot_taken_refund_pending": "Je reservering is niet gemaakt. Je aanbetaling wordt automatisch teruggestort; dat kan even duren. Kies een ander tijdstip om opnieuw te reserveren.",
+      "lost_title": "We konden je gegevens niet terugvinden",
+      "lost_body": "Je betaling is ontvangen, maar je reservering is niet afgerond. Je aanbetaling wordt automatisch teruggestort. Probeer het opnieuw.",
+      "already_title": "Je reservering staat al",
+      "already_body": "Controleer je e-mail voor de bevestiging.",
+      "error_title": "Er ging iets mis",
+      "error_body": "Is er geen reservering gemaakt, dan krijg je je aanbetaling automatisch terug. Probeer het opnieuw.",
+      "try_again": "Opnieuw proberen",
+      "pick_other_time": "Ander tijdstip kiezen",
+      "recheck": "Opnieuw controleren"
     }
   },
   "privacy": {
@@ -1993,7 +2018,7 @@
           },
           "prepaid": {
             "label": "Vooruitbetaling",
-            "help": "Gast betaalt een aanbetaling bij het boeken. Terugbetaald bij komst, ingehouden bij no-show.",
+            "help": "Gast betaalt een aanbetaling bij het reserveren. Bij komst wordt die verrekend met de rekening, bij no-show blijft die bij jou.",
             "amountLabel": "Bedrag per gast",
             "thresholdLabel": "Vragen bij groepen vanaf",
             "thresholdEvery": "Elke reservering",

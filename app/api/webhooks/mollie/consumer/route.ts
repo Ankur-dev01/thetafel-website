@@ -1,9 +1,9 @@
 // app/api/webhooks/mollie/consumer/route.ts
 //
 // Webhook target for consumer-facing connected-account payments
-// (payment_intents.purpose = 'qr_order' and 'takeaway_order' today;
-// 'deposit' shares the same payment_intents table and will plug into this
-// same handler in a later unit — see the TODO below).
+// (payment_intents.purpose = 'qr_order', 'takeaway_order' and 'deposit';
+// all share the payment_intents table and this handler;
+// the deposit branch only marks the intent paid/failed).
 //
 // IMPORTANT — this is NOT the same shape as /api/mollie/webhook (which
 // handles platform-billed subscription payments via Mollie's newer
@@ -27,6 +27,7 @@ import { getMollieOAuthClient } from '@/lib/mollie/client'
 import { getValidAccessTokenForRestaurant } from '@/lib/mollie/webhook'
 import { canTransitionOrderStatus, type OrderStatus } from '@/lib/orders/transitionOrderStatus'
 import { auditLog } from '@/lib/consumer/audit'
+import { applyDepositPaymentStatus } from '@/lib/payments/applyDepositStatus'
 import { sendTakeawayOrderConfirmedEmail } from '@/lib/consumer/notifications/dispatchTakeawayConfirmation'
 import { sendRestaurantNewOrderEmail } from '@/lib/notifications/restaurant/dispatchNewOrder'
 
@@ -64,9 +65,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, unknown_payment: true })
   }
 
-  // TODO(C6.3+): 'deposit' will route through here too once it adopts the
-  // same webhookUrl. qr_order (C5.5) and takeaway_order (C6.3) are wired;
-  // anything else is acknowledged as a no-op.
+  // Deposits (D6.2): mark the intent paid / failed, idempotently. The webhook
+  // NEVER creates the booking — the returning browser does that (and the
+  // orphan-deposit cron refunds if the browser never comes back).
+  if (intent.purpose === 'deposit') {
+    try {
+      const accessToken = await getValidAccessTokenForRestaurant(admin, intent.restaurant_id)
+      const payment = await getMollieOAuthClient(accessToken).payments.get(molliePaymentId)
+      await applyDepositPaymentStatus(admin, intent, payment.status, molliePaymentId)
+    } catch (err) {
+      console.error('[webhooks/mollie/consumer] deposit status fetch failed', err)
+      return NextResponse.json({ error: 'mollie_fetch_failed' }, { status: 500 })
+    }
+    return NextResponse.json({ ok: true })
+  }
+
+  // qr_order (C5.5) and takeaway_order (C6.3) are handled below; anything
+  // else is acknowledged as a no-op.
   if (intent.purpose !== 'qr_order' && intent.purpose !== 'takeaway_order') {
     return NextResponse.json({ ok: true, ignored: true, purpose: intent.purpose })
   }

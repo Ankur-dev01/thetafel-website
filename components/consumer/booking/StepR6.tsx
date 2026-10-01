@@ -7,6 +7,8 @@ import type { BookingConfig } from '@/lib/booking/types';
 import type { ConsumerZone } from '@/lib/booking/zones';
 import { useBookingFlow } from '@/lib/booking/state';
 import { TurnstileWidget } from '@/components/consumer/booking/TurnstileWidget';
+import { computeDepositAmountCents, depositApplies } from '@/lib/booking/deposit';
+import { DEPOSIT_STASH_PREFIX, type DepositStash } from '@/lib/booking/depositStash';
 
 interface Props {
   config: BookingConfig;
@@ -30,6 +32,7 @@ const DISABLED_TEXT = '#7a7670';
 
 export function StepR6({ config, zones }: Props) {
   const t = useTranslations('booking.r6');
+  const td = useTranslations('booking.r5');
   const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -40,6 +43,17 @@ export function StepR6({ config, zones }: Props) {
   const [errorDetail, setErrorDetail] = useState<ErrorDetail | null>(null);
   const [isHover, setIsHover] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [payingMethod, setPayingMethod] = useState<'ideal' | 'creditcard' | null>(null);
+
+  // Deposit required? Same rule the server re-derives on every call; evaluated
+  // here only to decide what to render.
+  const depositRequired =
+    draft.partySize != null && depositApplies(config, draft.partySize, draft.slotInstant);
+  const depositTotalCents =
+    draft.partySize != null ? computeDepositAmountCents(config, draft.partySize) : 0;
+  const currencySymbol = config.noShowPrepaidCurrency === 'EUR' ? '€' : config.noShowPrepaidCurrency;
+  const formatAmount = (cents: number) =>
+    (cents / 100).toFixed(2).replace('.', locale === 'nl' ? ',' : '.');
 
   useEffect(() => {
     setCanContinue(false);
@@ -124,6 +138,67 @@ export function StepR6({ config, zones }: Props) {
     }
   }
 
+  // Deposit flow: start-deposit → stash the draft → hand off to Mollie. The
+  // booking is only created after the guest returns and the payment is
+  // verified (see the /book/return/[intentId] page). Nothing is created here.
+  async function handlePay(method: 'ideal' | 'creditcard') {
+    if (payingMethod || submitting || !turnstileToken) return;
+    setPayingMethod(method);
+    setError(null);
+    setErrorDetail(null);
+    try {
+      const res = await fetch(
+        `/api/v1/public/${encodeURIComponent(config.slug)}/book/start-deposit`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            slug: config.slug,
+            partySize: draft.partySize,
+            date: draft.date,
+            slotInstant: draft.slotInstant,
+            guest: { name: draft.guest.name, email: draft.guest.email, phone: draft.guest.phone },
+            method,
+            locale,
+            turnstileToken,
+            idempotencyKey: crypto.randomUUID(),
+          }),
+        },
+      );
+      const json = await res.json();
+      if (!json.ok) {
+        const errorKey = `errors.${json.error}`;
+        setError(
+          td.has(errorKey as Parameters<typeof td>[0])
+            ? td(errorKey as Parameters<typeof td>[0])
+            : td('errors.generic'),
+        );
+        setPayingMethod(null);
+        return;
+      }
+      const stash: DepositStash = {
+        slug: config.slug,
+        locale,
+        embed: searchParams?.get('embed') === '1',
+        draft,
+        bookingIdempotencyKey: crypto.randomUUID(),
+        at: Date.now(),
+      };
+      try {
+        sessionStorage.setItem(`${DEPOSIT_STASH_PREFIX}${json.intentId}`, JSON.stringify(stash));
+      } catch {
+        // Storage blocked: the return page falls back to its "lost draft"
+        // state and the orphan-deposit cron refunds the payment.
+      }
+      const localePath = locale === 'nl' ? '' : `/${locale}`;
+      window.location.href =
+        json.checkoutUrl ?? `${localePath}/r/${config.slug}/book/return/${json.intentId}`;
+    } catch {
+      setError(td('errors.generic'));
+      setPayingMethod(null);
+    }
+  }
+
   const buttonStyle: React.CSSProperties = submitting
     ? {
         backgroundColor: DISABLED_BG,
@@ -179,6 +254,28 @@ export function StepR6({ config, zones }: Props) {
         )}
       </div>
 
+      {depositRequired && (
+        <div className="flex flex-col gap-3 rounded-card bg-warm p-4" data-testid="r6-deposit-block">
+          <h3 className="font-display text-base text-night">{td('heading')}</h3>
+          <p className="text-sm text-night/70">{td('intro')}</p>
+          <div className="flex justify-between text-sm text-night/70">
+            <span>
+              {td('per_guest_label', {
+                amount: `${currencySymbol} ${formatAmount(config.noShowPrepaidAmountCents ?? 0)}`,
+              })}
+            </span>
+            <span>× {draft.partySize}</span>
+          </div>
+          <div className="flex justify-between border-t border-night/10 pt-2 text-lg font-bold text-night">
+            <span>{td('total_label')}</span>
+            <span data-testid="r6-deposit-total">
+              {currencySymbol} {formatAmount(depositTotalCents)}
+            </span>
+          </div>
+          <p className="text-xs text-night/60">{td('cancellation_policy')}</p>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 border-t border-night/10 pt-4">
         <TurnstileWidget onSuccess={setTurnstileToken} onError={() => setTurnstileToken(null)} />
         {error && (
@@ -203,16 +300,40 @@ export function StepR6({ config, zones }: Props) {
             )}
           </div>
         )}
-        <button
-          type="button"
-          onClick={handleConfirm}
-          disabled={submitting || !turnstileToken}
-          onMouseEnter={() => setIsHover(true)}
-          onMouseLeave={() => setIsHover(false)}
-          style={buttonStyle}
-        >
-          {submitting ? t('confirming') : t('confirm')}
-        </button>
+        {depositRequired ? (
+          <div className="flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => handlePay('ideal')}
+              disabled={payingMethod !== null || !turnstileToken}
+              data-testid="r6-pay-ideal"
+              className="rounded-md bg-amber px-6 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-[#e8e4dc] disabled:text-[#7a7670]"
+            >
+              {payingMethod === 'ideal' ? td('processing') : td('pay_ideal')}
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePay('creditcard')}
+              disabled={payingMethod !== null || !turnstileToken}
+              data-testid="r6-pay-card"
+              className="rounded-md border border-night/20 px-6 py-2.5 text-sm font-medium text-night disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {payingMethod === 'creditcard' ? td('processing') : td('pay_card')}
+            </button>
+            <p className="text-xs text-night/60">{td('pay_note')}</p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleConfirm}
+            disabled={submitting || !turnstileToken}
+            onMouseEnter={() => setIsHover(true)}
+            onMouseLeave={() => setIsHover(false)}
+            style={buttonStyle}
+          >
+            {submitting ? t('confirming') : t('confirm')}
+          </button>
+        )}
         <p className="text-xs text-night/50">{t('terms_disclaimer')}</p>
       </div>
     </div>
