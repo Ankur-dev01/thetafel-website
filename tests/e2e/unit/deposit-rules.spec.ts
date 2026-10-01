@@ -107,3 +107,28 @@ test.describe('Mollie status mapping', () => {
     for (const s of ['open', 'pending', 'authorized']) expect(mapMollieStatusToIntentStatus(s)).toBeNull()
   })
 })
+
+import { deriveDepositDeliveryState } from '../../../lib/dashboard/bookings/depositState'
+
+test.describe('deposit delivery state (dashboard timeline)', () => {
+  const base = { amountCents: 2000, intentStatus: 'paid', bookingStatus: 'confirmed', cancelledBy: null, cancellationReason: null, attendedAt: null }
+  test('paid / pending / failed / refunded', () => {
+    expect(deriveDepositDeliveryState(base)).toBe('paid')
+    expect(deriveDepositDeliveryState({ ...base, intentStatus: null })).toBe('pending')
+    expect(deriveDepositDeliveryState({ ...base, intentStatus: 'failed' })).toBe('failed')
+    expect(deriveDepositDeliveryState({ ...base, intentStatus: 'refunded' })).toBe('refunded')
+    expect(deriveDepositDeliveryState({ ...base, amountCents: null })).toBe('not_required')
+  })
+  test('no-show keeps the deposit; attended keeps it paid (deducted at the till)', () => {
+    expect(deriveDepositDeliveryState({ ...base, bookingStatus: 'no_show' })).toBe('kept')
+    expect(deriveDepositDeliveryState({ ...base, bookingStatus: 'attended' })).toBe('paid')
+  })
+  test('cancelled: staff cancel owes a refund, guest cancel depends on the window', () => {
+    const cancelled = { ...base, bookingStatus: 'cancelled' }
+    expect(deriveDepositDeliveryState({ ...cancelled, cancelledBy: 'restaurant' })).toBe('refund_failed')
+    expect(deriveDepositDeliveryState({ ...cancelled, cancelledBy: 'guest', cancellationReason: 'cancellable_full_refund' })).toBe('refund_failed')
+    expect(deriveDepositDeliveryState({ ...cancelled, cancelledBy: 'guest', cancellationReason: 'cancellable_no_refund_past_deadline' })).toBe('kept')
+    expect(deriveDepositDeliveryState({ ...cancelled, cancelledBy: 'restaurant', attendedAt: '2026-10-01T10:00:00Z' })).toBe('paid')
+    expect(deriveDepositDeliveryState({ ...cancelled, cancelledBy: 'restaurant', intentStatus: 'refunded' })).toBe('refunded')
+  })
+})

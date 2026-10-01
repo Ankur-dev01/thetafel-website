@@ -46,6 +46,8 @@ export type TodayBooking = {
   guest_phone: string | null
   zone_name: string | null
   table_labels: string[]
+  /** Paid deposit held for this booking (to deduct from the bill at the till), else null. */
+  deposit_paid_cents: number | null
 }
 
 export type TodayOrderStatus =
@@ -109,6 +111,8 @@ type BookingJoinRow = {
   duration_minutes: number
   guest_note: string | null
   attended_at: string | null
+  deposit_amount_cents: number | null
+  deposit_intent_id: string | null
   guest: { full_name: string | null; phone: string | null; anonymised_at?: string | null } | null
   zone: { name: string | null } | null
   booking_tables: { restaurant_tables: { label: string | null } | null }[] | null
@@ -125,6 +129,7 @@ export async function getTodayBookings(
     .from('bookings')
     .select(
       `id, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
+       deposit_amount_cents, deposit_intent_id,
        guest:guests(full_name, phone, anonymised_at),
        zone:zones(name),
        booking_tables(restaurant_tables(label))`
@@ -137,7 +142,19 @@ export async function getTodayBookings(
 
   if (error) throw error
 
-  return ((data ?? []) as unknown as BookingJoinRow[]).map((row) => ({
+  const rows = (data ?? []) as unknown as BookingJoinRow[]
+  const intentIds = rows.map((r) => r.deposit_intent_id).filter((id): id is string => id !== null)
+  const paidIntentIds = new Set<string>()
+  if (intentIds.length > 0) {
+    const { data: intents } = await supabase
+      .from('payment_intents')
+      .select('id')
+      .in('id', intentIds)
+      .eq('status', 'paid')
+    for (const i of intents ?? []) paidIntentIds.add(i.id as string)
+  }
+
+  return rows.map((row) => ({
     id: row.id,
     slot_time: row.slot_time,
     party_size: row.party_size,
@@ -153,6 +170,12 @@ export async function getTodayBookings(
     table_labels: (row.booking_tables ?? [])
       .map((bt) => bt.restaurant_tables?.label)
       .filter((label): label is string => Boolean(label)),
+    deposit_paid_cents:
+      row.deposit_intent_id !== null &&
+      paidIntentIds.has(row.deposit_intent_id) &&
+      (row.deposit_amount_cents ?? 0) > 0
+        ? row.deposit_amount_cents
+        : null,
   }))
 }
 

@@ -61,6 +61,19 @@ export default function TimelineRow({ item }: TimelineRowProps) {
           >
             {subMeta}
           </div>
+          {b.deposit_paid_cents !== null && (
+            <div
+              className="text-[12px] text-[#a86205] mt-0.5"
+              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+              data-testid="timeline-deposit-deduct"
+            >
+              {t('depositDeduct', {
+                amount: new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(
+                  b.deposit_paid_cents / 100,
+                ),
+              })}
+            </div>
+          )}
         </div>
         <StatusChip tone={BOOKING_STATUS_TONE[b.status]} label={t(`status.booking.${b.status}`)} />
         {b.status === 'confirmed' && (

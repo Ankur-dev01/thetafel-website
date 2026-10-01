@@ -1637,7 +1637,8 @@
         "body": "We couldn't load the data. Please try again.",
         "action": "Reload"
       },
-      "anonymisedGuest": "Deleted guest"
+      "anonymisedGuest": "Deleted guest",
+      "depositDeduct": "Deposit {amount} — deduct from the bill"
     },
     "alerts": {
       "dismiss": "Dismiss"
@@ -2516,12 +2517,20 @@
           "whatsapp": {
             "sent": "WhatsApp sent",
             "send_failed": "WhatsApp failed"
+          },
+          "deposit": {
+            "refunded": "Deposit refunded",
+            "kept_no_show": "Deposit kept (no-show)",
+            "refund_failed": "Deposit refund failed"
           }
         },
         "delivery": {
           "title": "Delivery",
           "deposit": {
-            "label": "Deposit"
+            "label": "Deposit",
+            "retry": "Retry refund",
+            "retrying": "Refunding…",
+            "keptNote": "Stays with the restaurant."
           },
           "email": {
             "label": "Confirmation email"
@@ -2538,9 +2547,12 @@
             "failed": "Failed",
             "refunded": "Refunded",
             "notSent": "Not sent",
-            "sent": "Sent"
+            "sent": "Sent",
+            "kept": "Kept",
+            "refund_failed": "Refund failed"
           }
-        }
+        },
+        "deductFromBill": "Deposit {amount} — deduct from the bill"
       },
       "action": {
         "markAttended": "Arrived",
@@ -2555,14 +2567,18 @@
             "title": "Cancel booking?",
             "body": "Are you sure you want to cancel this booking? The guest won't receive an automatic email — you can inform them yourself.",
             "deposit": {
-              "paid": "This guest's {amount} deposit is still outstanding. Automatic refund is coming later.",
-              "pending": "A deposit is still pending."
+              "paid": "The guest gets the {amount} deposit back in full.",
+              "pending": "A deposit is still pending.",
+              "timing": "Refunds take 1–3 business days via Mollie.",
+              "guestEmail": "The guest receives a cancellation email with the refund.",
+              "refunding": "Refunding…"
             },
             "reason": {
               "label": "Reason (not shown to guest)"
             },
             "confirm": "Yes, cancel",
-            "cancel": "Back"
+            "cancel": "Back",
+            "bodyWithDeposit": "Are you sure you want to cancel this booking?"
           },
           "edit": {
             "title": "Edit booking",
@@ -2576,6 +2592,13 @@
             },
             "submit": "Save",
             "cancel": "Cancel"
+          },
+          "noShow": {
+            "title": "Mark as no-show?",
+            "body": "Are you sure this guest did not show up?",
+            "deposit": "The {amount} deposit stays with the restaurant. The guest gets an email about it.",
+            "confirm": "Yes, no-show",
+            "cancel": "Back"
           }
         },
         "error": {
@@ -2591,7 +2614,13 @@
           "rate_limited": "Slow down — too many actions in a row.",
           "not_found": "Booking not found.",
           "not_authenticated": "Please sign in again.",
-          "unknown": "Something went wrong. Please try again."
+          "unknown": "Something went wrong. Please try again.",
+          "refund_failed": "Refund failed — try again later or contact support.",
+          "deposit_refund_failed": "Booking cancelled, but refunding the deposit failed. Retry under Delivery, or contact support.",
+          "refund_in_progress": "A refund is already in progress. Please wait.",
+          "already_refunded": "The deposit has already been refunded.",
+          "not_refundable": "This deposit cannot be refunded.",
+          "no_deposit": "This booking has no deposit."
         }
       }
     },

@@ -10,6 +10,7 @@ import {
 } from '@/lib/dashboard/queries/bookings'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import BookingsClient from '@/components/dashboard/bookings/BookingsClient'
+import { can } from '@/lib/dashboard/permissions'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,6 +56,7 @@ export default async function BookingsPage({
         selectedBookingDetail={selectedBookingDetail}
         zones={zones}
         locale={locale}
+        canRefundDeposit={can(context.staff.role, 'booking.refund_deposit')}
       />
     </>
   )

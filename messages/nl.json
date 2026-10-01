@@ -1637,7 +1637,8 @@
         "body": "We konden de gegevens niet laden. Probeer het opnieuw.",
         "action": "Opnieuw laden"
       },
-      "anonymisedGuest": "Verwijderde gast"
+      "anonymisedGuest": "Verwijderde gast",
+      "depositDeduct": "Aanbetaling {amount} — verrekenen met de rekening"
     },
     "alerts": {
       "dismiss": "Sluiten"
@@ -2516,12 +2517,20 @@
           "whatsapp": {
             "sent": "WhatsApp verzonden",
             "send_failed": "WhatsApp mislukt"
+          },
+          "deposit": {
+            "refunded": "Aanbetaling teruggestort",
+            "kept_no_show": "Aanbetaling ingehouden (no-show)",
+            "refund_failed": "Terugbetaling aanbetaling mislukt"
           }
         },
         "delivery": {
           "title": "Communicatie",
           "deposit": {
-            "label": "Aanbetaling"
+            "label": "Aanbetaling",
+            "retry": "Opnieuw terugbetalen",
+            "retrying": "Bezig met terugbetalen…",
+            "keptNote": "Blijft bij het restaurant."
           },
           "email": {
             "label": "Bevestigingsmail"
@@ -2538,9 +2547,12 @@
             "failed": "Mislukt",
             "refunded": "Teruggestort",
             "notSent": "Niet verzonden",
-            "sent": "Verzonden"
+            "sent": "Verzonden",
+            "kept": "Ingehouden",
+            "refund_failed": "Terugbetaling mislukt"
           }
-        }
+        },
+        "deductFromBill": "Aanbetaling {amount} — verrekenen met de rekening"
       },
       "action": {
         "markAttended": "Aangekomen",
@@ -2555,14 +2567,18 @@
             "title": "Reservering annuleren?",
             "body": "Weet je zeker dat je deze reservering wil annuleren? De gast krijgt geen automatische mail — je kan hen zelf informeren.",
             "deposit": {
-              "paid": "Aanbetaling {amount} van deze gast blijft nog staan. Automatische terugbetaling komt later.",
-              "pending": "Er staat een openstaande aanbetaling."
+              "paid": "De gast krijgt de aanbetaling van {amount} volledig terug.",
+              "pending": "Er staat een openstaande aanbetaling.",
+              "timing": "Terugbetaling duurt 1–3 werkdagen via Mollie.",
+              "guestEmail": "De gast ontvangt een annuleringsmail met de terugbetaling.",
+              "refunding": "Bezig met terugbetalen…"
             },
             "reason": {
               "label": "Reden (niet zichtbaar voor gast)"
             },
             "confirm": "Ja, annuleer",
-            "cancel": "Terug"
+            "cancel": "Terug",
+            "bodyWithDeposit": "Weet je zeker dat je deze reservering wil annuleren?"
           },
           "edit": {
             "title": "Reservering bewerken",
@@ -2576,6 +2592,13 @@
             },
             "submit": "Opslaan",
             "cancel": "Annuleren"
+          },
+          "noShow": {
+            "title": "Als no-show markeren?",
+            "body": "Weet je zeker dat deze gast niet is komen opdagen?",
+            "deposit": "De aanbetaling van {amount} blijft bij het restaurant. De gast krijgt hierover een e-mail.",
+            "confirm": "Ja, no-show",
+            "cancel": "Terug"
           }
         },
         "error": {
@@ -2591,7 +2614,13 @@
           "rate_limited": "Even wachten — te veel acties achter elkaar.",
           "not_found": "Reservering niet gevonden.",
           "not_authenticated": "Log opnieuw in.",
-          "unknown": "Er ging iets mis. Probeer het opnieuw."
+          "unknown": "Er ging iets mis. Probeer het opnieuw.",
+          "refund_failed": "Terugbetaling mislukt — probeer het later opnieuw of neem contact op met support.",
+          "deposit_refund_failed": "Reservering geannuleerd, maar de terugbetaling van de aanbetaling is mislukt. Probeer het opnieuw bij Communicatie, of neem contact op met support.",
+          "refund_in_progress": "Er loopt al een terugbetaling. Even geduld.",
+          "already_refunded": "De aanbetaling is al terugbetaald.",
+          "not_refundable": "Deze aanbetaling kan niet worden terugbetaald.",
+          "no_deposit": "Deze reservering heeft geen aanbetaling."
         }
       }
     },

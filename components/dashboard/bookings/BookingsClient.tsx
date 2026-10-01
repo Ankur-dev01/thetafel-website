@@ -41,6 +41,8 @@ type BookingsClientProps = {
   selectedBookingDetail: BookingDetailPayload | null;
   zones: BookableZoneOption[];
   locale: 'nl' | 'en';
+  /** Owner/manager only: shows the retry button on a failed deposit refund. */
+  canRefundDeposit?: boolean;
 };
 
 type BookingsDayPayload = {
@@ -76,6 +78,7 @@ export default function BookingsClient({
   selectedBookingDetail,
   zones,
   locale,
+  canRefundDeposit = false,
 }: BookingsClientProps) {
   const t = useTranslations('dashboard.bookings');
   const tWalkin = useTranslations('dashboard.walkin');
@@ -279,7 +282,7 @@ export default function BookingsClient({
                 }
                 onClose={closeDetail}
               >
-                <BookingDetail payload={selectedBookingDetail} zones={zones} locale={locale} />
+                <BookingDetail payload={selectedBookingDetail} zones={zones} locale={locale} canRefundDeposit={canRefundDeposit} />
               </DetailPanel>
             </div>
             <div className="md:hidden">
@@ -292,7 +295,7 @@ export default function BookingsClient({
                     : selectedBookingDetail.booking.guest_name || '—'
                 }
               >
-                <BookingDetail payload={selectedBookingDetail} zones={zones} locale={locale} />
+                <BookingDetail payload={selectedBookingDetail} zones={zones} locale={locale} canRefundDeposit={canRefundDeposit} />
               </DetailSheet>
             </div>
           </>

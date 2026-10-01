@@ -12,11 +12,13 @@
 // @/i18n/routing's is reserved for actual locale-aware navigation elsewhere
 // in this component tree — same split already established in D2.1/D2.2.
 
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter as useNextRouter } from 'next/navigation';
 import type { BookingEditPatch } from '@/lib/dashboard/bookings/types';
 
-export type BookingActionResult = { ok: true } | { ok: false; code: string; message?: string };
+export type BookingActionResult =
+  | { ok: true; data?: Record<string, unknown> }
+  | { ok: false; code: string; message?: string };
 
 async function post(path: string, body?: unknown): Promise<BookingActionResult> {
   const res = await fetch(path, {
@@ -24,7 +26,10 @@ async function post(path: string, body?: unknown): Promise<BookingActionResult> 
     headers: { 'Content-Type': 'application/json' },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
-  if (res.ok) return { ok: true };
+  if (res.ok) {
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    return { ok: true, data };
+  }
   const json = await res.json().catch(() => ({ error: 'unknown_error' }));
   return { ok: false, code: json.error ?? 'unknown_error', message: json.message };
 }
@@ -76,7 +81,20 @@ export function useWalkInCreate() {
 
 export function useBookingActions(bookingId: string) {
   const nextRouter = useNextRouter();
-  const [pending, startTransition] = useTransition();
+  const [refreshPending, startTransition] = useTransition();
+  // Covers the WHOLE round trip (fetch + refresh), not only the refresh tail:
+  // money actions (cancel with a refund) must show an explicit pending state.
+  const [submitting, setSubmitting] = useState(false);
+  const pending = refreshPending || submitting;
+
+  async function run(fn: () => Promise<BookingActionResult>): Promise<BookingActionResult> {
+    setSubmitting(true);
+    try {
+      return refreshAfter(await fn());
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   function refreshAfter(result: BookingActionResult): BookingActionResult {
     if (result.ok) {
@@ -89,11 +107,10 @@ export function useBookingActions(bookingId: string) {
 
   return {
     pending,
-    attend: async () => refreshAfter(await post(`/api/dashboard/bookings/${bookingId}/attend`)),
-    noShow: async () => refreshAfter(await post(`/api/dashboard/bookings/${bookingId}/no-show`)),
-    cancel: async (reason?: string) =>
-      refreshAfter(await post(`/api/dashboard/bookings/${bookingId}/cancel`, { reason })),
-    edit: async (patch: BookingEditPatch) =>
-      refreshAfter(await post(`/api/dashboard/bookings/${bookingId}/edit`, patch)),
+    attend: () => run(() => post(`/api/dashboard/bookings/${bookingId}/attend`)),
+    noShow: () => run(() => post(`/api/dashboard/bookings/${bookingId}/no-show`)),
+    cancel: (reason?: string) => run(() => post(`/api/dashboard/bookings/${bookingId}/cancel`, { reason })),
+    edit: (patch: BookingEditPatch) => run(() => post(`/api/dashboard/bookings/${bookingId}/edit`, patch)),
+    retryDepositRefund: () => run(() => post(`/api/dashboard/bookings/${bookingId}/deposit-refund`)),
   };
 }

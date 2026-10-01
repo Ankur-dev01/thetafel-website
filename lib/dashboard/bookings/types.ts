@@ -94,7 +94,8 @@ export type HistoryEntry =
       eventData: Record<string, unknown>
     }
 
-export type DepositDeliveryState = 'not_required' | 'pending' | 'paid' | 'failed' | 'refunded'
+export type { DepositDeliveryState } from './depositState'
+import type { DepositDeliveryState } from './depositState'
 export type EmailDeliveryState = 'not_sent' | 'sent' | 'failed'
 export type ReminderDeliveryState = 'not_scheduled' | 'scheduled' | 'sent' | 'failed'
 export type WhatsappDeliveryState = 'not_sent' | 'sent' | 'failed' | 'disabled'

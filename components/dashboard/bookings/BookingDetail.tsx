@@ -9,6 +9,7 @@ import BookingHistory from './BookingHistory';
 import DeliveryTimeline from './DeliveryTimeline';
 import DetailTabs, { type DetailTabKey } from './DetailTabs';
 import CancelDialog from './CancelDialog';
+import NoShowDialog from './NoShowDialog';
 import BookingEditDialog from './BookingEditDialog';
 import { useBookingActions } from '@/lib/dashboard/actions/bookingActions';
 import type { BookableZoneOption, BookingDetailPayload } from '@/lib/dashboard/bookings/types';
@@ -38,20 +39,30 @@ const KNOWN_ACTION_ERROR_CODES = new Set([
   'rate_limited',
   'not_found',
   'not_authenticated',
+  'refund_failed',
+  'refund_in_progress',
+  'already_refunded',
+  'not_refundable',
+  'no_deposit',
+  'deposit_refund_failed',
 ]);
 
 type BookingDetailProps = {
   payload: BookingDetailPayload;
   zones: BookableZoneOption[];
   locale: 'nl' | 'en';
+  /** Owner/manager only (booking.refund_deposit). */
+  canRefundDeposit?: boolean;
 };
 
-export default function BookingDetail({ payload, zones, locale }: BookingDetailProps) {
+export default function BookingDetail({ payload, zones, locale, canRefundDeposit = false }: BookingDetailProps) {
   const { booking, guestSummary, guestNote, history, delivery } = payload;
   const t = useTranslations('dashboard.bookings');
   const [activeTab, setActiveTab] = useState<DetailTabKey>('overview');
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showNoShowDialog, setShowNoShowDialog] = useState(false);
+  const [refundRetryError, setRefundRetryError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const actions = useBookingActions(booking.id);
@@ -59,6 +70,12 @@ export default function BookingDetail({ payload, zones, locale }: BookingDetailP
   const canMarkAttended = booking.status === 'pending' || booking.status === 'confirmed';
   const minutesAfterSlot = (Date.now() - new Date(booking.slot_time).getTime()) / 60_000;
   const canMarkNoShow = booking.status === 'confirmed';
+  const depositPaid = delivery.depositIntent.state === 'paid';
+  const depositAmountCents = delivery.depositIntent.amountCents ?? 0;
+  // Product decision: the deposit is never refunded on arrival. It is deducted
+  // from the bill at the till, so tell the staff at the moment it matters.
+  const showDeductFromBill =
+    depositPaid && depositAmountCents > 0 && (booking.status === 'pending' || booking.status === 'confirmed' || booking.status === 'attended');
   const noShowGraceElapsed = minutesAfterSlot >= NO_SHOW_GRACE_MINUTES;
   const canCancel = booking.status === 'pending' || booking.status === 'confirmed' || booking.status === 'attended';
   const canEdit = booking.status === 'pending' || booking.status === 'confirmed';
@@ -79,20 +96,47 @@ export default function BookingDetail({ payload, zones, locale }: BookingDetailP
     if (!result.ok) setActionError(result.code);
   }
 
+  // A paid deposit is kept on a no-show: say so in a confirm dialog first.
+  // Without a deposit the action stays one click, as before.
+  function handleNoShowClick() {
+    if (depositPaid) {
+      setShowNoShowDialog(true);
+    } else {
+      void handleNoShow();
+    }
+  }
+
   async function handleNoShow() {
     setActionError(null);
     const result = await actions.noShow();
-    if (!result.ok) setActionError(result.code);
+    if (result.ok) {
+      setShowNoShowDialog(false);
+    } else {
+      setShowNoShowDialog(false);
+      setActionError(result.code);
+    }
   }
 
+  // Money is never optimistic: the dialog shows an explicit pending state for
+  // the whole round trip; if the booking was cancelled but Mollie did not
+  // confirm the refund, say so plainly (the timeline then offers a retry).
   async function handleCancelConfirm(reason?: string) {
     setActionError(null);
     const result = await actions.cancel(reason);
     if (result.ok) {
       setShowCancelDialog(false);
+      const refundStatus = (result.data?.deposit as { status?: string } | undefined)?.status;
+      if (refundStatus === 'refund_failed') setActionError('deposit_refund_failed');
     } else {
       setActionError(result.code);
     }
+  }
+
+  async function handleRetryRefund() {
+    setRefundRetryError(null);
+    setActionError(null);
+    const result = await actions.retryDepositRefund();
+    if (!result.ok) setRefundRetryError(errorLabel(result.code === 'refund_failed' ? 'refund_failed' : result.code));
   }
 
   const guestDisplayName = booking.guest_anonymised
@@ -168,7 +212,24 @@ export default function BookingDetail({ payload, zones, locale }: BookingDetailP
         </div>
       )}
 
-      <DeliveryTimeline delivery={delivery} locale={locale} />
+      {showDeductFromBill && (
+        <div
+          className="text-[13px] text-[#a86205] bg-[#fdf3e0] rounded-lg px-3 py-2"
+          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          data-testid="detail-deposit-deduct"
+        >
+          {t('detail.deductFromBill', { amount: currencyFormatter.format(depositAmountCents / 100) })}
+        </div>
+      )}
+
+      <DeliveryTimeline
+        delivery={delivery}
+        locale={locale}
+        canRetryRefund={canRefundDeposit}
+        onRetryRefund={handleRetryRefund}
+        retryingRefund={actions.pending}
+        retryError={refundRetryError}
+      />
     </div>
   );
 
@@ -193,7 +254,7 @@ export default function BookingDetail({ payload, zones, locale }: BookingDetailP
         {canMarkNoShow && (
           <button
             type="button"
-            onClick={handleNoShow}
+            onClick={handleNoShowClick}
             disabled={actions.pending || !noShowGraceElapsed}
             title={noShowGraceElapsed ? undefined : t('action.tooltip.tooEarly')}
             data-testid="detail-mark-noshow"
@@ -267,6 +328,15 @@ export default function BookingDetail({ payload, zones, locale }: BookingDetailP
         pending={actions.pending}
         depositState={delivery.depositIntent.state}
         depositAmountCents={delivery.depositIntent.amountCents}
+        locale={locale}
+      />
+
+      <NoShowDialog
+        open={showNoShowDialog}
+        onCancel={() => setShowNoShowDialog(false)}
+        onConfirm={() => void handleNoShow()}
+        pending={actions.pending}
+        depositAmountCents={depositAmountCents}
         locale={locale}
       />
 

@@ -100,6 +100,22 @@ export async function seedBookingDepositPending(): Promise<{ bookingId: string; 
   const tomorrow = new Date(Date.now() + 24 * 3600_000).toISOString()
   const token = randomBytes(32).toString('base64url')
 
+  // D6.3: "pending" = a linked deposit intent that is not paid. (A booking with
+  // an amount but no intent is a legacy row and no longer counts.)
+  const { data: intent, error: intentError } = await supabase
+    .from('payment_intents')
+    .insert({
+      restaurant_id: TEST_RESTAURANT_ID,
+      purpose: 'deposit',
+      amount_cents: 2000,
+      currency: 'EUR',
+      status: 'pending',
+      provider: 'mollie',
+    })
+    .select('id')
+    .single()
+  if (intentError || !intent) throw new Error(`[seedBookingDepositPending] intent failed: ${intentError?.message}`)
+
   const { data: booking, error: bookingError } = await supabase
     .from('bookings')
     .insert({
@@ -111,6 +127,7 @@ export async function seedBookingDepositPending(): Promise<{ bookingId: string; 
       duration_minutes: 120,
       status: 'confirmed',
       deposit_amount_cents: 2000,
+      deposit_intent_id: intent.id,
       magic_link_token_hash: hashToken(token),
     })
     .select('id')

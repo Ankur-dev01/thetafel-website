@@ -13,7 +13,7 @@ import { consumeBookingMagicLink } from '@/lib/consumer/magicLinks';
 import { assertConsumerWriteAllowed } from '@/lib/consumer/guards';
 import { decideCancellation } from '@/lib/booking/cancellation';
 import { acquireSlotLock, releaseSlotLock } from '@/lib/booking/slotLock';
-import { refundConnectedPayment } from '@/lib/mollie/refundConnectedPayment';
+import { refundBookingDeposit } from '@/lib/payments/refundBookingDeposit';
 import { checkConsumerRateLimit, getCallerIp, redactIp } from '@/lib/consumer/rateLimit';
 import { verifyTurnstileToken } from '@/lib/consumer/turnstile';
 import { auditLog } from '@/lib/consumer/audit';
@@ -170,61 +170,28 @@ export async function POST(
       // orphan by a future cleanup pass. Continue.
     }
 
-    // 11. Refund if applicable.
+    // 11. Refund if applicable (inside the free-cancellation window only).
+    //     The deposit is found through bookings.deposit_intent_id and
+    //     refunded via the shared claim -> Mollie -> persist machinery.
     if (shouldRefund) {
-      // Find the deposit payment_intent for this booking.
-      const { data: intents } = await admin
-        .from('payment_intents')
-        .select('id, provider_payment_id, status, refunded_amount_cents, metadata')
-        .eq('purpose', 'deposit')
-        .eq('status', 'paid')
-        .eq('restaurant_id', b.restaurantId)
-        .order('created_at', { ascending: false });
-
-      const intent =
-        (intents ?? []).find((row) => {
-          const meta = (row.metadata ?? {}) as Record<string, unknown>;
-          return meta.bookingId === b.bookingId;
-        }) ?? null;
-
-      if (intent && intent.provider_payment_id) {
-        const refundResult = await refundConnectedPayment({
-          restaurantId: b.restaurantId,
-          molliePaymentId: intent.provider_payment_id as string,
-          amountCents: decision.refundCents,
-          currency: decision.refundCurrency,
-          description: `Cancellation refund — booking ${b.bookingRef}`,
-        });
-
-        if (refundResult.ok) {
-          refundId = refundResult.refundId;
-          refundStatus = 'refunded';
-          await admin
-            .from('payment_intents')
-            .update({
-              status: 'refunded',
-              refunded_amount_cents: decision.refundCents,
-              refunded_at: new Date().toISOString(),
-              metadata: {
-                ...(intent.metadata ?? {}),
-                refundId,
-                refundedForBookingRef: b.bookingRef,
-              },
-            })
-            .eq('id', intent.id);
-        } else {
-          refundStatus = 'refund_failed';
-          console.error(
-            '[book/cancel] Mollie refund failed',
-            refundResult.reason,
-            refundResult.message,
-          );
-          // Booking stays cancelled; a human resolves the refund manually.
-        }
+      const deposit = await refundBookingDeposit(admin, {
+        bookingId: b.bookingId,
+        restaurantId: b.restaurantId,
+        bookingRef: b.bookingRef,
+      });
+      if (deposit.status === 'refunded') {
+        refundId = deposit.refundId;
+        refundStatus = 'refunded';
+      } else if (deposit.status === 'already_refunded') {
+        refundStatus = 'refunded';
+      } else if (deposit.status === 'not_applicable') {
+        // No paid deposit is linked (e.g. a legacy row): nothing to refund.
+        refundStatus = 'not_applicable';
+        console.error('[book/cancel] no paid deposit intent linked to booking', { bookingId: b.bookingId });
       } else {
-        console.error('[book/cancel] no matching paid deposit intent found for booking', {
-          bookingId: b.bookingId,
-        });
+        refundStatus = 'refund_failed';
+        console.error('[book/cancel] deposit refund failed', deposit.status);
+        // Booking stays cancelled; the dashboard offers the restaurant a retry.
       }
     }
 

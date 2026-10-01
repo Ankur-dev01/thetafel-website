@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import ConfirmDialog from '@/components/dashboard/ui/ConfirmDialog';
 
-type DepositState = 'not_required' | 'pending' | 'paid' | 'failed' | 'refunded';
+import type { DepositDeliveryState as DepositState } from '@/lib/dashboard/bookings/depositState';
 
 type CancelDialogProps = {
   open: boolean;
@@ -46,12 +46,17 @@ export default function CancelDialog({
 
   const body = (
     <div className="flex flex-col gap-3">
-      <p>{t('body')}</p>
+      <p>{depositState === 'paid' ? t('bodyWithDeposit') : t('body')}</p>
 
       {depositState === 'paid' && depositAmountCents !== null && (
-        <p className="text-[13px] text-[#a86205] bg-[#fdf3e0] rounded-lg px-3 py-2">
-          {t('deposit.paid', { amount: currencyFormatter.format(depositAmountCents / 100) })}
-        </p>
+        <div
+          className="flex flex-col gap-1 text-[13px] text-[#a86205] bg-[#fdf3e0] rounded-lg px-3 py-2"
+          data-testid="cancel-dialog-deposit"
+        >
+          <p>{t('deposit.paid', { amount: currencyFormatter.format(depositAmountCents / 100) })}</p>
+          <p>{t('deposit.timing')}</p>
+          <p>{t('deposit.guestEmail')}</p>
+        </div>
       )}
       {depositState === 'pending' && (
         <p className="text-[13px] text-[#a86205] bg-[#fdf3e0] rounded-lg px-3 py-2">{t('deposit.pending')}</p>
@@ -92,6 +97,7 @@ export default function CancelDialog({
       cancelLabel={t('cancel')}
       destructive
       pending={pending}
+      pendingLabel={depositState === 'paid' ? t('deposit.refunding') : undefined}
     />
   );
 }

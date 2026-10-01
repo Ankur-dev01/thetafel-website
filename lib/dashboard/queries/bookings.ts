@@ -8,6 +8,7 @@ import {
 } from '@/lib/booking/queries'
 import { amsterdamDayBoundsUtc } from '@/lib/dashboard/date/amsterdamDay'
 import { isWhatsAppEnabled } from '@/lib/consumer/whatsapp/send'
+import { deriveDepositDeliveryState } from '@/lib/dashboard/bookings/depositState'
 import type {
   DayBooking,
   DepositState,
@@ -15,7 +16,6 @@ import type {
   BookingStatus,
   BookingSource,
   BookingDetailPayload,
-  DepositDeliveryState,
   EmailDeliveryState,
   ReminderDeliveryState,
   BookableZoneOption,
@@ -125,6 +125,8 @@ type BookingJoinRow = {
   attended_at: string | null
   deposit_amount_cents: number | null
   deposit_intent_id: string | null
+  cancelled_by: string | null
+  cancellation_reason: string | null
   zone_id: string | null
   guest: { id: string; full_name: string | null; phone: string | null; anonymised_at: string | null } | null
   zone: { name: string | null } | null
@@ -137,7 +139,7 @@ type BookingJoinRow = {
 }
 
 const BOOKING_SELECT = `id, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
-       deposit_amount_cents, deposit_intent_id, zone_id, created_at, reminder_24h_sent_at, reminder_2h_sent_at,
+       deposit_amount_cents, deposit_intent_id, cancelled_by, cancellation_reason, zone_id, created_at, reminder_24h_sent_at, reminder_2h_sent_at,
        guest:guests(id, full_name, phone, anonymised_at),
        zone:zones(name),
        booking_tables(restaurant_tables(id, label))`
@@ -309,18 +311,6 @@ const CONSUMER_HISTORY_EVENT_TYPES = [
   'whatsapp.sent',
   'whatsapp.send_failed',
 ]
-
-function deriveDepositState(
-  depositAmountCents: number | null,
-  intentStatus: string | null
-): DepositDeliveryState {
-  if (depositAmountCents === null || depositAmountCents <= 0) return 'not_required'
-  if (intentStatus === null) return 'pending'
-  if (intentStatus === 'paid') return 'paid'
-  if (intentStatus === 'failed' || intentStatus === 'cancelled') return 'failed'
-  if (intentStatus === 'refunded' || intentStatus === 'partially_refunded') return 'refunded'
-  return 'pending'
-}
 
 type EmailWhatsappSummary = { state: EmailDeliveryState; at: string | null; failureReason: string | null }
 
@@ -560,7 +550,14 @@ export async function getBookingDetail(
 
   const delivery: BookingDetailPayload['delivery'] = {
     depositIntent: {
-      state: deriveDepositState(booking.deposit_amount_cents, booking.deposit_intent_status),
+      state: deriveDepositDeliveryState({
+        amountCents: booking.deposit_amount_cents,
+        intentStatus: booking.deposit_intent_status,
+        bookingStatus: booking.status,
+        cancelledBy: row.cancelled_by,
+        cancellationReason: row.cancellation_reason,
+        attendedAt: booking.attended_at,
+      }),
       amountCents: booking.deposit_amount_cents,
     },
     confirmationEmail: {

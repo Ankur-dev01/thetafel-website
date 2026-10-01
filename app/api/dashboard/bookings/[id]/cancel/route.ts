@@ -3,19 +3,26 @@
 // POST /api/dashboard/bookings/{id}/cancel
 // Body: { reason?: string }
 //
-// Cancels a booking from staff-side. No refund flow here — D6.4 builds that;
-// this route only captures the deposit state at cancel time in the audit
-// event_data so D6.4 can retroactively find historic cancels-with-paid-
-// deposits. No slot lock: cancel is release-only, nothing else can race it.
+// Cancels a booking from staff-side. If a PAID deposit is linked
+// (bookings.deposit_intent_id) it is ALWAYS refunded in full (D6.3) through
+// the shared refund machinery, AFTER the status flip and only ever marked
+// refunded once Mollie confirms. A failed refund leaves the booking cancelled
+// and the deposit paid, and the booking detail then offers a retry. The guest
+// gets the cancellation email (with the refund) only when a refund happened;
+// with no deposit nothing is sent, as before. A booking already marked
+// attended has had its deposit deducted at the till: nothing is refunded.
+// No slot lock: cancel is release-only, nothing else can race it.
 
 import { selectActingRestaurant } from '@/lib/dashboard/staff/actingRestaurant'
-import { NextResponse, type NextRequest } from 'next/server';
+import { after, NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient, createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { assertDashboardWriteAllowed } from '@/lib/dashboard/guards/assertDashboardWriteAllowed';
 import { dashboardMutationRateLimit } from '@/lib/dashboard/rateLimit';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { transitionBookingStatus } from '@/lib/booking/transitionBookingStatus';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
+import { refundBookingDeposit, type BookingDepositRefund } from '@/lib/payments/refundBookingDeposit';
+import { sendDepositRefundedEmail } from '@/lib/consumer/notifications/dispatchDepositEmails';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -74,7 +81,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
   const { data: booking } = await supabase
     .from('bookings')
-    .select('id, status, deposit_amount_cents, deposit_intent_id')
+    .select('id, status, booking_ref, deposit_amount_cents, deposit_intent_id')
     .eq('id', bookingId)
     .eq('restaurant_id', restaurant.id)
     .maybeSingle();
@@ -117,6 +124,17 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     return NextResponse.json({ error: 'already_cancelled' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
   }
 
+  // Deposit: always a full refund on a restaurant cancel, except after
+  // 'attended' (already deducted from the bill).
+  let deposit: BookingDepositRefund = { status: 'not_applicable' };
+  if (booking.status !== 'attended') {
+    deposit = await refundBookingDeposit(admin, {
+      bookingId,
+      restaurantId: restaurant.id,
+      bookingRef: booking.booking_ref,
+    });
+  }
+
   await dashboardAudit({
     restaurantId: restaurant.id,
     staffId: guard.staff.id,
@@ -127,11 +145,50 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       deposit_state: depositState,
       deposit_amount_cents: booking.deposit_amount_cents,
       deposit_intent_id: booking.deposit_intent_id,
+      deposit_refund: deposit.status,
     },
     bookingId,
   });
 
+  if (deposit.status === 'refunded') {
+    const refunded = deposit;
+    await dashboardAudit({
+      restaurantId: restaurant.id,
+      staffId: guard.staff.id,
+      eventType: 'deposit.refunded',
+      eventData: { reason: 'staff_cancel', amount_cents: refunded.amountCents, mollie_refund_id: refunded.refundId },
+      bookingId,
+      paymentIntentId: booking.deposit_intent_id ?? undefined,
+    });
+    after(async () => {
+      try {
+        await sendDepositRefundedEmail(bookingId, refunded);
+      } catch (err) {
+        console.error('[bookings/cancel] refund email failed', err);
+      }
+    });
+  } else if (deposit.status === 'refund_failed') {
+    await dashboardAudit({
+      restaurantId: restaurant.id,
+      staffId: guard.staff.id,
+      eventType: 'deposit.refund_failed',
+      eventData: { reason: 'staff_cancel', failure: deposit.failure, message: deposit.message ?? null },
+      bookingId,
+      paymentIntentId: booking.deposit_intent_id ?? undefined,
+    });
+  }
+
   invalidateConsumerPage(restaurant.slug);
 
-  return NextResponse.json({ ok: true, booking: result.booking }, { status: 200, headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(
+    {
+      ok: true,
+      booking: result.booking,
+      deposit: {
+        status: deposit.status,
+        amount_cents: 'amountCents' in deposit ? deposit.amountCents : null,
+      },
+    },
+    { status: 200, headers: { 'Cache-Control': 'no-store' } },
+  );
 }

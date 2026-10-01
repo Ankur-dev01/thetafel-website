@@ -58,11 +58,13 @@ export async function seedDepositBooking(opts: {
   refundFails?: boolean
   guestName?: string
   intentStatus?: 'paid' | 'refunded'
+  /** Use `delivered+<label>@resend.dev` when a spec needs the guest email to actually be accepted by Resend. */
+  guestEmail?: string
 }): Promise<{ bookingId: string; bookingRef: string; intentId: string; guestId: string; guestEmail: string; token: string }> {
   const supabase = adminClient()
   const partySize = opts.partySize ?? 2
   const amount = opts.amountCents ?? 2000
-  const guestEmail = `e2e-${randomUUID()}@e2e.thetafel.invalid`
+  const guestEmail = opts.guestEmail ?? `e2e-${randomUUID()}@e2e.thetafel.invalid`
 
   const { data: guest, error: gErr } = await supabase
     .from('guests')
@@ -124,4 +126,23 @@ export async function seedDepositBooking(opts: {
   })
 
   return { bookingId, bookingRef, intentId: intent.id as string, guestId: guest.id as string, guestEmail, token }
+}
+
+/** A booking slot guaranteed to be in the past by at least ~2h (Amsterdam wall clock) — for no-show / attended flows. */
+export function pastSlotAmsterdam(hoursAgo = 2): { civilDate: string; localTime: string } {
+  const d = new Date(Date.now() - hoursAgo * 3_600_000)
+  const civilDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(d)
+  const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', hour12: false }).format(d)
+  return { civilDate, localTime: hm }
+}
+
+/** Resend accepts these without delivering anywhere real. */
+export function resendTestEmail(label: string): string {
+  return `delivered+${label}@resend.dev`
+}
+
+/** Deletes guest rows created by seedDepositBooking (bookings are swept by wipeTestRestaurant). */
+export async function deleteGuests(guestIds: string[]): Promise<void> {
+  if (guestIds.length === 0) return
+  await adminClient().from('guests').delete().in('id', guestIds)
 }

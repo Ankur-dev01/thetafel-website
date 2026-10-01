@@ -25,6 +25,7 @@ export type DashboardAction =
   | 'booking.mark_attended'
   | 'booking.mark_no_show'
   | 'booking.cancel'
+  | 'booking.refund_deposit'
   | 'booking.edit'
   | 'booking.walk_in.create'
   | 'order.read'
@@ -83,6 +84,7 @@ export const PERMISSIONS: Record<DashboardAction, readonly StaffRole[]> = {
   'booking.mark_attended': OMS,
   'booking.mark_no_show': OMS,
   'booking.cancel': OMS,
+  'booking.refund_deposit': OM,
   'booking.edit': OMS,
   'booking.walk_in.create': OMS,
 

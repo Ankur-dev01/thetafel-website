@@ -211,12 +211,11 @@ async function checkTabsOpenLong(
 // ---------------------------------------------------------------------------
 
 /**
- * `bookings` has no `deposit_status` column (confirmed against the live
- * schema) — only `deposit_amount_cents` and `deposit_intent_id`. "Pending"
- * means a deposit was required but the linked payment_intent (if any) never
- * reached 'paid'. The D6.2 deposit flow hasn't shipped yet, so most
- * bookings will have `deposit_intent_id IS NULL` while `deposit_amount_cents`
- * is set — that counts as pending too (required but not collected).
+ * `bookings` has no `deposit_status` column — the state lives on the linked
+ * payment_intent. "Pending" means the booking has a deposit intent
+ * (bookings.deposit_intent_id) that has not reached 'paid'. Legacy rows that
+ * carry a deposit_amount_cents but no intent at all (from before D6.2 wired
+ * the deposit flow) deliberately do NOT count: there is nothing to chase.
  */
 async function checkBookingsDepositPending(
   restaurantId: string,
@@ -230,7 +229,7 @@ async function checkBookingsDepositPending(
       .eq('restaurant_id', restaurantId)
       .in('status', ['pending', 'confirmed'])
       .gte('slot_time', now.toISOString())
-      .gt('deposit_amount_cents', 0)
+      .not('deposit_intent_id', 'is', null)
 
     if (error) throw error
     const rows = candidates ?? []
@@ -250,7 +249,7 @@ async function checkBookingsDepositPending(
     }
 
     const pending = rows.filter(
-      (r) => r.deposit_intent_id === null || !paidIntentIds.has(r.deposit_intent_id)
+      (r) => r.deposit_intent_id !== null && !paidIntentIds.has(r.deposit_intent_id)
     )
 
     if (pending.length === 0) return null
