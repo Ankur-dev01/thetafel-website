@@ -29,6 +29,8 @@ export type SeedOrderSpec = {
   guestEmail?: string | null
   minutesAgoCreated?: number
   pickupMinutesFromNow?: number // takeaway only, default 20
+  /** Paid orders get a stub-paid payment intent (`tr_e2estub_*`, never reaches Mollie). Set true for a refund that fails. */
+  refundFails?: boolean
   itemCount?: number // default 3 — inserted with menu_item_id=null (nullable FK), plain name_snapshot text
 }
 
@@ -83,6 +85,26 @@ export async function seedOrders(opts: {
         : null
     const token = randomBytes(32).toString('base64url')
 
+    let paymentIntentId: string | null = null
+    if ((spec.paymentStatus ?? 'paid') === 'paid') {
+      const { data: intent, error: intentError } = await supabase
+        .from('payment_intents')
+        .insert({
+          restaurant_id: opts.restaurantId,
+          purpose: spec.orderType === 'qr' ? 'qr_order' : 'takeaway_order',
+          amount_cents: spec.totalCents,
+          currency: 'EUR',
+          status: 'paid',
+          provider: 'mollie',
+          provider_payment_id: `tr_e2estub_${spec.refundFails ? 'fail' : 'ok'}_${randomUUID()}`,
+          paid_at: createdAt,
+        })
+        .select('id')
+        .single()
+      if (intentError || !intent) throw new Error(`[seedOrders] intent failed: ${intentError?.message}`)
+      paymentIntentId = intent.id as string
+    }
+
     const { data: order, error: orderError } = await supabase
       .from('orders')
       .insert({
@@ -100,6 +122,7 @@ export async function seedOrders(opts: {
         created_at: createdAt,
         updated_at: createdAt,
         magic_link_token_hash: hashToken(token),
+        payment_intent_id: paymentIntentId,
       })
       .select('id')
       .single()

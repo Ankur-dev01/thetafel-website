@@ -11,6 +11,7 @@ import CancelOrderDialog from './CancelOrderDialog';
 import RefundOrderDialog from './RefundOrderDialog';
 import type { OrderDetailPayload } from '@/lib/dashboard/queries/orders';
 import type { OrderStatus } from '@/lib/orders/transitionOrderStatus';
+import { orderRefundEligibility } from '@/lib/payments/refundRules';
 
 const ERROR_KEYS = new Set([
   'invalid_body',
@@ -24,6 +25,20 @@ const ERROR_KEYS = new Set([
   'use_refund',
   'not_completed',
   'not_paid',
+  'not_refundable',
+  'already_refunded',
+  'refund_failed',
+  'refund_in_progress',
+]);
+
+const REFUND_ERROR_CODES = new Set([
+  'refund_failed',
+  'refund_in_progress',
+  'already_refunded',
+  'not_paid',
+  'not_refundable',
+  'rate_limited',
+  'db_error',
 ]);
 
 const CANCELABLE_STATUSES: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready'];
@@ -32,8 +47,8 @@ function isCancelable(status: OrderStatus): boolean {
   return CANCELABLE_STATUSES.includes(status);
 }
 
-function isRefundable(status: OrderStatus, paymentStatus: string): boolean {
-  return status === 'completed' && paymentStatus === 'paid';
+function isRefundable(status: OrderStatus, paymentStatus: string, orderType: string): boolean {
+  return orderRefundEligibility({ status, paymentStatus, orderType }).ok;
 }
 
 type OrderDetailProps = {
@@ -65,15 +80,22 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
   const { advance, cancel, refund, pending, error } = useOrderActions(order.id);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
+  const [refundDone, setRefundDone] = useState(false);
 
   async function handleCancelConfirm(reason?: string) {
     const result = await cancel(reason);
     if (result.ok) setCancelOpen(false);
   }
 
+  // Money is never optimistic: the dialog shows an explicit pending state
+  // while the request runs, closes only once the server confirmed the refund,
+  // and stays open (retryable) with the failure message otherwise.
   async function handleRefundConfirm(reason?: string) {
     const result = await refund(reason);
-    if (result.ok) setRefundOpen(false);
+    if (result.ok) {
+      setRefundOpen(false);
+      setRefundDone(true);
+    }
   }
 
   return (
@@ -216,7 +238,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
             {t('action.cancel')}
           </button>
         )}
-        {isRefundable(order.status, order.payment_status) && (
+        {isRefundable(order.status, order.payment_status, order.order_type) && (
           <button
             type="button"
             onClick={() => setRefundOpen(true)}
@@ -229,7 +251,12 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
           </button>
         )}
         </div>
-        {error && (
+        {refundDone && order.status === 'refunded' && (
+          <p className="text-[12px] text-[#2f7a45]" data-testid="detail-order-refund-done">
+            {t('refund.done')}
+          </p>
+        )}
+        {error && !(refundOpen && REFUND_ERROR_CODES.has(error)) && (
           <p className="text-[12px] text-[#b3422f]" data-testid="detail-order-action-error">
             {t(`action.error.${ERROR_KEYS.has(error) ? error : 'unknown'}`)}
           </p>
@@ -252,6 +279,11 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
         pending={pending}
         totalCents={order.total_cents}
         locale={locale}
+        errorMessage={
+          error && REFUND_ERROR_CODES.has(error)
+            ? t(`action.error.${ERROR_KEYS.has(error) ? error : 'unknown'}`)
+            : null
+        }
       />
     </div>
   );

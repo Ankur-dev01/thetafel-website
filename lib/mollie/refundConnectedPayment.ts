@@ -6,6 +6,8 @@
 // Never called from the client. Always audited from the calling route.
 
 import 'server-only';
+import { RefundStatus } from '@mollie/api-client';
+import { e2eStubRefundResult, isE2EStubPaymentId } from './e2eStub';
 import { getMollieOAuthClient } from './client';
 import { refreshAccessToken } from './oauth';
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
@@ -35,6 +37,10 @@ function formatAmount(cents: number): string {
 export async function refundConnectedPayment(
   input: RefundConnectedInput,
 ): Promise<RefundConnectedResult> {
+  if (isE2EStubPaymentId(input.molliePaymentId)) {
+    return e2eStubRefundResult(input.molliePaymentId);
+  }
+
   const admin = await createSupabaseServerClientAdmin();
 
   const { data: restaurant, error: fetchErr } = await admin
@@ -96,6 +102,21 @@ export async function refundConnectedPayment(
   }
 
   const client = getMollieOAuthClient(accessToken);
+
+  // Idempotency: if Mollie already holds a live refund for this payment (e.g.
+  // a previous attempt succeeded but we failed to persist it), reuse it
+  // instead of asking Mollie for a second one.
+  try {
+    const existing = await client.paymentRefunds.page({
+      paymentId: input.molliePaymentId,
+    });
+    const live = [...existing].find(
+      (r) => r.status !== RefundStatus.failed && r.status !== RefundStatus.canceled,
+    );
+    if (live?.id) return { ok: true, refundId: live.id };
+  } catch {
+    // Listing is best-effort; fall through to create.
+  }
 
   try {
     const refund = await client.paymentRefunds.create({

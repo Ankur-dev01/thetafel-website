@@ -11,6 +11,8 @@ export const MOLLIE_OAUTH_SCOPES = [
   'onboarding.read',
   'payments.read',
   'payments.write',
+  'refunds.read',
+  'refunds.write',
   'customers.read',
   'customers.write',
   'mandates.read',

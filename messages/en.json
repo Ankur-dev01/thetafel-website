@@ -2671,9 +2671,13 @@
           "db_error": "Something went wrong, try again.",
           "already_terminal": "This order is already finalised.",
           "use_refund": "Use refund for this order.",
-          "not_completed": "Only completed orders can be refunded.",
+          "not_completed": "Complete or cancel the order before refunding.",
           "not_paid": "This order hasn't been paid.",
-          "unknown": "Something went wrong."
+          "unknown": "Something went wrong.",
+          "refund_failed": "Refund failed — try again later or contact support.",
+          "refund_in_progress": "A refund for this order is already in progress. Please wait.",
+          "already_refunded": "This order has already been refunded.",
+          "not_refundable": "This order cannot be refunded."
         }
       },
       "empty": {
@@ -2706,7 +2710,7 @@
           "title": "Cancel order?",
           "body": "Are you sure you want to cancel this order?",
           "paid": {
-            "info": "This order has already been paid {amount}. The refund will be processed automatically later."
+            "info": "This order has already been paid {amount}. After cancelling, you can refund the payment with Refund."
           },
           "openTab": {
             "info": "This order is on an open tab."
@@ -2722,13 +2726,15 @@
         "dialog": {
           "title": "Refund order?",
           "body": "The guest will receive {amount} back to the payment method used for the order.",
-          "note": "The refund will be processed automatically.",
+          "note": "Refunds take 1–3 business days via Mollie.",
           "reason": {
             "label": "Reason (internal note)"
           },
           "confirm": "Yes, refund",
-          "back": "Back"
-        }
+          "back": "Back",
+          "confirming": "Refunding…"
+        },
+        "done": "Refunded. The guest gets an email (if there is an email address)."
       },
       "anonymisedGuest": "Deleted guest"
     },

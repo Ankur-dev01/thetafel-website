@@ -3,23 +3,28 @@
 // POST /api/dashboard/orders/{id}/refund
 // Body: { reason?: string }
 //
-// Marks a completed, paid order as refunded. Only legal from
-// status='completed' AND payment_status='paid' — full-order refund only, no
-// partial-refund UI in this unit.
-//
-// No Mollie call. `payment_status` is deliberately left untouched — D6.4
-// flips it once the real Mollie refund confirms; `orders.status='refunded'`
-// here is just the dashboard's own marker, and the audit row carries what
-// D6.4 needs to reconcile.
+// Full refund of a paid QR / takeaway order (PRD §8.2). Owner/manager only
+// (order.refund). Order of operations — money state is never written before
+// Mollie confirms:
+//   1. eligibility + double-refund guard (compare-and-swap claim on the
+//      payment intent; a second click gets 409)
+//   2. Mollie refund via the restaurant's connected account
+//   3. only after success: payment_intents → refunded (+ amount/at), order →
+//      refunded (status + payment_status)
+//   4. guest email (order.refunded) 5. audit
+// Failure: only an audit row is written (the claim is released) and the
+// button stays available — the call is retryable.
 
 import { selectActingRestaurant } from '@/lib/dashboard/staff/actingRestaurant'
-import { NextResponse, type NextRequest } from 'next/server';
+import { after, NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient, createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { assertDashboardWriteAllowed } from '@/lib/dashboard/guards/assertDashboardWriteAllowed';
 import { dashboardMutationRateLimit } from '@/lib/dashboard/rateLimit';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
-import { transitionOrderStatus } from '@/lib/orders/transitionOrderStatus';
+import { refundPaidIntent } from '@/lib/payments/refundIntent';
+import { orderRefundEligibility } from '@/lib/payments/refundRules';
+import { sendOrderRefundedEmail } from '@/lib/consumer/notifications/dispatchOrderRefunded';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -70,7 +75,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
   const { data: order } = await supabase
     .from('orders')
-    .select('id, status, order_type, payment_status, total_cents, restaurant_id')
+    .select('id, status, order_type, payment_status, total_cents, restaurant_id, payment_intent_id, order_ref')
     .eq('id', orderId)
     .eq('restaurant_id', restaurant.id)
     .maybeSingle();
@@ -78,30 +83,72 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     return NextResponse.json({ error: 'not_found' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
-  if (order.status === 'cancelled' || order.status === 'refunded') {
-    return NextResponse.json({ error: 'already_terminal' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
+  const eligibility = orderRefundEligibility({
+    status: order.status,
+    paymentStatus: order.payment_status,
+    orderType: order.order_type,
+  });
+  if (!eligibility.ok) {
+    const error =
+      eligibility.reason === 'already_refunded'
+        ? 'already_refunded'
+        : eligibility.reason === 'not_paid'
+          ? 'not_paid'
+          : eligibility.reason === 'not_refundable_status'
+            ? 'not_completed'
+            : 'not_refundable';
+    return NextResponse.json({ error }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
   }
-  if (order.status !== 'completed') {
-    return NextResponse.json({ error: 'not_completed' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
-  }
-  if (order.payment_status !== 'paid') {
+  if (!order.payment_intent_id) {
     return NextResponse.json({ error: 'not_paid' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
   }
 
   const admin = await createSupabaseServerClientAdmin();
-  const result = await transitionOrderStatus(admin, {
-    orderId: order.id,
+  const refund = await refundPaidIntent(admin, {
+    intentId: order.payment_intent_id,
     restaurantId: restaurant.id,
-    from: 'completed',
-    to: 'refunded',
+    description: `Refund order ${order.order_ref}`,
   });
 
-  if (!result.ok) {
-    if (result.reason === 'stale_state') {
-      return NextResponse.json({ error: 'already_advanced' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
+  if (!refund.ok) {
+    if (refund.reason === 'already_refunded') {
+      return NextResponse.json({ error: 'already_refunded' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
     }
-    console.error('[orders/refund] transition failed', result);
-    return NextResponse.json({ error: 'db_error' }, { status: 500, headers: { 'Cache-Control': 'no-store' } });
+    if (refund.reason === 'in_progress') {
+      return NextResponse.json({ error: 'refund_in_progress' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
+    }
+    if (refund.reason === 'not_paid' || refund.reason === 'not_found') {
+      return NextResponse.json({ error: 'not_paid' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
+    }
+    await dashboardAudit({
+      restaurantId: restaurant.id,
+      staffId: guard.staff.id,
+      eventType: 'order.refund_failed',
+      eventData: {
+        reason,
+        failure: refund.reason,
+        message: refund.message ?? null,
+        mollie_refund_id: refund.refundId ?? null,
+        refund_amount_cents: order.total_cents,
+      },
+      orderId: order.id,
+      paymentIntentId: order.payment_intent_id,
+    });
+    console.error('[orders/refund] refund failed', refund.reason, refund.message);
+    return NextResponse.json({ error: 'refund_failed' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  // Mollie confirmed and the intent is persisted as refunded. The order flips
+  // unconditionally (a concurrent status advance must not strand the money
+  // state): the only refused state is already 'refunded'.
+  const { error: orderErr } = await admin
+    .from('orders')
+    .update({ status: 'refunded', payment_status: 'refunded' })
+    .eq('id', order.id)
+    .eq('restaurant_id', restaurant.id)
+    .neq('status', 'refunded');
+  if (orderErr) {
+    console.error('[orders/refund] order update failed after refund', orderErr.message);
   }
 
   await dashboardAudit({
@@ -110,16 +157,32 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     eventType: 'order.refunded',
     eventData: {
       reason,
-      refund_amount_cents: order.total_cents,
+      refund_amount_cents: refund.amountCents,
+      mollie_refund_id: refund.refundId,
+      status_before: order.status,
       payment_status_before: order.payment_status,
+      order_update_failed: Boolean(orderErr),
     },
     orderId: order.id,
+    paymentIntentId: order.payment_intent_id,
+  });
+
+  after(async () => {
+    try {
+      await sendOrderRefundedEmail({
+        orderId: order.id,
+        amountCents: refund.amountCents,
+        currency: refund.currency,
+      });
+    } catch (err) {
+      console.error('[orders/refund] refund email failed', err);
+    }
   });
 
   invalidateConsumerPage(restaurant.slug);
 
   return NextResponse.json(
-    { ok: true, order: { id: result.row.id, status: result.row.status } },
+    { ok: true, order: { id: order.id, status: 'refunded' } },
     { status: 200, headers: { 'Cache-Control': 'no-store' } },
   );
 }

@@ -22,6 +22,8 @@ type ConfirmDialogProps = {
   confirmDisabled?: boolean;
   /** Drops the confirm button entirely, leaving a dismiss-only dialog for "this can't be done" states. */
   hideConfirm?: boolean;
+  /** Label shown on the confirm button while `pending` (default '…'). Money dialogs spell it out. */
+  pendingLabel?: string;
 };
 
 export default function ConfirmDialog({
@@ -36,6 +38,7 @@ export default function ConfirmDialog({
   pending = false,
   confirmDisabled = false,
   hideConfirm = false,
+  pendingLabel,
 }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
 
@@ -101,7 +104,7 @@ export default function ConfirmDialog({
               }
               style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
             >
-              {pending ? '…' : confirmLabel}
+              {pending ? (pendingLabel ?? '…') : confirmLabel}
             </button>
           )}
         </div>

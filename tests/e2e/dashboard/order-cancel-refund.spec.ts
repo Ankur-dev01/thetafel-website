@@ -209,8 +209,17 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
       await expect(async () => {
         const order = await getOrder(orderId)
         expect(order?.status).toBe('refunded')
-        expect(order?.payment_status).toBe('paid')
+        expect(order?.payment_status).toBe('refunded')
       }).toPass({ timeout: 10_000 })
+
+      const { data: intent } = await adminClient()
+        .from('payment_intents')
+        .select('status, refunded_amount_cents, refunded_at')
+        .eq('id', (await getOrder(orderId))?.payment_intent_id)
+        .single()
+      expect(intent?.status).toBe('refunded')
+      expect(intent?.refunded_amount_cents).toBe(1800)
+      expect(intent?.refunded_at).toBeTruthy()
 
       const auditRows = await getDashboardAuditRows(orderId, 'order.refunded')
       expect(auditRows.length).toBe(1)
@@ -300,6 +309,99 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
       expect((await failed.json()).error).toBe('already_advanced')
 
       expect((await getDashboardAuditRows(orderId, 'order.cancelled')).length).toBe(1)
+    } finally {
+      await wipeTestRestaurant()
+      await cleanupSeededOrderGuests(seeded.guestIds)
+    }
+  })
+
+  test('refund failure writes only an audit row and stays retryable', async ({ page }) => {
+    test.setTimeout(60_000)
+    await wipeTestRestaurant()
+
+    const seeded = await seedOrders({
+      restaurantId: TEST_RESTAURANT_ID,
+      orders: [{ orderType: 'takeaway', status: 'completed', totalCents: 2100, paymentStatus: 'paid', refundFails: true }],
+    })
+    const orderId = seeded.orderIds[0]
+
+    try {
+      await signInAsTestOwner(page)
+      await page.goto(`/dashboard/orders?order=${orderId}`)
+      await page.locator('[data-testid="detail-order-refund"]:visible').click()
+      const dialog = page.getByRole('alertdialog')
+      await expect(dialog.getByText('Terugbetaling duurt 1–3 werkdagen via Mollie.')).toBeVisible()
+      await dialog.getByRole('button', { name: 'Ja, betaal terug' }).click()
+
+      await expect(page.locator('[data-testid="refund-dialog-error"]')).toContainText('Terugbetaling mislukt')
+      // Dialog stays open and the confirm button is available again (retryable).
+      await expect(dialog.getByRole('button', { name: 'Ja, betaal terug' })).toBeEnabled()
+
+      const order = await getOrder(orderId)
+      expect(order?.status).toBe('completed')
+      expect(order?.payment_status).toBe('paid')
+      const { data: intent } = await adminClient()
+        .from('payment_intents')
+        .select('status, refunded_amount_cents, metadata')
+        .eq('id', order?.payment_intent_id)
+        .single()
+      expect(intent?.status).toBe('paid')
+      expect(intent?.refunded_amount_cents).toBe(0)
+      expect((intent?.metadata as Record<string, unknown>)?.refund_claimed_at).toBeUndefined()
+      expect((await getDashboardAuditRows(orderId, 'order.refund_failed')).length).toBe(1)
+      expect((await getDashboardAuditRows(orderId, 'order.refunded')).length).toBe(0)
+    } finally {
+      await wipeTestRestaurant()
+      await cleanupSeededOrderGuests(seeded.guestIds)
+    }
+  })
+
+  test('double refund guard: parallel refunds → one 200, one 409', async ({ page }) => {
+    test.setTimeout(60_000)
+    await wipeTestRestaurant()
+
+    const seeded = await seedOrders({
+      restaurantId: TEST_RESTAURANT_ID,
+      orders: [{ orderType: 'takeaway', status: 'completed', totalCents: 1300, paymentStatus: 'paid' }],
+    })
+    const orderId = seeded.orderIds[0]
+
+    try {
+      await signInAsTestOwner(page)
+      const [r1, r2] = await Promise.all([
+        page.request.post(`/api/dashboard/orders/${orderId}/refund`, { data: {} }),
+        page.request.post(`/api/dashboard/orders/${orderId}/refund`, { data: {} }),
+      ])
+      expect([r1.status(), r2.status()].sort()).toEqual([200, 409])
+      expect((await getDashboardAuditRows(orderId, 'order.refunded')).length).toBe(1)
+
+      const third = await page.request.post(`/api/dashboard/orders/${orderId}/refund`, { data: {} })
+      expect(third.status()).toBe(409)
+    } finally {
+      await wipeTestRestaurant()
+      await cleanupSeededOrderGuests(seeded.guestIds)
+    }
+  })
+
+  test('a cancelled paid order can be refunded afterwards', async ({ page }) => {
+    test.setTimeout(60_000)
+    await wipeTestRestaurant()
+
+    const seeded = await seedOrders({
+      restaurantId: TEST_RESTAURANT_ID,
+      orders: [{ orderType: 'qr', status: 'cancelled', totalCents: 1700, paymentStatus: 'paid' }],
+    })
+    const orderId = seeded.orderIds[0]
+
+    try {
+      await signInAsTestOwner(page)
+      await page.goto(`/dashboard/orders?order=${orderId}`)
+      await page.locator('[data-testid="detail-order-refund"]:visible').click()
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Ja, betaal terug' }).click()
+      await expect(page.getByRole('alertdialog')).toHaveCount(0, { timeout: 10_000 })
+      await expect(async () => {
+        expect((await getOrder(orderId))?.status).toBe('refunded')
+      }).toPass({ timeout: 10_000 })
     } finally {
       await wipeTestRestaurant()
       await cleanupSeededOrderGuests(seeded.guestIds)

@@ -11,6 +11,8 @@ type RefundOrderDialogProps = {
   pending: boolean;
   totalCents: number;
   locale: 'nl' | 'en';
+  /** Localised failure text shown inside the dialog; the confirm button stays available (retryable). */
+  errorMessage?: string | null;
 };
 
 const MAX_REASON_LENGTH = 500;
@@ -22,6 +24,7 @@ export default function RefundOrderDialog({
   pending,
   totalCents,
   locale,
+  errorMessage,
 }: RefundOrderDialogProps) {
   const t = useTranslations('dashboard.orders.refund.dialog');
   const [reason, setReason] = useState('');
@@ -66,6 +69,12 @@ export default function RefundOrderDialog({
           {reason.length}/{MAX_REASON_LENGTH}
         </div>
       </div>
+
+      {errorMessage && (
+        <p className="text-[13px] text-[#b3422f]" role="alert" data-testid="refund-dialog-error">
+          {errorMessage}
+        </p>
+      )}
     </div>
   );
 
@@ -80,6 +89,7 @@ export default function RefundOrderDialog({
       cancelLabel={t('back')}
       destructive
       pending={pending}
+      pendingLabel={t('confirming')}
     />
   );
 }
