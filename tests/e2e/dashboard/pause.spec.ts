@@ -32,7 +32,7 @@ test.describe('Pause / resume flow (D1.3)', () => {
     // queries (bookings/orders/tabs/6 alert checks) — that consistently
     // takes ~5-6.5s, right at the default assertion timeout's edge. Give
     // both the assertion and the overall test enough room.
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     await signInAsTestOwner(page)
 
@@ -95,7 +95,7 @@ test.describe('Pause / resume flow (D1.3)', () => {
   })
 
   test('consumer surfaces respect the pause', async ({ browser }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     await setPaused('manual')
 
@@ -177,7 +177,7 @@ test.describe('Pause / resume flow (D1.3)', () => {
   })
 
   test('monotonic guards reject double pause / double resume', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     await signInAsTestOwner(page)
 
@@ -202,7 +202,7 @@ test.describe('Pause / resume flow (D1.3)', () => {
   })
 
   test('billing-suspended state gates resume', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     await setPaused('billing_suspended')
     await signInAsTestOwner(page)
@@ -228,7 +228,7 @@ test.describe('Pause / resume flow (D1.3)', () => {
   })
 
   test('dashboard stays usable while paused', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     await setPaused('manual')
     await signInAsTestOwner(page)

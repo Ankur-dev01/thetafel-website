@@ -15,7 +15,7 @@ import { seedMenu, cleanupSeededMenu, fakePhotoPath } from '../fixtures/seed-men
 
 test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
   test('empty category shows its own empty state', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [{ name: 'E2E Empty Category', displayOrder: 101, items: [] }],
@@ -36,7 +36,7 @@ test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
   })
 
   test('categories render with counts + windows', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -75,7 +75,7 @@ test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
   })
 
   test('category selection scopes the item grid and survives refresh', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -115,7 +115,7 @@ test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
   })
 
   test('item detail via ?item shows full fields and its action buttons', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -139,7 +139,9 @@ test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
       await signInAsTestOwner(page)
       await page.goto(`/dashboard/menu?item=${itemId}`)
 
-      const panel = page.locator('[data-testid="menu-item-detail-desktop"]:visible, [data-testid="menu-item-detail-phone"]:visible')
+      // The desktop DetailPanel is a fixed-position overlay (7759dfd), so its wrapper
+      // has an empty box and never counts as :visible — assert on the contents instead.
+      const panel = page.locator('[data-testid="menu-item-detail-desktop"]')
       await expect(panel.getByText('E2E Detail Item').first()).toBeVisible()
       await expect(panel.getByText('12,50', { exact: false }).first()).toBeVisible()
       await expect(panel.getByText('A full description for the detail panel.')).toBeVisible()
@@ -162,7 +164,7 @@ test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
   })
 
   test('86\'d item renders greyed with the unavailable chip', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -192,7 +194,7 @@ test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
   })
 
   test('search finds items across categories', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -220,7 +222,7 @@ test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
   })
 
   test('image render path: with and without a photo', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [

@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures/base'
-import { wipeTestRestaurant, TEST_RESTAURANT_ID } from '../fixtures/test-restaurant'
+import { wipeTestRestaurant, TEST_RESTAURANT_ID, adminClient } from '../fixtures/test-restaurant'
 import { signInAsTestOwner } from '../fixtures/dashboard-auth'
 import { seedBookingDetail, cleanupSeededBookingDetail } from '../fixtures/seed-booking-detail'
 import type { Page } from '@playwright/test'
@@ -9,6 +9,19 @@ import type { Page } from '@playwright/test'
 // DetailPanel and DetailSheet the same way (D2.1's pattern) — so any given
 // piece of copy exists in up to 4 places in the DOM at once. Scope every
 // assertion to whichever body is actually :visible for the test's viewport.
+// The reminder row of the delivery timeline depends on the wall clock (a confirmed
+// booking later today shows a "scheduled" reminder; one already past does not).
+// The specs below assert on the rest of the timeline, so they switch email
+// reminders off for the test restaurant — deterministic at any time of day.
+// resetTestRestaurantBookingRules (run by wipeTestRestaurant) restores it.
+async function disableReminders(): Promise<void> {
+  const { error } = await adminClient()
+    .from('restaurants')
+    .update({ noshow_reminders_email_enabled: false })
+    .eq('id', TEST_RESTAURANT_ID)
+  if (error) throw new Error(`[disableReminders] ${error.message}`)
+}
+
 function desktopBody(page: Page) {
   return page.locator('[data-testid="detail-body-desktop"]:visible')
 }
@@ -18,7 +31,7 @@ function phoneBody(page: Page) {
 
 test.describe('Reservation detail depth (D2.2)', () => {
   test('first-time guest, minimal booking', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingDetail({
@@ -26,6 +39,8 @@ test.describe('Reservation detail depth (D2.2)', () => {
       bookingLocalTime: '20:00',
       bookingStatus: 'confirmed',
     })
+
+    await disableReminders()
 
     try {
       await signInAsTestOwner(page)
@@ -58,7 +73,7 @@ test.describe('Reservation detail depth (D2.2)', () => {
   })
 
   test('repeat guest with history', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingDetail({
@@ -90,7 +105,7 @@ test.describe('Reservation detail depth (D2.2)', () => {
   })
 
   test('guest with restaurant note', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingDetail({
@@ -99,6 +114,8 @@ test.describe('Reservation detail depth (D2.2)', () => {
       bookingStatus: 'confirmed',
       restaurantNote: "Allergisch voor pinda's. Geeft grote fooi.",
     })
+
+    await disableReminders()
 
     try {
       await signInAsTestOwner(page)
@@ -114,7 +131,7 @@ test.describe('Reservation detail depth (D2.2)', () => {
   })
 
   test('full delivery timeline', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingDetail({
@@ -128,6 +145,8 @@ test.describe('Reservation detail depth (D2.2)', () => {
         { eventType: 'email.sent', minutesAgo: 30 },
       ],
     })
+
+    await disableReminders()
 
     try {
       await signInAsTestOwner(page)
@@ -150,7 +169,7 @@ test.describe('Reservation detail depth (D2.2)', () => {
   })
 
   test('phone tabs', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingDetail({

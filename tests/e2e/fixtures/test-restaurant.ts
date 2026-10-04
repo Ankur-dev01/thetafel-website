@@ -32,6 +32,18 @@ export const TEST_RESTAURANT_TABLE_QR_TOKEN = 'V3aAsOHwDT7O6Gd5bzgpGQ'
 export const TEST_RESTAURANT_OWNER_ID = '113f34e6-2e49-47f2-85b5-b435934feb39'
 export const TEST_RESTAURANT_OWNER_EMAIL = 'e2e-test-restaurant-owner@e2e.thetafel.invalid'
 
+async function retryingFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const delays = [500, 1500, 4000, 8000]
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetch(input, init)
+    } catch (err) {
+      if (attempt >= delays.length) throw err
+      await new Promise((r) => setTimeout(r, delays[attempt]))
+    }
+  }
+}
+
 let cachedClient: SupabaseClient | null = null
 
 export function adminClient(): SupabaseClient {
@@ -44,6 +56,9 @@ export function adminClient(): SupabaseClient {
     }
     cachedClient = createClient(SUPABASE_URL, SERVICE_ROLE, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      // A dropped connection ("TypeError: fetch failed") used to abort a whole serial
+      // spec. Retry transient network errors (never HTTP error statuses) with backoff.
+      global: { fetch: retryingFetch },
     })
   }
   return cachedClient

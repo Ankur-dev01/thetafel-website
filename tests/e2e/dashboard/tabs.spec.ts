@@ -27,7 +27,7 @@ async function getDashboardAuditRows(tabId: string, eventType: string) {
 
 test.describe('Tabs page + close flow (D3.4)', () => {
   test('empty state', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     try {
@@ -42,7 +42,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
   })
 
   test('open tab + orders visible', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedTab({
@@ -71,7 +71,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
   })
 
   test('stale filter', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     // tabs_table_open_unique allows only one open tab per table, and the
@@ -111,7 +111,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
   })
 
   test('paid-at-table close cascades order statuses', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedTab({
@@ -163,7 +163,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
   })
 
   test('write-off preserves order statuses and payment_status', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedTab({
@@ -219,7 +219,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
   })
 
   test('closed tab detail shows banner, no action buttons', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedTab({
@@ -245,7 +245,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
   })
 
   test('monotonic double-close', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedTab({
@@ -274,7 +274,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
   })
 
   test('write-off requires reason', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedTab({
@@ -301,7 +301,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
   })
 
   test('D1.2 alert deep-link opens the stale-filtered view', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedTab({

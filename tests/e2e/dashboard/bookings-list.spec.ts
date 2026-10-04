@@ -30,7 +30,7 @@ test.describe('Reserveringen list (D2.1)', () => {
   })
 
   test('populated day, grouped by service window', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     const today = amsterdamCivilDateToday()
 
@@ -80,7 +80,7 @@ test.describe('Reserveringen list (D2.1)', () => {
   })
 
   test('filter chips update the URL and the list', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     const today = amsterdamCivilDateToday()
 
@@ -130,7 +130,7 @@ test.describe('Reserveringen list (D2.1)', () => {
   })
 
   test('day navigation + deep-link clamping', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     const today = amsterdamCivilDateToday()
     const tomorrow = amsterdamCivilDateOffset(1)
@@ -164,7 +164,7 @@ test.describe('Reserveringen list (D2.1)', () => {
   })
 
   test('detail panel opens/closes via URL', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
     const today = amsterdamCivilDateToday()
 

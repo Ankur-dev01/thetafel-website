@@ -19,7 +19,7 @@ test.describe('Bestellingen list (D3.1)', () => {
   })
 
   test('active + completed grouping', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -63,7 +63,7 @@ test.describe('Bestellingen list (D3.1)', () => {
   })
 
   test('filter chips', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -102,7 +102,7 @@ test.describe('Bestellingen list (D3.1)', () => {
   })
 
   test('polling picks up a new order + chime rings', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -140,7 +140,7 @@ test.describe('Bestellingen list (D3.1)', () => {
   })
 
   test('chime does NOT ring on initial load', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -172,7 +172,7 @@ test.describe('Bestellingen list (D3.1)', () => {
   })
 
   test('detail panel via ?order', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     // Phone viewport: DetailSheet is the only variant with a close control —
     // DetailPanel (desktop) has none, matching the D2.1 bookings precedent
     // (BookingsClient wires onClose only to its DetailSheet, never its
@@ -214,7 +214,7 @@ test.describe('Bestellingen list (D3.1)', () => {
   })
 
   test('phone tabs', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await page.setViewportSize({ width: 375, height: 812 })
     await wipeTestRestaurant()
 

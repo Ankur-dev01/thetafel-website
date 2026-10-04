@@ -65,7 +65,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('create item with only the required fields', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const name = `${PREFIX}alpha`
 
     try {
@@ -100,7 +100,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('create item with every field, tags stored in canonical order', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const name = `${PREFIX}full`
 
     try {
@@ -135,7 +135,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('validation errors, client and server', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
 
     try {
       await signInAsTestOwner(page)
@@ -208,7 +208,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('alcohol + 9% VAT shows a non-blocking warning', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const name = `${PREFIX}booze`
 
     try {
@@ -238,7 +238,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('edit item records a field-level audit diff', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -275,7 +275,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('re-parenting an item appends it and renumbers the old category', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -328,7 +328,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('deleting an item leaves past order history intact', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -399,7 +399,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('86 toggle hides the item from the consumer QR menu', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -445,7 +445,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('86 toggle is idempotent when the state already matches', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -472,7 +472,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('per-surface visibility hides the item from QR only', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -513,7 +513,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('reorder renumbers a category densely and restores cleanly', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const snapshot = await snapshotItemOrder(TEST_RESTAURANT_ID, VOORGERECHTEN)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
@@ -565,7 +565,7 @@ test.describe('Menu item CRUD (D4.3)', () => {
   })
 
   test('reorder rejects malformed orderings', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const snapshot = await snapshotItemOrder(TEST_RESTAURANT_ID, VOORGERECHTEN)
 
     try {

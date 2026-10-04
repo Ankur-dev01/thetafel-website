@@ -51,7 +51,7 @@ async function getAuditRows(bookingId: string, eventType: string) {
 
 test.describe('Booking actions (D2.3)', () => {
   test('attend happy path', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingForAction({
@@ -86,7 +86,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('attend from terminal state returns 409, no audit', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingForAction({
@@ -111,7 +111,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('no-show happy path (past grace)', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingForAction({
@@ -145,7 +145,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('no-show before grace window is blocked', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingForAction({
@@ -174,7 +174,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('cancel with paid deposit shows info line and captures deposit state', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingForAction({
@@ -225,7 +225,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('cancel confirmed booking with no deposit, no reason', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingForAction({
@@ -257,7 +257,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('edit slot_time happy path', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const civilDate = amsterdamCivilDateTomorrow()
@@ -303,7 +303,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('edit that violates half-full rule is rejected, no audit', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const slotTime = amsterdamWallClockToUtc(amsterdamCivilDateTomorrow(), '15:00:00')
@@ -339,7 +339,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('edit that conflicts with another booking on the same table is rejected', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const civilDate = amsterdamCivilDateTomorrow()
@@ -399,7 +399,7 @@ test.describe('Booking actions (D2.3)', () => {
   })
 
   test('concurrent attend double-fire is idempotent — one 200, one 409, one audit row', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedBookingForAction({

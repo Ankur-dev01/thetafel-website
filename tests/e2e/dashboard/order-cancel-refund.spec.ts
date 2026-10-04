@@ -24,7 +24,7 @@ async function getDashboardAuditRows(orderId: string, eventType: string) {
 
 test.describe('Order cancel + refund actions (D3.3)', () => {
   test('cancel unpaid pending order', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -67,7 +67,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('cancel paid order records needs_refund in audit', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -113,7 +113,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('cancel open-tab order does not flag needs_refund', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -147,7 +147,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('cannot cancel a served order — must use refund path', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -175,7 +175,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('refund completed paid order', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -251,7 +251,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('cannot refund an unpaid completed order', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -278,7 +278,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('cannot refund a non-completed order', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -305,7 +305,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('monotonic idempotency: two cancels in parallel', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -335,7 +335,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('refund failure writes only an audit row and stays retryable', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -376,7 +376,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('double refund guard: parallel refunds → one 200, one 409', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -403,7 +403,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
   })
 
   test('a cancelled paid order can be refunded afterwards', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({

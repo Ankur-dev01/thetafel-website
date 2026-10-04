@@ -46,7 +46,7 @@ async function getConsumerAuditRows(orderId: string, eventType: string) {
 
 test.describe('Order actions (D3.2)', () => {
   test('full happy path for a QR order', async ({ page }) => {
-    test.setTimeout(90_000) // 4 sequential advance round trips — extra headroom under full-suite load
+    test.setTimeout(270_000) // 4 sequential advance round trips — extra headroom under full-suite load
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -86,7 +86,7 @@ test.describe('Order actions (D3.2)', () => {
   })
 
   test('full happy path for a takeaway order + ready email fires', async ({ page }) => {
-    test.setTimeout(90_000) // 4 sequential advance round trips — extra headroom under full-suite load
+    test.setTimeout(270_000) // 4 sequential advance round trips — extra headroom under full-suite load
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -127,7 +127,7 @@ test.describe('Order actions (D3.2)', () => {
   })
 
   test('email skipped when no guest email', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -170,7 +170,7 @@ test.describe('Order actions (D3.2)', () => {
   })
 
   test('illegal transition rejected', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -196,7 +196,7 @@ test.describe('Order actions (D3.2)', () => {
   })
 
   test('cancel/refund routed to other endpoint', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -221,7 +221,7 @@ test.describe('Order actions (D3.2)', () => {
   })
 
   test('monotonic idempotency: two accepts in parallel', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -248,7 +248,7 @@ test.describe('Order actions (D3.2)', () => {
   })
 
   test('chime does NOT re-ring on a status change', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seeded = await seedOrders({
@@ -265,7 +265,10 @@ test.describe('Order actions (D3.2)', () => {
           ;(window as unknown as { __chimeCount: number }).__chimeCount += 1
         })
       })
-      await page.goto(`/dashboard/orders?order=${orderId}&pollMs=1500`)
+      // Enable the chime on the list first: an order opened via ?order= is a full-screen
+      // overlay (7759dfd) that covers the toggle. The card is a client-side <Link>, so the
+      // in-page chime counter survives opening it.
+      await page.goto('/dashboard/orders?pollMs=6000')
 
       await page.locator('[data-testid="chime-toggle"]').click()
 
@@ -276,11 +279,14 @@ test.describe('Order actions (D3.2)', () => {
       )
       expect(countAfterEnable).toBe(1) // the enabling click's own test-chime
 
+      await page.locator(`[data-testid="order-card-${orderId}"]:visible`).click()
       await page.locator('[data-testid="detail-order-next-action"]:visible').click()
       await expect(page.getByText('Bevestigd', { exact: true }).first()).toBeVisible({ timeout: 10_000 })
 
-      // Give a couple more poll cycles a chance to (wrongly) ring.
-      await page.waitForTimeout(3500)
+      // Give a couple more poll cycles a chance to (wrongly) ring. The poll interval is
+      // 6 s (not 1.5 s): at real Supabase latency a refresh outlasts 1.5 s, which keeps
+      // the action buttons permanently disabled while a refresh is in flight.
+      await page.waitForTimeout(13_000)
       const countAfterAdvance = await page.evaluate(
         () => (window as unknown as { __chimeCount: number }).__chimeCount,
       )

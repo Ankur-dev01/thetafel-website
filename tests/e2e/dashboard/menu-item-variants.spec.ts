@@ -44,7 +44,7 @@ test.describe('Menu item variants (D4.3)', () => {
   })
 
   test('add a variant with a positive delta', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const { seeded, itemId } = await seedItemWithVariants([])
 
     try {
@@ -68,7 +68,7 @@ test.describe('Menu item variants (D4.3)', () => {
   })
 
   test('edit a variant to a negative delta', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const { seeded, itemId } = await seedItemWithVariants([{ name_nl: 'Normale portie', price_delta_cents: 0 }])
     const [variant] = await variantsFor(itemId)
 
@@ -95,7 +95,7 @@ test.describe('Menu item variants (D4.3)', () => {
   })
 
   test('delete one variant, leaving the other', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const { seeded, itemId } = await seedItemWithVariants([
       { name_nl: 'Variant een', price_delta_cents: 100 },
       { name_nl: 'Variant twee', price_delta_cents: 200 },
@@ -122,7 +122,7 @@ test.describe('Menu item variants (D4.3)', () => {
   })
 
   test('variant validation and cascade on item delete', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const { seeded, itemId } = await seedItemWithVariants([{ name_nl: 'Blijft even', price_delta_cents: 50 }])
 
     try {

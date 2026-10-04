@@ -7,7 +7,7 @@ import {
   wipeTestRestaurant,
   adminClient,
 } from '../fixtures/test-restaurant'
-import { ensureRoleAccounts, signInAs, setRoleActive, bearerFor } from '../fixtures/role-accounts'
+import { ensureRoleAccounts, signInAs, setRoleActive, bearerFor, roleCredentials } from '../fixtures/role-accounts'
 import { seedBookingForAction, cleanupSeededBookingDetail } from '../fixtures/seed-booking-detail'
 import { seedOrders, cleanupSeededOrderGuests } from '../fixtures/seed-orders'
 import { resetTestRestaurantBookingRules } from '../fixtures/resetTestRestaurantBookingRules'
@@ -58,13 +58,13 @@ const bookingRules = {
 
 test.describe('Role matrix (D8.4)', () => {
   test.beforeAll(async ({ playwright }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(360_000)
     await provision(playwright)
   })
 
   test.describe('manager', () => {
     test('sees settings, not billing; can edit booking rules; invite limits', async ({ page }) => {
-      test.setTimeout(120_000)
+      test.setTimeout(360_000)
       await signInAs(page, 'manager')
 
       // — allowed —
@@ -122,7 +122,7 @@ test.describe('Role matrix (D8.4)', () => {
 
   test.describe('service', () => {
     test('front-of-house only: acts on bookings, nothing else', async ({ page }) => {
-      test.setTimeout(90_000)
+      test.setTimeout(270_000)
       await wipeTestRestaurant()
       const seeded = await seedBookingForAction({
         restaurantId: TEST_RESTAURANT_ID,
@@ -173,20 +173,37 @@ test.describe('Role matrix (D8.4)', () => {
     })
 
     test('lands in their own language (once per session)', async ({ page }) => {
-      await signInAs(page, 'service') // staff language = nl
-      await page.goto('/en/dashboard')
-      await expect(page).toHaveURL(/localhost:\d+\/dashboard$/, { timeout: 15_000 })
-      // a manual toggle afterwards is NOT fought
-      await page.getByRole('button', { name: 'Switch to English' }).click()
-      await expect(page).toHaveURL(/\/en\/dashboard$/)
-      await page.waitForTimeout(1000)
-      await expect(page).toHaveURL(/\/en\/dashboard$/)
+      // The header language toggle persists to restaurant_staff.language (BATCH-5 U5), and
+      // this very test ends by toggling to English — so pin the starting language to 'nl'
+      // (and restore it) instead of trusting whatever the previous run left behind.
+      const { email } = roleCredentials('service')
+      const admin = adminClient()
+      const { data: profile } = await admin.from('profiles').select('id').eq('email', email).maybeSingle()
+      const setStaffLanguage = (language: 'nl' | 'en') =>
+        admin
+          .from('restaurant_staff')
+          .update({ language })
+          .eq('restaurant_id', TEST_RESTAURANT_ID)
+          .eq('user_id', profile!.id as string)
+      await setStaffLanguage('nl')
+      try {
+        await signInAs(page, 'service') // staff language = nl
+        await page.goto('/en/dashboard')
+        await expect(page).toHaveURL(/localhost:\d+\/dashboard$/, { timeout: 15_000 })
+        // a manual toggle afterwards is NOT fought
+        await page.getByRole('button', { name: 'Switch to English' }).click()
+        await expect(page).toHaveURL(/\/en\/dashboard$/)
+        await page.waitForTimeout(1000)
+        await expect(page).toHaveURL(/\/en\/dashboard$/)
+      } finally {
+        await setStaffLanguage('nl')
+      }
     })
   })
 
   test.describe('kitchen', () => {
     test('order queue only', async ({ page }) => {
-      test.setTimeout(90_000)
+      test.setTimeout(270_000)
       await wipeTestRestaurant()
       const seeded = await seedOrders({
         restaurantId: TEST_RESTAURANT_ID,
@@ -240,7 +257,7 @@ test.describe('Role matrix (D8.4)', () => {
 
   test.describe('deactivated staff', () => {
     test('a deactivated service user is logged out with a message', async ({ page }) => {
-      test.setTimeout(90_000)
+      test.setTimeout(270_000)
       try {
         await signInAs(page, 'service')
         await page.goto('/dashboard')
@@ -326,7 +343,7 @@ test.describe('Role matrix (D8.4)', () => {
     })
 
     test('a deactivated user with a still-valid token is refused', async ({ playwright }) => {
-      test.setTimeout(90_000)
+      test.setTimeout(270_000)
       const ctx = await playwright.request.newContext({ baseURL: playwrightBaseUrl() })
       try {
         const token = await bearerFor('service')

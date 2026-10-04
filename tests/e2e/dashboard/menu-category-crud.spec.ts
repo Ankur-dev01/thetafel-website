@@ -62,7 +62,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('create category with only a Dutch name', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const name = `${PREFIX}alpha`
     const before = await allCategoriesOrdered()
     const maxBefore = Math.max(...before.map((c) => c.display_order as number), -1)
@@ -95,7 +95,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('create category with every field set', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const name = `${PREFIX}lunch`
 
     try {
@@ -128,7 +128,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('validation errors, client and server', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
 
     try {
       await signInAsTestOwner(page)
@@ -173,7 +173,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('edit category clears English name and window', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -214,7 +214,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('delete an empty category', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [{ name: `${PREFIX}delete_me`, displayOrder: 201, items: [] }],
@@ -246,7 +246,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('delete is blocked while the category still has items', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -291,7 +291,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('reorder renumbers every category densely from zero', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const snapshot = await snapshotCategoryOrder(TEST_RESTAURANT_ID)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
@@ -334,7 +334,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('reorder via the drag-and-drop UI persists', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const snapshot = await snapshotCategoryOrder(TEST_RESTAURANT_ID)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
@@ -382,7 +382,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('reorder rejects malformed orderings', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const snapshot = await snapshotCategoryOrder(TEST_RESTAURANT_ID)
 
     try {
@@ -423,7 +423,7 @@ test.describe('Menu category CRUD + reorder (D4.2)', () => {
   })
 
   test('hiding a category hides its items on the consumer QR menu', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [

@@ -60,7 +60,7 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('staff cancel: real amount + 1–3 days copy, full refund, guest email', async ({ page, testRunId }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await wipeTestRestaurant()
     const date = futureDate()
     const seeded = await seedDepositBooking({ civilDate: date, localTime: '19:00', guestEmail: resendTestEmail(`cancel-${testRunId}`) })
@@ -104,7 +104,7 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('staff cancel without a deposit: no refund copy, no guest email (as before)', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await wipeTestRestaurant()
     const date = futureDate()
     const seeded = await seedBookingsDay({
@@ -126,7 +126,7 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('staff cancel with a failing refund: booking cancelled, "Refund failed" + retry works', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await wipeTestRestaurant()
     const date = futureDate()
     const seeded = await seedDepositBooking({ civilDate: date, localTime: '19:00', refundFails: true })
@@ -166,7 +166,7 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('retry refund is owner/manager only (service gets 403)', async ({ page, playwright }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(360_000)
     await wipeTestRestaurant()
     const ctx = await playwright.request.newContext({ baseURL: playwrightBaseUrl() })
     try {
@@ -183,7 +183,7 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('no-show: deposit kept, dialog says so, audit + guest email', async ({ page, testRunId }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await wipeTestRestaurant()
     const past = pastSlotAmsterdam(2)
     const seeded = await seedDepositBooking({ civilDate: past.civilDate, localTime: past.localTime, guestEmail: resendTestEmail(`noshow-${testRunId}`) })
@@ -218,7 +218,7 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('no-show without a deposit stays a one-click action (no dialog)', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await wipeTestRestaurant()
     const past = pastSlotAmsterdam(2)
     const seeded = await seedBookingsDay({
@@ -238,7 +238,7 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('attended: NO money action, deposit stays paid, "deduct from the bill" shown (detail + Today)', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await wipeTestRestaurant()
     // Slot a few minutes ago today so it shows on the Today timeline.
     const past = pastSlotAmsterdam(0.1)
@@ -266,14 +266,17 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('guest cancel inside the window refunds; outside the window keeps the deposit', async ({ request }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await wipeTestRestaurant()
     const restore = await enableDepositRule({ amountCentsPerGuest: 1000, threshold: 2 })
     try {
       const inWindow = await seedDepositBooking({ civilDate: futureDate(), localTime: '19:00', guestEmail: resendTestEmail('guest-in') })
+      // Outside the 24h free-cancellation window at ANY time of day: a slot 12h
+      // from now, expressed in Amsterdam wall-clock time.
+      const soon = pastSlotAmsterdam(-12)
       const outWindow = await seedDepositBooking({
-        civilDate: civilDateString(daysFromNowInAmsterdam(0)),
-        localTime: '23:30',
+        civilDate: soon.civilDate,
+        localTime: soon.localTime,
         guestEmail: resendTestEmail('guest-out'),
       })
       guestIds.push(inWindow.guestId, outWindow.guestId)
@@ -287,10 +290,8 @@ test.describe('deposit actions (dashboard)', () => {
 
       const b = await cancel(outWindow.token)
       const bj = await b.json()
-      // Slot later today but < 24h away: not refundable. (If the slot is already
-      // past — late-night run — the API refuses with not_cancellable; the deposit
-      // is untouched either way.)
-      if (bj.ok) expect(bj).toMatchObject({ refundStatus: 'not_applicable', refundCents: 0 })
+      // Slot 12h away: cancellable, but inside the 24h window -> no refund.
+      expect(bj).toMatchObject({ ok: true, refundStatus: 'not_applicable', refundCents: 0 })
       expect(await intentOf(outWindow.intentId)).toMatchObject({ status: 'paid', refunded_amount_cents: 0 })
     } finally {
       await restore()
@@ -298,7 +299,7 @@ test.describe('deposit actions (dashboard)', () => {
   })
 
   test('Today alert counts only bookings whose linked deposit is unpaid (legacy + paid do not)', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await wipeTestRestaurant()
     const soon = new Date(Date.now() + 26 * 3_600_000)
     const civil = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(soon)

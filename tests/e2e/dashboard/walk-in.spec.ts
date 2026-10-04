@@ -45,7 +45,7 @@ async function getAuditRows(bookingId: string, eventType: string) {
 
 test.describe('Walk-in create (D2.4)', () => {
   test('anonymous walk-in (name only)', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     try {
@@ -102,7 +102,7 @@ test.describe('Walk-in create (D2.4)', () => {
   })
 
   test('walk-in matches existing guest at this restaurant', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const seededGuest = await seedExistingGuest({
@@ -161,7 +161,7 @@ test.describe('Walk-in create (D2.4)', () => {
   // set, by construction of the query rather than a runtime check.
 
   test('half-full violation is rejected, no booking written', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     try {
@@ -187,7 +187,7 @@ test.describe('Walk-in create (D2.4)', () => {
   })
 
   test('table conflict is rejected, no booking written', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     const occupying = await seedBookingForAction({
@@ -229,7 +229,7 @@ test.describe('Walk-in create (D2.4)', () => {
   })
 
   test('form UX pre-check: half-full hint, submit gating, cancel clears param', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await wipeTestRestaurant()
 
     try {

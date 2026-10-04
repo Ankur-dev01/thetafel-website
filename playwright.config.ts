@@ -14,8 +14,11 @@ const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${PORT}`
 
 export default defineConfig({
   testDir: './tests/e2e',
-  timeout: 30_000,
-  expect: { timeout: 5_000 },
+  // Every spec starts with wipeTestRestaurant() (dozens of sequential Supabase calls);
+  // at 1-9 s per round trip that alone can eat a 30 s budget, so the budgets are
+  // generous. Raised in BATCH-6b instead of skipping tests when Supabase was slow.
+  timeout: 90_000,
+  expect: { timeout: 30_000 },
   fullyParallel: false, // shared DB state (single Supabase project, no dev/test split) — keep serial for now
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

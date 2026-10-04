@@ -64,7 +64,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('upload photo happy path', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const seeded = await seedItem('_D44_test_photo1', 141)
     const itemId = seeded.itemIds[0]
 
@@ -106,7 +106,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('replace deletes the previous objects', async ({ page }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(450_000)
     const seeded = await seedItem('_D44_test_replace', 142)
     const itemId = seeded.itemIds[0]
 
@@ -141,7 +141,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('reference-count guard keeps an object a second item still uses', async ({ page }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(450_000)
     const seeded = await seedMenu({
       restaurantId: TEST_RESTAURANT_ID,
       categories: [
@@ -188,7 +188,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('delete photo clears columns and objects', async ({ page }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(360_000)
     const seeded = await seedItem('_D44_test_delete', 144)
     const itemId = seeded.itemIds[0]
 
@@ -224,7 +224,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('delete on an item with no photo is a no-op, not an error', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedItem('_D44_test_noop', 145)
     const itemId = seeded.itemIds[0]
 
@@ -240,7 +240,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('oversized file is rejected with no storage write', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const seeded = await seedItem('_D44_test_toolarge', 146)
     const itemId = seeded.itemIds[0]
 
@@ -265,7 +265,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('text file renamed .png is rejected on magic bytes', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedItem('_D44_test_corrupt', 147)
     const itemId = seeded.itemIds[0]
 
@@ -282,7 +282,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('under-sized image is rejected', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedItem('_D44_test_tiny', 148)
     const itemId = seeded.itemIds[0]
 
@@ -299,7 +299,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('extreme aspect ratio is rejected', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const seeded = await seedItem('_D44_test_sliver', 149)
     const itemId = seeded.itemIds[0]
 
@@ -316,7 +316,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('unknown item id 404s and writes nothing to storage', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     await signInAsTestOwner(page)
 
     const before = await adminClient().storage.from('menu-photos').list(TEST_RESTAURANT_ID)
@@ -330,7 +330,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
   })
 
   test('card renders the thumbnail, detail renders the full image', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const seeded = await seedItem('_D44_test_thumb', 150)
     const itemId = seeded.itemIds[0]
     const categoryId = seeded.categoryIds[0]
@@ -346,7 +346,7 @@ test.describe('Menu item photo upload (D4.4)', () => {
       await expect(cardImg).toHaveAttribute('src', new RegExp(body.photo_thumb_path.split('/').pop()!))
 
       await page.goto(`/dashboard/menu?item=${itemId}`)
-      const detailImg = page.locator('[data-testid="menu-item-detail-desktop"]:visible img').first()
+      const detailImg = page.locator('[data-testid="menu-item-detail-desktop"] img:visible').first()
       await expect(detailImg).toHaveAttribute('src', new RegExp(body.photo_path.split('/').pop()!))
     } finally {
       await cleanupSeededMenu(seeded)

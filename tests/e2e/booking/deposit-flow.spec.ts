@@ -28,7 +28,7 @@ test.describe('deposit booking flow (consumer)', () => {
   })
 
   test('review shows amount + policy, pay, booking created and linked both ways', async ({ page, testRunId }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     const email = `e2e-deposit-${testRunId}@e2e.thetafel.invalid`
     await walkToReviewNl(page, { partySize: 2, email })
 
@@ -71,7 +71,7 @@ test.describe('deposit booking flow (consumer)', () => {
   })
 
   test('abandoned payment: friendly error with try-again, no booking created', async ({ page, testRunId }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await walkToReviewNl(page, { partySize: 2, email: `e2e-abandon-${testRunId}@e2e.thetafel.invalid` })
     await page.locator('[data-testid="r6-pay-card"]').click()
 
@@ -89,7 +89,7 @@ test.describe('deposit booking flow (consumer)', () => {
   })
 
   test('slot taken after payment: clear message and automatic refund', async ({ page, testRunId }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(270_000)
     await walkToReviewNl(page, { partySize: 2, email: `e2e-taken-${testRunId}@e2e.thetafel.invalid` })
 
     // start-deposit re-checks availability itself, so the only way to lose the
@@ -135,7 +135,7 @@ test.describe('deposit booking flow (consumer)', () => {
   })
 
   test('server re-validates the deposit: missing, wrong amount, reused intent', async ({ request }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const civil = civilDateString(daysFromNowInAmsterdam(3))
     const slotInstant = amsterdamWallClockToUtc(civil, '19:00:00').toISOString()
     const supabase = adminClient()
@@ -210,7 +210,7 @@ test.describe('deposit booking flow (consumer)', () => {
   })
 
   test('orphan sweep: refunds paid deposits with no booking after 30 min, leaves the rest', async ({ request }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(180_000)
     const supabase = adminClient()
     const mk = async (minutesAgo: number) => {
       const { data } = await supabase
