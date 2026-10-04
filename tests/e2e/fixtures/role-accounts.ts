@@ -106,3 +106,22 @@ export async function setRoleActive(role: TestRole, active: boolean): Promise<vo
     .eq('user_id', profile.id as string)
   if (error) throw new Error(`[setRoleActive] ${error.message}`)
 }
+
+/**
+ * Real Supabase access token for a test staff account (password grant), the
+ * same kind of token the mobile app sends as `Authorization: Bearer <token>`.
+ */
+export async function bearerFor(role: TestRole): Promise<string> {
+  const { email, password } = roleCredentials(role)
+  const url = process.env.NEXT_PUBLIC_SUPABASE_PROD_URL
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_PROD_ANON_KEY
+  if (!url || !anon) throw new Error('[bearerFor] missing Supabase env')
+  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: anon, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+  const json = (await res.json()) as { access_token?: string }
+  if (!res.ok || !json.access_token) throw new Error(`[bearerFor ${role}] token grant failed: ${res.status}`)
+  return json.access_token
+}

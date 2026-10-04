@@ -24,6 +24,21 @@ restaurant_id), not incremental per test.
 **Do not** hardcode or reference `_e2e_test_restaurant` from application code — it is a test
 fixture only. Never point `PLAYWRIGHT_BASE_URL` at the real deployed site.
 
+## Mollie stub (money flows)
+
+Connected-account payments are LIVE mode, so the suites never call Mollie. The
+deposit / refund specs run against a stub (`lib/mollie/e2eStub.ts`) that is
+active only when **all** of these hold:
+
+- `E2E_MOLLIE_STUB=1` in `.env.local` (developer machine only; never set it in Vercel)
+- `VERCEL_ENV !== 'production'` and `NODE_ENV !== 'production'`
+- the value is one no real account can produce: restaurant token `e2e_stub_token`,
+  or a payment id starting `tr_e2estub_` (`ok_` paid + refundable, `fail_` refund
+  fails, `abandon_` canceled).
+
+If the flag is set while `VERCEL_ENV=production`, the module throws on import (the
+app refuses to run). Without the flag the stub is inert and those specs fail.
+
 ## Run locally
 
 Prerequisites: `NEXT_PUBLIC_SUPABASE_PROD_URL` and `SUPABASE_PROD_SERVICE_ROLE_KEY` in `.env.local`.

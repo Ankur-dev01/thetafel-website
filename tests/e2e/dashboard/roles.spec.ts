@@ -7,7 +7,7 @@ import {
   wipeTestRestaurant,
   adminClient,
 } from '../fixtures/test-restaurant'
-import { ensureRoleAccounts, signInAs, setRoleActive } from '../fixtures/role-accounts'
+import { ensureRoleAccounts, signInAs, setRoleActive, bearerFor } from '../fixtures/role-accounts'
 import { seedBookingForAction, cleanupSeededBookingDetail } from '../fixtures/seed-booking-detail'
 import { seedOrders, cleanupSeededOrderGuests } from '../fixtures/seed-orders'
 import { resetTestRestaurantBookingRules } from '../fixtures/resetTestRestaurantBookingRules'
@@ -263,6 +263,106 @@ test.describe('Role matrix (D8.4)', () => {
         await expect(page).toHaveURL(/\/login\?deactivated=1$/)
       } finally {
         await setRoleActive('service', true)
+      }
+    })
+  })
+  // ── Bearer-token (mobile) API: same role system, no cookies ───────────────
+  test.describe('bearer-token API (mobile)', () => {
+    const auth = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } })
+
+    test('no / garbage token → 401 on every new read endpoint', async ({ playwright }) => {
+      const ctx = await playwright.request.newContext({ baseURL: playwrightBaseUrl() })
+      try {
+        for (const path of ['settings/booking', 'settings/floor', 'settings/hours', 'settings/ordering', 'settings/qr', 'menu', 'analytics', 'health']) {
+          expect((await ctx.get(`/api/dashboard/${path}`)).status(), `${path} anonymous`).toBe(401)
+          expect((await ctx.get(`/api/dashboard/${path}`, auth('not-a-real-token'))).status(), `${path} garbage`).toBe(401)
+        }
+      } finally {
+        await ctx.dispose()
+      }
+    })
+
+    test('manager: settings + menu + health readable', async ({ playwright }) => {
+      const ctx = await playwright.request.newContext({ baseURL: playwrightBaseUrl() })
+      try {
+        const a = auth(await bearerFor('manager'))
+        for (const path of ['settings/booking', 'settings/floor', 'settings/hours', 'settings/ordering', 'settings/qr', 'menu']) {
+          expect((await ctx.get(`/api/dashboard/${path}`, a)).status(), path).toBe(200)
+        }
+        const health = await (await ctx.get('/api/dashboard/health', a)).json()
+        expect(health).toMatchObject({ ok: true, restaurant_id: TEST_RESTAURANT_ID, staff_role: 'manager' })
+      } finally {
+        await ctx.dispose()
+      }
+    })
+
+    test('service: bookings yes; settings, menu, analytics, menu write → 403', async ({ playwright }) => {
+      const ctx = await playwright.request.newContext({ baseURL: playwrightBaseUrl() })
+      try {
+        const a = auth(await bearerFor('service'))
+        expect((await ctx.get('/api/dashboard/bookings', a)).status()).toBe(200)
+        for (const path of ['settings/booking', 'settings/floor', 'settings/hours', 'settings/ordering', 'settings/qr', 'menu', 'analytics']) {
+          expect((await ctx.get(`/api/dashboard/${path}`, a)).status(), path).toBe(403)
+        }
+        expect((await ctx.post(`/api/dashboard/menu/items/${ANY_UUID}/toggle-86`, { ...a, data: {} })).status()).toBe(403)
+        expect((await ctx.post(`/api/dashboard/bookings/${ANY_UUID}/deposit-refund`, a)).status()).toBe(403)
+        expect((await ctx.post(`/api/dashboard/orders/${ANY_UUID}/refund`, { ...a, data: {} })).status()).toBe(403)
+      } finally {
+        await ctx.dispose()
+      }
+    })
+
+    test('kitchen: orders yes; bookings, guests, settings (incl. QR tokens) → 403', async ({ playwright }) => {
+      const ctx = await playwright.request.newContext({ baseURL: playwrightBaseUrl() })
+      try {
+        const a = auth(await bearerFor('kitchen'))
+        expect((await ctx.get('/api/dashboard/orders', a)).status()).toBe(200)
+        for (const path of ['bookings', 'guests', 'settings/floor', 'settings/booking', 'menu', 'analytics']) {
+          expect((await ctx.get(`/api/dashboard/${path}`, a)).status(), path).toBe(403)
+        }
+      } finally {
+        await ctx.dispose()
+      }
+    })
+
+    test('a deactivated user with a still-valid token is refused', async ({ playwright }) => {
+      test.setTimeout(90_000)
+      const ctx = await playwright.request.newContext({ baseURL: playwrightBaseUrl() })
+      try {
+        const token = await bearerFor('service')
+        const a = auth(token)
+        expect((await ctx.get('/api/dashboard/bookings', a)).status()).toBe(200)
+        await setRoleActive('service', false)
+        for (const path of ['bookings', 'settings/hours', 'menu']) {
+          expect([401, 403, 404], path).toContain((await ctx.get(`/api/dashboard/${path}`, a)).status())
+        }
+        expect([401, 403, 404]).toContain((await ctx.post(`/api/dashboard/bookings/${ANY_UUID}/attend`, a)).status())
+      } finally {
+        await setRoleActive('service', true)
+        await ctx.dispose()
+      }
+    })
+
+    test("another restaurant's booking id → 404 (never touched)", async ({ playwright }) => {
+      const ctx = await playwright.request.newContext({ baseURL: playwrightBaseUrl() })
+      try {
+        // A terminal (already-cancelled) booking of a DIFFERENT restaurant: even if
+        // isolation were broken the action would be a no-op, so this can never harm data.
+        const { data: foreign } = await adminClient()
+          .from('bookings')
+          .select('id')
+          .neq('restaurant_id', TEST_RESTAURANT_ID)
+          .eq('status', 'cancelled')
+          .limit(1)
+          .maybeSingle()
+        test.skip(!foreign, 'no foreign cancelled booking available')
+        const a = auth(await bearerFor('manager'))
+        const res = await ctx.post(`/api/dashboard/bookings/${foreign!.id}/cancel`, { ...a, data: {} })
+        expect(res.status()).toBe(404)
+        const refund = await ctx.post(`/api/dashboard/bookings/${foreign!.id}/deposit-refund`, a)
+        expect(refund.status()).toBe(404)
+      } finally {
+        await ctx.dispose()
       }
     })
   })

@@ -22,6 +22,7 @@ import { createSupabaseServerClient, createSupabaseServerClientAdmin } from '@/l
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
 import { resolveMenuMutationContext } from '@/lib/dashboard/menu/resolveMenuMutationContext';
+import { assertDashboardWriteAllowed } from '@/lib/dashboard/guards/assertDashboardWriteAllowed';
 import { selectActingRestaurant } from '@/lib/dashboard/staff/actingRestaurant';
 import { getFloorPlanInitialData } from '@/lib/dashboard/queries/floorPlan';
 import { parseFloorSavePayload, validateFloorSavePayload } from '@/lib/dashboard/settings/floorPlanValidation';
@@ -45,6 +46,13 @@ export async function GET() {
   const { data: restaurant } = await selectActingRestaurant(supabase, user.id, 'id, slug');
   if (!restaurant) {
     return NextResponse.json({ error: 'not_staff' }, { status: 403, headers: NO_STORE });
+  }
+
+  // Role gate (BATCH-6b audit): the settings pages are owner/manager only, so their
+  // read endpoints must be too (service/kitchen get 403, not the data).
+  const guard = await assertDashboardWriteAllowed(restaurant.id, 'settings.floor.edit', user);
+  if (!guard.ok) {
+    return NextResponse.json({ error: guard.reason }, { status: guard.httpStatus, headers: NO_STORE });
   }
 
   const data = await getFloorPlanInitialData(restaurant.id, restaurant.slug);
