@@ -1,0 +1,506 @@
+// Phase 12 · Floor plan editor (zones + tables).
+// GET /api/dashboard/settings/floor → FloorPlanInitialData
+// POST /api/dashboard/settings/floor ← FloorSavePayload
+//
+// Zone create/delete is NOT in scope here (that lives in onboarding) —
+// only zone rename/reorder-preserved is supported. Tables can be edited,
+// added, and soft-deleted (deletedTableIds). Backend returns 409 with
+// `table_has_future_bookings` when a deletion would strand a future
+// booking; the response is surfaced as-is without automatic retries.
+
+import { useEffect, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import {
+  MAX_SEATS,
+  MAX_TABLE_LABEL_LENGTH,
+  MAX_ZONE_NAME_LENGTH,
+  MIN_SEATS,
+  type FloorSavePayload,
+  type FloorTable,
+  type FloorTablePatch,
+  type FloorZonePatch,
+} from '@/api/settings';
+import { Card, ErrorState, useToast } from '@/components/composite';
+import { Button, IconButton, Input, Select, Text, Toggle } from '@/components/primitives';
+import { palette, semantic, spacing } from '@/design-system';
+import { useIsOffline } from '@/hooks/useNetworkStatus';
+import { useFloorSettings } from '@/hooks/useDashboardSettings';
+
+type LocalZone = { id: string; name: string; displayOrder: number };
+type LocalTable = {
+  clientId: string; // stable local key
+  id: string | null; // null = newly added
+  zoneId: string;
+  label: string;
+  seats: number;
+  isBookable: boolean;
+  isQrEnabled: boolean;
+};
+
+function tableFromServer(t: FloorTable): LocalTable {
+  return {
+    clientId: `s:${t.id}`,
+    id: t.id,
+    zoneId: t.zoneId,
+    label: t.label,
+    seats: t.seats,
+    isBookable: t.isBookable,
+    isQrEnabled: t.isQrEnabled,
+  };
+}
+
+function toPayload(
+  zones: LocalZone[],
+  tables: LocalTable[],
+  deletedTableIds: string[],
+): FloorSavePayload {
+  const zonePatches: FloorZonePatch[] = zones.map((z) => ({
+    id: z.id,
+    name: z.name.trim(),
+    display_order: z.displayOrder,
+  }));
+  const tablePatches: FloorTablePatch[] = tables.map((t) => ({
+    id: t.id,
+    zone_id: t.zoneId,
+    label: t.label.trim(),
+    seats: t.seats,
+    is_bookable: t.isBookable,
+    is_qr_enabled: t.isQrEnabled,
+  }));
+  return { zones: zonePatches, tables: tablePatches, deletedTableIds };
+}
+
+let nextLocalId = 1;
+
+export function FloorSettingsScreen() {
+  const state = useFloorSettings();
+  const toast = useToast();
+  const offline = useIsOffline();
+
+  const [zones, setZones] = useState<LocalZone[]>([]);
+  const [tables, setTables] = useState<LocalTable[]>([]);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [initialized, setInitialized] = useState(false);
+  const [blockedTables, setBlockedTables] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!state.data) return;
+    setZones(
+      state.data.zones.map((z) => ({
+        id: z.id,
+        name: z.name,
+        displayOrder: z.displayOrder,
+      })),
+    );
+    const flat: LocalTable[] = [];
+    for (const zone of state.data.zones) {
+      const rows = state.data.tablesByZone[zone.id] ?? [];
+      for (const t of rows) flat.push(tableFromServer(t));
+    }
+    setTables(flat);
+    setDeletedIds([]);
+    setInitialized(true);
+    setBlockedTables([]);
+  }, [state.data]);
+
+  const dirty = useMemo(() => {
+    if (!state.data) return false;
+    if (deletedIds.length > 0) return true;
+    if (tables.some((t) => t.id === null)) return true;
+    for (const z of zones) {
+      const orig = state.data.zones.find((o) => o.id === z.id);
+      if (!orig) return true;
+      if (orig.name !== z.name) return true;
+      if (orig.displayOrder !== z.displayOrder) return true;
+    }
+    const originalById = new Map<string, FloorTable>();
+    for (const zone of state.data.zones) {
+      for (const t of state.data.tablesByZone[zone.id] ?? []) originalById.set(t.id, t);
+    }
+    for (const t of tables) {
+      if (t.id === null) continue;
+      const orig = originalById.get(t.id);
+      if (!orig) return true;
+      if (
+        orig.label !== t.label.trim() ||
+        orig.seats !== t.seats ||
+        orig.zoneId !== t.zoneId ||
+        orig.isBookable !== t.isBookable ||
+        orig.isQrEnabled !== t.isQrEnabled
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [zones, tables, deletedIds, state.data]);
+
+  const localError = useMemo(() => {
+    for (const z of zones) {
+      const trimmed = z.name.trim();
+      if (trimmed.length === 0) return `Zone name cannot be empty.`;
+      if (trimmed.length > MAX_ZONE_NAME_LENGTH) {
+        return `Zone name is over ${MAX_ZONE_NAME_LENGTH} characters.`;
+      }
+    }
+    const zoneIds = new Set(zones.map((z) => z.id));
+    for (const t of tables) {
+      const label = t.label.trim();
+      if (label.length === 0) return 'Table label cannot be empty.';
+      if (label.length > MAX_TABLE_LABEL_LENGTH) {
+        return `Table label is over ${MAX_TABLE_LABEL_LENGTH} characters.`;
+      }
+      if (!Number.isInteger(t.seats) || t.seats < MIN_SEATS || t.seats > MAX_SEATS) {
+        return `Seats must be an integer between ${MIN_SEATS} and ${MAX_SEATS}.`;
+      }
+      if (!zoneIds.has(t.zoneId)) return 'Table is assigned to an unknown zone.';
+    }
+    return null;
+  }, [zones, tables]);
+
+  async function onSave() {
+    setBlockedTables([]);
+    const payload = toPayload(zones, tables, deletedIds);
+    const result = await state.save(payload);
+    if (result.ok) {
+      toast.show('Floor plan saved.', 'success');
+      return;
+    }
+    if (result.code === 'table_has_future_bookings') {
+      const blocked = (result.error.details as { blockedTableIds?: unknown } | undefined)
+        ?.blockedTableIds;
+      if (Array.isArray(blocked)) {
+        setBlockedTables(blocked.filter((x): x is string => typeof x === 'string'));
+      }
+      toast.show(
+        "Some tables can't be deleted — they have upcoming bookings.",
+        'error',
+      );
+      return;
+    }
+    toast.show(result.error.message, 'error');
+  }
+
+  if (state.loading && !state.data) {
+    return (
+      <View style={styles.center}>
+        <Text tone="secondary">Loading…</Text>
+      </View>
+    );
+  }
+
+  if (state.error && !state.data) {
+    return (
+      <View style={styles.center}>
+        <ErrorState
+          title="Could not load floor plan"
+          message={state.error.message}
+          onRetry={state.refresh}
+        />
+      </View>
+    );
+  }
+
+  if (!state.data || !initialized) {
+    return (
+      <View style={styles.center}>
+        <Text tone="secondary">No data.</Text>
+      </View>
+    );
+  }
+
+  const zoneOptions = zones.map((z) => ({ value: z.id, label: z.name.trim() || '(unnamed)' }));
+  const disabled = state.saving || offline;
+  const blockedSet = new Set(blockedTables);
+
+  function addTable(zoneId: string) {
+    const clientId = `n:${nextLocalId++}`;
+    setTables((prev) => [
+      ...prev,
+      {
+        clientId,
+        id: null,
+        zoneId,
+        label: '',
+        seats: 2,
+        isBookable: true,
+        isQrEnabled: false,
+      },
+    ]);
+  }
+
+  function updateTable(clientId: string, patch: Partial<LocalTable>) {
+    setTables((prev) =>
+      prev.map((t) => (t.clientId === clientId ? { ...t, ...patch } : t)),
+    );
+  }
+
+  function removeTable(t: LocalTable) {
+    if (t.id === null) {
+      setTables((prev) => prev.filter((row) => row.clientId !== t.clientId));
+    } else {
+      setDeletedIds((prev) => (prev.includes(t.id as string) ? prev : [...prev, t.id as string]));
+      setTables((prev) => prev.filter((row) => row.clientId !== t.clientId));
+    }
+  }
+
+  function undoDelete(id: string) {
+    setDeletedIds((prev) => prev.filter((x) => x !== id));
+    // Restore from server state
+    const originalTable = (() => {
+      if (!state.data) return null;
+      for (const zone of state.data.zones) {
+        const rows = state.data.tablesByZone[zone.id] ?? [];
+        const hit = rows.find((r) => r.id === id);
+        if (hit) return hit;
+      }
+      return null;
+    })();
+    if (originalTable) {
+      setTables((prev) => [...prev, tableFromServer(originalTable)]);
+    }
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <ScrollView
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={state.refreshing}
+            onRefresh={state.refresh}
+            tintColor={palette.amber}
+            colors={[palette.amber]}
+          />
+        }>
+        {state.saveError ? (
+          <Card padding="md" style={styles.errorCard}>
+            <Text tone="danger" style={styles.errorText}>
+              {state.saveError.message}
+              {state.saveErrorCode ? ` (${state.saveErrorCode})` : ''}
+            </Text>
+          </Card>
+        ) : null}
+
+        {blockedTables.length > 0 ? (
+          <Card padding="md" style={styles.errorCard}>
+            <Text tone="danger">
+              These tables have upcoming bookings and cannot be deleted:
+            </Text>
+            {blockedTables.map((id) => (
+              <View key={id} style={styles.blockedRow}>
+                <Text tone="danger">· {id}</Text>
+                <Button
+                  label="Restore"
+                  variant="secondary"
+                  size="sm"
+                  onPress={() => undoDelete(id)}
+                />
+              </View>
+            ))}
+            <Text tone="secondary" variant="caption">
+              Move or complete those bookings first, then try again.
+            </Text>
+          </Card>
+        ) : null}
+
+        <Card padding="lg" style={styles.card}>
+          <Text variant="h3">Zones</Text>
+          <Text tone="secondary" variant="caption">
+            Rename existing zones. Adding or removing zones is done from the
+            web dashboard.
+          </Text>
+          {zones.map((zone) => (
+            <Input
+              key={zone.id}
+              label={`Zone ${zone.displayOrder + 1}`}
+              value={zone.name}
+              onChangeText={(v) =>
+                setZones((prev) =>
+                  prev.map((z) => (z.id === zone.id ? { ...z, name: v } : z)),
+                )
+              }
+            />
+          ))}
+        </Card>
+
+        {zones.map((zone) => {
+          const zoneTables = tables.filter((t) => t.zoneId === zone.id);
+          return (
+            <Card key={zone.id} padding="lg" style={styles.card}>
+              <Text variant="h3">{zone.name.trim() || '(unnamed zone)'}</Text>
+              {zoneTables.length === 0 ? (
+                <Text tone="secondary" variant="caption">
+                  No tables in this zone yet.
+                </Text>
+              ) : null}
+              {zoneTables.map((t) => (
+                <View key={t.clientId} style={styles.tableCard}>
+                  <View style={styles.tableHeader}>
+                    <Text variant="bodyStrong">
+                      {t.label.trim() || '(unlabeled table)'}
+                      {t.id === null ? '  · new' : ''}
+                    </Text>
+                    <IconButton
+                      accessibilityLabel={`Delete table ${t.label || 'unlabeled'}`}
+                      onPress={() => removeTable(t)}>
+                      <Text tone="danger">✕</Text>
+                    </IconButton>
+                  </View>
+                  <Input
+                    label="Label"
+                    value={t.label}
+                    onChangeText={(v) => updateTable(t.clientId, { label: v })}
+                  />
+                  <Input
+                    label="Seats"
+                    keyboardType="number-pad"
+                    value={String(t.seats)}
+                    onChangeText={(raw) => {
+                      const n = Number(raw.trim());
+                      if (Number.isInteger(n)) updateTable(t.clientId, { seats: n });
+                    }}
+                  />
+                  <Select
+                    label="Zone"
+                    value={t.zoneId}
+                    options={zoneOptions}
+                    onChange={(v) => updateTable(t.clientId, { zoneId: v })}
+                  />
+                  <View style={styles.row}>
+                    <View style={styles.rowText}>
+                      <Text>Bookable online</Text>
+                    </View>
+                    <Toggle
+                      value={t.isBookable}
+                      onValueChange={(v) => updateTable(t.clientId, { isBookable: v })}
+                      accessibilityLabel={`Bookable ${t.label}`}
+                    />
+                  </View>
+                  <View style={styles.row}>
+                    <View style={styles.rowText}>
+                      <Text>QR ordering enabled</Text>
+                      <Text tone="secondary" variant="caption">
+                        {t.id === null
+                          ? 'New tables have no printed QR yet — enable after printing.'
+                          : 'Turn off if the QR code is no longer valid.'}
+                      </Text>
+                    </View>
+                    <Toggle
+                      value={t.isQrEnabled}
+                      onValueChange={(v) => updateTable(t.clientId, { isQrEnabled: v })}
+                      disabled={t.id === null}
+                      accessibilityLabel={`QR enabled ${t.label}`}
+                    />
+                  </View>
+                  {blockedSet.has(t.id ?? '') ? (
+                    <Text tone="danger" variant="caption">
+                      Delete blocked — table has future bookings.
+                    </Text>
+                  ) : null}
+                </View>
+              ))}
+              <Button
+                label={`+ Add table to ${zone.name.trim() || 'zone'}`}
+                variant="secondary"
+                onPress={() => addTable(zone.id)}
+              />
+            </Card>
+          );
+        })}
+
+        {deletedIds.length > 0 ? (
+          <Card padding="md" style={styles.infoCard}>
+            <Text variant="caption" tone="secondary">
+              {deletedIds.length} table(s) marked for deletion. Save to
+              confirm, or restore individually:
+            </Text>
+            {deletedIds.map((id) => (
+              <View key={id} style={styles.blockedRow}>
+                <Text tone="secondary" variant="caption">
+                  · {id}
+                </Text>
+                <Button
+                  label="Restore"
+                  variant="ghost"
+                  size="sm"
+                  onPress={() => undoDelete(id)}
+                />
+              </View>
+            ))}
+          </Card>
+        ) : null}
+
+        {localError ? (
+          <Card padding="md" style={styles.errorCard}>
+            <Text tone="danger">{localError}</Text>
+          </Card>
+        ) : null}
+
+        <View style={styles.footer}>
+          <Text tone="secondary" variant="caption" style={styles.dirtyLabel}>
+            {dirty ? 'Unsaved changes' : 'All changes saved'}
+          </Text>
+          <Button
+            label="Save changes"
+            onPress={onSave}
+            loading={state.saving}
+            disabled={!dirty || !!localError || disabled}
+            fullWidth
+          />
+          {offline ? (
+            <Text tone="secondary" variant="caption" style={styles.offlineHint}>
+              Reconnect to save changes.
+            </Text>
+          ) : null}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: semantic.bg.default },
+  body: { padding: spacing.lg, gap: spacing.md },
+  card: { gap: spacing.md },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  rowText: { flex: 1, gap: 2 },
+  errorCard: { borderWidth: 1, borderColor: semantic.status.danger, gap: spacing.sm },
+  errorText: { color: semantic.status.danger },
+  infoCard: { backgroundColor: palette.warm2, gap: spacing.sm },
+  center: {
+    flex: 1,
+    padding: spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: semantic.bg.default,
+  },
+  footer: { gap: spacing.sm, marginTop: spacing.md },
+  dirtyLabel: { textAlign: 'center' },
+  offlineHint: { textAlign: 'center' },
+  tableCard: {
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: semantic.border.strong,
+    borderRadius: 12,
+    gap: spacing.sm,
+  },
+  tableHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  blockedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+});

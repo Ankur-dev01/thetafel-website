@@ -1,0 +1,78 @@
+// Types mirrored from `thetafel-website-main/lib/dashboard/queries/orders.ts`
+// and `lib/dashboard/format/orderStatus.ts`. Kept intentionally close to the
+// server contract so the mobile client can consume responses verbatim.
+//
+// Mobile does NOT model OrderDetailPayload / OrderItemDetail — a
+// GET /api/dashboard/orders/[id] endpoint isn't exposed yet (Phase 7.1).
+
+export type OrderStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'preparing'
+  | 'ready'
+  | 'served'
+  | 'completed'
+  | 'cancelled'
+  | 'refunded';
+
+export type OrderType = 'qr' | 'takeaway';
+
+export type OrderListRow = {
+  id: string;
+  order_ref: string;
+  order_type: OrderType;
+  status: OrderStatus;
+  payment_status: string;
+  total_cents: number;
+  subtotal_cents: number;
+  vat_cents: number;
+  created_at: string;
+  pickup_time: string | null;
+  table_id: string | null;
+  tab_id: string | null;
+  guest_id: string | null;
+  table_label: string | null;
+  guest_name: string | null;
+  item_count: number;
+};
+
+export type OrdersPayload = {
+  active: OrderListRow[];
+  completedToday: OrderListRow[];
+  now_iso: string;
+  server_max_created_at: string | null;
+};
+
+type Label = { nl: string; en: string };
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, Label> = {
+  pending: { nl: 'Nieuw', en: 'New' },
+  confirmed: { nl: 'Bevestigd', en: 'Confirmed' },
+  preparing: { nl: 'In bereiding', en: 'Preparing' },
+  ready: { nl: 'Klaar', en: 'Ready' },
+  served: { nl: 'Geserveerd', en: 'Served' },
+  completed: { nl: 'Afgerond', en: 'Completed' },
+  cancelled: { nl: 'Geannuleerd', en: 'Cancelled' },
+  refunded: { nl: 'Terugbetaald', en: 'Refunded' },
+};
+
+export const ORDER_TYPE_LABELS: Record<OrderType, Label> = {
+  qr: { nl: 'QR', en: 'QR' },
+  takeaway: { nl: 'Afhalen', en: 'Takeaway' },
+};
+
+// Filter chip keys on the mobile list (superset of the visible statuses).
+export type OrderFilterKey =
+  | 'all'
+  | 'pending'
+  | 'preparing'
+  | 'ready'
+  | 'served';
+
+export const ORDER_FILTER_LABELS: Record<OrderFilterKey, Label> = {
+  all: { nl: 'Alle', en: 'All' },
+  pending: { nl: 'Nieuw', en: 'New' },
+  preparing: { nl: 'In bereiding', en: 'Preparing' },
+  ready: { nl: 'Klaar', en: 'Ready' },
+  served: { nl: 'Geserveerd', en: 'Served' },
+};

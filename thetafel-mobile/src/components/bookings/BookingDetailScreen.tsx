@@ -1,0 +1,369 @@
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useLayoutEffect, useMemo, useState } from 'react';
+import {
+  Linking,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+
+import { Card, ErrorState, useToast } from '@/components/composite';
+import {
+  Button,
+  StatusChip,
+  Text,
+  type Status,
+} from '@/components/primitives';
+import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
+import { fontFamily, palette, semantic, spacing } from '@/design-system';
+import { useBookings } from '@/hooks/useBookings';
+import { formatEuros, formatTime } from '@/lib/format';
+import {
+  canCancel,
+  canMarkNoShow,
+  canMarkSeated,
+} from '@/lib/bookings/eligibility';
+import {
+  BOOKING_SOURCE_LABELS,
+  BOOKING_STATUS_LABELS,
+  type BookingStatus,
+  type DayBooking,
+} from '@/lib/bookings/types';
+
+import { BookingActionsSheet } from './BookingActionsSheet';
+import { BookingsSkeleton } from './BookingsSkeleton';
+import { CancelReasonSheet } from './CancelReasonSheet';
+
+const STATUS_CHIP: Record<BookingStatus, Status> = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  attended: 'seated',
+  cancelled: 'cancelled',
+  no_show: 'no-show',
+};
+
+export function BookingDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const navigation = useNavigation();
+  const bookings = useBookings();
+  const toast = useToast();
+
+  const booking: DayBooking | null = useMemo(() => {
+    if (!bookings.data) return null;
+    return bookings.data.bookings.find((b) => b.id === id) ?? null;
+  }, [bookings.data, id]);
+
+  const [actions, setActions] = useState(false);
+  const [cancelSheet, setCancelSheet] = useState(false);
+  const [submitting, setSubmitting] = useState<'attend' | 'noShow' | 'cancel' | null>(
+    null,
+  );
+
+  useLayoutEffect(() => {
+    navigation.setOptions({ title: 'Booking' });
+  }, [navigation]);
+
+  function surfaceError(err: { kind: string; message: string }, verb: string) {
+    const msg =
+      err.kind === 'UNAUTHENTICATED'
+        ? 'Not connected to production yet.'
+        : err.message || `Failed to ${verb}.`;
+    toast.show(msg, 'error');
+  }
+
+  async function handleAttend() {
+    if (!booking) return;
+    setSubmitting('attend');
+    const result = await bookings.attend(booking.id);
+    setSubmitting(null);
+    setActions(false);
+    if (result.ok) toast.show('Guest seated.', 'success');
+    else surfaceError(result.error, 'mark seated');
+  }
+
+  async function handleNoShow() {
+    if (!booking) return;
+    setSubmitting('noShow');
+    const result = await bookings.noShow(booking.id);
+    setSubmitting(null);
+    setActions(false);
+    if (result.ok) toast.show('Marked as no-show.', 'success');
+    else surfaceError(result.error, 'mark no-show');
+  }
+
+  async function handleCancel(reason: string | undefined) {
+    if (!booking) return;
+    setSubmitting('cancel');
+    const result = await bookings.cancel(booking.id, reason);
+    setSubmitting(null);
+    setCancelSheet(false);
+    setActions(false);
+    if (result.ok) toast.show('Booking cancelled.', 'success');
+    else surfaceError(result.error, 'cancel booking');
+  }
+
+  const hasActionsAvailable =
+    booking &&
+    (canMarkSeated(booking) || canMarkNoShow(booking) || canCancel(booking));
+
+  return (
+    <View style={styles.root}>
+      <ScrollView
+        contentContainerStyle={styles.body}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={bookings.refreshing}
+            onRefresh={bookings.refresh}
+            tintColor={palette.amber}
+            colors={[palette.amber]}
+          />
+        }>
+        {bookings.source === 'fixture' ? <DevFixtureBanner /> : null}
+
+        {bookings.loading && !bookings.data ? (
+          <BookingsSkeleton />
+        ) : bookings.error ? (
+          <Card>
+            <ErrorState
+              title="Could not load booking"
+              message={bookings.error.message}
+              onRetry={bookings.refresh}
+            />
+          </Card>
+        ) : !booking ? (
+          <Card>
+            <ErrorState
+              title="Booking not found"
+              message="It may have been cancelled, moved to another day, or the link is stale."
+              onRetry={bookings.refresh}
+            />
+            <View style={{ height: spacing.md }} />
+            <Button
+              label="Back to bookings"
+              variant="ghost"
+              onPress={() => router.replace('/bookings')}
+            />
+          </Card>
+        ) : (
+          <BookingDetailBody booking={booking} />
+        )}
+      </ScrollView>
+
+      {booking && hasActionsAvailable ? (
+        <View style={styles.actionBar}>
+          <Button
+            label="Actions"
+            onPress={() => setActions(true)}
+            fullWidth
+            size="lg"
+          />
+        </View>
+      ) : null}
+
+      <BookingActionsSheet
+        visible={actions}
+        booking={booking}
+        submitting={submitting === 'attend' ? 'attend' : submitting === 'noShow' ? 'noShow' : null}
+        onDismiss={() => setActions(false)}
+        onAttend={handleAttend}
+        onNoShow={handleNoShow}
+        onCancel={() => {
+          setActions(false);
+          setCancelSheet(true);
+        }}
+      />
+
+      <CancelReasonSheet
+        visible={cancelSheet}
+        onDismiss={() => (submitting === 'cancel' ? undefined : setCancelSheet(false))}
+        onConfirm={handleCancel}
+        submitting={submitting === 'cancel'}
+      />
+    </View>
+  );
+}
+
+function BookingDetailBody({ booking }: { booking: DayBooking }) {
+  const status = BOOKING_STATUS_LABELS[booking.status].en;
+  const source = BOOKING_SOURCE_LABELS[booking.source].en;
+  const tables = booking.table_labels.length
+    ? booking.table_labels.join(', ')
+    : '—';
+  const zone = booking.zone_name ?? '—';
+  const durationEnd = new Date(booking.slot_time);
+  durationEnd.setMinutes(durationEnd.getMinutes() + booking.duration_minutes);
+
+  return (
+    <>
+      <Card>
+        <View style={styles.headerRow}>
+          <View style={{ flex: 1 }}>
+            <Text variant="overline" tone="accent">
+              {source.toUpperCase()}
+            </Text>
+            <Text variant="h1" style={{ marginTop: spacing.xs }}>
+              {booking.guest_anonymised ? 'Anonymous guest' : booking.guest_name || 'Guest'}
+            </Text>
+            <Text tone="secondary" style={{ marginTop: spacing.xs }}>
+              {status} · {booking.party_size} covers
+            </Text>
+          </View>
+          <StatusChip status={STATUS_CHIP[booking.status]} />
+        </View>
+        {booking.guest_phone ? (
+          <View style={styles.phoneRow}>
+            <Text tone="muted" variant="caption">
+              {booking.guest_phone}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                Linking.openURL(
+                  Platform.OS === 'ios'
+                    ? `sms:${booking.guest_phone}`
+                    : `sms:${booking.guest_phone}?body=`,
+                )
+              }
+              hitSlop={8}
+              style={styles.phoneAction}>
+              <Text tone="accent" variant="caption">
+                Message ›
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </Card>
+
+      <Card>
+        <Text variant="overline" tone="muted">
+          WHEN
+        </Text>
+        <Text variant="h2" style={{ marginTop: spacing.xs }}>
+          {formatTime(booking.slot_time)} → {formatTime(durationEnd.toISOString())}
+        </Text>
+        <Text tone="secondary" variant="caption">
+          {new Date(booking.slot_time).toLocaleDateString(undefined, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          })}{' '}
+          · {booking.duration_minutes} min
+        </Text>
+      </Card>
+
+      <Card>
+        <Text variant="overline" tone="muted">
+          WHERE
+        </Text>
+        <Text variant="h3" style={{ marginTop: spacing.xs }}>
+          {zone}
+        </Text>
+        <Text tone="secondary" variant="caption">
+          Table {tables}
+        </Text>
+      </Card>
+
+      {booking.guest_note ? (
+        <Card>
+          <Text variant="overline" tone="muted">
+            NOTE
+          </Text>
+          <Text style={{ marginTop: spacing.xs }}>{booking.guest_note}</Text>
+        </Card>
+      ) : null}
+
+      <Card>
+        <Text variant="overline" tone="muted">
+          DEPOSIT
+        </Text>
+        {booking.deposit_amount_cents ? (
+          <>
+            <Text variant="h3" style={{ marginTop: spacing.xs }}>
+              {formatEuros(booking.deposit_amount_cents)}
+            </Text>
+            <Text tone="secondary" variant="caption">
+              {booking.deposit_state === 'paid'
+                ? 'Paid'
+                : booking.deposit_state === 'pending'
+                  ? 'Pending'
+                  : 'Not required'}
+              {booking.deposit_intent_status
+                ? ` · ${booking.deposit_intent_status}`
+                : ''}
+            </Text>
+          </>
+        ) : (
+          <Text tone="secondary" style={{ marginTop: spacing.xs }}>
+            No deposit required for this booking.
+          </Text>
+        )}
+      </Card>
+
+      <Card style={styles.deferredCard}>
+        <Text variant="overline" tone="muted">
+          MORE DETAIL
+        </Text>
+        <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
+          Guest history, delivery timeline and Assign Table are not yet
+          available on mobile — the server does not currently expose a
+          booking-detail endpoint for this app.
+        </Text>
+      </Card>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: semantic.bg.default,
+  },
+  body: {
+    padding: spacing.lg,
+    paddingBottom: 120,
+    gap: spacing.lg,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  phoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: semantic.border.default,
+  },
+  phoneAction: {
+    paddingVertical: 2,
+  },
+  deferredCard: {
+    borderStyle: 'dashed' as const,
+    borderWidth: 1,
+    borderColor: semantic.border.default,
+    backgroundColor: semantic.bg.muted,
+  },
+  actionBar: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: spacing.xl,
+    padding: 0,
+    shadowColor: palette.earth,
+    shadowOpacity: 0.14,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+});
+
+// silence unused import warning if fontFamily is not directly used
+void fontFamily;

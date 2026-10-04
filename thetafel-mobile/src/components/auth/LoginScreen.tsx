@@ -1,0 +1,220 @@
+import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { GradientBackdrop, Logo } from '@/components/brand';
+import { useToast } from '@/components/composite';
+import { Button, Input, Text } from '@/components/primitives';
+import { palette, spacing } from '@/design-system';
+import { useAuthStore } from '@/state/authStore';
+
+const SIGNUP_URL = 'https://thetafel.nl';
+
+type Props = {
+  onForgotPassword: () => void;
+};
+
+export function LoginScreen({ onForgotPassword }: Props) {
+  const signIn = useAuthStore((s) => s.signIn);
+  const toast = useToast();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const [passwordError, setPasswordError] = useState<string | undefined>();
+
+  const canSubmit = email.trim().length > 0 && password.length > 0 && !submitting;
+
+  async function handleSubmit() {
+    setServerError(null);
+    setEmailError(undefined);
+    setPasswordError(undefined);
+
+    if (!email.trim()) {
+      setEmailError('Enter your email.');
+      return;
+    }
+    if (!password) {
+      setPasswordError('Enter your password.');
+      return;
+    }
+
+    setSubmitting(true);
+    const { ok, error } = await signIn(email, password);
+    setSubmitting(false);
+
+    if (!ok) {
+      setServerError(error ?? 'Sign-in failed.');
+      toast.show(error ?? 'Sign-in failed.', 'error');
+    } else {
+      toast.show('Welcome back.', 'success');
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.root}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={StyleSheet.absoluteFill}>
+        <GradientBackdrop variant="heroCinematic" />
+      </View>
+      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1 }}>
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled">
+          <View style={styles.header}>
+            <Logo tone="cream" size={36} />
+            <Text
+              variant="overline"
+              tone="accent"
+              style={{ marginTop: spacing.lg }}>
+              THE TAFEL · MOBILE
+            </Text>
+            <Text variant="displayL" tone="inverse" style={{ marginTop: spacing.sm }}>
+              Sign in
+            </Text>
+            <Text
+              tone="inverse"
+              style={{ opacity: 0.8, marginTop: spacing.sm }}>
+              Use your account to run the shift from anywhere on the floor.
+            </Text>
+          </View>
+
+          <View style={styles.card}>
+            <View style={{ gap: spacing.base }}>
+              <Input
+                label="Email"
+                placeholder="you@restaurant.nl"
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                autoComplete="email"
+                autoCorrect={false}
+                keyboardType="email-address"
+                importantForAutofill="yes"
+                textContentType="username"
+                returnKeyType="next"
+                error={emailError}
+                editable={!submitting}
+              />
+              <Input
+                label="Password"
+                placeholder="••••••••"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                textContentType="password"
+                importantForAutofill="yes"
+                returnKeyType="done"
+                onSubmitEditing={() => canSubmit && handleSubmit()}
+                error={passwordError}
+                editable={!submitting}
+              />
+
+              <Pressable
+                accessibilityRole="link"
+                onPress={onForgotPassword}
+                hitSlop={8}
+                style={styles.forgotWrap}>
+                <Text tone="accent" variant="bodyStrong">
+                  Forgot password?
+                </Text>
+              </Pressable>
+
+              {serverError ? (
+                <View style={styles.errorBanner} accessibilityLiveRegion="polite">
+                  <Text tone="inverse" variant="caption">
+                    {serverError}
+                  </Text>
+                </View>
+              ) : null}
+
+              <Button
+                label={submitting ? 'Signing in…' : 'Sign in'}
+                onPress={handleSubmit}
+                disabled={!canSubmit}
+                loading={submitting}
+                fullWidth
+                size="lg"
+              />
+            </View>
+
+            <View style={styles.footer}>
+              <Text tone="secondary" variant="caption" style={{ textAlign: 'center' }}>
+                New restaurant? Set up your account on{' '}
+                <Text
+                  tone="accent"
+                  variant="caption"
+                  style={styles.signupLink}
+                  onPress={() => {
+                    WebBrowser.openBrowserAsync(SIGNUP_URL).catch(() => {});
+                  }}
+                  accessibilityRole="link">
+                  thetafel.nl
+                </Text>{' '}
+                first.
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: palette.night,
+  },
+  scroll: {
+    flexGrow: 1,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl,
+  },
+  header: {
+    paddingTop: spacing.xxl,
+    paddingBottom: spacing.xxl,
+    gap: spacing.xs,
+  },
+  card: {
+    backgroundColor: palette.cream,
+    borderRadius: 24,
+    padding: spacing.xl,
+    gap: spacing.lg,
+    shadowColor: palette.earth,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 24,
+    elevation: 8,
+  },
+  forgotWrap: {
+    alignSelf: 'flex-end',
+    paddingVertical: spacing.xs,
+  },
+  errorBanner: {
+    backgroundColor: palette.danger,
+    padding: spacing.md,
+    borderRadius: 12,
+  },
+  footer: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(30,21,8,0.12)',
+    paddingTop: spacing.base,
+  },
+  signupLink: {
+    textDecorationLine: 'underline',
+  },
+});

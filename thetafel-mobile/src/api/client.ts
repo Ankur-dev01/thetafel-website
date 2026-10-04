@@ -1,0 +1,273 @@
+// Thin fetch wrapper for the Tafel dashboard API.
+//
+// Every request:
+//   - Reads a fresh access token via `supabase.auth.getSession()` (the SDK
+//     refreshes when needed; we never read from stale state).
+//   - Sends `Authorization: Bearer <token>` — the website's SSR helper
+//     accepts this alongside cookies (Option A, Phase 5A pre-check).
+//   - Never logs or surfaces the token, even in errors.
+//
+// On 401 we only hand off to the existing auth store's `signOut()` when
+// the LOCAL Supabase session is genuinely absent. If a local session is
+// still present, the 401 is a request-level failure (mis-deploy, RLS,
+// clock skew, revoked-then-refreshed race) — we surface it as a
+// TafelApiError and let the caller decide. This prevents a single bad
+// endpoint from nuking a valid session, and matches the rule "don't build
+// a second auth system in this layer" — the store still owns sign-out.
+
+import Constants from 'expo-constants';
+
+import { supabase } from '@/lib/supabase';
+import { useAuthStore } from '@/state/authStore';
+
+// Static process.env.EXPO_PUBLIC_* access is required so Metro can inline the
+// value at bundle time — a dynamic process.env[key] read cannot be statically
+// analyzed and leaves the value undefined in built binaries.
+function fromExtra(key: string): string | undefined {
+  const v = (Constants.expoConfig?.extra as Record<string, unknown> | undefined)?.[key];
+  return typeof v === 'string' && v.length > 0 ? v : undefined;
+}
+
+// Base URL is REQUIRED (PRD §24). We never fall back silently — a missing
+// value is loud so ops sees it during verification.
+const RAW_BASE_URL =
+  (process.env.EXPO_PUBLIC_API_BASE_URL &&
+  process.env.EXPO_PUBLIC_API_BASE_URL.length > 0
+    ? process.env.EXPO_PUBLIC_API_BASE_URL
+    : undefined) ?? fromExtra('EXPO_PUBLIC_API_BASE_URL');
+
+function getBaseUrl(): string {
+  if (!RAW_BASE_URL) {
+    throw new TafelApiError(
+      'CONFIG',
+      'EXPO_PUBLIC_API_BASE_URL is not set. Add it to thetafel-mobile/.env.local (e.g. `EXPO_PUBLIC_API_BASE_URL=https://thetafel.nl`) and restart the dev server.',
+      0,
+    );
+  }
+  return RAW_BASE_URL.replace(/\/+$/, '');
+}
+
+// ── Errors ─────────────────────────────────────────────────────────────────
+export type TafelApiErrorKind =
+  | 'CONFIG'
+  | 'UNAUTHENTICATED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'RATE_LIMITED'
+  | 'NETWORK'
+  | 'PARSE'
+  | 'SERVER'
+  | 'UNKNOWN';
+
+export class TafelApiError extends Error {
+  readonly kind: TafelApiErrorKind;
+  readonly status: number;
+  readonly details?: unknown;
+
+  constructor(
+    kind: TafelApiErrorKind,
+    message: string,
+    status: number,
+    details?: unknown,
+  ) {
+    super(message);
+    this.name = 'TafelApiError';
+    this.kind = kind;
+    this.status = status;
+    this.details = details;
+  }
+}
+
+// ── Options ────────────────────────────────────────────────────────────────
+export type TafelRequestInit = {
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  query?: Record<string, string | number | boolean | undefined | null>;
+  body?: unknown;
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+  // For endpoints that are safe to call without a session (rare — the
+  // dashboard surface is not). Off by default.
+  allowUnauthenticated?: boolean;
+};
+
+// ── Internals ──────────────────────────────────────────────────────────────
+async function getAccessToken(): Promise<string | null> {
+  // Always ask the SDK — supabase-js handles auto-refresh and returns
+  // whatever is currently valid. Falls back to null when signed out.
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function buildQueryString(query: TafelRequestInit['query']): string {
+  if (!query) return '';
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === null) continue;
+    params.append(key, String(value));
+  }
+  const s = params.toString();
+  return s ? `?${s}` : '';
+}
+
+function kindForStatus(status: number): TafelApiErrorKind {
+  if (status === 401) return 'UNAUTHENTICATED';
+  if (status === 403) return 'FORBIDDEN';
+  if (status === 404) return 'NOT_FOUND';
+  if (status === 429) return 'RATE_LIMITED';
+  if (status >= 500) return 'SERVER';
+  return 'UNKNOWN';
+}
+
+async function parseErrorBody(res: Response): Promise<{ error?: string; details?: unknown } | null> {
+  try {
+    const contentType = res.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) return null;
+    const json = (await res.json()) as { error?: unknown; details?: unknown } | null;
+    if (json && typeof json === 'object') {
+      const error = typeof json.error === 'string' ? json.error : undefined;
+      return { error, details: json.details };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+// ── Public request helpers ─────────────────────────────────────────────────
+export async function apiRequest<T = unknown>(
+  path: string,
+  init: TafelRequestInit = {},
+): Promise<T> {
+  const {
+    method = 'GET',
+    query,
+    body,
+    headers: extraHeaders,
+    signal,
+    allowUnauthenticated = false,
+  } = init;
+
+  const baseUrl = getBaseUrl();
+  const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}${buildQueryString(query)}`;
+
+  const token = await getAccessToken();
+  if (!token && !allowUnauthenticated) {
+    throw new TafelApiError(
+      'UNAUTHENTICATED',
+      'No active session. Sign in and try again.',
+      401,
+    );
+  }
+
+  // Detect FormData bodies (multipart uploads such as menu-photo upload).
+  // The runtime must set the multipart boundary itself, so we must NOT send
+  // `Content-Type: application/json` and must NOT JSON.stringify the body.
+  const isFormData =
+    typeof FormData !== 'undefined' && body instanceof FormData;
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...(body !== undefined && !isFormData
+      ? { 'Content-Type': 'application/json' }
+      : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extraHeaders,
+  };
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers,
+      body:
+        body === undefined
+          ? undefined
+          : isFormData
+            ? (body as FormData)
+            : JSON.stringify(body),
+      signal,
+    });
+  } catch (err) {
+    // Network / DNS / abort. We never surface the token here.
+    const message =
+      err instanceof Error && err.name === 'AbortError'
+        ? 'Request cancelled.'
+        : 'Network error. Check your connection and try again.';
+    throw new TafelApiError('NETWORK', message, 0);
+  }
+
+  if (response.ok) {
+    // 204 or empty body → return null-ish
+    const text = await response.text();
+    if (!text) return undefined as unknown as T;
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new TafelApiError(
+        'PARSE',
+        'Response was not valid JSON.',
+        response.status,
+      );
+    }
+  }
+
+  // Error branch — normalise but preserve the server shape.
+  const parsed = await parseErrorBody(response);
+  const kind = kindForStatus(response.status);
+  const message =
+    parsed?.error ??
+    (kind === 'UNAUTHENTICATED'
+      ? 'Your session has expired. Please sign in again.'
+      : kind === 'FORBIDDEN'
+        ? "You don't have access to this resource."
+        : kind === 'RATE_LIMITED'
+          ? 'Too many requests. Please slow down.'
+          : kind === 'SERVER'
+            ? 'The server had a problem. Please try again.'
+            : `Request failed (${response.status}).`);
+
+  if (kind === 'UNAUTHENTICATED') {
+    // Only sign the user out when the local Supabase session is genuinely
+    // gone. If the SDK still has a session, this 401 is a request-level
+    // failure — deployment lag, RLS/role mismatch, clock skew, revoked-
+    // then-refreshed race — and forcibly clearing a valid session would
+    // punish the user for a server-side problem. Let the caller handle
+    // the error like any other status.
+    let localSessionPresent = false;
+    try {
+      const { data } = await supabase.auth.getSession();
+      localSessionPresent = !!data.session?.access_token;
+    } catch {
+      // Treat inspection failure as "no session" — safer default.
+      localSessionPresent = false;
+    }
+    if (!localSessionPresent) {
+      void useAuthStore.getState().signOut();
+    }
+  }
+
+  throw new TafelApiError(kind, message, response.status, parsed?.details);
+}
+
+export const api = {
+  get: <T>(path: string, init?: Omit<TafelRequestInit, 'method' | 'body'>) =>
+    apiRequest<T>(path, { ...init, method: 'GET' }),
+  post: <T>(path: string, body?: unknown, init?: Omit<TafelRequestInit, 'method'>) =>
+    apiRequest<T>(path, { ...init, method: 'POST', body }),
+  patch: <T>(path: string, body?: unknown, init?: Omit<TafelRequestInit, 'method'>) =>
+    apiRequest<T>(path, { ...init, method: 'PATCH', body }),
+  put: <T>(path: string, body?: unknown, init?: Omit<TafelRequestInit, 'method'>) =>
+    apiRequest<T>(path, { ...init, method: 'PUT', body }),
+  delete: <T>(path: string, init?: Omit<TafelRequestInit, 'method' | 'body'>) =>
+    apiRequest<T>(path, { ...init, method: 'DELETE' }),
+} as const;
+
+// Convenience for verification / debugging: is the client configured to
+// reach the dashboard API? Never returns the URL to the caller.
+export function isApiConfigured(): boolean {
+  return !!RAW_BASE_URL;
+}

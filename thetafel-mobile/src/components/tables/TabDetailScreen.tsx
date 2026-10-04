@@ -1,0 +1,296 @@
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useLayoutEffect, useMemo, useState } from 'react';
+import {
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+
+import { TafelApiError } from '@/api';
+import { Card, ErrorState, useToast } from '@/components/composite';
+import { Button, StatusChip, Text } from '@/components/primitives';
+import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
+import { palette, semantic, spacing } from '@/design-system';
+import { useTabs } from '@/hooks/useTabs';
+import { formatEuros, formatTime } from '@/lib/format';
+import { elapsedTabLabel, isStale } from '@/lib/tabs/state';
+import type { OpenTab } from '@/lib/tabs/types';
+
+import { SettleTabSheet } from './SettleTabSheet';
+import { TabActionsSheet } from './TabActionsSheet';
+import { TabsSkeleton } from './TabsSkeleton';
+import { WriteOffTabSheet } from './WriteOffTabSheet';
+
+export function TabDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const navigation = useNavigation();
+  const tabs = useTabs();
+  const toast = useToast();
+
+  useLayoutEffect(() => {
+    navigation.setOptions({ title: 'Tab' });
+  }, [navigation]);
+
+  const tab: OpenTab | null = useMemo(() => {
+    if (!tabs.data) return null;
+    return tabs.data.tabs.find((t) => t.id === id) ?? null;
+  }, [tabs.data, id]);
+
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [settleOpen, setSettleOpen] = useState(false);
+  const [writeOffOpen, setWriteOffOpen] = useState(false);
+  const [busy, setBusy] = useState<'settle' | 'writeOff' | null>(null);
+  const [serverReasonError, setServerReasonError] = useState(false);
+
+  function surfaceError(err: TafelApiError, verb: string) {
+    if (err.kind === 'UNAUTHENTICATED') {
+      toast.show('Not connected to production yet.', 'error');
+      return;
+    }
+    // Server error taxonomy (see /api/dashboard/tabs/[id]/close route):
+    //   invalid_body        → 400
+    //   reason_required     → 400 (write-off only)
+    //   not_found           → 404
+    //   already_closed      → 409
+    //   rate_limited        → 429
+    const raw = err.message?.toLowerCase() ?? '';
+    if (raw.includes('already_closed') || err.status === 409) {
+      toast.show('This tab was already closed. Refreshing…', 'info');
+      void tabs.refresh();
+      return;
+    }
+    if (raw.includes('rate') || err.status === 429) {
+      toast.show('Slow down — please try again in a moment.', 'error');
+      return;
+    }
+    if (raw.includes('reason_required')) {
+      setServerReasonError(true);
+      toast.show('A reason is required to write off.', 'error');
+      return;
+    }
+    if (err.status === 403 || err.kind === 'FORBIDDEN') {
+      toast.show("You don't have permission to close this tab.", 'error');
+      return;
+    }
+    toast.show(err.message || `Failed to ${verb}.`, 'error');
+  }
+
+  async function handleSettle() {
+    if (!tab) return;
+    setBusy('settle');
+    const result = await tabs.settle(tab.id);
+    setBusy(null);
+    if (result.ok) {
+      setSettleOpen(false);
+      setActionsOpen(false);
+      toast.show('Tab settled.', 'success');
+    } else {
+      surfaceError(result.error, 'settle tab');
+    }
+  }
+
+  async function handleWriteOff(reason: string) {
+    if (!tab) return;
+    setServerReasonError(false);
+    setBusy('writeOff');
+    const result = await tabs.writeOff(tab.id, reason);
+    setBusy(null);
+    if (result.ok) {
+      setWriteOffOpen(false);
+      setActionsOpen(false);
+      toast.show('Tab written off.', 'success');
+    } else {
+      surfaceError(result.error, 'write off tab');
+    }
+  }
+
+  return (
+    <View style={styles.root}>
+      <ScrollView
+        contentContainerStyle={styles.body}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={tabs.refreshing}
+            onRefresh={tabs.refresh}
+            tintColor={palette.amber}
+            colors={[palette.amber]}
+          />
+        }>
+        {tabs.source === 'fixture' ? <DevFixtureBanner /> : null}
+
+        {tabs.loading && !tabs.data ? (
+          <TabsSkeleton />
+        ) : tabs.error ? (
+          <Card>
+            <ErrorState
+              title="Could not load tab"
+              message={tabs.error.message}
+              onRetry={tabs.refresh}
+            />
+          </Card>
+        ) : !tab ? (
+          <Card>
+            <ErrorState
+              title="Tab not found"
+              message="It may have been closed already, or the link is stale."
+              onRetry={tabs.refresh}
+            />
+            <View style={{ height: spacing.md }} />
+            <Button
+              label="Back to tables"
+              variant="ghost"
+              onPress={() => router.replace('/tables')}
+            />
+          </Card>
+        ) : (
+          <TabDetailBody tab={tab} />
+        )}
+      </ScrollView>
+
+      {tab ? (
+        <View style={styles.actionBar}>
+          <Button
+            label="Close tab"
+            variant="destructive"
+            onPress={() => setActionsOpen(true)}
+            fullWidth
+            size="lg"
+          />
+        </View>
+      ) : null}
+
+      <TabActionsSheet
+        visible={actionsOpen}
+        disabled={busy !== null}
+        onDismiss={() => setActionsOpen(false)}
+        onSettle={() => {
+          setActionsOpen(false);
+          setSettleOpen(true);
+        }}
+        onWriteOff={() => {
+          setActionsOpen(false);
+          setWriteOffOpen(true);
+        }}
+      />
+
+      <SettleTabSheet
+        visible={settleOpen}
+        totalCents={tab?.total_cents ?? 0}
+        submitting={busy === 'settle'}
+        onDismiss={() => (busy === 'settle' ? undefined : setSettleOpen(false))}
+        onConfirm={handleSettle}
+      />
+
+      <WriteOffTabSheet
+        visible={writeOffOpen}
+        totalCents={tab?.total_cents ?? 0}
+        submitting={busy === 'writeOff'}
+        serverReasonError={serverReasonError}
+        onDismiss={() => {
+          if (busy === 'writeOff') return;
+          setServerReasonError(false);
+          setWriteOffOpen(false);
+        }}
+        onConfirm={handleWriteOff}
+      />
+    </View>
+  );
+}
+
+function TabDetailBody({ tab }: { tab: OpenTab }) {
+  const now = new Date();
+  const stale = isStale(tab, now);
+  const table = tab.table_label ? `Table ${tab.table_label}` : 'Unlabelled table';
+
+  return (
+    <>
+      <Card>
+        <View style={styles.headerRow}>
+          <View style={{ flex: 1 }}>
+            <Text variant="overline" tone="accent">
+              OPEN TAB
+            </Text>
+            <Text variant="h1" style={{ marginTop: spacing.xs }}>
+              {table}
+            </Text>
+            <Text tone="secondary" style={{ marginTop: spacing.xs }}>
+              #{tab.id.slice(0, 8)}
+            </Text>
+          </View>
+          {stale ? (
+            <StatusChip status="pending" label="Stale >4h" />
+          ) : (
+            <StatusChip status="in-progress" label="Open" />
+          )}
+        </View>
+      </Card>
+
+      <Card>
+        <Text variant="overline" tone="muted">
+          OPENED
+        </Text>
+        <Text variant="h3" style={{ marginTop: spacing.xs }}>
+          {formatTime(tab.opened_at)}
+        </Text>
+        <Text tone="secondary" variant="caption">
+          {elapsedTabLabel(tab.opened_at, now)}
+        </Text>
+      </Card>
+
+      <Card>
+        <Text variant="overline" tone="muted">
+          TOTALS
+        </Text>
+        <View style={styles.totalsRow}>
+          <Text tone="secondary">Running total</Text>
+          <Text variant="bodyStrong">{formatEuros(tab.total_cents)}</Text>
+        </View>
+        <View style={styles.totalsRow}>
+          <Text tone="secondary">Orders</Text>
+          <Text>{tab.order_count}</Text>
+        </View>
+        <View style={styles.totalsRow}>
+          <Text tone="secondary">Guests</Text>
+          <Text>{tab.guest_count}</Text>
+        </View>
+      </Card>
+
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: semantic.bg.default,
+  },
+  body: {
+    padding: spacing.lg,
+    paddingBottom: 120,
+    gap: spacing.lg,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  totalsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing.sm,
+  },
+  actionBar: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: spacing.xl,
+    shadowColor: palette.earth,
+    shadowOpacity: 0.14,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+});

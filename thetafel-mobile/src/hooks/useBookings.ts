@@ -1,0 +1,158 @@
+// Day-scoped bookings hook: fetches `/api/dashboard/bookings?date=…`, exposes
+// mutation helpers, and refreshes after any success. Read-only fixture fall-
+// back in __DEV__ when the live GET returns UNAUTHENTICATED (backend Bearer
+// branch un-deployed). Mutations are NEVER faked — a 401 always surfaces.
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { TafelApiError } from '@/api';
+import {
+  attendBooking,
+  cancelBooking,
+  createWalkIn,
+  getBookings,
+  markNoShow,
+  type WalkInBody,
+  type WalkInResult,
+} from '@/api/bookings';
+import { makeBookingsFixture } from '@/api/dev/bookingsFixture';
+import type { BookingsDayPayload } from '@/lib/bookings/types';
+
+export type BookingsSource = 'live' | 'fixture';
+
+export type BookingsState = {
+  civilDate: string;
+  data: BookingsDayPayload | null;
+  loading: boolean;
+  refreshing: boolean;
+  error: TafelApiError | null;
+  source: BookingsSource | null;
+  fetchedAt: Date | null;
+  setDate: (civilDate: string) => void;
+  refresh: () => Promise<void>;
+
+  // Mutation helpers — each returns { ok, error? }, refreshes on success.
+  attend: (id: string) => Promise<MutationResult>;
+  noShow: (id: string) => Promise<MutationResult>;
+  cancel: (id: string, reason?: string) => Promise<MutationResult>;
+  walkIn: (body: WalkInBody) => Promise<MutationResult<WalkInResult>>;
+};
+
+export type MutationResult<T = void> = { ok: true; data: T } | { ok: false; error: TafelApiError };
+
+export function todayCivilDate(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function useBookings(initialDate: string = todayCivilDate()): BookingsState {
+  const [civilDate, setCivilDate] = useState(initialDate);
+  const [data, setData] = useState<BookingsDayPayload | null>(null);
+  const [source, setSource] = useState<BookingsSource | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<TafelApiError | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const activeReq = useRef(0);
+  // See useToday: track the latest payload outside render so a NETWORK
+  // failure can be swallowed silently when usable data is already visible.
+  const dataRef = useRef<BookingsDayPayload | null>(null);
+  dataRef.current = data;
+
+  const load = useCallback(
+    async (target: string, isRefresh: boolean) => {
+      const reqId = ++activeReq.current;
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+      try {
+        const payload = await getBookings(target);
+        if (reqId !== activeReq.current) return;
+        setData(payload);
+        setSource('live');
+        setFetchedAt(new Date());
+      } catch (err) {
+        if (reqId !== activeReq.current) return;
+        const apiErr =
+          err instanceof TafelApiError
+            ? err
+            : new TafelApiError('UNKNOWN', String(err), 0);
+        if (__DEV__ && apiErr.kind === 'UNAUTHENTICATED') {
+          setData(makeBookingsFixture(target));
+          setSource('fixture');
+          setError(null);
+          setFetchedAt(new Date());
+        } else if (apiErr.kind === 'NETWORK' && dataRef.current) {
+          // Offline / network hiccup with data already on screen — keep
+          // it and stay silent so the global offline banner isn't
+          // contradicted by a duplicate error card underneath.
+        } else {
+          setError(apiErr);
+        }
+      } finally {
+        if (reqId === activeReq.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    load(civilDate, false);
+  }, [civilDate, load]);
+
+  const refresh = useCallback(async () => {
+    await load(civilDate, true);
+  }, [civilDate, load]);
+
+  const setDate = useCallback((next: string) => setCivilDate(next), []);
+
+  // ─── Mutation helpers ────────────────────────────────────────────────────
+  // Each hits the real endpoint. On success we re-fetch the day so the
+  // updated status/deposit reflects immediately. We never optimistically
+  // set the local status — a partial success on the server would then
+  // silently lie to the operator.
+  const wrap = useCallback(
+    async <T>(fn: () => Promise<T>): Promise<MutationResult<T>> => {
+      try {
+        const result = await fn();
+        // On success, refresh the day so the operator sees the new state.
+        await load(civilDate, true);
+        return { ok: true, data: result };
+      } catch (err) {
+        const apiErr =
+          err instanceof TafelApiError
+            ? err
+            : new TafelApiError('UNKNOWN', String(err), 0);
+        return { ok: false, error: apiErr };
+      }
+    },
+    [civilDate, load],
+  );
+
+  const attend = useCallback((id: string) => wrap(() => attendBooking(id)), [wrap]);
+  const noShow = useCallback((id: string) => wrap(() => markNoShow(id)), [wrap]);
+  const cancel = useCallback(
+    (id: string, reason?: string) => wrap(() => cancelBooking(id, reason)),
+    [wrap],
+  );
+  const walkIn = useCallback((body: WalkInBody) => wrap(() => createWalkIn(body)), [wrap]);
+
+  return {
+    civilDate,
+    data,
+    loading,
+    refreshing,
+    error,
+    source,
+    fetchedAt,
+    setDate,
+    refresh,
+    attend,
+    noShow,
+    cancel,
+    walkIn,
+  };
+}

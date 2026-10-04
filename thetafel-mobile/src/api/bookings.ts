@@ -1,0 +1,51 @@
+// Typed wrappers for /api/dashboard/bookings/*.
+// Contract mirrors thetafel-website-main routes. No new endpoints.
+
+import { api } from './client';
+import type { BookingsDayPayload } from '@/lib/bookings/types';
+
+export function getBookings(civilDate: string): Promise<BookingsDayPayload> {
+  return api.get<BookingsDayPayload>('/api/dashboard/bookings', {
+    query: { date: civilDate },
+  });
+}
+
+// ─── Mutations ─────────────────────────────────────────────────────────────
+// Every mutation returns void on success or throws a TafelApiError. The hook
+// re-fetches the day payload after a success so the caller never has to keep
+// the response body.
+
+export function attendBooking(id: string): Promise<void> {
+  return api.post<void>(`/api/dashboard/bookings/${encodeURIComponent(id)}/attend`);
+}
+
+export function markNoShow(id: string): Promise<void> {
+  return api.post<void>(`/api/dashboard/bookings/${encodeURIComponent(id)}/no-show`);
+}
+
+export function cancelBooking(id: string, reason?: string): Promise<void> {
+  const body = reason && reason.trim().length > 0 ? { reason: reason.trim() } : undefined;
+  return api.post<void>(
+    `/api/dashboard/bookings/${encodeURIComponent(id)}/cancel`,
+    body,
+  );
+}
+
+// Walk-in body mirrors the website's ParsedBody exactly.
+export type WalkInBody = {
+  full_name: string;
+  party_size: number;
+  zone_id: string;
+  table_ids: string[];
+  phone?: string;
+  guest_note?: string;
+  duration_minutes?: number;
+};
+
+export type WalkInResult = {
+  booking_id: string;
+};
+
+export function createWalkIn(body: WalkInBody): Promise<WalkInResult> {
+  return api.post<WalkInResult>('/api/dashboard/bookings/walk-in', body);
+}

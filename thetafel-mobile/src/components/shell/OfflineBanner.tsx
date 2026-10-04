@@ -1,0 +1,87 @@
+// Global offline banner (PRD §28). Mounted once at the app root
+// (src/app/_layout.tsx), above the tab navigator, so it's visible from any
+// screen without each screen wiring its own connectivity check.
+//
+// Connectivity-awareness only — no cache, no queued mutations, no retry.
+// Existing per-request error handling (TafelApiError, dev fixtures) is
+// unchanged; a request that fails while offline still surfaces its own
+// ErrorState exactly as it did before this banner existed.
+
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { fontFamily, motion, palette, spacing } from '@/design-system';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useIsOffline } from '@/hooks/useNetworkStatus';
+import { Text } from '../primitives/Text';
+
+export function OfflineBanner() {
+  const offline = useIsOffline();
+  const reducedMotion = useReducedMotion();
+  // Keep the banner mounted through its hide animation instead of
+  // unmounting the instant connectivity returns, so the transition is a
+  // visible collapse rather than a jump cut.
+  const [mounted, setMounted] = useState(offline);
+  const t = useSharedValue(offline ? 1 : 0);
+
+  useEffect(() => {
+    const duration = reducedMotion ? 0 : motion.base;
+    if (offline) {
+      setMounted(true);
+      t.value = withTiming(1, { duration });
+    } else {
+      t.value = withTiming(0, { duration });
+      const timeout = setTimeout(() => setMounted(false), duration);
+      return () => clearTimeout(timeout);
+    }
+  }, [offline, reducedMotion, t]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: t.value,
+    transform: [{ translateY: (1 - t.value) * -12 }],
+  }));
+
+  if (!mounted) return null;
+
+  return (
+    <Animated.View style={[styles.wrap, style]} pointerEvents="none">
+      <SafeAreaView edges={['top']}>
+        <View
+          style={styles.banner}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          accessibilityLabel="You're offline. Data may be out of date.">
+          <Text style={styles.label}>You&apos;re offline — data may be out of date</Text>
+        </View>
+      </SafeAreaView>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 999,
+  },
+  banner: {
+    backgroundColor: palette.amberDark,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.base,
+    alignItems: 'center',
+  },
+  label: {
+    color: palette.cream,
+    fontFamily: fontFamily.bodyMedium,
+    fontSize: 13,
+    textAlign: 'center',
+  },
+});
