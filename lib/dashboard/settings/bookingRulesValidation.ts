@@ -12,9 +12,10 @@
 // having zero effect on what a guest can actually book. See D9.4 for the
 // cleanup migration to drop the dead column.
 //
-// `noshow_prepaid_threshold` is included because `lib/booking/types.ts:156-163`
-// returns false (no deposit required) when threshold is null — a bare
-// on/off prepaid toggle with no threshold would silently collect nothing.
+// `noshow_prepaid_threshold` is included so the editor always stores an
+// explicit threshold (1 = every booking). The consumer side
+// (depositAppliesForParty in lib/booking/types.ts) treats a null threshold as
+// "every booking" since D6.2, which only legacy/onboarding rows can still have.
 // `noshow_prepaid_window` (day/time gating) is intentionally NOT part of
 // this payload — never read, never written, existing values preserved as-is
 // (see D9.4).

@@ -186,6 +186,13 @@ test.describe('Booking actions (D2.3)', () => {
       depositAmountCents: 3500,
       depositIntentStatus: 'paid',
     })
+    // D6.3: a paid deposit is refunded on staff cancel — give the seeded intent
+    // a stub Mollie payment id so the (non-production) stub can confirm it.
+    await adminClient()
+      .from('payment_intents')
+      .update({ provider_payment_id: `tr_e2estub_ok_${crypto.randomUUID()}` })
+      .eq('restaurant_id', TEST_RESTAURANT_ID)
+      .eq('purpose', 'deposit')
 
     try {
       await signInAsTestOwner(page)
@@ -193,7 +200,7 @@ test.describe('Booking actions (D2.3)', () => {
 
       await page.locator('[data-testid="detail-cancel"]:visible').click()
       await expect(page.getByText(/€\s*35,00/).first()).toBeVisible()
-      await expect(page.getByText(/blijft nog staan/).first()).toBeVisible()
+      await expect(page.getByText(/volledig terug/).first()).toBeVisible()
 
       await page.locator('#cancel-reason').fill('Gast belde af.')
       await page.getByRole('button', { name: 'Ja, annuleer' }).click()

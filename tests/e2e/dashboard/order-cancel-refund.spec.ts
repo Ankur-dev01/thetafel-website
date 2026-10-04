@@ -2,6 +2,9 @@ import { test, expect } from '../fixtures/base'
 import { wipeTestRestaurant, TEST_RESTAURANT_ID, adminClient } from '../fixtures/test-restaurant'
 import { signInAsTestOwner } from '../fixtures/dashboard-auth'
 import { seedOrders, cleanupSeededOrderGuests } from '../fixtures/seed-orders'
+import { mkdirSync } from 'node:fs'
+
+mkdirSync('test-results/batch6', { recursive: true })
 
 async function getOrder(orderId: string) {
   const supabase = adminClient()
@@ -184,6 +187,7 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
           totalCents: 1800,
           paymentStatus: 'paid',
           guestName: 'Refund Guest',
+          guestEmail: `delivered+order-refund-${Date.now()}@resend.dev`,
         },
       ],
     })
@@ -200,6 +204,8 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
       await refundButton.click()
       await expect(page.getByRole('alertdialog')).toBeVisible()
       await expect(page.getByRole('alertdialog').getByText('18,00', { exact: false })).toBeVisible()
+      await expect(page.getByRole('alertdialog').getByText('Terugbetaling duurt 1–3 werkdagen via Mollie.')).toBeVisible()
+      await page.screenshot({ path: 'test-results/batch6/20-order-refund-dialog.png' })
 
       await page.locator('#refund-order-reason').fill('Guest complaint about temperature.')
       await page.getByRole('alertdialog').getByRole('button', { name: 'Ja, betaal terug' }).click()
@@ -220,6 +226,19 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
       expect(intent?.status).toBe('refunded')
       expect(intent?.refunded_amount_cents).toBe(1800)
       expect(intent?.refunded_at).toBeTruthy()
+      await page.screenshot({ path: 'test-results/batch6/21-order-refunded.png' })
+
+      // Guest email order.refunded (replyTo = restaurant contact_email), sent.
+      await expect(async () => {
+        const { data } = await adminClient()
+          .from('consumer_audit_logs')
+          .select('event_type, event_data')
+          .eq('order_id', orderId)
+          .in('event_type', ['email.sent', 'email.send_failed'])
+        const rows = (data ?? []).filter((r) => (r.event_data as { templateKey?: string }).templateKey === 'order.refunded')
+        expect(rows.length).toBe(1)
+        expect(rows[0].event_type).toBe('email.sent')
+      }).toPass({ timeout: 20_000 })
 
       const auditRows = await getDashboardAuditRows(orderId, 'order.refunded')
       expect(auditRows.length).toBe(1)
