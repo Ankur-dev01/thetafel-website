@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "Tafel",
+    "slug": "thetafel-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/tafel-icon-orange-bleed.png",
+    "scheme": "tafel",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "nl.thetafel.mobile",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "icon": "./assets/brand/tafel-icon-orange-bleed.png",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "nl.thetafel.mobile",
+      "versionCode": 7,
+      "adaptiveIcon": {
+        "backgroundColor": "#e84f03",
+        "backgroundImage": "./assets/brand/tafel-adaptive-bg-orange.png",
+        "foregroundImage": "./assets/brand/tafel-adaptive-fg-orange.png",
+        "monochromeImage": "./assets/brand/tafel-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": []
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/brand/tafel-favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          }
+        }
+      ],
+      "expo-router",
+      "expo-asset",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#101010",
+          "image": "./assets/brand/tafel-splash.png",
+          "imageWidth": 160
+        }
+      ],
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow Tafel to access your camera so you can add photos of dishes to the menu.",
+          "photosPermission": "Allow Tafel to access your photos so you can attach existing images to menu items.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "85eb7d60-9d6e-4ffe-87e0-d1217a5d7c83"
+      }
+    },
+    "owner": "aniketkumar30"
+  }
+}

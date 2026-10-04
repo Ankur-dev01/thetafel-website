@@ -1,0 +1,22 @@
+import { Stack } from 'expo-router';
+
+import { fontFamily, palette } from '@/design-system';
+
+// Pushable stack layered above the native tabs. Only used for the Guest
+// detail screen; the list lives inside the Settings tab stack at
+// src/app/settings/guests.tsx so the Settings tab stays selected while
+// browsing the list.
+export default function GuestsLayout() {
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: palette.cream },
+        headerTitleStyle: { fontFamily: fontFamily.bodySemibold, color: palette.earth },
+        headerTintColor: palette.amber,
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: palette.cream },
+      }}>
+      <Stack.Screen name="[id]" options={{ title: 'Guest' }} />
+    </Stack>
+  );
+}

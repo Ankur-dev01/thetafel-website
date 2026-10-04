@@ -1,0 +1,118 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Card } from '@/components/composite';
+import { Badge, IconButton, Text } from '@/components/primitives';
+import { palette, semantic, spacing } from '@/design-system';
+import type { MenuCategory } from '@/lib/menu/types';
+
+type Props = {
+  category: MenuCategory;
+  index: number;
+  total: number;
+  onPress: () => void;
+  onEdit: () => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  disabled?: boolean;
+};
+
+export function CategoryRow({
+  category,
+  index,
+  total,
+  onPress,
+  onEdit,
+  onMoveUp,
+  onMoveDown,
+  disabled,
+}: Props) {
+  const visibleLabel =
+    category.visible_qr && category.visible_takeaway
+      ? 'QR · Takeaway'
+      : category.visible_qr
+        ? 'QR only'
+        : category.visible_takeaway
+          ? 'Takeaway only'
+          : 'Hidden';
+
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" disabled={disabled}>
+      {({ pressed }) => (
+        <Card padding="md" style={pressed ? styles.pressed : undefined}>
+          <View style={styles.row}>
+            <View style={{ flex: 1 }}>
+              <Text variant="h3" numberOfLines={1}>
+                {category.name_nl}
+              </Text>
+              {category.name_en ? (
+                <Text tone="secondary" variant="caption" numberOfLines={1}>
+                  {category.name_en}
+                </Text>
+              ) : null}
+              <View style={styles.metaRow}>
+                <Badge label={`${category.item_count} items`} tone="neutral" />
+                <Text tone="muted" variant="caption">
+                  {visibleLabel}
+                </Text>
+                {category.window_start && category.window_end ? (
+                  <Text tone="muted" variant="caption">
+                    · {category.window_start}–{category.window_end}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+            <View style={styles.actions}>
+              <IconButton
+                accessibilityLabel="Move up"
+                disabled={disabled || index === 0}
+                onPress={onMoveUp}>
+                <Text style={styles.arrow}>↑</Text>
+              </IconButton>
+              <IconButton
+                accessibilityLabel="Move down"
+                disabled={disabled || index === total - 1}
+                onPress={onMoveDown}>
+                <Text style={styles.arrow}>↓</Text>
+              </IconButton>
+              <IconButton accessibilityLabel="Edit" onPress={onEdit} disabled={disabled}>
+                <Text style={styles.editGlyph}>✎</Text>
+              </IconButton>
+            </View>
+          </View>
+        </Card>
+      )}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  pressed: {
+    backgroundColor: semantic.bg.muted,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    flexWrap: 'wrap',
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  arrow: {
+    fontSize: 18,
+    color: palette.earth,
+    fontFamily: 'Jost_600SemiBold',
+  },
+  editGlyph: {
+    fontSize: 16,
+    color: palette.earth,
+  },
+});

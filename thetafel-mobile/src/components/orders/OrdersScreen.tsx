@@ -1,0 +1,205 @@
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Card, ErrorState } from '@/components/composite';
+import { Text } from '@/components/primitives';
+import { ScreenHeader } from '@/components/shell';
+import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
+import { palette, semantic, spacing } from '@/design-system';
+import { useBottomContentInset } from '@/hooks/useBottomContentInset';
+import { useOrders } from '@/hooks/useOrders';
+import { useOrderNotifier } from '@/hooks/useOrderNotifier';
+import { bucketFor, type OrderBucket } from '@/lib/orders/state';
+import type { OrderFilterKey, OrderListRow } from '@/lib/orders/types';
+
+import { EmptyOrders } from './EmptyOrders';
+import { OrderCard } from './OrderCard';
+import { OrderFilterChips } from './OrderFilterChips';
+import { OrdersSkeleton } from './OrdersSkeleton';
+
+const SECTIONS: readonly { key: OrderBucket; title: string }[] = [
+  { key: 'new', title: 'New' },
+  { key: 'inProgress', title: 'In progress' },
+  { key: 'ready', title: 'Ready' },
+  { key: 'served', title: 'Served' },
+];
+
+export function OrdersScreen() {
+  const orders = useOrders();
+  useOrderNotifier(orders.data, { source: orders.source });
+  const bottomInset = useBottomContentInset();
+
+  const [filter, setFilter] = useState<OrderFilterKey>('all');
+  const [showCompleted, setShowCompleted] = useState(false);
+
+  const now = useMemo(() => new Date(), [orders.fetchedAt]);
+
+  const filteredActive = useMemo(() => {
+    if (!orders.data) return [] as OrderListRow[];
+    if (filter === 'all') return orders.data.active;
+    return orders.data.active.filter((o) => o.status === filter);
+  }, [orders.data, filter]);
+
+  const bucketed = useMemo(() => {
+    const map: Record<OrderBucket, OrderListRow[]> = {
+      new: [],
+      inProgress: [],
+      ready: [],
+      served: [],
+      terminal: [],
+    };
+    for (const o of filteredActive) map[bucketFor(o.status)].push(o);
+    return map;
+  }, [filteredActive]);
+
+  const counts = useMemo(() => {
+    const data = orders.data;
+    if (!data)
+      return { all: 0, pending: 0, preparing: 0, ready: 0, served: 0 } as Record<OrderFilterKey, number>;
+    let pending = 0;
+    let preparing = 0;
+    let ready = 0;
+    let served = 0;
+    for (const o of data.active) {
+      if (o.status === 'pending' || o.status === 'confirmed') pending += 1;
+      else if (o.status === 'preparing') preparing += 1;
+      else if (o.status === 'ready') ready += 1;
+      else if (o.status === 'served') served += 1;
+    }
+    return { all: data.active.length, pending, preparing, ready, served } as Record<OrderFilterKey, number>;
+  }, [orders.data]);
+
+  return (
+    <View style={styles.root}>
+      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
+        <ScreenHeader
+          eyebrow="THE TAFEL · ORDERS"
+          title="Orders"
+          subtitle={
+            orders.fetchedAt
+              ? `Updated ${orders.fetchedAt.toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}${orders.source === 'fixture' ? ' · dev fixture' : ' · polling every 30s'}`
+              : 'New, in progress, ready and completed today.'
+          }
+        />
+        {orders.data ? (
+          <OrderFilterChips value={filter} onChange={setFilter} counts={counts} />
+        ) : null}
+      </SafeAreaView>
+
+      <ScrollView
+        contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={orders.refreshing}
+            onRefresh={orders.refresh}
+            tintColor={palette.amber}
+            colors={[palette.amber]}
+          />
+        }>
+        {orders.source === 'fixture' ? <DevFixtureBanner /> : null}
+
+        {orders.loading && !orders.data ? (
+          <OrdersSkeleton />
+        ) : orders.error ? (
+          <Card>
+            <ErrorState
+              title="Could not load orders"
+              message={orders.error.message}
+              onRetry={orders.refresh}
+            />
+          </Card>
+        ) : orders.data ? (
+          <>
+            {filteredActive.length === 0 ? (
+              <EmptyOrders
+                title={filter === 'all' ? 'No active orders' : `No ${filter} orders`}
+                description="When new orders come in, they'll appear here immediately."
+              />
+            ) : (
+              SECTIONS.map((section) => {
+                const rows = bucketed[section.key];
+                if (rows.length === 0) return null;
+                return (
+                  <View key={section.key} style={{ gap: spacing.md }}>
+                    <Text variant="overline" tone="muted" style={styles.groupTitle}>
+                      {section.title} · {rows.length}
+                    </Text>
+                    {rows.map((o) => (
+                      <OrderCard
+                        key={o.id}
+                        order={o}
+                        now={now}
+                        onPress={() => router.push(`/orders/${o.id}`)}
+                      />
+                    ))}
+                  </View>
+                );
+              })
+            )}
+
+            {orders.data.completedToday.length > 0 ? (
+              <View style={{ gap: spacing.md }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showCompleted }}
+                  onPress={() => setShowCompleted((v) => !v)}
+                  style={styles.collapseHeader}>
+                  <Text variant="overline" tone="muted">
+                    COMPLETED TODAY · {orders.data.completedToday.length}
+                  </Text>
+                  <Text tone="accent" variant="caption">
+                    {showCompleted ? 'Hide' : 'Show'}
+                  </Text>
+                </Pressable>
+                {showCompleted
+                  ? orders.data.completedToday.map((o) => (
+                      <OrderCard
+                        key={o.id}
+                        order={o}
+                        now={now}
+                        onPress={() => router.push(`/orders/${o.id}`)}
+                      />
+                    ))
+                  : null}
+              </View>
+            ) : null}
+          </>
+        ) : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: semantic.bg.default,
+  },
+  body: {
+    padding: spacing.lg,
+    paddingBottom: spacing.xxxl,
+    gap: spacing.xl,
+  },
+  groupTitle: {
+    paddingHorizontal: spacing.xs,
+  },
+  collapseHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.sm,
+  },
+});

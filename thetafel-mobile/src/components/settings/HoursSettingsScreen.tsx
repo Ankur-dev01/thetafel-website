@@ -1,0 +1,424 @@
+// Phase 12 · Opening hours editor.
+// GET /api/dashboard/settings/hours → HoursEditorInitialData
+// POST /api/dashboard/settings/hours ← HoursSavePayload
+//
+// Backend model: a closed day is the *absence* of a row (not is_active=false).
+// If `hoursPerServiceOverride` is off, only the 'all' scope is authoritative
+// and per-service rows must be empty. If it's on, per-service rows
+// (reservations/takeaway/qr) drive availability and the 'all' scope must
+// be empty. `closes_next_day` is derived from close < open (HH:MM lex
+// compare) when both are set.
+
+import { useEffect, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import {
+  PER_SERVICE_SCOPES,
+  type AvailabilityRow,
+  type DayConfig,
+  type DayOfWeek,
+  type HoursSavePayload,
+  type ServiceScope,
+} from '@/api/settings';
+import { Card, ErrorState, useToast } from '@/components/composite';
+import { Button, Input, Tabs, Text, Toggle } from '@/components/primitives';
+import { palette, semantic, spacing } from '@/design-system';
+import { useIsOffline } from '@/hooks/useNetworkStatus';
+import { useHoursSettings } from '@/hooks/useDashboardSettings';
+
+const DAY_LABELS: Record<DayOfWeek, string> = {
+  1: 'Monday',
+  2: 'Tuesday',
+  3: 'Wednesday',
+  4: 'Thursday',
+  5: 'Friday',
+  6: 'Saturday',
+  7: 'Sunday',
+};
+
+const DAYS: readonly DayOfWeek[] = [1, 2, 3, 4, 5, 6, 7];
+
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const SCOPE_LABELS: Record<Exclude<ServiceScope, 'all'>, string> = {
+  reservations: 'Reservations',
+  takeaway: 'Takeaway',
+  qr: 'QR ordering',
+};
+
+function emptyDay(): DayConfig {
+  return {
+    enabled: false,
+    openTime: '',
+    closeTime: '',
+    tagBrunch: false,
+    tagLunch: false,
+    tagDinner: false,
+  };
+}
+
+function emptyWeek(): Record<DayOfWeek, DayConfig> {
+  return {
+    1: emptyDay(),
+    2: emptyDay(),
+    3: emptyDay(),
+    4: emptyDay(),
+    5: emptyDay(),
+    6: emptyDay(),
+    7: emptyDay(),
+  };
+}
+
+function cloneDays(
+  src: Record<ServiceScope, Record<DayOfWeek, DayConfig>>,
+): Record<ServiceScope, Record<DayOfWeek, DayConfig>> {
+  return {
+    all: { ...src.all },
+    reservations: { ...src.reservations },
+    takeaway: { ...src.takeaway },
+    qr: { ...src.qr },
+  };
+}
+
+function toPayload(
+  override: boolean,
+  days: Record<ServiceScope, Record<DayOfWeek, DayConfig>>,
+): HoursSavePayload {
+  const rows: AvailabilityRow[] = [];
+  const scopes: ServiceScope[] = override ? ['reservations', 'takeaway', 'qr'] : ['all'];
+  for (const scope of scopes) {
+    for (const day of DAYS) {
+      const cfg = days[scope][day];
+      if (!cfg.enabled) continue;
+      rows.push({
+        day_of_week: day,
+        service_scope: scope,
+        open_time: cfg.openTime,
+        close_time: cfg.closeTime,
+        closes_next_day: cfg.closeTime <= cfg.openTime,
+        tag_brunch: cfg.tagBrunch,
+        tag_lunch: cfg.tagLunch,
+        tag_dinner: cfg.tagDinner,
+      });
+    }
+  }
+  return { hoursPerServiceOverride: override, rows };
+}
+
+export function HoursSettingsScreen() {
+  const state = useHoursSettings();
+  const toast = useToast();
+  const offline = useIsOffline();
+
+  const [override, setOverride] = useState<boolean>(false);
+  const [days, setDays] = useState<Record<ServiceScope, Record<DayOfWeek, DayConfig>>>(
+    () => ({ all: emptyWeek(), reservations: emptyWeek(), takeaway: emptyWeek(), qr: emptyWeek() }),
+  );
+  const [initialized, setInitialized] = useState(false);
+  const [activeScope, setActiveScope] = useState<Exclude<ServiceScope, 'all'>>('reservations');
+
+  useEffect(() => {
+    if (!state.data) return;
+    setOverride(state.data.hoursPerServiceOverride);
+    setDays(cloneDays(state.data.days));
+    setInitialized(true);
+  }, [state.data]);
+
+  const dirty = useMemo(() => {
+    if (!state.data) return false;
+    if (state.data.hoursPerServiceOverride !== override) return true;
+    return JSON.stringify(state.data.days) !== JSON.stringify(days);
+  }, [state.data, override, days]);
+
+  const localError = useMemo(() => {
+    const activeScopes: ServiceScope[] = override ? ['reservations', 'takeaway', 'qr'] : ['all'];
+    for (const scope of activeScopes) {
+      for (const day of DAYS) {
+        const cfg = days[scope][day];
+        if (!cfg.enabled) continue;
+        if (!HHMM_RE.test(cfg.openTime)) {
+          return `${DAY_LABELS[day]} · ${scope}: open time must be HH:MM.`;
+        }
+        if (!HHMM_RE.test(cfg.closeTime)) {
+          return `${DAY_LABELS[day]} · ${scope}: close time must be HH:MM.`;
+        }
+        if (cfg.openTime === cfg.closeTime) {
+          return `${DAY_LABELS[day]} · ${scope}: open and close cannot be equal.`;
+        }
+      }
+    }
+    return null;
+  }, [override, days]);
+
+  async function onSave() {
+    const payload = toPayload(override, days);
+    const result = await state.save(payload);
+    if (result.ok) {
+      toast.show('Opening hours saved.', 'success');
+    } else {
+      toast.show(result.error.message, 'error');
+    }
+  }
+
+  if (state.loading && !state.data) {
+    return (
+      <View style={styles.center}>
+        <Text tone="secondary">Loading…</Text>
+      </View>
+    );
+  }
+
+  if (state.error && !state.data) {
+    return (
+      <View style={styles.center}>
+        <ErrorState
+          title="Could not load opening hours"
+          message={state.error.message}
+          onRetry={state.refresh}
+        />
+      </View>
+    );
+  }
+
+  if (!state.data || !initialized) {
+    return (
+      <View style={styles.center}>
+        <Text tone="secondary">No data.</Text>
+      </View>
+    );
+  }
+
+  const disabled = state.saving || offline;
+  const activeScopeForRender: ServiceScope = override ? activeScope : 'all';
+
+  function updateDay(
+    scope: ServiceScope,
+    day: DayOfWeek,
+    patch: Partial<DayConfig>,
+  ) {
+    setDays((prev) => ({
+      ...prev,
+      [scope]: { ...prev[scope], [day]: { ...prev[scope][day], ...patch } },
+    }));
+  }
+
+  function toggleOverride(next: boolean) {
+    // Backend requires 'all' to be empty when override is on and per-service
+    // to be empty when it is off. Rather than silently discarding rows on
+    // the user's behalf, keep local state and let the payload builder emit
+    // only the scopes that match the flag.
+    setOverride(next);
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <ScrollView
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={state.refreshing}
+            onRefresh={state.refresh}
+            tintColor={palette.amber}
+            colors={[palette.amber]}
+          />
+        }>
+        {state.saveError ? (
+          <Card padding="md" style={styles.errorCard}>
+            <Text tone="danger" style={styles.errorText}>
+              {state.saveError.message}
+              {state.saveErrorCode ? ` (${state.saveErrorCode})` : ''}
+            </Text>
+          </Card>
+        ) : null}
+
+        <Card padding="lg" style={styles.card}>
+          <View style={styles.row}>
+            <View style={styles.rowText}>
+              <Text variant="h3">Per-service override</Text>
+              <Text tone="secondary" variant="caption">
+                When off, one set of opening hours applies to everything. When
+                on, set separate hours per service (reservations, takeaway, QR).
+              </Text>
+            </View>
+            <Toggle
+              value={override}
+              onValueChange={toggleOverride}
+              accessibilityLabel="Per-service override"
+            />
+          </View>
+        </Card>
+
+        {override ? (
+          <Tabs<Exclude<ServiceScope, 'all'>>
+            items={(['reservations', 'takeaway', 'qr'] as const).map((s) => ({
+              value: s,
+              label: SCOPE_LABELS[s],
+            }))}
+            value={activeScope}
+            onChange={setActiveScope}
+          />
+        ) : null}
+
+        <Card padding="lg" style={styles.card}>
+          <Text variant="h3">
+            {override ? SCOPE_LABELS[activeScope] : 'Weekly hours'}
+          </Text>
+          {DAYS.map((day) => {
+            const cfg = days[activeScopeForRender][day];
+            return (
+              <View key={day} style={styles.dayCard}>
+                <View style={styles.row}>
+                  <Text variant="bodyStrong">{DAY_LABELS[day]}</Text>
+                  <Toggle
+                    value={cfg.enabled}
+                    onValueChange={(v) =>
+                      updateDay(activeScopeForRender, day, { enabled: v })
+                    }
+                    accessibilityLabel={`${DAY_LABELS[day]} open`}
+                  />
+                </View>
+                {cfg.enabled ? (
+                  <>
+                    <View style={styles.timeRow}>
+                      <View style={styles.timeCol}>
+                        <Input
+                          label="Open"
+                          value={cfg.openTime}
+                          onChangeText={(v) =>
+                            updateDay(activeScopeForRender, day, { openTime: v })
+                          }
+                          placeholder="17:30"
+                          autoCapitalize="none"
+                          autoCorrect={false}
+                        />
+                      </View>
+                      <View style={styles.timeCol}>
+                        <Input
+                          label="Close"
+                          value={cfg.closeTime}
+                          onChangeText={(v) =>
+                            updateDay(activeScopeForRender, day, { closeTime: v })
+                          }
+                          placeholder="23:00"
+                          autoCapitalize="none"
+                          autoCorrect={false}
+                        />
+                      </View>
+                    </View>
+                    {HHMM_RE.test(cfg.openTime) &&
+                    HHMM_RE.test(cfg.closeTime) &&
+                    cfg.closeTime <= cfg.openTime ? (
+                      <Text tone="secondary" variant="caption">
+                        Closes the next day.
+                      </Text>
+                    ) : null}
+                    <View style={styles.tagsRow}>
+                      <Button
+                        label="Brunch"
+                        variant={cfg.tagBrunch ? 'primary' : 'ghost'}
+                        size="sm"
+                        onPress={() =>
+                          updateDay(activeScopeForRender, day, { tagBrunch: !cfg.tagBrunch })
+                        }
+                      />
+                      <Button
+                        label="Lunch"
+                        variant={cfg.tagLunch ? 'primary' : 'ghost'}
+                        size="sm"
+                        onPress={() =>
+                          updateDay(activeScopeForRender, day, { tagLunch: !cfg.tagLunch })
+                        }
+                      />
+                      <Button
+                        label="Dinner"
+                        variant={cfg.tagDinner ? 'primary' : 'ghost'}
+                        size="sm"
+                        onPress={() =>
+                          updateDay(activeScopeForRender, day, { tagDinner: !cfg.tagDinner })
+                        }
+                      />
+                    </View>
+                  </>
+                ) : (
+                  <Text tone="secondary" variant="caption">
+                    Closed
+                  </Text>
+                )}
+              </View>
+            );
+          })}
+        </Card>
+
+        {localError ? (
+          <Card padding="md" style={styles.errorCard}>
+            <Text tone="danger">{localError}</Text>
+          </Card>
+        ) : null}
+
+        <View style={styles.footer}>
+          <Text tone="secondary" variant="caption" style={styles.dirtyLabel}>
+            {dirty ? 'Unsaved changes' : 'All changes saved'}
+          </Text>
+          <Button
+            label="Save changes"
+            onPress={onSave}
+            loading={state.saving}
+            disabled={!dirty || !!localError || disabled}
+            fullWidth
+          />
+          {offline ? (
+            <Text tone="secondary" variant="caption" style={styles.offlineHint}>
+              Reconnect to save changes.
+            </Text>
+          ) : null}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: semantic.bg.default },
+  body: { padding: spacing.lg, gap: spacing.md },
+  card: { gap: spacing.md },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  rowText: { flex: 1, gap: 2 },
+  errorCard: { borderWidth: 1, borderColor: semantic.status.danger },
+  errorText: { color: semantic.status.danger },
+  center: {
+    flex: 1,
+    padding: spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: semantic.bg.default,
+  },
+  footer: { gap: spacing.sm, marginTop: spacing.md },
+  dirtyLabel: { textAlign: 'center' },
+  offlineHint: { textAlign: 'center' },
+  dayCard: {
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: semantic.border.strong,
+    borderRadius: 12,
+    gap: spacing.sm,
+  },
+  timeRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  timeCol: {
+    flex: 1,
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    flexWrap: 'wrap',
+  },
+});

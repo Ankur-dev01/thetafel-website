@@ -1,0 +1,40 @@
+# .easignore — mirrors .gitignore + explicit exclusions for the EAS Build upload tarball.
+# EAS uses this file in place of .gitignore when present, so every .gitignore rule is
+# duplicated here first.
+
+node_modules/
+
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+.metro-health-check*
+
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+.DS_Store
+*.pem
+
+.env*.local
+
+*.tsbuildinfo
+
+example
+
+/ios
+/android
+
+*.log
+*.zip
+*.tgz
