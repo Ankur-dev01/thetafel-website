@@ -19,6 +19,7 @@ import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
 import { resolveMenuMutationContext } from '@/lib/dashboard/menu/resolveMenuMutationContext';
+import { resolveFeatureContext } from '@/lib/dashboard/guests/guard';
 import {
   parseBusinessPayload,
   validateBusinessPayload,
@@ -42,6 +43,54 @@ const WRITE_COLUMNS = [
 ] as const satisfies readonly (keyof BusinessPayload)[];
 
 type CurrentRow = Record<(typeof WRITE_COLUMNS)[number], unknown>;
+
+// GET: the same fields the website's Business page shows — editable commercial
+// fields plus the read-only legal identity. Owner-only (settings.business.edit).
+export async function GET() {
+  const resolved = await resolveFeatureContext('settings.business.edit', 'starter', { write: false });
+  if (!resolved.ok) return resolved.response;
+  const admin = await createSupabaseServerClientAdmin();
+  const { data: r, error } = await admin
+    .from('restaurants')
+    .select(
+      'display_name, trade_name, btw_number, contact_phone, contact_email, website, cuisine_type, kvk_number, legal_name, legal_form, sbi_code, legal_address_street, legal_address_house_number, legal_address_house_letter, legal_address_house_number_addition, legal_address_postcode, legal_address_city',
+    )
+    .eq('id', resolved.ctx.restaurantId)
+    .maybeSingle();
+  if (error || !r) {
+    return NextResponse.json({ ok: false, code: 'db_error' }, { status: 500, headers: NO_STORE });
+  }
+  const legalAddress =
+    [
+      [r.legal_address_street, r.legal_address_house_number, r.legal_address_house_letter, r.legal_address_house_number_addition]
+        .filter(Boolean)
+        .join(' '),
+      [r.legal_address_postcode, r.legal_address_city].filter(Boolean).join(' '),
+    ]
+      .filter(Boolean)
+      .join(', ') || null;
+  return NextResponse.json(
+    {
+      editable: {
+        display_name: r.display_name ?? '',
+        trade_name: r.trade_name ?? '',
+        btw_number: r.btw_number ?? '',
+        contact_phone: r.contact_phone ?? '',
+        contact_email: r.contact_email ?? '',
+        website: r.website ?? '',
+        cuisine_type: r.cuisine_type ?? '',
+      },
+      read_only: {
+        kvk_number: r.kvk_number ?? null,
+        legal_name: r.legal_name ?? null,
+        legal_form: r.legal_form ?? null,
+        sbi_code: r.sbi_code ?? null,
+        legal_address: legalAddress,
+      },
+    },
+    { status: 200, headers: NO_STORE },
+  );
+}
 
 export async function POST(req: NextRequest) {
   const resolved = await resolveMenuMutationContext('settings.business.edit');

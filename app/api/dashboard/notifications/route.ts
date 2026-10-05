@@ -21,6 +21,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { resolveMenuMutationContext } from '@/lib/dashboard/menu/resolveMenuMutationContext';
+import { resolveFeatureContext } from '@/lib/dashboard/guests/guard';
 import {
   parseNotificationsPayload,
   type NotificationsPayload,
@@ -42,6 +43,30 @@ const WRITE_COLUMNS = [
 ] as const satisfies readonly (keyof NotificationsPayload)[];
 
 type CurrentRow = Record<(typeof WRITE_COLUMNS)[number], unknown>;
+
+// GET: the seven on/off toggles the website's Notifications page shows, plus the
+// contact email that restaurant-facing emails go to. Owner / manager
+// (settings.notifications.edit).
+export async function GET() {
+  const resolved = await resolveFeatureContext('settings.notifications.edit', 'starter', { write: false });
+  if (!resolved.ok) return resolved.response;
+  const admin = await createSupabaseServerClientAdmin();
+  const { data: r, error } = await admin
+    .from('restaurants')
+    .select(
+      'notify_booking_confirmed, notify_booking_cancelled, notify_order_confirmed, notify_order_ready, notify_restaurant_new_booking, notify_restaurant_new_order, notify_restaurant_booking_cancelled, contact_email',
+    )
+    .eq('id', resolved.ctx.restaurantId)
+    .maybeSingle<Record<string, unknown>>();
+  if (error || !r) {
+    return NextResponse.json({ ok: false, code: 'db_error' }, { status: 500, headers: NO_STORE });
+  }
+  const toggles = Object.fromEntries(WRITE_COLUMNS.map((c) => [c, r[c] !== false]));
+  return NextResponse.json(
+    { ...toggles, contact_email: (r.contact_email as string | null) ?? null },
+    { status: 200, headers: NO_STORE },
+  );
+}
 
 export async function POST(req: NextRequest) {
   const resolved = await resolveMenuMutationContext('settings.notifications.edit');
