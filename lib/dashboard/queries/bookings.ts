@@ -9,6 +9,7 @@ import {
 import { amsterdamDayBoundsUtc } from '@/lib/dashboard/date/amsterdamDay'
 import { isWhatsAppEnabled } from '@/lib/consumer/whatsapp/send'
 import { deriveDepositDeliveryState } from '@/lib/dashboard/bookings/depositState'
+import { buildDepositJson } from '@/lib/dashboard/mobile/depositJson'
 import type {
   DayBooking,
   DepositState,
@@ -124,6 +125,7 @@ type BookingJoinRow = {
   guest_note: string | null
   attended_at: string | null
   deposit_amount_cents: number | null
+  deposit_currency: string | null
   deposit_intent_id: string | null
   cancelled_by: string | null
   cancellation_reason: string | null
@@ -139,7 +141,7 @@ type BookingJoinRow = {
 }
 
 const BOOKING_SELECT = `id, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
-       deposit_amount_cents, deposit_intent_id, cancelled_by, cancellation_reason, zone_id, created_at, reminder_24h_sent_at, reminder_2h_sent_at,
+       deposit_amount_cents, deposit_currency, deposit_intent_id, cancelled_by, cancellation_reason, zone_id, created_at, reminder_24h_sent_at, reminder_2h_sent_at,
        guest:guests(id, full_name, phone, anonymised_at),
        zone:zones(name),
        booking_tables(restaurant_tables(id, label))`
@@ -178,6 +180,15 @@ function toDayBooking(row: BookingJoinRow, intentStatusById: Map<string, string>
     deposit_state: depositState,
     deposit_amount_cents: row.deposit_amount_cents,
     deposit_intent_status: depositIntentStatus,
+    deposit: buildDepositJson({
+      amountCents: row.deposit_amount_cents,
+      currency: row.deposit_currency,
+      intentStatus: depositIntentStatus,
+      bookingStatus: row.status,
+      cancelledBy: row.cancelled_by,
+      cancellationReason: row.cancellation_reason,
+      attendedAt: row.attended_at,
+    }),
   }
 }
 

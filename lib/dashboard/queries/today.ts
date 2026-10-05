@@ -5,6 +5,7 @@ import { amsterdamCivilDate, amsterdamDayBoundsUtc } from '@/lib/dashboard/date/
 import type { StaffRole } from '@/lib/dashboard/nav'
 import type { DashboardAlert } from '@/lib/dashboard/alerts/types'
 import { getTodayAlerts as getTodayAlertsImpl } from './alerts'
+import { buildDepositJson, type DepositJson } from '@/lib/dashboard/mobile/depositJson'
 
 /**
  * Server-side query helpers for the Vandaag (Today) page. All use the
@@ -48,6 +49,8 @@ export type TodayBooking = {
   table_labels: string[]
   /** Paid deposit held for this booking (to deduct from the bill at the till), else null. */
   deposit_paid_cents: number | null
+  /** App-facing deposit summary (null when there is no deposit). See lib/dashboard/mobile/depositJson.ts. */
+  deposit: DepositJson | null
 }
 
 export type TodayOrderStatus =
@@ -112,6 +115,7 @@ type BookingJoinRow = {
   guest_note: string | null
   attended_at: string | null
   deposit_amount_cents: number | null
+  deposit_currency: string | null
   deposit_intent_id: string | null
   guest: { full_name: string | null; phone: string | null; anonymised_at?: string | null } | null
   zone: { name: string | null } | null
@@ -129,7 +133,7 @@ export async function getTodayBookings(
     .from('bookings')
     .select(
       `id, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
-       deposit_amount_cents, deposit_intent_id,
+       deposit_amount_cents, deposit_currency, deposit_intent_id,
        guest:guests(full_name, phone, anonymised_at),
        zone:zones(name),
        booking_tables(restaurant_tables(label))`
@@ -145,13 +149,13 @@ export async function getTodayBookings(
   const rows = (data ?? []) as unknown as BookingJoinRow[]
   const intentIds = rows.map((r) => r.deposit_intent_id).filter((id): id is string => id !== null)
   const paidIntentIds = new Set<string>()
+  const intentStatusById = new Map<string, string>()
   if (intentIds.length > 0) {
-    const { data: intents } = await supabase
-      .from('payment_intents')
-      .select('id')
-      .in('id', intentIds)
-      .eq('status', 'paid')
-    for (const i of intents ?? []) paidIntentIds.add(i.id as string)
+    const { data: intents } = await supabase.from('payment_intents').select('id, status').in('id', intentIds)
+    for (const i of intents ?? []) {
+      intentStatusById.set(i.id as string, i.status as string)
+      if (i.status === 'paid') paidIntentIds.add(i.id as string)
+    }
   }
 
   return rows.map((row) => ({
@@ -176,6 +180,15 @@ export async function getTodayBookings(
       (row.deposit_amount_cents ?? 0) > 0
         ? row.deposit_amount_cents
         : null,
+    deposit: buildDepositJson({
+      amountCents: row.deposit_amount_cents,
+      currency: row.deposit_currency,
+      intentStatus: row.deposit_intent_id !== null ? (intentStatusById.get(row.deposit_intent_id) ?? null) : null,
+      bookingStatus: row.status,
+      cancelledBy: null,
+      cancellationReason: null,
+      attendedAt: row.attended_at,
+    }),
   }))
 }
 

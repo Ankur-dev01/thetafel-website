@@ -32,6 +32,8 @@ export type DayBooking = {
   deposit_amount_cents: number | null
   /** Raw payment_intents.status for the deposit intent, or null if none/never created. Used by the "payment failed" filter chip. */
   deposit_intent_status: string | null
+  /** Mobile/app-facing deposit summary (null when there is no deposit). See lib/dashboard/mobile/depositJson.ts. */
+  deposit: import('@/lib/dashboard/mobile/depositJson').DepositJson | null
 }
 
 /**
