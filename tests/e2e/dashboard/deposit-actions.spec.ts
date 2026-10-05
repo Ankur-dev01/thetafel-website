@@ -270,14 +270,14 @@ test.describe('deposit actions (dashboard)', () => {
     await wipeTestRestaurant()
     const restore = await enableDepositRule({ amountCentsPerGuest: 1000, threshold: 2 })
     try {
-      const inWindow = await seedDepositBooking({ civilDate: futureDate(), localTime: '19:00', guestEmail: resendTestEmail('guest-in') })
+      const inWindow = await seedDepositBooking({ civilDate: futureDate(), localTime: '19:00', guestEmail: resendTestEmail(`guest-in-${Date.now()}`) })
       // Outside the 24h free-cancellation window at ANY time of day: a slot 12h
       // from now, expressed in Amsterdam wall-clock time.
       const soon = pastSlotAmsterdam(-12)
       const outWindow = await seedDepositBooking({
         civilDate: soon.civilDate,
         localTime: soon.localTime,
-        guestEmail: resendTestEmail('guest-out'),
+        guestEmail: resendTestEmail(`guest-out-${Date.now()}`),
       })
       guestIds.push(inWindow.guestId, outWindow.guestId)
 
