@@ -1,10 +1,9 @@
 import 'server-only'
 
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
+import type { RestaurantTier } from './tierRank'
 
-export type RestaurantTier = 'starter' | 'plus' | 'premium'
-
-const RANK: Record<RestaurantTier, number> = { starter: 0, plus: 1, premium: 2 }
+export { tierAtLeast, type RestaurantTier } from './tierRank'
 
 /**
  * The restaurant's plan, for feature gating (Guests = Plus+, VIP + revenue
@@ -24,8 +23,4 @@ export async function getRestaurantTier(restaurantId: string): Promise<Restauran
     .maybeSingle<{ tier: RestaurantTier }>()
   const tier = data?.tier
   return tier === 'plus' || tier === 'premium' ? tier : 'starter'
-}
-
-export function tierAtLeast(tier: RestaurantTier, min: RestaurantTier): boolean {
-  return RANK[tier] >= RANK[min]
 }
