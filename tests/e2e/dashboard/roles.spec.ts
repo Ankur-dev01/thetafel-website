@@ -7,7 +7,9 @@ import {
   wipeTestRestaurant,
   adminClient,
 } from '../fixtures/test-restaurant'
-import { ensureRoleAccounts, signInAs, setRoleActive, bearerFor, roleCredentials } from '../fixtures/role-accounts'
+import { ensureRoleAccounts, signInAs, setRoleActive, bearerFor, bearerForOwner, roleCredentials } from '../fixtures/role-accounts'
+import { seedDepositBooking, pastSlotAmsterdam, deleteGuests } from '../fixtures/deposit-fixtures'
+import { civilDateString, daysFromNowInAmsterdam } from '../fixtures/booking-wizard'
 import { seedBookingForAction, cleanupSeededBookingDetail } from '../fixtures/seed-booking-detail'
 import { seedOrders, cleanupSeededOrderGuests } from '../fixtures/seed-orders'
 import { resetTestRestaurantBookingRules } from '../fixtures/resetTestRestaurantBookingRules'
@@ -380,6 +382,188 @@ test.describe('Role matrix (D8.4)', () => {
         expect(refund.status()).toBe(404)
       } finally {
         await ctx.dispose()
+      }
+    })
+  })
+  // ── APP-1: the mobile endpoints, Bearer token only (no cookies) ───────────
+  test.describe('mobile endpoints (APP-1)', () => {
+    const auth = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } })
+    const newCtx = (playwright: PlaywrightWorkerArgs['playwright']) =>
+      playwright.request.newContext({ baseURL: playwrightBaseUrl() })
+
+    test('/me: right tabs, rows, kitchen_mode and flags for each of the 4 roles', async ({ playwright }) => {
+      test.setTimeout(180_000)
+      const ctx = await newCtx(playwright)
+      try {
+        const me = async (token: string) => (await ctx.get('/api/dashboard/me', auth(token))).json()
+
+        const owner = await me(await bearerForOwner())
+        expect(owner.role).toBe('owner')
+        expect(owner.tabs).toEqual(['today', 'bookings', 'orders', 'tables', 'menu', 'settings'])
+        expect(owner.settings_rows).toEqual(expect.arrayContaining(['business', 'payments', 'billing', 'team']))
+        expect(owner.can).toMatchObject({ billing_manage: true, payments_manage: true, deposit_refund: true, order_refund: true })
+        expect(owner.restaurant).toMatchObject({ id: TEST_RESTAURANT_ID, paused: false })
+        expect(owner.restaurant.public_origin).toMatch(/^https?:\/\//)
+        expect(['starter', 'plus', 'premium']).toContain(owner.restaurant.tier)
+        expect(owner.user.language).toMatch(/^(nl|en)$/)
+
+        const manager = await me(await bearerFor('manager'))
+        expect(manager.role).toBe('manager')
+        expect(manager.tabs).toEqual(['today', 'bookings', 'orders', 'tables', 'menu', 'settings'])
+        expect(manager.settings_rows).not.toContain('billing')
+        expect(manager.settings_rows).not.toContain('payments')
+        expect(manager.can).toMatchObject({ billing_manage: false, payments_manage: false, deposit_refund: true, staff_manage: true })
+
+        const service = await me(await bearerFor('service'))
+        expect(service.role).toBe('service')
+        expect(service.kitchen_mode).toBe(false)
+        expect(service.tabs).toEqual(['today', 'bookings', 'orders', 'tables', 'settings'])
+        expect(service.settings_rows).toEqual(['account', 'guests'])
+        expect(service.can).toMatchObject({ bookings_manage: true, deposit_refund: false, order_refund: false, menu_read: false, staff_manage: false })
+
+        const kitchen = await me(await bearerFor('kitchen'))
+        expect(kitchen.role).toBe('kitchen')
+        expect(kitchen.kitchen_mode).toBe(true)
+        expect(kitchen.tabs).toEqual(['orders', 'settings'])
+        expect(kitchen.settings_rows).toEqual(['account'])
+        expect(kitchen.can).toMatchObject({ orders_read: true, orders_manage: true, bookings_read: false, guests_read: false })
+
+        // No token → 401.
+        expect((await ctx.get('/api/dashboard/me')).status()).toBe(401)
+      } finally {
+        await ctx.dispose()
+      }
+    })
+
+    test('/me: a deactivated user with a valid token is refused', async ({ playwright }) => {
+      test.setTimeout(120_000)
+      const ctx = await newCtx(playwright)
+      try {
+        const a = auth(await bearerFor('service'))
+        expect((await ctx.get('/api/dashboard/me', a)).status()).toBe(200)
+        await setRoleActive('service', false)
+        expect([401, 403, 404]).toContain((await ctx.get('/api/dashboard/me', a)).status())
+      } finally {
+        await setRoleActive('service', true)
+        await ctx.dispose()
+      }
+    })
+
+    test('/tables: kitchen 403; service + manager 200 with NO qr data', async ({ playwright }) => {
+      test.setTimeout(120_000)
+      const ctx = await newCtx(playwright)
+      try {
+        expect((await ctx.get('/api/dashboard/tables', auth(await bearerFor('kitchen')))).status()).toBe(403)
+        for (const role of ['service', 'manager'] as const) {
+          const res = await ctx.get('/api/dashboard/tables', auth(await bearerFor(role)))
+          expect(res.status()).toBe(200)
+          const text = await res.text()
+          expect(text.toLowerCase()).not.toContain('qr')
+          const body = JSON.parse(text)
+          expect(body.tables.length).toBeGreaterThan(0)
+          expect(Object.keys(body.tables[0]).sort()).toEqual(['capacity', 'id', 'name', 'open_tab_id', 'zone_id', 'zone_name'])
+        }
+      } finally {
+        await ctx.dispose()
+      }
+    })
+
+    test('/staff, /business, /notifications: role gates', async ({ playwright }) => {
+      test.setTimeout(180_000)
+      const ctx = await newCtx(playwright)
+      try {
+        const service = auth(await bearerFor('service'))
+        const manager = auth(await bearerFor('manager'))
+        expect((await ctx.get('/api/dashboard/staff', service)).status()).toBe(403)
+        expect((await ctx.get('/api/dashboard/notifications', service)).status()).toBe(403)
+        expect((await ctx.get('/api/dashboard/business', service)).status()).toBe(403)
+
+        const staff = await ctx.get('/api/dashboard/staff', manager)
+        expect(staff.status()).toBe(200)
+        const staffBody = await staff.json()
+        expect(staffBody.members.length).toBeGreaterThan(0)
+        expect(staffBody.members[0]).toHaveProperty('status')
+        expect(Array.isArray(staffBody.invites)).toBe(true)
+
+        const notif = await ctx.get('/api/dashboard/notifications', manager)
+        expect(notif.status()).toBe(200)
+        const n = await notif.json()
+        for (const k of ['notify_booking_confirmed', 'notify_booking_cancelled', 'notify_order_confirmed', 'notify_order_ready', 'notify_restaurant_new_booking', 'notify_restaurant_new_order', 'notify_restaurant_booking_cancelled']) {
+          expect(typeof n[k], k).toBe('boolean')
+        }
+
+        // business is owner-only: manager 403, owner 200 with editable + read_only.
+        expect((await ctx.get('/api/dashboard/business', manager)).status()).toBe(403)
+        const biz = await ctx.get('/api/dashboard/business', auth(await bearerForOwner()))
+        expect(biz.status()).toBe(200)
+        const b = await biz.json()
+        expect(b.editable).toHaveProperty('display_name')
+        expect(b.read_only).toHaveProperty('kvk_number')
+      } finally {
+        await ctx.dispose()
+      }
+    })
+
+    test('bookings JSON carries `deposit`; retry-refund works with a Bearer token', async ({ playwright }) => {
+      test.setTimeout(270_000)
+      await wipeTestRestaurant()
+      const date = civilDateString(daysFromNowInAmsterdam(5))
+      const paid = await seedDepositBooking({ civilDate: date, localTime: '19:00', amountCents: 1500 })
+      const failing = await seedDepositBooking({ civilDate: date, localTime: '20:30', amountCents: 2000, status: 'cancelled', refundFails: true })
+      const ctx = await newCtx(playwright)
+      try {
+        const manager = auth(await bearerFor('manager'))
+        const service = auth(await bearerFor('service'))
+
+        // list + detail: paid deposit with the locked "deduct from the bill" copy
+        const list = await (await ctx.get(`/api/dashboard/bookings?date=${date}`, manager)).json()
+        const row = list.bookings.find((x: { id: string }) => x.id === paid.bookingId)
+        expect(row.deposit).toEqual({
+          amount_cents: 1500,
+          currency: 'EUR',
+          status: 'paid',
+          line: { nl: 'Aanbetaling €15,00 — verrekenen met de rekening', en: 'Deposit €15.00 — deduct from the bill' },
+        })
+        const detail = await ctx.get(`/api/dashboard/bookings/${paid.bookingId}`, service)
+        expect(detail.status()).toBe(200)
+        expect((await detail.json()).booking.deposit.status).toBe('paid')
+        expect((await ctx.get(`/api/dashboard/bookings/${paid.bookingId}`, auth(await bearerFor('kitchen')))).status()).toBe(403)
+        expect((await ctx.get('/api/dashboard/bookings/00000000-0000-0000-0000-000000000000', manager)).status()).toBe(404)
+
+        // cancelled booking whose refund never went through → refund_failed, no line
+        const failedRow = list.bookings.find((x: { id: string }) => x.id === failing.bookingId)
+        expect(failedRow.deposit).toMatchObject({ amount_cents: 2000, status: 'refund_failed', line: null })
+
+        // retry: service 403, manager → 502 refund_failed (stub failure), then fixed → 200 refunded
+        expect((await ctx.post(`/api/dashboard/bookings/${failing.bookingId}/deposit-refund`, service)).status()).toBe(403)
+        const retry1 = await ctx.post(`/api/dashboard/bookings/${failing.bookingId}/deposit-refund`, manager)
+        expect(retry1.status()).toBe(502)
+        expect((await retry1.json()).error).toBe('refund_failed')
+        await adminClient().from('payment_intents').update({ provider_payment_id: `tr_e2estub_ok_${crypto.randomUUID()}` }).eq('id', failing.intentId)
+        const retry2 = await ctx.post(`/api/dashboard/bookings/${failing.bookingId}/deposit-refund`, manager)
+        expect(retry2.status()).toBe(200)
+        expect(await retry2.json()).toMatchObject({ ok: true, deposit: { status: 'refunded' } })
+        const again = await ctx.post(`/api/dashboard/bookings/${failing.bookingId}/deposit-refund`, manager)
+        expect(again.status()).toBe(409)
+        expect((await again.json()).error).toBe('already_refunded')
+        const after = (await (await ctx.get(`/api/dashboard/bookings/${failing.bookingId}`, manager)).json()).booking.deposit
+        expect(after.status).toBe('refunded')
+
+        // Today: a booking from the last few minutes of today carries the same object
+        const recent = pastSlotAmsterdam(0.2)
+        const todayCivil = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date())
+        if (recent.civilDate === todayCivil) {
+          const todays = await seedDepositBooking({ civilDate: recent.civilDate, localTime: recent.localTime, amountCents: 900 })
+          const today = await (await ctx.get('/api/dashboard/today', manager)).json()
+          const tb = today.bookings.find((x: { id: string }) => x.id === todays.bookingId)
+          expect(tb.deposit).toMatchObject({ amount_cents: 900, status: 'paid' })
+          expect(tb.deposit.line.en).toBe('Deposit €9.00 — deduct from the bill')
+          await deleteGuests([todays.guestId])
+        }
+      } finally {
+        await ctx.dispose()
+        await wipeTestRestaurant()
+        await deleteGuests([paid.guestId, failing.guestId])
       }
     })
   })

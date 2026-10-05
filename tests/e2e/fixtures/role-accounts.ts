@@ -125,3 +125,22 @@ export async function bearerFor(role: TestRole): Promise<string> {
   if (!res.ok || !json.access_token) throw new Error(`[bearerFor ${role}] token grant failed: ${res.status}`)
   return json.access_token
 }
+
+/** Bearer token for the owner fixture (stamps its password first, like signInAsTestOwner). */
+export async function bearerForOwner(): Promise<string> {
+  const email = process.env.E2E_DASHBOARD_EMAIL
+  const password = process.env.E2E_DASHBOARD_PASSWORD
+  const url = process.env.NEXT_PUBLIC_SUPABASE_PROD_URL
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_PROD_ANON_KEY
+  if (!email || !password || !url || !anon) throw new Error('[bearerForOwner] missing E2E_DASHBOARD_* / Supabase env')
+  const { error } = await adminClient().auth.admin.updateUserById('113f34e6-2e49-47f2-85b5-b435934feb39', { password })
+  if (error) throw new Error(`[bearerForOwner] password stamp failed: ${error.message}`)
+  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: anon, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+  const json = (await res.json()) as { access_token?: string }
+  if (!res.ok || !json.access_token) throw new Error(`[bearerForOwner] token grant failed: ${res.status}`)
+  return json.access_token
+}
