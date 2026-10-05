@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Expo app is a separate project with its own eslint config and package.json.
+    "thetafel-mobile/**",
+    "_legacy_c1_c4/**",
   ]),
 ]);
 
