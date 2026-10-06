@@ -1258,6 +1258,11 @@
       "title": "This restaurant doesn't exist",
       "body": "We couldn't find a restaurant at this address. Check the link or head back to the homepage.",
       "cta": "Back to The Tafel"
+    },
+    "platformPaused": {
+      "ordering": "Online ordering is temporarily unavailable. Please order with staff.",
+      "bookings": "Online booking is temporarily unavailable. Please call the restaurant.",
+      "callPrefix": "Call:"
     }
   },
   "modal": {

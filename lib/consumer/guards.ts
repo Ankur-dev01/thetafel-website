@@ -1,5 +1,6 @@
 import 'server-only'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
+import { getPlatformFlag } from '@/lib/platform/flags'
 
 /**
  * The "mutation doorman" — every consumer write endpoint calls this first.
@@ -40,6 +41,7 @@ export type ConsumerWriteRejectionReason =
   | 'restaurant_not_found'
   | 'restaurant_not_live'
   | 'paused'
+  | 'platform_paused'
   | 'service_reservations_disabled'
   | 'service_qr_disabled'
   | 'service_takeaway_disabled'
@@ -71,6 +73,25 @@ export async function assertConsumerWriteAllowed(
 ): Promise<ConsumerWriteCheck> {
   if (!restaurantId || typeof restaurantId !== 'string') {
     return { ok: false, reason: 'restaurant_not_found', httpStatus: 404 }
+  }
+
+  // Platform-wide kill switches (LAUNCH-1): block only the creation of NEW
+  // orders / bookings. Cancels, modifications, settling and magic links keep
+  // working. Checked first, before any restaurant lookup. Fails open.
+  if (action === 'booking.create' || action === 'booking.create_deposit') {
+    if (await getPlatformFlag('bookings_paused')) {
+      return { ok: false, reason: 'platform_paused', httpStatus: 503 }
+    }
+  }
+  if (
+    action === 'order.create' ||
+    action === 'order.qr.create' ||
+    action === 'order.takeaway.create' ||
+    action === 'tab.create'
+  ) {
+    if (await getPlatformFlag('ordering_paused')) {
+      return { ok: false, reason: 'platform_paused', httpStatus: 503 }
+    }
   }
 
   const supabase = await createSupabaseServerClientAdmin()
@@ -168,6 +189,8 @@ export function rejectionPayload(
       'This restaurant is not currently accepting requests.',
     paused:
       'This restaurant is not currently available.',
+    platform_paused:
+      'Online ordering and booking are temporarily unavailable.',
     service_reservations_disabled:
       'Reservations are temporarily unavailable.',
     service_qr_disabled:

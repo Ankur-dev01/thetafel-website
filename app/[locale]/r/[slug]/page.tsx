@@ -5,6 +5,8 @@ import { resolveRestaurantBySlug } from '@/lib/consumer/resolveRestaurant'
 import type { PublicRestaurant } from '@/lib/consumer/resolveRestaurant'
 import { RestaurantHeader } from '@/components/consumer/RestaurantHeader'
 import { PausedBanner } from '@/components/consumer/PausedBanner'
+import { PlatformPausedBanner } from '@/components/consumer/PlatformPausedBanner'
+import { getPlatformFlag } from '@/lib/platform/flags'
 import { buildRestaurantMetadata } from '@/lib/consumer/metadata'
 
 export const revalidate = 60
@@ -65,12 +67,15 @@ async function QrOnlyLanding({
   restaurant: PublicRestaurant
 }) {
   const t = await getTranslations('consumer.landing.qrOnly')
+  const orderingPaused = restaurant.paused_at === null && (await getPlatformFlag('ordering_paused'))
 
   return (
     <>
       <RestaurantHeader restaurant={restaurant} />
       {restaurant.paused_at !== null ? (
         <PausedBanner />
+      ) : orderingPaused ? (
+        <PlatformPausedBanner kind="ordering" />
       ) : (
         <section
           style={{

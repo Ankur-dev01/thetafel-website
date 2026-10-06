@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { resolveTable } from '@/lib/qr/resolveTable'
 import { CartProvider } from '@/lib/cart/CartContext'
 import { PausedBanner } from '@/components/consumer/PausedBanner'
+import { PlatformPausedBanner } from '@/components/consumer/PlatformPausedBanner'
+import { getPlatformFlag } from '@/lib/platform/flags'
 import { QrHeader } from '@/components/consumer/qr/QrHeader'
 import { resolveBrandTokens } from '@/lib/consumer/brandTokens'
 
@@ -49,6 +51,18 @@ export default async function QrTokenLayout({
       <>
         <QrHeader restaurantName={restaurantName} brand={brand} tableLabel={table.label} />
         <PausedBanner />
+      </>
+    )
+  }
+
+  // Platform-wide ordering kill switch: no cart for the whole QR subtree.
+  if (await getPlatformFlag('ordering_paused')) {
+    const brand = resolveBrandTokens(restaurant)
+    const restaurantName = restaurant.display_name || restaurant.legal_name || ''
+    return (
+      <>
+        <QrHeader restaurantName={restaurantName} brand={brand} tableLabel={table.label} />
+        <PlatformPausedBanner kind="ordering" />
       </>
     )
   }

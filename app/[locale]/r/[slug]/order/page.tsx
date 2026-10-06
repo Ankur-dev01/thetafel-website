@@ -16,6 +16,8 @@ import { RestaurantHeader } from '@/components/consumer/RestaurantHeader'
 import { TakeawayLanding } from '@/components/consumer/takeaway/TakeawayLanding'
 import { MenuBrowser } from '@/components/consumer/menu/MenuBrowser'
 import { PausedBanner } from '@/components/consumer/PausedBanner'
+import { PlatformPausedBanner } from '@/components/consumer/PlatformPausedBanner'
+import { getPlatformFlag } from '@/lib/platform/flags'
 import { buildRestaurantMetadata } from '@/lib/consumer/metadata'
 
 export const revalidate = 60
@@ -47,6 +49,15 @@ export default async function TakeawayLandingPage({ params }: PageProps) {
       <main style={{ backgroundColor: 'var(--cream, #fdfaf5)', minHeight: '100vh' }}>
         <RestaurantHeader restaurant={restaurant} />
         <PausedBanner />
+      </main>
+    )
+  }
+
+  if (await getPlatformFlag('ordering_paused')) {
+    return (
+      <main style={{ backgroundColor: 'var(--cream, #fdfaf5)', minHeight: '100vh' }}>
+        <RestaurantHeader restaurant={restaurant} />
+        <PlatformPausedBanner kind="ordering" />
       </main>
     )
   }

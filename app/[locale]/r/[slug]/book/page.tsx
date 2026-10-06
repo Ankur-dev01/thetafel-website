@@ -12,6 +12,8 @@ import { BookingFlowProvider } from '@/lib/booking/state';
 import { BookingStepShell } from '@/components/consumer/booking/BookingStepShell';
 import { StepRenderer } from '@/components/consumer/booking/StepRenderer';
 import { PausedBanner } from '@/components/consumer/PausedBanner';
+import { PlatformPausedBanner } from '@/components/consumer/PlatformPausedBanner';
+import { getPlatformFlag } from '@/lib/platform/flags';
 import { HeroBand } from '@/components/consumer/HeroBand';
 import HideInEmbed from '@/components/consumer/HideInEmbed';
 import { resolveRestaurantBySlug } from '@/lib/consumer/resolveRestaurant';
@@ -75,6 +77,24 @@ export default async function BookingEntryPage({ params }: PageProps) {
         <BookingFlowProvider config={config}>
           <BookingStepShell restaurantName={displayName} restaurantHref={restaurantHref}>
             <PausedBanner />
+          </BookingStepShell>
+        </BookingFlowProvider>
+      </>
+    );
+  }
+
+  if (await getPlatformFlag('bookings_paused')) {
+    const displayName = config.displayName ?? config.legalName ?? config.slug;
+    const restaurantHref = `/${locale}/r/${config.slug}`;
+    const restaurant = await resolveRestaurantBySlug(config.slug);
+    return (
+      <>
+        <HideInEmbed>
+          <HeroBand photo={restaurant?.hero_image_url ?? null} name={displayName} />
+        </HideInEmbed>
+        <BookingFlowProvider config={config}>
+          <BookingStepShell restaurantName={displayName} restaurantHref={restaurantHref}>
+            <PlatformPausedBanner kind="bookings" phone={config.contactPhone} />
           </BookingStepShell>
         </BookingFlowProvider>
       </>
