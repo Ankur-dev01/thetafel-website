@@ -35,6 +35,7 @@ export type TodayBookingSource = 'online' | 'walk_in' | 'phone'
 
 export type TodayBooking = {
   id: string
+  booking_ref: string
   slot_time: string
   party_size: number
   status: TodayBookingStatus
@@ -107,6 +108,7 @@ const ORDER_TILE_STATUSES: TodayOrderStatus[] = [
 
 type BookingJoinRow = {
   id: string
+  booking_ref: string
   slot_time: string
   party_size: number
   status: TodayBookingStatus
@@ -132,7 +134,7 @@ export async function getTodayBookings(
   const { data, error } = await supabase
     .from('bookings')
     .select(
-      `id, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
+      `id, booking_ref, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
        deposit_amount_cents, deposit_currency, deposit_intent_id,
        guest:guests(full_name, phone, anonymised_at),
        zone:zones(name),
@@ -160,6 +162,7 @@ export async function getTodayBookings(
 
   return rows.map((row) => ({
     id: row.id,
+    booking_ref: row.booking_ref,
     slot_time: row.slot_time,
     party_size: row.party_size,
     status: row.status,

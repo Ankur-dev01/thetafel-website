@@ -117,6 +117,7 @@ export async function getServiceWindowsForDay(
 
 type BookingJoinRow = {
   id: string
+  booking_ref: string
   slot_time: string
   party_size: number
   status: BookingStatus
@@ -140,7 +141,7 @@ type BookingJoinRow = {
   reminder_2h_sent_at: string | null
 }
 
-const BOOKING_SELECT = `id, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
+const BOOKING_SELECT = `id, booking_ref, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
        deposit_amount_cents, deposit_currency, deposit_intent_id, cancelled_by, cancellation_reason, zone_id, created_at, reminder_24h_sent_at, reminder_2h_sent_at,
        guest:guests(id, full_name, phone, anonymised_at),
        zone:zones(name),
@@ -159,6 +160,7 @@ function toDayBooking(row: BookingJoinRow, intentStatusById: Map<string, string>
 
   return {
     id: row.id,
+    booking_ref: row.booking_ref,
     slot_time: row.slot_time,
     party_size: row.party_size,
     status: row.status,

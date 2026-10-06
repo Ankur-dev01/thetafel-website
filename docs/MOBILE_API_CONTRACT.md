@@ -158,6 +158,8 @@ Each booking in `bookings[]` has the usual fields plus `deposit` (see Bookings) 
 | `POST /api/dashboard/bookings/{id}/edit` | booking.edit | edit slot / party / zone / tables / note (see `BookingEditPatch`) |
 | `POST /api/dashboard/bookings/walk-in` | booking.walk_in.create | `{ full_name, party_size, zone_id, table_ids[], phone?, guest_note?, duration_minutes? }` |
 
+Every booking object (list, detail `booking`, and Today `bookings[]`) carries `booking_ref` (string, e.g. `"TFL-4K7P2M"`): the public booking reference the guest sees in their email and manage link. Use it for the booking-link QR card and for support lookups.
+
 `deposit` object (on every booking; `null` when there is no deposit):
 ```jsonc
 {

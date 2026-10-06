@@ -518,6 +518,8 @@ test.describe('Role matrix (D8.4)', () => {
         // list + detail: paid deposit with the locked "deduct from the bill" copy
         const list = await (await ctx.get(`/api/dashboard/bookings?date=${date}`, manager)).json()
         const row = list.bookings.find((x: { id: string }) => x.id === paid.bookingId)
+        expect(row.booking_ref).toBe(paid.bookingRef) // non-empty public reference (TFL-…)
+        expect(row.booking_ref).toMatch(/^TFL-/)
         expect(row.deposit).toEqual({
           amount_cents: 1500,
           currency: 'EUR',
@@ -526,7 +528,9 @@ test.describe('Role matrix (D8.4)', () => {
         })
         const detail = await ctx.get(`/api/dashboard/bookings/${paid.bookingId}`, service)
         expect(detail.status()).toBe(200)
-        expect((await detail.json()).booking.deposit.status).toBe('paid')
+        const detailBooking = (await detail.json()).booking
+        expect(detailBooking.deposit.status).toBe('paid')
+        expect(detailBooking.booking_ref).toBe(paid.bookingRef)
         expect((await ctx.get(`/api/dashboard/bookings/${paid.bookingId}`, auth(await bearerFor('kitchen')))).status()).toBe(403)
         expect((await ctx.get('/api/dashboard/bookings/00000000-0000-0000-0000-000000000000', manager)).status()).toBe(404)
 
@@ -556,6 +560,7 @@ test.describe('Role matrix (D8.4)', () => {
           const todays = await seedDepositBooking({ civilDate: recent.civilDate, localTime: recent.localTime, amountCents: 900 })
           const today = await (await ctx.get('/api/dashboard/today', manager)).json()
           const tb = today.bookings.find((x: { id: string }) => x.id === todays.bookingId)
+          expect(tb.booking_ref).toBe(todays.bookingRef)
           expect(tb.deposit).toMatchObject({ amount_cents: 900, status: 'paid' })
           expect(tb.deposit.line.en).toBe('Deposit €9.00 — deduct from the bill')
           await deleteGuests([todays.guestId])

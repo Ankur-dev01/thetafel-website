@@ -11,6 +11,8 @@ export type DepositState = 'none' | 'paid' | 'pending'
 
 export type DayBooking = {
   id: string
+  /** Public booking reference (TFL-XXXXXX) — the same code the guest sees. */
+  booking_ref: string
   slot_time: string
   party_size: number
   status: BookingStatus
