@@ -142,14 +142,11 @@ test.describe('Vandaag (D1.1)', () => {
     try {
       await signInAsTestOwner(page)
 
-      let failuresServed = 0
+      // Fail every poll until we unroute below. (A fixed count of 3 is racy: in
+      // dev, React strict mode double-runs the mount fetch and the aborted first
+      // request still consumes one seeded failure, leaving only 2 real ones.)
       await page.route('**/api/dashboard/today', async (route) => {
-        if (failuresServed < 3) {
-          failuresServed += 1
-          await route.fulfill({ status: 500, body: 'seeded failure' })
-        } else {
-          await route.continue()
-        }
+        await route.fulfill({ status: 500, body: 'seeded failure' })
       })
 
       await page.goto('/dashboard')
