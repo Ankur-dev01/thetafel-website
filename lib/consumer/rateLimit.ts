@@ -34,6 +34,7 @@ export const CONSUMER_LIMITS = {
   data_request:          { window: '1 h',  max: 3,   prefix: 'csm:dreq' },
   booking_email_phone:   { window: '1 h',  max: 3,   prefix: 'csm:bkep' },
   order_email_phone:     { window: '1 h',  max: 5,   prefix: 'csm:orep' },
+  health_probe:          { window: '1 m',  max: 120, prefix: 'csm:health' },
 } as const
 
 export type ConsumerLimitKey = keyof typeof CONSUMER_LIMITS
