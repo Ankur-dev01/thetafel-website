@@ -10,6 +10,7 @@
 // confirmation email goes out.
 
 import { NextResponse, type NextRequest } from 'next/server'
+import { resolveSlugAlias } from '@/lib/restaurants/slugAlias'
 import { z } from 'zod'
 import { checkConsumerRateLimit, checkEmailPhoneRateLimit, getCallerIp, redactIp } from '@/lib/consumer/rateLimit'
 import { verifyTurnstileToken } from '@/lib/consumer/turnstile'
@@ -99,11 +100,18 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   }
 
   const admin = await createSupabaseServerClientAdmin()
-  const { data: restaurant } = await admin
-    .from('restaurants')
-    .select('id, slug, display_name, legal_name, service_takeaway_enabled, takeaway_accepting_orders')
-    .eq('slug', input.slug)
-    .maybeSingle()
+  const findRestaurant = (slug: string) =>
+    admin
+      .from('restaurants')
+      .select('id, slug, display_name, legal_name, service_takeaway_enabled, takeaway_accepting_orders')
+      .eq('slug', slug)
+      .maybeSingle()
+  let { data: restaurant } = await findRestaurant(input.slug)
+  if (!restaurant) {
+    // renamed restaurant: the old slug in a printed/sent link still works
+    const current = await resolveSlugAlias(input.slug)
+    if (current) ({ data: restaurant } = await findRestaurant(current))
+  }
   if (!restaurant) {
     return NextResponse.json({ ok: false, error: 'restaurant_not_found' }, { status: 404 })
   }

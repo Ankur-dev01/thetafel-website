@@ -1729,6 +1729,30 @@
         "cancel": "Cancel"
       },
       "business": {
+        "slug": {
+          "title": "Your booking link",
+          "intro": "The address guests use to book and order. Already shared or printed the old link? It keeps working.",
+          "prefix": "thetafel.nl/r/",
+          "label": "Link",
+          "preview": "Preview",
+          "available": "Available",
+          "taken": "This link is already in use.",
+          "checking": "Checking…",
+          "save": "Change link",
+          "saving": "Saving…",
+          "saved": "Link changed. The old link keeps redirecting.",
+          "unchanged": "This is already your current link.",
+          "cooldown": "You can change your link once every 30 days. Possible again on {date}.",
+          "confirm": "Your link becomes thetafel.nl/r/{slug}. The old link keeps redirecting. Continue?",
+          "error": "Saving failed. Please try again.",
+          "problems": {
+            "too_short": "At least 3 characters.",
+            "too_long": "At most 60 characters.",
+            "invalid_chars": "Lowercase letters, digits and hyphens only (no hyphen at the start or end).",
+            "reserved": "This name is reserved. Pick another.",
+            "draft_prefix": "A link cannot start with \"draft-\"."
+          }
+        },
         "title": "Business details",
         "subtitle": "Manage your restaurant's legal and commercial details.",
         "back": "Back to settings",

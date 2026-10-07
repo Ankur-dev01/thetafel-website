@@ -20,6 +20,7 @@
 //  11. Audit + respond
 
 import { NextResponse, type NextRequest } from 'next/server'
+import { resolveSlugAlias } from '@/lib/restaurants/slugAlias'
 import { z } from 'zod'
 import { checkConsumerRateLimit, getCallerIp, redactIp } from '@/lib/consumer/rateLimit'
 import { verifyTurnstileToken } from '@/lib/consumer/turnstile'
@@ -108,13 +109,20 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   const admin = await createSupabaseServerClientAdmin()
 
   // 5. Resolve restaurant.
-  const { data: restaurant, error: rErr } = await admin
-    .from('restaurants')
-    .select(
-      'id, slug, display_name, legal_name, status, service_qr_enabled, qr_pay_now_enabled, qr_pay_at_table_enabled',
-    )
-    .eq('slug', input.slug)
-    .maybeSingle()
+  const findRestaurant = (slug: string) =>
+    admin
+      .from('restaurants')
+      .select(
+        'id, slug, display_name, legal_name, status, service_qr_enabled, qr_pay_now_enabled, qr_pay_at_table_enabled',
+      )
+      .eq('slug', slug)
+      .maybeSingle()
+  let { data: restaurant, error: rErr } = await findRestaurant(input.slug)
+  if (!restaurant && !rErr) {
+    // renamed restaurant: the old slug in a printed/sent link still works
+    const current = await resolveSlugAlias(input.slug)
+    if (current) ({ data: restaurant, error: rErr } = await findRestaurant(current))
+  }
   if (rErr || !restaurant) {
     return NextResponse.json({ ok: false, error: 'restaurant_not_found' }, { status: 404 })
   }

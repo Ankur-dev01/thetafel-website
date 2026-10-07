@@ -10,6 +10,8 @@ import {
 import type { Database } from '@/packages/db/types'
 import type { StaffRole } from '@/lib/dashboard/nav'
 import { canViewPath, homePathFor } from '@/lib/dashboard/permissions'
+import { isDraftSlug } from '@/lib/restaurants/slug'
+import { ensureReadableSlugServer } from '@/lib/restaurants/slugServer'
 
 type Restaurant = Database['public']['Tables']['restaurants']['Row']
 type RestaurantStaffRow = Database['public']['Tables']['restaurant_staff']['Row']
@@ -126,6 +128,13 @@ export async function resolveDashboardContext(
     void logMissingOwnerRow(restaurant.id, user.id)
   } else {
     redirect(`/api/auth/access-deactivated?locale=${locale}`)
+  }
+
+  // Go-live: the first dashboard visit of a live restaurant that still has a
+  // `draft-…` link gives it a readable one (the old link keeps redirecting).
+  if (restaurant.status === 'live' && isDraftSlug(restaurant.slug)) {
+    const restaurantId = restaurant.id
+    after(() => ensureReadableSlugServer(restaurantId))
   }
 
   // Page-level role gate: every dashboard page resolves its context first, so a

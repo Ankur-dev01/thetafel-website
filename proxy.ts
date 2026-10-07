@@ -1,6 +1,7 @@
-import { NextRequest } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { createServerClient } from '@supabase/ssr'
+import { lookupSlugAliasRest } from '@/lib/restaurants/slugAliasRest'
 
 // next-intl routing config
 const intlMiddleware = createMiddleware({
@@ -14,7 +15,22 @@ const intlMiddleware = createMiddleware({
   localeDetection: false,
 })
 
+const RESTAURANT_PATH = /^(\/en)?\/r\/([^/]+)(\/.*)?$/
+
 export async function proxy(request: NextRequest) {
+  // Step 0: a restaurant link with an OLD slug (restaurant_slug_history) is a
+  // permanent redirect to the same path under the current slug: /en prefix, the
+  // rest of the path and the query string (?embed=1, ?t=…, ?qr=1) are kept.
+  const pathMatch = RESTAURANT_PATH.exec(request.nextUrl.pathname)
+  if (pathMatch) {
+    const current = await lookupSlugAliasRest(pathMatch[2])
+    if (current) {
+      const target = request.nextUrl.clone()
+      target.pathname = `${pathMatch[1] ?? ''}/r/${current}${pathMatch[3] ?? ''}`
+      return NextResponse.redirect(target, 308)
+    }
+  }
+
   // Step 1: run next-intl. Returns either a redirect/rewrite or a passthrough response.
   const response = intlMiddleware(request)
 

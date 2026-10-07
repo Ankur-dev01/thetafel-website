@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { createSupabasePublicClient } from './supabasePublic'
+import { withSlugAlias } from '@/lib/restaurants/slugAlias'
 
 /**
  * Public-facing restaurant shape returned to consumer pages.
@@ -62,7 +63,7 @@ export type PublicRestaurant = {
  * Wrapped in React.cache so that multiple components in the same render
  * (layout, page, header) trigger a single Supabase round-trip per request.
  */
-export const resolveRestaurantBySlug = cache(
+const fetchLiveRestaurantBySlug = cache(
   async (slug: string): Promise<PublicRestaurant | null> => {
     if (!slug || typeof slug !== 'string' || slug.trim().length === 0) {
       return null
@@ -120,4 +121,14 @@ export const resolveRestaurantBySlug = cache(
 
     return data as unknown as PublicRestaurant
   }
+)
+
+/**
+ * Public resolver. A slug that has since been renamed resolves to the current
+ * restaurant through restaurant_slug_history (pages are 308-redirected in proxy.ts
+ * before they get here; this makes API routes and server lookups work for old slugs).
+ */
+export const resolveRestaurantBySlug = cache(
+  async (slug: string): Promise<PublicRestaurant | null> =>
+    withSlugAlias(slug, fetchLiveRestaurantBySlug)
 )

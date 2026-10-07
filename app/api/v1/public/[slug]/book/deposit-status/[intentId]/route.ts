@@ -9,6 +9,7 @@
 // guest). Exposes only a status — no amounts, names or ids.
 
 import { NextResponse, type NextRequest } from 'next/server';
+import { resolveSlugAlias } from '@/lib/restaurants/slugAlias'
 import { getMollieOAuthClient } from '@/lib/mollie/client';
 import { getValidAccessTokenForRestaurant } from '@/lib/mollie/webhook';
 import { e2eStubPaymentStatus, isE2EStubPaymentId } from '@/lib/mollie/e2eStub';
@@ -40,11 +41,13 @@ export async function GET(
   }
 
   const admin = await createSupabaseServerClientAdmin();
-  const { data: restaurant } = await admin
-    .from('restaurants')
-    .select('id')
-    .eq('slug', slug)
-    .maybeSingle();
+  const findRestaurant = (s: string) => admin.from('restaurants').select('id').eq('slug', s).maybeSingle();
+  let { data: restaurant } = await findRestaurant(slug);
+  if (!restaurant) {
+    // renamed restaurant: the old slug in a return URL still works
+    const current = await resolveSlugAlias(slug);
+    if (current) ({ data: restaurant } = await findRestaurant(current));
+  }
   const { data: intent } = restaurant
     ? await admin
         .from('payment_intents')

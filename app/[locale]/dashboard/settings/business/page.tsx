@@ -4,6 +4,9 @@ import { Link } from '@/i18n/routing'
 import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import BusinessForm from './BusinessForm'
+import SlugCard from './SlugCard'
+import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
+import { ownerSlugCooldownEnds } from '@/lib/restaurants/assignSlug'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,6 +29,7 @@ export default async function BusinessSettingsPage({ params }: { params: Promise
 
   const r = context.restaurant
   const t = await getTranslations({ locale, namespace: 'dashboard.settings.business' })
+  const cooldownEnds = await ownerSlugCooldownEnds(await createSupabaseServerClientAdmin(), r.id)
 
   const legalAddress =
     [
@@ -48,6 +52,36 @@ export default async function BusinessSettingsPage({ params }: { params: Promise
       </Link>
 
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
+
+      <SlugCard
+        currentSlug={r.slug}
+        cooldownEndsAt={cooldownEnds ? cooldownEnds.toISOString() : null}
+        locale={locale}
+        labels={{
+          title: t('slug.title'),
+          intro: t('slug.intro'),
+          prefix: t('slug.prefix'),
+          label: t('slug.label'),
+          preview: t('slug.preview'),
+          available: t('slug.available'),
+          taken: t('slug.taken'),
+          checking: t('slug.checking'),
+          save: t('slug.save'),
+          saving: t('slug.saving'),
+          saved: t('slug.saved'),
+          unchanged: t('slug.unchanged'),
+          cooldown: t.raw('slug.cooldown') as string,
+          confirm: t.raw('slug.confirm') as string,
+          error: t('slug.error'),
+          problems: {
+            too_short: t('slug.problems.too_short'),
+            too_long: t('slug.problems.too_long'),
+            invalid_chars: t('slug.problems.invalid_chars'),
+            reserved: t('slug.problems.reserved'),
+            draft_prefix: t('slug.problems.draft_prefix'),
+          },
+        }}
+      />
 
       <BusinessForm
         initial={{

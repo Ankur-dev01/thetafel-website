@@ -4,6 +4,7 @@
 // can render the correct error UI per failure mode. Read-only. Admin client.
 
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
+import { resolveSlugAlias } from '@/lib/restaurants/slugAlias';
 import type { BookingConfig, BookingConfigResult, OccupancyDurationMap } from './types';
 import { formatRestaurantAddressLine } from './confirmationTemplate';
 
@@ -186,7 +187,12 @@ export async function loadBookingConfig(slug: string): Promise<BookingConfigResu
     console.error('[booking/config] supabase error', { slug: trimmed, code: error.code });
     return { ok: false, error: 'restaurant_not_found' };
   }
-  if (!data) return { ok: false, error: 'restaurant_not_found' };
+  if (!data) {
+    // A renamed restaurant: resolve the old slug through the history table (once).
+    const current = await resolveSlugAlias(trimmed);
+    if (current) return loadBookingConfig(current);
+    return { ok: false, error: 'restaurant_not_found' };
+  }
   if (data.status !== 'live') return { ok: false, error: 'restaurant_not_live' };
   if (!data.service_reservations_enabled) return { ok: false, error: 'reservations_disabled' };
 

@@ -1729,6 +1729,30 @@
         "cancel": "Annuleren"
       },
       "business": {
+        "slug": {
+          "title": "Je boekingslink",
+          "intro": "Het adres waarmee gasten bij je reserveren en bestellen. Deelt of drukt je de oude link al? Die blijft gewoon werken.",
+          "prefix": "thetafel.nl/r/",
+          "label": "Link",
+          "preview": "Voorbeeld",
+          "available": "Beschikbaar",
+          "taken": "Deze link is al in gebruik.",
+          "checking": "Controleren…",
+          "save": "Link wijzigen",
+          "saving": "Opslaan…",
+          "saved": "Link gewijzigd. De oude link blijft doorverwijzen.",
+          "unchanged": "Dit is al je huidige link.",
+          "cooldown": "Je kunt je link één keer per 30 dagen wijzigen. Weer mogelijk op {date}.",
+          "confirm": "Je link wordt thetafel.nl/r/{slug}. De oude link blijft doorverwijzen. Doorgaan?",
+          "error": "Opslaan is niet gelukt. Probeer het opnieuw.",
+          "problems": {
+            "too_short": "Minimaal 3 tekens.",
+            "too_long": "Maximaal 60 tekens.",
+            "invalid_chars": "Alleen kleine letters, cijfers en streepjes (geen streepje aan het begin of einde).",
+            "reserved": "Deze naam is gereserveerd. Kies een andere.",
+            "draft_prefix": "Een link mag niet met \"draft-\" beginnen."
+          }
+        },
         "title": "Bedrijfsgegevens",
         "subtitle": "Beheer de wettelijke en zakelijke gegevens van je restaurant.",
         "back": "Terug naar instellingen",
