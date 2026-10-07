@@ -14,6 +14,7 @@ import { assertConsumerWriteAllowed, rejectionPayload } from '@/lib/consumer/gua
 import { auditLog } from '@/lib/consumer/audit';
 import { sendBookingConfirmationNotification } from '@/lib/consumer/notifications/dispatcher';
 import { sendRestaurantNewBookingEmail } from '@/lib/notifications/restaurant/dispatchNewBooking';
+import { pushNewBooking } from '@/lib/push/server';
 import { refundPaidIntent } from '@/lib/payments/refundIntent';
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 
@@ -193,6 +194,16 @@ export async function POST(req: NextRequest) {
         console.error('[booking/create] dispatcher error', { err: String(e) });
       }
     });
+
+    // LAUNCH-2: push to staff phones. pushNewBooking never throws and carries no guest name.
+    after(() =>
+      pushNewBooking({
+        restaurantId: config.restaurantId,
+        bookingId: result.bookingId,
+        slotIso: new Date(input.slotInstant).toISOString(),
+        partySize: input.partySize,
+      }),
+    );
 
     // Restaurant-facing "new booking" email — separate after() so a
     // failure here never skips the guest confirmation above, or vice

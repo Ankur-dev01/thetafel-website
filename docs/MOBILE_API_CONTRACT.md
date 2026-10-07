@@ -98,7 +98,7 @@ copy of the permission map** (and must not infer anything from the role name).
 How to use it:
 - Render only the `tabs` and `settings_rows` listed. A key in `locked_by_tier` means "this role may use it but the plan does not
   include it": show the row/screen with an upgrade note instead of hiding it (and do not call the endpoint; it would return 402).
-- Gate every button on `can.*` (table in §5). A `false` flag means the server would answer `403`.
+- Gate every button on `can.*` (table in §6). A `false` flag means the server would answer `403`.
 - `kitchen_mode`: kitchen staff see only Orders (queue) and Settings → Account.
 - `paused` / `pause_reason` / `billing_status`: drive the same banners as the website Today page.
 - Roles by default (from the server's permission map):
@@ -130,7 +130,112 @@ How to use it:
 | billing_manage | settings.billing.change_tier | owner only |
 | pause_restaurant | restaurant.pause | |
 
-## 5. Endpoints
+## 5. Push notifications (server → staff phones)
+
+The server sends a push through the Expo Push API when a **new order** or a **new booking** arrives, so staff hear it
+with the phone locked. The app only has to (1) register its Expo push token, (2) create two Android channels, and
+(3) open the right screen when a notification is tapped. The server never sends a push for anything the staff member did
+themselves (walk-ins, status changes, cancellations).
+
+### 5.1 Register and unregister the token
+
+Both calls: Bearer header (§2), any **active** staff member (owner, manager, service, kitchen). JSON in, JSON out, `Cache-Control: no-store`.
+Errors use shape B (§3).
+
+`POST /api/dashboard/push-token`
+```jsonc
+// request
+{ "expo_token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]", "platform": "ios" }   // platform: "ios" | "android"
+// 200
+{ "ok": true }
+```
+- Upsert by `expo_token`: the same token again just refreshes it (safe to call on every app start). If the token already belongs to
+  another user (a shared phone, someone else logged in), it **moves** to the caller.
+- The token is stored for the caller's restaurant. A user has at most 10 tokens (oldest are dropped).
+- `400 { "ok": false, "code": "invalid_token" }` unless `expo_token` matches `ExponentPushToken[...]` or `ExpoPushToken[...]`
+  (letters, digits, `-`, `_` inside the brackets).
+- `400 { "ok": false, "code": "invalid_platform" }` unless `platform` is `"ios"` or `"android"`.
+- `401` not signed in (shape B `not_authenticated`), `404/403` deactivated user (§2), `429 { "ok": false, "code": "rate_limited" }` (60 per hour per user).
+
+`DELETE /api/dashboard/push-token`
+```jsonc
+// request
+{ "expo_token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]" }
+// 200
+{ "ok": true }      // also 200 when the token was not registered
+```
+- Removes **only the caller's own** token (someone else's token is left alone; still `200`).
+- `400 { "ok": false, "code": "invalid_token" }` for a malformed token.
+
+### 5.2 When the app must call them
+
+| Moment | Call |
+|---|---|
+| After login, once permission is granted and `getExpoPushTokenAsync` returned a token | `POST` |
+| On every app start while signed in, and whenever the token changes (`Notifications.addPushTokenListener`) | `POST` (upsert) |
+| On logout, **before** signing out (the Bearer token must still be valid) | `DELETE` |
+
+If the `DELETE` fails (offline, expired session) just continue the logout: the server also removes tokens by itself when
+Expo reports the device as gone (after an uninstall), and when a staff member is **deactivated** all their tokens for that restaurant are deleted.
+Never call `POST` for a user who is signed out.
+
+### 5.3 Who gets which push
+
+| Event | Recipients (active staff with a registered token) |
+|---|---|
+| New order | owner, manager, service **and kitchen** |
+| New booking | owner, manager, service (**not** kitchen). Only when the restaurant's `notify_restaurant_new_booking` setting is on |
+
+"New order" means: a **takeaway or QR order that was just paid** (Mollie confirmed), **or a QR pay-at-table order the moment the guest places it**.
+Each person gets the text in **their own language** (`restaurant_staff.language`, set with `POST account/language`, default `nl`).
+There is **no guest name or other personal data** in any push.
+
+### 5.4 The message the phone receives
+
+Standard Expo push message (the app does not parse the server request, only what the OS delivers):
+
+```jsonc
+// new order
+{ "title": "Nieuwe bestelling",            // en: "New order"
+  "body":  "QR-AB12 · Tafel 7 · 3 items",  // QR: "<ref> · Tafel <label> · <n> items"; takeaway: "<ref> · Afhalen · <n> items"; en: "Table 7" / "Takeaway"
+  "data":  { "type": "order", "id": "<order uuid>" },
+  "sound": "default", "channelId": "orders", "priority": "high" }
+
+// new booking
+{ "title": "Nieuwe reservering",           // en: "New booking"
+  "body":  "za 10 okt · 19:00 · 4 personen", // en: "Sat 10 Oct · 19:00 · 4 guests"; time is Europe/Amsterdam, 24 h
+  "data":  { "type": "booking", "id": "<booking uuid>" },
+  "sound": "default", "channelId": "bookings", "priority": "high" }
+```
+
+`data.type` is `"order"` or `"booking"`; `data.id` is the row id used by the endpoints in §6
+(`GET /api/dashboard/bookings/[id]`, orders list item `id`). Unknown `type` values must be ignored (more may be added).
+
+### 5.5 Android channels (create both at app start, before the first notification)
+
+| Channel id | Used for | Recommended |
+|---|---|---|
+| `orders` | new orders | importance HIGH or MAX, sound `default`, vibration on |
+| `bookings` | new bookings | importance HIGH, sound `default` |
+
+```ts
+await Notifications.setNotificationChannelAsync('orders',   { name: 'Bestellingen', importance: Notifications.AndroidImportance.MAX,  sound: 'default' });
+await Notifications.setNotificationChannelAsync('bookings', { name: 'Reserveringen', importance: Notifications.AndroidImportance.HIGH, sound: 'default' });
+```
+A `channelId` that does not exist falls back to Android's default channel, which still makes sound but is easy to mute by accident, so create both.
+
+### 5.6 Tapping a notification
+
+Read `data.type` and `data.id` and open the matching screen: `order` → the order detail, `booking` → the booking detail
+(reload it from the API; the push carries no details beyond the short text). If the app was closed, finish login first, then navigate.
+
+### 5.7 Behaviour you can rely on
+
+- A failed push never affects the order or booking; the server fires pushes after the order or booking is saved and swallows every error. There is **no retry**; if a phone is offline the push is delivered by Expo/APNs/FCM when it can be.
+- A paid-order webhook that Mollie repeats does not push twice. A booking created through a deposit flow pushes once, when the booking exists.
+- Nothing is sent for staff-created bookings (walk-ins) or dashboard edits.
+
+## 6. Endpoints
 
 All paths are under the base URL, all need the Bearer header, all responses are JSON and `Cache-Control: no-store`.
 "Perm" is the server action that is checked (see §4); the response to a missing permission is `403 forbidden`.
@@ -222,14 +327,15 @@ Team (settings.staff.invite: owner/manager):
 ### Account (every role: account.self_edit)
 `POST /api/dashboard/account/name { displayName }` · `POST account/email { email }` · `POST account/password { currentPassword, newPassword }` ·
 `POST account/language { locale: "nl"|"en" }` · `POST account/signout-all` (log out everywhere).
+`POST /api/dashboard/push-token { expo_token, platform }` · `DELETE /api/dashboard/push-token { expo_token }`: register / unregister the device for push notifications (§5).
 
 ### Payments / billing / privacy / branding
-Not in the app for launch — open the website (see §7). `GET https://www.thetafel.nl/api/v1/restaurants/mollie/status` exists (owner) if the app wants to show the Mollie state.
+Not in the app for launch — open the website (see §8). `GET https://www.thetafel.nl/api/v1/restaurants/mollie/status` exists (owner) if the app wants to show the Mollie state.
 
-## 6. Authentication helper endpoints (public, no token)
+## 7. Authentication helper endpoints (public, no token)
 `POST /api/auth/forgot-password { email }` — always `200` (no email enumeration), `429` when rate limited. **Use this instead of calling Supabase `resetPasswordForEmail` directly** so the same redirect and rate limit apply as on the website.
 
-## 7. Web pages the app opens (in the system browser)
+## 8. Web pages the app opens (in the system browser)
 | Purpose | URL |
 |---|---|
 | Billing / plan / invoices / cancel | `https://www.thetafel.nl/dashboard/settings/billing` |
@@ -240,14 +346,14 @@ Not in the app for launch — open the website (see §7). `GET https://www.theta
 
 (Use the `/nl` default path as is; add `/en` as a prefix for English: `https://www.thetafel.nl/en/dashboard/...`.)
 
-## 8. Password reset / email-link redirects
+## 9. Password reset / email-link redirects
 Every auth email link in the website (password reset, sign-up, resend) points to `https://thetafel.nl/auth/confirm?...` (apex).
 That is a **browser navigation**, so the apex's 307 → `www` is harmless there (the header-dropping problem only affects API calls).
 The redirect URL must be on Supabase Auth's **Redirect URLs allow-list**, and the apex is the value known to work in production.
-Therefore the app should **not** invent a new redirect: trigger resets through `POST /api/auth/forgot-password` (§6), or, if it must call
+Therefore the app should **not** invent a new redirect: trigger resets through `POST /api/auth/forgot-password` (§7), or, if it must call
 Supabase itself, use exactly `https://thetafel.nl/auth/confirm?type=recovery`. To move everything to `www`, first add
 `https://www.thetafel.nl/**` to the Supabase Auth allow-list (dashboard setting, not visible from code), then change the website's three
 `SITE_URL` constants together.
 
-## 9. Not available yet (use the web)
+## 10. Not available yet (use the web)
 Billing, privacy and branding JSON endpoints, and a team-list/billing-plan read beyond the above. Branding and privacy actions also have no GET API.

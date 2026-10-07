@@ -19,7 +19,8 @@
 //  10. On pay_now: create payment_intents row (with metadata.orderId stamped), call Mollie
 //  11. Audit + respond
 
-import { NextResponse, type NextRequest } from 'next/server'
+import { after, NextResponse, type NextRequest } from 'next/server'
+import { pushNewOrder } from '@/lib/push/server'
 import { resolveSlugAlias } from '@/lib/restaurants/slugAlias'
 import { z } from 'zod'
 import { checkConsumerRateLimit, getCallerIp, redactIp } from '@/lib/consumer/rateLimit'
@@ -234,6 +235,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       actorType: 'guest',
       orderId: orderResult.orderId,
     }).catch(() => {})
+    // LAUNCH-2: a pay-at-table order never reaches the paid webhook, so staff are pushed the
+    // moment it is placed (the idempotent-replay branch returned earlier: no duplicate push).
+    after(() => pushNewOrder(orderResult.orderId))
     return NextResponse.json({
       ok: true,
       orderId: orderResult.orderId,

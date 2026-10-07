@@ -42,10 +42,10 @@ export async function POST(req: NextRequest) {
   const admin = await createSupabaseServerClientAdmin()
   const { data: target } = await admin
     .from('restaurant_staff')
-    .select('id, role, deactivated_at')
+    .select('id, user_id, role, deactivated_at')
     .eq('id', body.memberId)
     .eq('restaurant_id', restaurant.id)
-    .maybeSingle<{ id: string; role: StaffRole; deactivated_at: string | null }>()
+    .maybeSingle<{ id: string; user_id: string | null; role: StaffRole; deactivated_at: string | null }>()
   if (!target) return NextResponse.json({ ok: false, code: 'not_found' }, { status: 404, headers: NO_STORE })
 
   const t = { role: target.role, isSelf: target.id === staff.id }
@@ -86,6 +86,10 @@ export async function POST(req: NextRequest) {
     .eq('id', target.id)
     .eq('restaurant_id', restaurant.id)
   if (error) return NextResponse.json({ ok: false, code: 'db_error' }, { status: 500, headers: NO_STORE })
+  if (deactivate && target.user_id) {
+    // A deactivated member must stop getting pushes for this restaurant right away.
+    await admin.from('staff_push_tokens').delete().eq('user_id', target.user_id).eq('restaurant_id', restaurant.id)
+  }
   await dashboardAudit({
     restaurantId: restaurant.id,
     staffId: staff.id,

@@ -17,6 +17,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { runBookingReminders } from '@/lib/consumer/notifications/bookingReminders'
 import { sweepDraftSlugsServer } from '@/lib/restaurants/slugServer'
+import { runPushReceipts } from '@/lib/push/server'
 import { runOrphanDepositRefunds, type OrphanDepositCounts } from '@/lib/payments/orphanDeposits'
 
 export const runtime = 'nodejs'
@@ -75,6 +76,9 @@ export async function POST(req: NextRequest) {
     console.log('[cron/booking-reminders] orphan deposits', orphanDeposits)
   }
 
+  // LAUNCH-2: read Expo receipts of earlier pushes and delete dead tokens (never throws).
+  const pushReceipts = await runPushReceipts()
+
   // LAUNCH-2: live restaurants that still have a draft-… link get a readable one
   // (go-live happens outside the app, so this sweep is the safety net). Isolated.
   let slugSweep: { changed: number; skipped: number } = { changed: 0, skipped: 0 }
@@ -97,5 +101,5 @@ export async function POST(req: NextRequest) {
     console.log('[cron/booking-reminders]', counts)
   }
 
-  return NextResponse.json({ ok: true, ...counts, orphanDeposits, slugSweep })
+  return NextResponse.json({ ok: true, ...counts, orphanDeposits, slugSweep, pushReceipts })
 }

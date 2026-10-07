@@ -30,6 +30,8 @@ import { auditLog } from '@/lib/consumer/audit'
 import { applyDepositPaymentStatus } from '@/lib/payments/applyDepositStatus'
 import { sendTakeawayOrderConfirmedEmail } from '@/lib/consumer/notifications/dispatchTakeawayConfirmation'
 import { sendRestaurantNewOrderEmail } from '@/lib/notifications/restaurant/dispatchNewOrder'
+import { pushNewOrder } from '@/lib/push/server'
+import { e2eStubPaymentStatus, isE2EStubPaymentId } from '@/lib/mollie/e2eStub'
 
 export const runtime = 'nodejs'
 
@@ -88,9 +90,15 @@ export async function POST(req: NextRequest) {
 
   let molliePayment: Payment
   try {
-    const accessToken = await getValidAccessTokenForRestaurant(admin, intent.restaurant_id)
-    const client = getMollieOAuthClient(accessToken)
-    molliePayment = await client.payments.get(molliePaymentId)
+    if (isE2EStubPaymentId(molliePaymentId)) {
+      // Non-production test hatch (lib/mollie/e2eStub.ts: off unless E2E_MOLLIE_STUB=1 outside
+      // production; ids no real Mollie payment can have). Same pattern as the deposit-status route.
+      molliePayment = { status: e2eStubPaymentStatus(molliePaymentId), redirectUrl: null } as unknown as Payment
+    } else {
+      const accessToken = await getValidAccessTokenForRestaurant(admin, intent.restaurant_id)
+      const client = getMollieOAuthClient(accessToken)
+      molliePayment = await client.payments.get(molliePaymentId)
+    }
   } catch (err) {
     console.error('[webhooks/mollie/consumer] mollie fetch failed', err)
     return NextResponse.json({ error: 'mollie_fetch_failed' }, { status: 500 })
@@ -216,6 +224,11 @@ async function handlePaid(
       }
     })
   }
+  // LAUNCH-2: push to staff phones for every newly PAID order (takeaway and QR). Its own
+  // after(): pushNewOrder never throws, and handlePaid's early return above means a
+  // Mollie retry cannot push twice.
+  after(() => pushNewOrder(order.id))
+
   // QR order-paid notifications (email/WhatsApp) are deliberately not wired
   // in C5.5 — deferred to C7 / the notification-brief hardening pass.
 }
