@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
+import TrackEvent from '@/components/analytics/TrackEvent'
 import { getTranslations } from 'next-intl/server'
 import { resolveTable } from '@/lib/qr/resolveTable'
 import { fetchMenu } from '@/lib/menu/fetchMenu'
@@ -94,6 +95,11 @@ export default async function QrMenuPage({
 
       return (
         <>
+          <TrackEvent
+            name="qr_scanned"
+            props={{ slug, order_type: 'qr' }}
+            dedupeKey={`${slug}:${qrToken}`}
+          />
           <QrHeader restaurantName={restaurantName} brand={brand} tableLabel={table.label} />
           {menuData.categories.length === 0 ? (
             <EmptyState />

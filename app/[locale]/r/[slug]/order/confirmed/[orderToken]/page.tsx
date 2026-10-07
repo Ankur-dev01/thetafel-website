@@ -11,6 +11,8 @@ import { Link } from '@/i18n/routing'
 import { consumeOrderMagicLink } from '@/lib/consumer/magicLinks'
 import { OrderStatus } from '@/components/consumer/takeaway/OrderStatus'
 import type { OrderStatus as OrderStatusValue } from '@/lib/orders/statusLabels'
+import TrackEvent from '@/components/analytics/TrackEvent'
+import { isOrderPaid } from '@/lib/analytics/orderPaid'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,12 +62,20 @@ export default async function TakeawayConfirmedPage({ params }: PageProps) {
     ? (payload.status as OrderStatusValue)
     : 'pending'
 
+  const paid = await isOrderPaid(payload.orderId)
   const t = await getTranslations({ locale, namespace: 'consumer.takeaway.confirmed' })
   const restaurantName = payload.restaurantDisplayName ?? 'Restaurant'
   const pickup = payload.pickupTime ? formatWhen(payload.pickupTime, locale) : null
 
   return (
     <main style={{ backgroundColor: 'var(--cream, #fdfaf5)', minHeight: '100vh' }}>
+      {paid ? (
+        <TrackEvent
+          name="order_paid"
+          props={{ slug, order_type: 'takeaway' }}
+          dedupeKey={`${slug}:${payload.orderRef}`}
+        />
+      ) : null}
       <header style={{ backgroundColor: '#f6ede0', padding: '20px 24px' }}>
         <div style={{ maxWidth: '560px', margin: '0 auto' }}>
           <p

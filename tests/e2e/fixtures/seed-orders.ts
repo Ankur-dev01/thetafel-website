@@ -52,11 +52,12 @@ function randomOrderRef(prefix: 'QR' | 'PU'): string {
 export async function seedOrders(opts: {
   restaurantId: string
   orders: SeedOrderSpec[]
-}): Promise<{ orderIds: string[]; guestIds: string[]; orderItemIds: string[] }> {
+}): Promise<{ orderIds: string[]; guestIds: string[]; orderItemIds: string[]; tokens: string[] }> {
   const supabase = adminClient()
   const orderIds: string[] = []
   const guestIds: string[] = []
   const orderItemIds: string[] = []
+  const tokens: string[] = []
 
   for (const spec of opts.orders) {
     let guestId: string | null = null
@@ -128,6 +129,7 @@ export async function seedOrders(opts: {
       .single()
     if (orderError || !order) throw new Error(`[seedOrders] order failed: ${orderError?.message}`)
     orderIds.push(order.id)
+    tokens.push(token)
 
     const itemCount = spec.itemCount ?? 3
     const itemRows = Array.from({ length: itemCount }, (_, i) => ({
@@ -143,7 +145,7 @@ export async function seedOrders(opts: {
     orderItemIds.push(...(items ?? []).map((i) => i.id as string))
   }
 
-  return { orderIds, guestIds, orderItemIds }
+  return { orderIds, guestIds, orderItemIds, tokens }
 }
 
 /** Single-order helper for "a new order arrives mid-poll" test steps. */

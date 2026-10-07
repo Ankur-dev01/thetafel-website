@@ -12,6 +12,8 @@ import { Link } from '@/i18n/routing'
 import { consumeOrderMagicLink } from '@/lib/consumer/magicLinks'
 import { OrderStatus } from '@/components/consumer/qr/OrderStatus'
 import type { OrderStatus as OrderStatusValue } from '@/lib/orders/statusLabels'
+import TrackEvent from '@/components/analytics/TrackEvent'
+import { isOrderPaid } from '@/lib/analytics/orderPaid'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,6 +52,7 @@ export default async function QrOrderStatusPage({ params }: PageProps) {
 
   const restaurantName = payload.restaurantDisplayName ?? 'Restaurant'
   const initialStatus = coerceStatus(payload.status)
+  const paid = await isOrderPaid(payload.orderId)
 
   const money = (cents: number): string =>
     new Intl.NumberFormat(locale === 'en' ? 'en-NL' : 'nl-NL', {
@@ -59,6 +62,13 @@ export default async function QrOrderStatusPage({ params }: PageProps) {
 
   return (
     <>
+      {paid ? (
+        <TrackEvent
+          name="order_paid"
+          props={{ slug, order_type: 'qr' }}
+          dedupeKey={`${slug}:${payload.orderRef}`}
+        />
+      ) : null}
       <div
         style={{
           background: '#f6ede0',
