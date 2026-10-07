@@ -1143,7 +1143,7 @@ The Tafel uses minimal first-party cookies for session authentication (Supabase)
 
 ## 12.7 Data residency
 
-All data is stored in the EU. Supabase project is in the `eu-west-2` (London) region. Vercel deployments are in EU regions. Mollie is EU-based. Resend has EU data residency option enabled.
+All data is stored in the EU. Supabase project is in the `eu-central-1` (Frankfurt, Germany) region. Vercel deployments are in EU regions. Mollie is EU-based. Resend has EU data residency option enabled.
 
 ---
 

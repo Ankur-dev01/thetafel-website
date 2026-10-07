@@ -29,6 +29,15 @@ function tidyCuisine(s: string | null | undefined): string {
 }
 
 /**
+ * Test fixtures (slug starting with "_", e.g. `_e2e_test_restaurant`) and any
+ * restaurant whose name contains "Test" stay reachable but never indexed.
+ */
+export function isNonIndexableRestaurant(r: PublicRestaurant): boolean {
+  if (r.slug.startsWith('_')) return true
+  return /test/i.test(`${r.display_name ?? ''} ${r.legal_name ?? ''}`)
+}
+
+/**
  * Build the OG title for the given intent and locale.
  */
 function buildTitle(
@@ -167,7 +176,7 @@ export function buildRestaurantMetadata(args: {
   const { canonicalPath, enPath } = buildUrls(slug, intent)
   const images = buildOgImages(restaurant)
   const robots =
-    intent === 'qr' || intent === 'qr_menu'
+    intent === 'qr' || intent === 'qr_menu' || isNonIndexableRestaurant(restaurant)
       ? { index: false, follow: false }
       : { index: true, follow: true }
 

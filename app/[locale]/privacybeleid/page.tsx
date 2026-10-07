@@ -245,7 +245,7 @@ export default async function PrivacybeleidPage({ params }: Props) {
             {isEn ? (
               <>
                 <li style={{ marginBottom: '8px' }}>
-                  <strong>Supabase</strong> — storage of submitted form data. Supabase is certified for data processing in the European Union.
+                  <strong>Supabase</strong> — storage of submitted form data. Data is stored in the EU (Frankfurt, Germany).
                 </li>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>Resend</strong> — sending confirmation and notification emails. Resend processes email data in accordance with GDPR and is EU-based.
@@ -272,7 +272,7 @@ export default async function PrivacybeleidPage({ params }: Props) {
             ) : (
               <>
                 <li style={{ marginBottom: '8px' }}>
-                  <strong>Supabase</strong> — opslag van ingediende formuliergegevens. Supabase is gecertificeerd voor gegevensverwerking in de Europese Unie.
+                  <strong>Supabase</strong> — opslag van ingediende formuliergegevens. De gegevens worden opgeslagen in de EU (Frankfurt, Duitsland).
                 </li>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>Resend</strong> — verzending van bevestigings- en notificatie-e-mails. Resend verwerkt e-mailgegevens conform de AVG/GDPR en is EU-gebaseerd.

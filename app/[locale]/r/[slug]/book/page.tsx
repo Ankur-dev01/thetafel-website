@@ -17,6 +17,8 @@ import { getPlatformFlag } from '@/lib/platform/flags';
 import { HeroBand } from '@/components/consumer/HeroBand';
 import HideInEmbed from '@/components/consumer/HideInEmbed';
 import { resolveRestaurantBySlug } from '@/lib/consumer/resolveRestaurant';
+import { buildRestaurantMetadata } from '@/lib/consumer/metadata';
+import type { Metadata } from 'next';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,11 +26,23 @@ interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const restaurant = await resolveRestaurantBySlug(slug);
+  return buildRestaurantMetadata({
+    restaurant,
+    locale: locale as 'nl' | 'en',
+    slug,
+    intent: 'book',
+  });
+}
+
 export default async function BookingEntryPage({ params }: PageProps) {
   const { locale, slug } = await params;
   const result = await loadBookingConfig(slug);
 
-  if (!result.ok && result.error === 'restaurant_not_found') {
+  // Unfinished / non-live restaurants are not public: same 404 as an unknown slug.
+  if (!result.ok && (result.error === 'restaurant_not_found' || result.error === 'restaurant_not_live')) {
     notFound();
   }
 
