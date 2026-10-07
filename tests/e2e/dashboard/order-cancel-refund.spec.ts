@@ -325,7 +325,10 @@ test.describe('Order cancel + refund actions (D3.3)', () => {
       expect(statuses).toEqual([200, 409])
 
       const failed = res1.status() === 409 ? res1 : res2
-      expect((await failed.json()).error).toBe('already_advanced')
+      // The loser's reason depends on the interleaving: it lost the status claim
+      // (already_advanced) or read the order after the winner committed (already_terminal).
+      // Both are correct no-op 409s; what matters is one 200, one 409, one audit row.
+      expect(['already_advanced', 'already_terminal']).toContain((await failed.json()).error)
 
       expect((await getDashboardAuditRows(orderId, 'order.cancelled')).length).toBe(1)
     } finally {

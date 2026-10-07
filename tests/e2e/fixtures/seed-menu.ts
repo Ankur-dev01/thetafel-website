@@ -51,7 +51,9 @@ export async function seedMenu(opts: {
     const categoryId = category.id as string
     categoryIds.push(categoryId)
 
-    for (const itemSpec of categorySpec.items) {
+    // Explicit 0-based display_order: items that all tie on the column come back in
+    // arbitrary order, which made order-sensitive specs pass or fail by luck.
+    for (const [itemIndex, itemSpec] of categorySpec.items.entries()) {
       const { data: item, error: itemError } = await supabase
         .from('menu_items')
         .insert({
@@ -63,6 +65,7 @@ export async function seedMenu(opts: {
           dietary_tags: itemSpec.dietaryTags ?? [],
           available: itemSpec.available ?? true,
           photo_path: itemSpec.photoPath ?? null,
+          display_order: itemIndex,
         })
         .select('id')
         .single()
