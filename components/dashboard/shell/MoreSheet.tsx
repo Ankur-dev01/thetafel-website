@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Link } from '@/i18n/routing';
 import type { DashboardNavItem } from '@/lib/dashboard/nav';
 import { NavIcon } from './navIcons';
+import SupportLink from './SupportLink';
 
 /**
  * Phone "Meer" bottom sheet — slides up over the tab bar with the secondary
@@ -77,6 +78,7 @@ export default function MoreSheet({ open, onClose, locale, items }: MoreSheetPro
               );
             })}
           </ul>
+          <SupportLink locale={locale} variant="sheet" />
         </nav>
       </div>
     </>

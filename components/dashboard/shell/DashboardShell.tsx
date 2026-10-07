@@ -12,6 +12,7 @@ import { navItemsForRole } from '@/lib/dashboard/nav';
 import MobileShellWrapper from './MobileShellWrapper';
 import DashboardSidebar from './DashboardSidebar';
 import PhoneTabBar from './PhoneTabBar';
+import SupportLink from './SupportLink';
 import DashboardHeader from './DashboardHeader';
 import BillingPastDueBanner from './BillingPastDueBanner';
 import StaffLanguageSync from './StaffLanguageSync';
@@ -64,6 +65,7 @@ export default function DashboardShell({
         <main className="px-4 md:px-8 pb-10">
           {banner}
           {children}
+          <SupportLink locale={locale} variant="footer" />
         </main>
       </div>
     );

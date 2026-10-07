@@ -15,13 +15,10 @@ import { resolveFeatureContext, NO_STORE } from '@/lib/dashboard/guests/guard'
 import { createSupabaseServerClient, createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { computeCapabilities } from '@/lib/dashboard/mobile/capabilities'
 import { publicOrigin } from '@/lib/url/publicOrigin'
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '@/lib/support/contact'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
-
-/** Same support contact the website's business page shows (messages: supportEmail). No phone exists today. */
-const SUPPORT_EMAIL = 'hello@thetafel.nl'
-const SUPPORT_PHONE: string | null = null
 
 export async function GET() {
   const resolved = await resolveFeatureContext('account.self_edit', 'starter', { write: false })

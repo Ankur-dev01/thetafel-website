@@ -4,6 +4,7 @@ import { Link, usePathname } from '@/i18n/routing';
 import type { DashboardNavItem } from '@/lib/dashboard/nav';
 import { activeNavKey } from '@/lib/dashboard/nav';
 import { NavIcon } from './navIcons';
+import SupportLink from './SupportLink';
 
 /**
  * Desktop sidebar (≥ 768px). Dark tone matching onboarding's sidebar.
@@ -26,8 +27,8 @@ export default function DashboardSidebar({
   const active = activeNavKey(pathname || '/');
 
   const t = {
-    nl: { eyebrow: 'RESTAURANT', help: 'Hulp nodig? Mail ons — we reageren snel.', cta: 'hello@thetafel.nl' },
-    en: { eyebrow: 'RESTAURANT', help: 'Need help? Email us — we respond quickly.', cta: 'hello@thetafel.nl' },
+    nl: { eyebrow: 'RESTAURANT' },
+    en: { eyebrow: 'RESTAURANT' },
   }[locale];
 
   return (
@@ -97,22 +98,8 @@ export default function DashboardSidebar({
         </ul>
       </nav>
 
-      {/* Help block */}
-      <div className="hidden min-[1100px]:block border-t border-white/10 pt-4">
-        <p
-          className="text-[12px] text-[#9c8b6a] leading-relaxed mb-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
-        >
-          {t.help}
-        </p>
-        <a
-          href="mailto:hello@thetafel.nl"
-          className="tafel-tap block w-full text-center px-4 py-2.5 rounded bg-white/10 hover:bg-white/15 text-[#fdfaf5] text-[12px] tracking-[0.08em] transition-colors"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
-          {t.cta}
-        </a>
-      </div>
+      {/* Support link — quiet, always present (full text ≥1100px, "?" on the icon rail) */}
+      <SupportLink locale={locale} variant="sidebar" />
     </div>
   );
 }
