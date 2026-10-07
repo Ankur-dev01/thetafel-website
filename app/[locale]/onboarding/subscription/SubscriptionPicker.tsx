@@ -13,6 +13,7 @@ import {
   TIER_MONTHLY_CENTS,
   QR_SETUP_CENTS,
   TRIAL_DAYS,
+  STARTER_MONTHLY_BOOKING_LIMIT,
   type SubscriptionTier,
   type QrPlan,
   type PricingBreakdown,
@@ -202,7 +203,7 @@ export default function SubscriptionPicker({
     premium: t('tiers.premium.name'),
   };
   const tierTagline: Record<SubscriptionTier, string> = {
-    starter: t('tiers.starter.tagline'),
+    starter: t('tiers.starter.tagline', { limit: STARTER_MONTHLY_BOOKING_LIMIT }),
     plus:    t('tiers.plus.tagline'),
     premium: t('tiers.premium.tagline'),
   };
@@ -395,7 +396,7 @@ export default function SubscriptionPicker({
                     borderBottom: `1px solid ${isPremium ? '#4a3e2e' : '#eadbb8'}`,
                   }}
                 >
-                  {t(`features.${feature.key}`)}, plus
+                  {t(`features.${feature.key}`, { limit: STARTER_MONTHLY_BOOKING_LIMIT })}, plus
                 </div>
               );
             }
@@ -414,7 +415,7 @@ export default function SubscriptionPicker({
                   lineHeight: 1.4,
                   color: featureTextColor,
                 }}>
-                  {t(`features.${feature.key}`)}
+                  {t(`features.${feature.key}`, { limit: STARTER_MONTHLY_BOOKING_LIMIT })}
                 </span>
               </div>
             );

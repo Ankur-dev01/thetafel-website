@@ -1,45 +1,46 @@
 import type { MetadataRoute } from 'next'
+import { PRODUCTION_ORIGIN } from '@/lib/url/publicOrigin'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: 'https://thetafel.nl',
+      url: PRODUCTION_ORIGIN,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 1,
     },
     {
-      url: 'https://thetafel.nl/en',
+      url: `${PRODUCTION_ORIGIN}/en`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
-      url: 'https://thetafel.nl/privacybeleid',
+      url: `${PRODUCTION_ORIGIN}/privacybeleid`,
       lastModified: new Date(),
       changeFrequency: 'yearly',
       priority: 0.5,
     },
     {
-      url: 'https://thetafel.nl/algemene-voorwaarden',
+      url: `${PRODUCTION_ORIGIN}/algemene-voorwaarden`,
       lastModified: new Date(),
       changeFrequency: 'yearly',
       priority: 0.5,
     },
     {
-      url: 'https://thetafel.nl/en/algemene-voorwaarden',
+      url: `${PRODUCTION_ORIGIN}/en/algemene-voorwaarden`,
       lastModified: new Date(),
       changeFrequency: 'yearly',
       priority: 0.5,
     },
     {
-      url: 'https://thetafel.nl/verwerkersovereenkomst',
+      url: `${PRODUCTION_ORIGIN}/verwerkersovereenkomst`,
       lastModified: new Date(),
       changeFrequency: 'yearly',
       priority: 0.4,
     },
     {
-      url: 'https://thetafel.nl/en/verwerkersovereenkomst',
+      url: `${PRODUCTION_ORIGIN}/en/verwerkersovereenkomst`,
       lastModified: new Date(),
       changeFrequency: 'yearly',
       priority: 0.4,

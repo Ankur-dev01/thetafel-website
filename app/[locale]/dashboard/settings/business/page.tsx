@@ -5,6 +5,7 @@ import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import BusinessForm from './BusinessForm'
 import SlugCard from './SlugCard'
+import { SLUG_CHANGE_COOLDOWN_DAYS } from '@/lib/restaurants/slug'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { ownerSlugCooldownEnds } from '@/lib/restaurants/assignSlug'
 
@@ -70,7 +71,7 @@ export default async function BusinessSettingsPage({ params }: { params: Promise
           saving: t('slug.saving'),
           saved: t('slug.saved'),
           unchanged: t('slug.unchanged'),
-          cooldown: t.raw('slug.cooldown') as string,
+          cooldown: t('slug.cooldown', { days: SLUG_CHANGE_COOLDOWN_DAYS, date: '{date}' }),
           confirm: t.raw('slug.confirm') as string,
           error: t('slug.error'),
           problems: {

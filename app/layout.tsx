@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Raleway, Jost } from 'next/font/google'
 import PlausibleLoader from '@/components/consent/PlausibleLoader'
+import { PRODUCTION_ORIGIN } from '@/lib/url/publicOrigin'
 import './globals.css'
 
 const raleway = Raleway({
@@ -21,12 +22,12 @@ export const metadata: Metadata = {
   title: 'The Tafel — Gratis boekingssysteem voor restaurants | thetafel.nl',
   description:
     'Gratis boekingssysteem voor Nederlandse restaurants. Gasten betalen vooraf, jij krijgt je geld voor de service. Geen commissie. Alle gastgegevens van jou. Probeer het gratis.',
-  metadataBase: new URL('https://thetafel.nl'),
+  metadataBase: new URL(PRODUCTION_ORIGIN),
   openGraph: {
     title: 'The Tafel — Gratis boekingssysteem voor restaurants',
     description:
       'Gratis boekingssysteem voor Nederlandse restaurants. Geen commissie. Alle gastgegevens van jou.',
-    url: 'https://thetafel.nl',
+    url: PRODUCTION_ORIGIN,
     siteName: 'The Tafel',
     locale: 'nl_NL',
     type: 'website',
@@ -47,10 +48,10 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
   alternates: {
-    canonical: 'https://thetafel.nl',
+    canonical: PRODUCTION_ORIGIN,
     languages: {
-      'nl': 'https://thetafel.nl',
-      'en': 'https://thetafel.nl/en',
+      'nl': PRODUCTION_ORIGIN,
+      'en': `${PRODUCTION_ORIGIN}/en`,
     },
   },
 }

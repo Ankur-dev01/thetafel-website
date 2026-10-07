@@ -21,6 +21,8 @@ type CardSpec = {
   num: Text
   name: Text
   price: Text
+  /** "per month, excl. VAT" caption directly under the price (none for the price-less Enterprise card). */
+  note?: Text
   tags: Text & { lines: [string, string] }
   badge?: { value: string; box: Box }
 }
@@ -41,6 +43,7 @@ export default function Pricing() {
       num: { value: '01', box: { x: 29, y: 31, fs: 17 }, color: '#aaaaaa' },
       name: { value: t('starter'), box: { x: 30, y: 65, fs: 31 }, color: '#ffffff' },
       price: { value: euro(TIER_MONTHLY_CENTS.starter), box: { x: 28, y: 104.8, fs: 62 }, color: '#ffffff' },
+      note: { value: t('priceNote'), box: { x: 30, y: 169.5, fs: 10.5, lh: 12 }, color: '#aaaaaa' },
       tags: { value: '', lines: [t('starterTag1'), t('starterTag2')], box: { x: 30, y: 183.7, fs: 12, lh: 22 }, color: '#aaaaaa' },
     },
     {
@@ -51,6 +54,7 @@ export default function Pricing() {
       num: { value: '02', box: { x: 28.2, y: 23, fs: 17 }, color: '#777777' },
       name: { value: t('plus'), box: { x: 30.2, y: 58.1, fs: 31 }, color: '#111111' },
       price: { value: euro(TIER_MONTHLY_CENTS.plus), box: { x: 27.2, y: 97.8, fs: 62 }, color: '#111111' },
+      note: { value: t('priceNote'), box: { x: 29.2, y: 163, fs: 10.5, lh: 12 }, color: '#555555' },
       tags: { value: '', lines: [t('plusTag1'), t('plusTag2')], box: { x: 29.2, y: 185.7, fs: 12, lh: 22 }, color: '#555555' },
     },
     {
@@ -64,6 +68,7 @@ export default function Pricing() {
       num: { value: '03', box: { x: 22.4, y: 26.8, fs: 16 }, color: '#ff9a68' },
       name: { value: t('premium'), box: { x: 24.4, y: 57, fs: 29.23 }, color: '#ffffff' },
       price: { value: euro(TIER_MONTHLY_CENTS.premium), box: { x: 22.4, y: 96, fs: 58.47 }, color: '#ffffff' },
+      note: { value: t('priceNote'), box: { x: 23.4, y: 157.5, fs: 10, lh: 11.5 }, color: '#c9a996' },
       tags: { value: '', lines: [t('premiumTag1'), t('premiumTag2')], box: { x: 23.4, y: 174.8, fs: 11.32, lh: 20.7 }, color: '#c9a996' },
       badge: { value: t('mostPopular'), box: { x: 174.2, y: 357.1, w: 130.3, h: 37 } },
     },
@@ -138,6 +143,11 @@ export default function Pricing() {
                 <p className={cx(s.ca, s.ct, s.pricePrice)} style={cbox(card.price.box, { color: card.price.color })}>
                   {card.price.value}
                 </p>
+                {card.note && (
+                  <p className={cx(s.ca, s.ct, s.priceNote)} style={cbox(card.note.box, { color: card.note.color })} data-testid={`price-note-${card.key}`}>
+                    {card.note.value}
+                  </p>
+                )}
                 <p className={cx(s.ca, s.ct, s.priceTags)} style={cbox(card.tags.box, { color: card.tags.color })}>
                   {card.tags.lines[0]}
                   <br />

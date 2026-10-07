@@ -92,6 +92,7 @@
       "premiumTag2": "what’s next.",
       "enterprise": "Enterprise",
       "custom": "Custom",
+      "priceNote": "per month, excl. VAT",
       "enterpriseTag1": "Made for bigger",
       "enterpriseTag2": "visions.",
       "mostPopular": "Most popular",
@@ -801,16 +802,16 @@
     },
     "subscription": {
       "title": "Choose your plan",
-      "description": "Pick the plan that fits you. You're not charged until day 85 — the first 84 days are free.",
+      "description": "Pick the plan that fits you. You're not charged until day {chargeDay} — the first {trialDays} days are free.",
       "continue": "Continue",
       "saveError": "Save failed. Please try again.",
       "perMonth": "per month",
       "perMonthShort": "month",
-      "trialInfo": "84-day free trial — then {monthly} per month from day 85.",
+      "trialInfo": "{trialDays}-day free trial — then {monthly} per month from day {chargeDay}.",
       "recommended": "Recommended",
       "recommendedBadge": "Recommended",
       "features": {
-        "reservationsLimited": "Up to 30 reservations per month",
+        "reservationsLimited": "Up to {limit} reservations per month",
         "qrOrdering": "QR ordering at the table",
         "takeaway": "Accept takeaway orders",
         "widget": "Booking widget for your website",
@@ -844,7 +845,7 @@
       "tiers": {
         "starter": {
           "name": "Starter",
-          "tagline": "Up to 30 bookings per month"
+          "tagline": "Up to {limit} bookings per month"
         },
         "plus": {
           "name": "Plus",
@@ -1742,7 +1743,7 @@
           "saving": "Saving…",
           "saved": "Link changed. The old link keeps redirecting.",
           "unchanged": "This is already your current link.",
-          "cooldown": "You can change your link once every 30 days. Possible again on {date}.",
+          "cooldown": "You can change your link once every {days} days. Possible again on {date}.",
           "confirm": "Your link becomes thetafel.nl/r/{slug}. The old link keeps redirecting. Continue?",
           "error": "Saving failed. Please try again.",
           "problems": {

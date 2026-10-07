@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { PRODUCTION_ORIGIN } from '@/lib/url/publicOrigin'
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/', '/dashboard', '/en/dashboard', '/r/_*', '/en/r/_*'],
     },
-    sitemap: 'https://thetafel.nl/sitemap.xml',
+    sitemap: `${PRODUCTION_ORIGIN}/sitemap.xml`,
   }
 }

@@ -92,6 +92,7 @@
       "premiumTag2": "wat komt.",
       "enterprise": "Enterprise",
       "custom": "Op maat",
+      "priceNote": "per maand, excl. btw",
       "enterpriseTag1": "Gemaakt voor grotere",
       "enterpriseTag2": "ambities.",
       "mostPopular": "Meest gekozen",
@@ -801,16 +802,16 @@
     },
     "subscription": {
       "title": "Kies je abonnement",
-      "description": "Kies het pakket dat bij je past. Je betaalt pas vanaf dag 85 — de eerste 84 dagen zijn gratis.",
+      "description": "Kies het pakket dat bij je past. Je betaalt pas vanaf dag {chargeDay} — de eerste {trialDays} dagen zijn gratis.",
       "continue": "Doorgaan",
       "saveError": "Opslaan mislukt. Probeer het opnieuw.",
       "perMonth": "per maand",
       "perMonthShort": "maand",
-      "trialInfo": "84 dagen gratis proberen — daarna {monthly} per maand vanaf dag 85.",
+      "trialInfo": "{trialDays} dagen gratis proberen — daarna {monthly} per maand vanaf dag {chargeDay}.",
       "recommended": "Aanbevolen",
       "recommendedBadge": "Aanbevolen",
       "features": {
-        "reservationsLimited": "Tot 30 reserveringen per maand",
+        "reservationsLimited": "Tot {limit} reserveringen per maand",
         "qrOrdering": "QR-bestellen aan tafel",
         "takeaway": "Afhaalbestellingen accepteren",
         "widget": "Reserveringswidget voor je website",
@@ -844,7 +845,7 @@
       "tiers": {
         "starter": {
           "name": "Starter",
-          "tagline": "Max 30 reserveringen per maand"
+          "tagline": "Max {limit} reserveringen per maand"
         },
         "plus": {
           "name": "Plus",
@@ -1742,7 +1743,7 @@
           "saving": "Opslaan…",
           "saved": "Link gewijzigd. De oude link blijft doorverwijzen.",
           "unchanged": "Dit is al je huidige link.",
-          "cooldown": "Je kunt je link één keer per 30 dagen wijzigen. Weer mogelijk op {date}.",
+          "cooldown": "Je kunt je link één keer per {days} dagen wijzigen. Weer mogelijk op {date}.",
           "confirm": "Je link wordt thetafel.nl/r/{slug}. De oude link blijft doorverwijzen. Doorgaan?",
           "error": "Opslaan is niet gelukt. Probeer het opnieuw.",
           "problems": {
