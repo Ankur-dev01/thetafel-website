@@ -3,7 +3,9 @@ import { requirePlatformAdmin } from '@/lib/admin/auth'
 import { adminAudit } from '@/lib/admin/audit'
 import { listRestaurants, STATUS_LABEL } from '@/lib/admin/restaurants'
 import { fmtDate, STATUS_TONE } from '@/lib/admin/format'
+import { readKillSwitches } from '@/lib/admin/actions'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
+import KillSwitchBar from './KillSwitchBar'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,11 +22,13 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   const status = STATUS_FILTERS.includes(sp.status as (typeof STATUS_FILTERS)[number]) ? (sp.status as string) : ''
 
   const admin = await createSupabaseServerClientAdmin()
-  const { rows, pendingCount, statusCounts } = await listRestaurants(admin, { q, status })
+  const [{ rows, pendingCount, statusCounts }, switches] = await Promise.all([listRestaurants(admin, { q, status }), readKillSwitches(admin)])
   await adminAudit(admin, { adminUserId: ctx.userId, action: 'admin.list', details: { q, status, results: rows.length } })
 
   return (
     <section data-testid="admin-home">
+      <KillSwitchBar initial={switches} />
+
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-[22px] font-semibold">Restaurants</h1>
         {pendingCount > 0 && (

@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { requirePlatformAdmin } from '@/lib/admin/auth'
 import { adminAudit } from '@/lib/admin/audit'
 import { getRestaurantDetail, STATUS_LABEL } from '@/lib/admin/restaurants'
+import { approvalReadiness } from '@/lib/admin/actions'
+import AdminActions from './AdminActions'
 import { fmtDate, fmtDateTime, fmtEuros, STATUS_TONE } from '@/lib/admin/format'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { PRODUCTION_ORIGIN } from '@/lib/url/publicOrigin'
@@ -82,6 +84,11 @@ export default async function AdminRestaurantPage({ params }: { params: Promise<
   if (!d) notFound()
 
   await adminAudit(admin, { adminUserId: ctx.userId, action: 'admin.view_restaurant', restaurantId: id, details: { slug: d.restaurant.slug } })
+  const readiness = await approvalReadiness(admin, {
+    id,
+    status: d.restaurant.status,
+    current_onboarding_step: (d.restaurant as Record<string, unknown>).current_onboarding_step as number | null,
+  })
 
   const r = d.restaurant as Record<string, unknown>
   const s = (k: string) => (r[k] === null || r[k] === undefined || r[k] === '' ? null : String(r[k]))
@@ -115,6 +122,14 @@ export default async function AdminRestaurantPage({ params }: { params: Promise<
           </a>
         )}
       </div>
+
+      <AdminActions
+        id={id}
+        slug={d.restaurant.slug}
+        status={d.restaurant.status}
+        readyForApproval={readiness.ready}
+        notReadyReason={readiness.reason}
+      />
 
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="Business" testId="card-business">

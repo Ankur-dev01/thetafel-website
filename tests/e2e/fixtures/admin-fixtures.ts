@@ -105,3 +105,129 @@ export async function openAdminSession(browser: import('@playwright/test').Brows
     },
   }
 }
+
+// ── a throwaway restaurant with its own owner (never a real one) ─────────────
+
+export type TempRestaurant = {
+  id: string
+  slug: string
+  name: string
+  city: string
+  owner: { id: string; email: string }
+  cleanup: () => Promise<void>
+}
+
+/**
+ * A complete throwaway restaurant: auth user (owner, `@e2e.thetafel.invalid`, so every email to it is
+ * stubbed), restaurant row, owner staff row (with a language), a pending review task, a trialing
+ * subscription and optionally a signed contract. cleanup() removes all of it, in FK-safe order.
+ */
+export async function createTempRestaurant(opts: {
+  status: 'pending_review' | 'onboarding' | 'live'
+  step?: number
+  language?: 'nl' | 'en'
+  withContract?: boolean
+  name?: string
+  city?: string
+}): Promise<TempRestaurant> {
+  const db = adminClient()
+  const stamp = `${Date.now()}-${randomUUID().slice(0, 5)}`
+  const email = `e2e-owner-${stamp}@e2e.thetafel.invalid`
+  const { data: created, error: userErr } = await db.auth.admin.createUser({
+    email,
+    password: `Aa1!${randomBytes(12).toString('base64url')}`,
+    email_confirm: true,
+  })
+  if (userErr || !created.user) throw new Error(`temp owner create failed: ${userErr?.message}`)
+  const ownerId = created.user.id
+
+  const name = opts.name ?? 'E2E Approve Temp'
+  const city = opts.city ?? 'Testdam'
+  const slug = `draft-e2e${randomBytes(6).toString('hex')}`
+  const now = new Date().toISOString()
+
+  const must = (label: string, error: { message: string } | null) => {
+    if (error) throw new Error(`temp restaurant ${label} failed: ${error.message}`)
+  }
+
+  const { data: restaurant, error: rErr } = await db
+    .from('restaurants')
+    .insert({
+      user_id: ownerId,
+      status: opts.status,
+      name,
+      display_name: name,
+      slug,
+      legal_address_city: city,
+      current_onboarding_step: opts.step ?? (opts.status === 'onboarding' ? 5 : 15),
+      contact_email: email,
+      submitted_at: opts.status === 'pending_review' ? now : null,
+    })
+    .select('id')
+    .single()
+  if (rErr || !restaurant) throw new Error(`temp restaurant insert failed: ${rErr?.message}`)
+  const id = restaurant.id as string
+
+  const tempRestaurant: TempRestaurant = {
+    id,
+    slug,
+    name,
+    city,
+    owner: { id: ownerId, email },
+    async cleanup() {
+      for (const table of [
+        'consumer_audit_logs',
+        'dashboard_audit_logs',
+        'admin_audit_logs',
+        'contracts',
+        'subscriptions',
+        'review_tasks',
+        'restaurant_staff',
+        'restaurant_slug_history',
+      ]) {
+        await db.from(table).delete().eq('restaurant_id', id)
+      }
+      await db.from('restaurants').delete().eq('id', id)
+      const { error } = await db.auth.admin.deleteUser(ownerId)
+      if (error) console.error('[admin-fixtures] temp owner delete failed', error.message)
+    },
+  }
+
+  try {
+    must('staff', (await db.from('restaurant_staff').insert({ restaurant_id: id, user_id: ownerId, role: 'owner', display_name: 'E2E Temp Owner', language: opts.language ?? 'nl' })).error)
+    must('review task', (await db.from('review_tasks').insert({ restaurant_id: id, status: 'pending' })).error)
+    must(
+      'subscription',
+      (
+        await db.from('subscriptions').insert({
+          restaurant_id: id,
+          tier: 'premium',
+          status: 'trialing',
+          trial_started_at: now,
+          trial_ends_at: new Date(Date.now() + 84 * 86_400_000).toISOString(),
+          monthly_amount_cents: 9700,
+        })
+      ).error,
+    )
+    if (opts.withContract) {
+      must('contract', (await db.from('contracts').insert({
+          restaurant_id: id,
+          version: '1.0',
+          signed_at: now,
+          signed_name: 'E2E Temp Owner',
+          signed_ip: '127.0.0.1',
+          signed_user_agent: 'e2e',
+          signature_image_path: 'e2e/none.png',
+          locale_signed: 'nl',
+          document_hash: 'e2e',
+          authority_confirmed: true,
+          terms_version_accepted: '1.0',
+          dpa_version_accepted: '1.0',
+        })).error)
+    }
+  } catch (err) {
+    await tempRestaurant.cleanup()
+    throw err
+  }
+  return tempRestaurant
+}
