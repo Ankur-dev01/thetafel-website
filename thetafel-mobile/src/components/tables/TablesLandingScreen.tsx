@@ -30,7 +30,7 @@ export function TablesLandingScreen() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · FLOOR"
+          eyebrow="THE TAFEL"
           title="Tables"
           subtitle={
             tabs.fetchedAt

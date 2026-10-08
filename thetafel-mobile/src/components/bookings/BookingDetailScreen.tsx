@@ -34,6 +34,7 @@ import {
 } from '@/lib/bookings/types';
 
 import { BookingActionsSheet } from './BookingActionsSheet';
+import { BookingQrCard } from './BookingQrCard';
 import { BookingsSkeleton } from './BookingsSkeleton';
 import { CancelReasonSheet } from './CancelReasonSheet';
 
@@ -302,6 +303,22 @@ function BookingDetailBody({ booking }: { booking: DayBooking }) {
           </Text>
         )}
       </Card>
+
+      {booking.booking_ref ? (
+        <BookingQrCard
+          bookingRef={booking.booking_ref}
+          guestName={booking.guest_anonymised ? null : booking.guest_name}
+        />
+      ) : (
+        <Card>
+          <Text variant="overline" tone="muted">
+            BOOKING LINK
+          </Text>
+          <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
+            Booking link not available for this booking.
+          </Text>
+        </Card>
+      )}
 
       <Card style={styles.deferredCard}>
         <Text variant="overline" tone="muted">

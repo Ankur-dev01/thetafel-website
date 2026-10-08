@@ -38,7 +38,7 @@ export function AnalyticsScreen() {
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
           showBack
-          eyebrow="THE TAFEL · ANALYTICS"
+          eyebrow="THE TAFEL"
           title="Analytics"
           subtitle={subtitle}
         />

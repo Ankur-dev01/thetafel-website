@@ -114,7 +114,7 @@ export function ShareScreen() {
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
           showBack
-          eyebrow="THE TAFEL · SHARE"
+          eyebrow="THE TAFEL"
           title="Share your menu"
           subtitle="Guests scan the QR or open the link to see your live menu."
         />

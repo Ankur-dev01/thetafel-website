@@ -13,6 +13,10 @@ export type HealthResponse = {
   staff_role?: string | null;
   /** Public consumer slug — powers the Share screen's venue URL. */
   slug?: string | null;
+  /** Public-facing restaurant display name (e.g. the one printed on the
+   *  confirmation page). Used by Today / headers so we never hardcode
+   *  "Tafel" as the restaurant name. */
+  display_name?: string | null;
 };
 
 export function getHealth() {

@@ -108,7 +108,7 @@ export function MenuCategoriesScreen() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · MENU"
+          eyebrow="THE TAFEL"
           title="Menu"
           subtitle={
             menu.fetchedAt

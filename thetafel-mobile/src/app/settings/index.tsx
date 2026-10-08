@@ -39,7 +39,7 @@ export default function SettingsHome() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · SETTINGS"
+          eyebrow="THE TAFEL"
           title="Settings"
           subtitle="Configure how your restaurant runs on The Tafel."
         />

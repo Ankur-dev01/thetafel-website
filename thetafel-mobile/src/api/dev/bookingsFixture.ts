@@ -141,6 +141,7 @@ type FxIn = {
 function fx(input: FxIn): DayBooking {
   return {
     id: input.id,
+    booking_ref: `FX-${input.id.slice(-4).toUpperCase()}`,
     slot_time: input.slot,
     party_size: input.party,
     status: input.status,

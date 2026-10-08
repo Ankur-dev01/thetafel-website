@@ -78,7 +78,7 @@ export function BookingsScreen() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · BOOKINGS"
+          eyebrow="THE TAFEL"
           title="Bookings"
           subtitle={
             bookings.fetchedAt

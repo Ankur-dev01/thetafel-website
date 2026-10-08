@@ -11,6 +11,7 @@ import { Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { palette, semantic, spacing } from '@/design-system';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
+import { useShare } from '@/hooks/useShare';
 import { useToday } from '@/hooks/useToday';
 import { useAuthStore } from '@/state/authStore';
 
@@ -26,25 +27,30 @@ import { TodaySkeleton } from './TodaySkeleton';
 export function TodayScreen() {
   const email = useAuthStore((s) => s.session?.user.email);
   const { data, loading, refreshing, error, source, fetchedAt, refresh } = useToday();
+  const share = useShare();
   const bottomInset = useBottomContentInset();
+
+  // The eyebrow never repeats the screen name — only the brand (optionally
+  // scoped to the real restaurant name once the health endpoint returns it).
+  const eyebrow = share.displayName
+    ? `THE TAFEL · ${share.displayName.toUpperCase()}`
+    : 'THE TAFEL';
+
+  const subtitle = fetchedAt
+    ? `Updated ${fetchedAt.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      })}${source === 'fixture' ? ' · dev fixture' : ''}`
+    : share.displayName
+      ? `Signed in to ${share.displayName}.`
+      : email
+        ? `Signed in as ${email}`
+        : "Here's what's happening on the floor.";
 
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
-        <ScreenHeader
-          eyebrow="THE TAFEL · TODAY"
-          title="Today"
-          subtitle={
-            fetchedAt
-              ? `Updated ${fetchedAt.toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}${source === 'fixture' ? ' · dev fixture' : ''}`
-              : email
-                ? `Signed in as ${email}`
-                : "Here's what's happening on the floor."
-          }
-        />
+        <ScreenHeader eyebrow={eyebrow} title="Today" subtitle={subtitle} />
       </SafeAreaView>
 
       <ScrollView

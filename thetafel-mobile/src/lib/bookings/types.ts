@@ -19,6 +19,9 @@ export type DepositState = 'none' | 'paid' | 'pending';
 
 export type DayBooking = {
   id: string;
+  /** Human-readable booking reference (format XXX-XXXX). Used to build the
+   *  real public confirmation URL for the booking QR / shareable link. */
+  booking_ref: string;
   slot_time: string;
   party_size: number;
   status: BookingStatus;

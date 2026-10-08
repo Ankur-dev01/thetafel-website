@@ -37,7 +37,7 @@ export function GuestListScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
-        <ScreenHeader showBack eyebrow="THE TAFEL · GUESTS" title="Guests" subtitle={subtitle} />
+        <ScreenHeader showBack eyebrow="THE TAFEL" title="Guests" subtitle={subtitle} />
         <View style={styles.searchWrap}>
           <Input
             placeholder="Search by name, email or phone"

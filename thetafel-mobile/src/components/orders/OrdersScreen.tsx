@@ -81,7 +81,7 @@ export function OrdersScreen() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · ORDERS"
+          eyebrow="THE TAFEL"
           title="Orders"
           subtitle={
             orders.fetchedAt
