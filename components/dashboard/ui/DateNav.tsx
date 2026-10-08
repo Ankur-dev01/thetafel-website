@@ -3,7 +3,18 @@
 /**
  * DateNav — day-navigator strip for Bookings and Insights.
  * Locale-aware label: "vandaag" / "morgen" / "za 25 jul" (Dutch default).
+ *
+ * Hydration-safe by construction: "today" is the Europe/Amsterdam civil date, never the runtime's own
+ * time zone, and the label is formatted from a UTC-constructed date. The server (UTC) and any browser
+ * (any time zone) therefore render the same text. Pass `today` from the server (it is a plain
+ * 'YYYY-MM-DD' string) so the first client render cannot differ from the server render either, not even
+ * in the second around midnight. (Sentry: "Hydration failed…" on /dashboard/bookings, fixed in ADMIN-1.)
+ *
+ * The `date` / `min` / `max` props and the `onChange` Dates keep their existing meaning: a local-midnight
+ * Date for a civil day, read back through the local getters.
  */
+
+import { amsterdamCivilDate } from '@/lib/dashboard/date/amsterdamDay';
 
 type DateNavProps = {
   date: Date;
@@ -11,6 +22,8 @@ type DateNavProps = {
   min?: Date;
   max?: Date;
   locale?: 'nl' | 'en';
+  /** Today's civil date in Europe/Amsterdam ('YYYY-MM-DD'). Pass it from the server. */
+  today?: string;
 };
 
 function startOfDay(d: Date): Date {
@@ -25,10 +38,30 @@ function addDays(d: Date, days: number): Date {
   return c;
 }
 
-function dayLabel(date: Date, locale: 'nl' | 'en'): string {
-  const today = startOfDay(new Date());
-  const target = startOfDay(date);
-  const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+/** The civil day a local-midnight Date stands for (local getters, as the Date was built locally). */
+function civilOf(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function civilToUtcMs(civil: string): number {
+  const [y, m, d] = civil.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+/** A local-midnight Date for a civil day (what the parent hands in and expects back). */
+function localDateFromCivil(civil: string): Date {
+  const [y, m, d] = civil.split('-').map(Number);
+  const date = new Date();
+  date.setFullYear(y, m - 1, d);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function dayLabel(civil: string, todayCivil: string, locale: 'nl' | 'en'): string {
+  const diffDays = Math.round((civilToUtcMs(civil) - civilToUtcMs(todayCivil)) / 86400000);
   if (diffDays === 0) return locale === 'nl' ? 'vandaag' : 'today';
   if (diffDays === 1) return locale === 'nl' ? 'morgen' : 'tomorrow';
   if (diffDays === -1) return locale === 'nl' ? 'gisteren' : 'yesterday';
@@ -36,7 +69,8 @@ function dayLabel(date: Date, locale: 'nl' | 'en'): string {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-  }).format(date);
+    timeZone: 'UTC', // the date below is UTC midnight of the civil day: same text in every time zone
+  }).format(new Date(civilToUtcMs(civil)));
 }
 
 export default function DateNav({
@@ -45,11 +79,15 @@ export default function DateNav({
   min,
   max,
   locale = 'nl',
+  today,
 }: DateNavProps) {
   const current = startOfDay(date);
-  const prevDisabled = min ? addDays(current, -1) < startOfDay(min) : false;
-  const nextDisabled = max ? addDays(current, 1) > startOfDay(max) : false;
-  const isToday = current.getTime() === startOfDay(new Date()).getTime();
+  const currentCivil = civilOf(current);
+  const todayCivil = today ?? amsterdamCivilDate(new Date());
+
+  const prevDisabled = min ? civilOf(addDays(current, -1)) < civilOf(startOfDay(min)) : false;
+  const nextDisabled = max ? civilOf(addDays(current, 1)) > civilOf(startOfDay(max)) : false;
+  const isToday = currentCivil === todayCivil;
 
   const arrowClass =
     'tafel-tap p-2 rounded-full text-[#1e1508] hover:bg-[#f0e8d8] transition-colors disabled:opacity-40';
@@ -72,7 +110,7 @@ export default function DateNav({
         className="min-w-[110px] text-center text-[15px] text-[#1e1508] capitalize"
         style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
       >
-        {dayLabel(current, locale)}
+        {dayLabel(currentCivil, todayCivil, locale)}
       </span>
 
       <button
@@ -90,7 +128,7 @@ export default function DateNav({
       {!isToday && (
         <button
           type="button"
-          onClick={() => onChange(startOfDay(new Date()))}
+          onClick={() => onChange(localDateFromCivil(todayCivil))}
           className="tafel-tap px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.1em] bg-[#f5ede0] text-[#1e1508]"
           style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
         >

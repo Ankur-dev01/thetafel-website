@@ -35,7 +35,11 @@ export default async function BookingsPage({
   if (sp.date && civilDate === null) {
     redirect(`${localePrefix}/dashboard/bookings`)
   }
-  const effectiveDate = civilDate ?? amsterdamCivilDate(new Date())
+  // One instant for the whole render. It goes to the client as props so the first client render uses
+  // exactly the same "today" and "now" as this server render (hydration safety).
+  const renderedAt = new Date()
+  const todayCivil = amsterdamCivilDate(renderedAt)
+  const effectiveDate = civilDate ?? todayCivil
 
   const [windows, bookings, selectedBookingDetail, zones] = await Promise.all([
     getServiceWindowsForDay(context.restaurant.id, effectiveDate),
@@ -51,6 +55,8 @@ export default async function BookingsPage({
       <SectionHeader title={t('title')} />
       <BookingsClient
         civilDate={effectiveDate}
+        todayCivil={todayCivil}
+        nowIso={renderedAt.toISOString()}
         windows={windows}
         bookings={bookings}
         selectedBookingDetail={selectedBookingDetail}

@@ -23,7 +23,6 @@ import type {
   BookableZoneOption,
 } from '@/lib/dashboard/bookings/types';
 import { resolveServiceGroup } from '@/lib/dashboard/bookings/serviceGroup';
-import { amsterdamCivilDate } from '@/lib/dashboard/date/amsterdamDay';
 import {
   matchesFilter,
   countByFilter,
@@ -36,6 +35,10 @@ const DEFAULT_POLL_MS = 30_000;
 
 type BookingsClientProps = {
   civilDate: string;
+  /** Today's civil date in Europe/Amsterdam and the server's render instant: both come from the server so the
+   *  first client render matches the server render exactly (no hydration mismatch). */
+  todayCivil: string;
+  nowIso: string;
   windows: ServiceWindow[];
   bookings: DayBooking[];
   selectedBookingDetail: BookingDetailPayload | null;
@@ -73,6 +76,8 @@ function toCivilDateString(date: Date): string {
 
 export default function BookingsClient({
   civilDate,
+  todayCivil,
+  nowIso,
   windows: initialWindows,
   bookings: initialBookings,
   selectedBookingDetail,
@@ -87,7 +92,13 @@ export default function BookingsClient({
   const searchParams = useSearchParams();
 
   const filter = parseFilterParam(searchParams.get('filter'));
-  const now = useMemo(() => new Date(), []);
+  // Seeded from the server's instant (hydration-safe), then refreshed every minute so the "upcoming"
+  // filter and its count do not go stale while the page stays open.
+  const [now, setNow] = useState(() => new Date(nowIso));
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   // Reserveringen never got its own live-polling route (unlike Orders/Tabs) —
   // a new booking or cancellation only showed up on a manual reload. State is
@@ -157,7 +168,7 @@ export default function BookingsClient({
     router.push(`${pathname}?${params.toString()}`);
   }
 
-  const today = useMemo(() => amsterdamCivilDate(new Date()), []);
+  const today = todayCivil;
 
   const minDate = useMemo(() => {
     const d = parseCivilDate(today);
@@ -222,6 +233,7 @@ export default function BookingsClient({
           min={minDate}
           max={maxDate}
           locale={locale}
+          today={todayCivil}
         />
         <FilterChips
           value={filter}
@@ -282,7 +294,7 @@ export default function BookingsClient({
                 }
                 onClose={closeDetail}
               >
-                <BookingDetail payload={selectedBookingDetail} zones={zones} locale={locale} canRefundDeposit={canRefundDeposit} />
+                <BookingDetail payload={selectedBookingDetail} zones={zones} locale={locale} canRefundDeposit={canRefundDeposit} nowIso={now.toISOString()} />
               </DetailPanel>
             </div>
             <div className="md:hidden">
@@ -295,7 +307,7 @@ export default function BookingsClient({
                     : selectedBookingDetail.booking.guest_name || '—'
                 }
               >
-                <BookingDetail payload={selectedBookingDetail} zones={zones} locale={locale} canRefundDeposit={canRefundDeposit} />
+                <BookingDetail payload={selectedBookingDetail} zones={zones} locale={locale} canRefundDeposit={canRefundDeposit} nowIso={now.toISOString()} />
               </DetailSheet>
             </div>
           </>

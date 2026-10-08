@@ -53,9 +53,12 @@ type BookingDetailProps = {
   locale: 'nl' | 'en';
   /** Owner/manager only (booking.refund_deposit). */
   canRefundDeposit?: boolean;
+  /** "Now" from the server render (then refreshed by the parent): never Date.now() during render, so the
+   *  first client render matches the server render. */
+  nowIso: string;
 };
 
-export default function BookingDetail({ payload, zones, locale, canRefundDeposit = false }: BookingDetailProps) {
+export default function BookingDetail({ payload, zones, locale, canRefundDeposit = false, nowIso }: BookingDetailProps) {
   const { booking, guestSummary, guestNote, history, delivery } = payload;
   const t = useTranslations('dashboard.bookings');
   const [activeTab, setActiveTab] = useState<DetailTabKey>('overview');
@@ -68,7 +71,7 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
   const actions = useBookingActions(booking.id);
 
   const canMarkAttended = booking.status === 'pending' || booking.status === 'confirmed';
-  const minutesAfterSlot = (Date.now() - new Date(booking.slot_time).getTime()) / 60_000;
+  const minutesAfterSlot = (new Date(nowIso).getTime() - new Date(booking.slot_time).getTime()) / 60_000;
   const canMarkNoShow = booking.status === 'confirmed';
   const depositPaid = delivery.depositIntent.state === 'paid';
   const depositAmountCents = delivery.depositIntent.amountCents ?? 0;
