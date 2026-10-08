@@ -59,3 +59,49 @@ export function totpCode(secret: string, stepOffset = 0, nowMs = Date.now()): st
     ((hmac[offset] & 0x7f) << 24) | (hmac[offset + 1] << 16) | (hmac[offset + 2] << 8) | hmac[offset + 3]
   return String(bin % 1_000_000).padStart(6, '0')
 }
+
+// ── a ready-to-use aal2 admin browser session ────────────────────────────────
+
+/**
+ * Creates a temp admin, signs in and completes the authenticator step through the real UI, and returns
+ * a page that is aal2. `cleanup()` removes the admin (and all its audit rows). Used once per spec file.
+ */
+export async function openAdminSession(browser: import('@playwright/test').Browser) {
+  const admin = await createTempAdmin()
+  const { playwrightBaseUrl } = await import('./baseUrl')
+  const context = await browser.newContext({ baseURL: playwrightBaseUrl(), locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' })
+  const page = await context.newPage()
+  await loginAs(page, admin.email, admin.password)
+  await page.goto('/admin')
+  await page.waitForURL(/\/admin\/mfa$/)
+  await page.getByTestId('mfa-start').click()
+  await page.getByTestId('mfa-qr').waitFor({ timeout: 30_000 })
+  const secret = ((await page.getByTestId('mfa-secret').textContent()) ?? '').trim()
+  let done = false
+  for (const offset of [0, 1, -1]) {
+    await page.getByTestId('mfa-code').fill(totpCode(secret, offset))
+    await page.getByTestId('mfa-verify').click()
+    try {
+      await page.waitForURL((u) => u.pathname === '/admin', { timeout: 8_000 })
+      done = true
+      break
+    } catch {
+      // try the next window
+    }
+  }
+  if (!done) {
+    await context.close()
+    await deleteTempAdmin(admin.id)
+    throw new Error('admin session: no TOTP window was accepted')
+  }
+  return {
+    admin,
+    page,
+    context,
+    secret,
+    async cleanup() {
+      await context.close()
+      await deleteTempAdmin(admin.id)
+    },
+  }
+}
