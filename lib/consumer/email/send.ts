@@ -1,6 +1,7 @@
 import 'server-only'
 import { Resend } from 'resend'
 import { auditLog } from '../audit'
+import { isE2EStubbedRecipient } from '@/lib/email/e2eStub'
 
 /**
  * Single entry point for every consumer-facing email send.
@@ -97,6 +98,27 @@ export type SendConsumerEmailResult =
 export async function sendConsumerEmail(
   input: SendConsumerEmailInput
 ): Promise<SendConsumerEmailResult> {
+  // Non-production test hatch (lib/email/e2eStub.ts): recipients @e2e.thetafel.invalid never reach
+  // Resend; what would have been sent is recorded in the audit row instead.
+  if (isE2EStubbedRecipient(input.to)) {
+    await auditLog({
+      restaurantId: input.restaurantId,
+      eventType: 'email.sent',
+      eventData: {
+        templateKey: input.templateKey,
+        resendId: 'e2e-stub',
+        stub: true,
+        subject: input.subject,
+        text: input.text,
+        replyTo: input.replyTo ?? null,
+      },
+      actorType: 'system',
+      bookingId: input.bookingId ?? null,
+      orderId: input.orderId ?? null,
+    })
+    return { ok: true, resendId: 'e2e-stub' }
+  }
+
   let resend: Resend
   try {
     resend = getResend()
