@@ -32,7 +32,11 @@ export async function proxy(request: NextRequest) {
   }
 
   // Step 1: run next-intl. Returns either a redirect/rewrite or a passthrough response.
-  const response = intlMiddleware(request)
+  // /admin (the internal admin panel) is not localized: it skips next-intl (no /nl rewrite) but
+  // still gets the Supabase session refresh below, which its two-factor check relies on.
+  const { pathname } = request.nextUrl
+  const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/')
+  const response = isAdminPath ? NextResponse.next() : intlMiddleware(request)
 
   // Step 2: refresh the Supabase session by reading cookies from the request and writing
   // any updated cookies onto the response that next-intl produced. This keeps server
