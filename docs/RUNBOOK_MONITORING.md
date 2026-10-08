@@ -12,12 +12,18 @@ monitor** (is the site and database answering). Both are off until you set them 
 - Sentry via `@sentry/nextjs`: `instrumentation.ts` (server + edge),
   `instrumentation-client.ts` (browser), `app/global-error.tsx`.
   - Enabled only when `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` is set.
-  - Errors only: `tracesSampleRate: 0`, no session replay, `sendDefaultPii: false`, no breadcrumbs.
-  - Every event is scrubbed by `lib/monitoring/scrub.ts`: user dropped; request cookies, body and
+  - **Sends nothing outside production builds**: `enabled` needs a DSN **and** `NODE_ENV === 'production'`, so
+    `next dev` and local test runs never report, even with a DSN in `.env.local`.
+  - `environment` comes from `VERCEL_ENV` (`production` / `preview`); `release` from `VERCEL_GIT_COMMIT_SHA`.
+  - Errors, plus tracing at **10% in production only** (0 elsewhere). **Session replay is off**
+    (`replaysSessionSampleRate: 0`, `replaysOnErrorSampleRate: 0`, no Replay integration): it would record
+    guests' screens (names, emails, phones), a GDPR risk. Logs integration is off. `sendDefaultPii: false`, no breadcrumbs.
+  - Every event and transaction is scrubbed by `lib/monitoring/scrub.ts`: user dropped; request cookies, body and
     query string dropped; keys such as email, phone, authorization, cookie, token become
     `[Filtered]`; emails and phone-like numbers inside text become `[email]` / `[phone]`.
-  - No webpack plugin, no source-map upload (`next.config.ts` is not wrapped in `withSentryConfig`).
-    Stack traces are therefore minified. Add source maps later only if you need them.
+  - `next.config.ts` is wrapped in `withSentryConfig`. Source maps upload during the Vercel build **only** when
+    `SENTRY_AUTH_TOKEN` (plus `SENTRY_ORG`, `SENTRY_PROJECT`) is set; otherwise nothing is uploaded, build telemetry
+    is off, and the build is otherwise unchanged.
 
 ## Ankur: set up Sentry (about 10 minutes)
 
@@ -26,6 +32,7 @@ monitor** (is the site and database answering). Both are off until you set them 
 3. In Vercel → Project → Settings → Environment Variables, add for **Production** (and Preview if wanted):
    - `SENTRY_DSN` = the DSN
    - `NEXT_PUBLIC_SENTRY_DSN` = the same DSN
+   - For readable stack traces: `SENTRY_AUTH_TOKEN` (org auth token), `SENTRY_ORG`, `SENTRY_PROJECT`
 4. Redeploy (env vars apply to new deploys only).
 5. In Sentry → Alerts → Create alert → **Issues**: condition "A new issue is created",
    action "Send a notification to" → your email **and** the Sentry mobile app (install it and log in
