@@ -1,0 +1,618 @@
+{
+  "common": {
+    "back": "Terug",
+    "cancel": "Annuleren",
+    "confirm": "Bevestigen",
+    "save": "Opslaan",
+    "saveChanges": "Wijzigingen opslaan",
+    "saved": "Opgeslagen.",
+    "saveFailed": "Opslaan mislukt — probeer het opnieuw.",
+    "retry": "Opnieuw proberen",
+    "close": "Sluiten",
+    "signOut": "Uitloggen",
+    "signedOut": "Je bent uitgelogd.",
+    "loading": "Laden…",
+    "updated": "Bijgewerkt",
+    "notAvailable": "Niet beschikbaar",
+    "noData": "Geen gegevens.",
+    "allClear": "Alles rustig",
+    "needsAttention": "Vraagt aandacht",
+    "chevron": "›"
+  },
+  "inline_text": {
+    "takeawayNotEnabled": "Afhalen is niet ingeschakeld",
+    "acceptingOrders": "Bestellingen aannemen",
+    "scheduledOrders": "Geplande bestellingen",
+    "guestItemNotes": "Notities van gasten per item",
+    "minimumOrder": "Minimale bestelling",
+    "guestZoneChoice": "Gast kiest zone",
+    "emailReminders": "E-mailherinneringen",
+    "requireReconfirmation": "Herbevestiging vereist",
+    "prepaidDeposit": "Aanbetaling vooraf",
+    "confirmationTemplates": "Bevestigingssjablonen",
+    "bookingQuestions": "Vragen bij reservering",
+    "askAllergies": "Vraag naar allergieën",
+    "askOccasion": "Vraag naar gelegenheid",
+    "askSpecialRequests": "Vraag naar speciale wensen",
+    "orderFlow": "Bestelproces",
+    "menuLanguage": "Menu-taal",
+    "widgetAccent": "Widget-accent",
+    "paymentMethods": "Betaalmethoden",
+    "payAtTable": "Betalen aan tafel",
+    "bookableOnline": "Online boekbaar",
+    "visibleOnTakeaway": "Zichtbaar bij afhalen",
+    "amountToWriteOff": "Bedrag om af te boeken",
+    "runningTotal": "Lopend totaal",
+    "jumpInto": "Snel naar",
+    "activeOrders": "Actieve bestellingen",
+    "leadTime": "Voorlooptijd",
+    "partySize": "Groepsgrootte",
+    "dailyGrossRevenue": "Dagelijkse bruto-omzet",
+    "revenueByZone": "Omzet per zone",
+    "revenueByCategory": "Omzet per categorie",
+    "bestSellers": "Best verkocht",
+    "noPaymentStatus": "Geen betaalstatus beschikbaar.",
+    "noBookingsOrOrders": "Nog geen reserveringen of bestellingen."
+  },
+  "bookings_toasts": {
+    "seated": "Gast is binnen.",
+    "noShow": "Gemarkeerd als no-show.",
+    "cancelled": "Reservering geannuleerd.",
+    "walkInSeated": "Walk-in geplaatst.",
+    "linkCopied": "Reserveringslink gekopieerd.",
+    "linkShared": "Link gedeeld.",
+    "copyFailed": "Kon de link niet kopiëren.",
+    "shareFailed": "Kon het deelmenu niet openen.",
+    "openFailed": "Kon de link niet openen."
+  },
+  "misc_fields": {
+    "accentColourHex": "Accentkleur (hex)",
+    "depositPending": "aanbetaling open",
+    "filterAny": "Alles",
+    "filterApply": "Toepassen",
+    "menuAvailable": "Beschikbaar (niet 86'd)",
+    "addVariant": "Variant toevoegen",
+    "guestEmail": "E-mail",
+    "bookingNoCap": "Laat leeg voor geen maximum",
+    "walkInNoteHint": "Allergieën, zitplekvoorkeur…",
+    "variantExample": "Extra cheddar",
+    "guestSearchPlaceholder": "Zoek op naam, e-mail of telefoon",
+    "guestNoteHint": "Dieetwensen, servicenotities, verjaardagen…"
+  },
+  "errors_detail": {
+    "orderingSettings": "Kon bestelinstellingen niet laden",
+    "bookingRules": "Kon boekingsregels niet laden",
+    "openingHours": "Kon openingstijden niet laden",
+    "tabs": "Kon rekeningen niet laden",
+    "ownerOnly": "Alleen eigenaar",
+    "paymentStatus": "Kon betaalstatus niet laden",
+    "qrSettings": "Kon QR-instellingen niet laden",
+    "floorPlan": "Kon plattegrond niet laden",
+    "bookingLoad": "Kon reservering niet laden",
+    "bookingNotFound": "Reservering niet gevonden",
+    "tabLoad": "Kon rekening niet laden",
+    "tabNotFound": "Rekening niet gevonden"
+  },
+  "sheets": {
+    "markSeated": "Markeer geplaatst",
+    "seating": "Bezig met plaatsen…",
+    "markNoShow": "Markeer no-show",
+    "marking": "Bezig…",
+    "seatWalkIn": "Walk-in plaatsen",
+    "assignTableNotYet": "Tafel toewijzen en Bewerken komen later.",
+    "ownerOnlyDescription": "Betaalinstellingen zijn alleen zichtbaar voor de eigenaar — op zowel web als mobiel.",
+    "loadingMollie": "Mollie-status laden…",
+    "closeTab": "Rekening sluiten",
+    "settleTitle": "Afrekenen · aan tafel betaald",
+    "settleSubtitle": "Bevestigt dat de gast aan tafel heeft betaald. Alle niet-afgeronde orders worden op afgerond gezet.",
+    "walkInTitle": "Walk-in toevoegen",
+    "walkInSubtitle": "Plaatst een gast die al aan tafel zit — geen bevestigingsmail of herinnering.",
+    "writeOffTitle": "Rekening afboeken",
+    "writeOffSubtitle": "Markeert de rekening als geannuleerd. Order-statussen en betalingen blijven ongewijzigd — die worden apart afgehandeld.",
+    "actionsTitle": "Acties"
+  },
+  "booking_filter": {
+    "paid": "Betaald",
+    "pending": "In afwachting",
+    "notRequired": "Niet vereist",
+    "noCap": "Geen maximum"
+  },
+  "quick_actions": {
+    "bookings": "Reserveringen",
+    "bookingsHint": "Lijst, walk-in, plaatsen",
+    "orders": "Bestellingen",
+    "ordersHint": "Markeer gereed, afsluiten",
+    "tables": "Tafels",
+    "tablesHint": "Zones en rekeningen",
+    "menu": "Menu",
+    "menuHint": "Items en beschikbaarheid"
+  },
+  "analytics_patterns": {
+    "cancellationRate": "Annuleringspercentage",
+    "noShowRate": "No-show-percentage"
+  },
+  "status_chip": {
+    "pending": "In afwachting",
+    "confirmed": "Bevestigd",
+    "seated": "Geplaatst",
+    "inProgress": "Bezig",
+    "ready": "Klaar",
+    "completed": "Afgerond",
+    "closed": "Gesloten",
+    "cancelled": "Geannuleerd",
+    "noShow": "No-show"
+  },
+  "labels": {
+    "open": "Open",
+    "openLink": "Link openen",
+    "shareLink": "Link delen",
+    "copyLink": "Link kopiëren",
+    "shareQrImage": "QR-afbeelding delen",
+    "downloadShareQr": "QR downloaden / delen",
+    "restore": "Herstellen",
+    "reset": "Resetten",
+    "clear": "Wissen",
+    "delete": "Verwijderen",
+    "retryLabel": "Opnieuw proberen",
+    "actions": "Acties",
+    "loading": "Laden…",
+    "goToToday": "Naar Vandaag",
+    "backToBookings": "Terug naar reserveringen",
+    "backToOrders": "Terug naar bestellingen",
+    "backToTables": "Terug naar tafels",
+    "chooseFromLibrary": "Kies uit bibliotheek",
+    "deletePhoto": "Foto verwijderen"
+  },
+  "bookings_fields": {
+    "cancelBooking": "Reservering annuleren",
+    "partySize": "Groepsgrootte",
+    "guestName": "Naam gast",
+    "phone": "Telefoon",
+    "phoneOptional": "Telefoon (optioneel)",
+    "noteOptional": "Notitie (optioneel)",
+    "durationOptional": "Duur (min, optioneel)",
+    "zone": "Zone",
+    "zoneId": "Zone-id",
+    "tableIdsCsv": "Tafel-id's (komma-gescheiden)"
+  },
+  "orders_fields": {
+    "cancelOrder": "Bestelling annuleren",
+    "keepOrder": "Behouden",
+    "refund": "Terugbetalen"
+  },
+  "orders_advance": {
+    "accept": "Accepteren",
+    "startPreparing": "Beginnen met bereiden",
+    "markReady": "Markeer gereed",
+    "serve": "Serveren",
+    "complete": "Afronden"
+  },
+  "tabs_fields": {
+    "closeTab": "Rekening sluiten",
+    "keepTabOpen": "Open laten",
+    "settlePaidAtTable": "Afrekenen · aan tafel betaald",
+    "writeOff": "Afboeken"
+  },
+  "menu_fields": {
+    "priceEur": "Prijs (€)",
+    "priceDelta": "Prijsverschil (€, negatief toegestaan)",
+    "visibleOnQr": "Zichtbaar in QR-menu",
+    "visibleOnTakeaway": "Zichtbaar bij afhalen",
+    "preparationTime": "Bereidingstijd",
+    "slotInterval": "Slot-interval",
+    "deleteItem": "Item verwijderen"
+  },
+  "settings_fields": {
+    "minLeadTime": "Minimale voorlooptijd",
+    "bookingWindow": "Boekingsvenster",
+    "maxPartyOnline": "Max groepsgrootte online",
+    "maxGuestsPerSlot": "Max gasten per slot",
+    "appliesToPartiesOf": "Van toepassing op groepen van",
+    "dutchTemplate": "Nederlands sjabloon",
+    "englishTemplate": "Engels sjabloon",
+    "minimumOrderValue": "Minimale bestelwaarde (€)",
+    "depositPerGuest": "Aanbetaling per gast (€)",
+    "languageShownToGuests": "Taal voor gasten",
+    "labelField": "Label",
+    "seats": "Zitplaatsen",
+    "open": "Open",
+    "closeDay": "Dicht",
+    "brunch": "Brunch",
+    "lunch": "Lunch",
+    "dinner": "Diner",
+    "windowStart": "Starttijd (HH:MM)",
+    "windowEnd": "Eindtijd (HH:MM)",
+    "openPaymentsOnWeb": "Open betalingen in web",
+    "guestsSuffix": "gasten"
+  },
+  "guests_fields": {
+    "visits": "Bezoeken",
+    "totalSpend": "Totale besteding",
+    "lastVisit": "Laatste bezoek",
+    "vip": "VIP",
+    "marketing": "Marketing"
+  },
+  "tables_pane": {
+    "freeOfTotal": "{{free}} vrij · {{total}} tafels",
+    "noTables": "Nog geen tafels",
+    "noTablesHelp": "Zodra je plattegrond tafels bevat, verschijnen ze hier.",
+    "statusFree": "Vrij",
+    "statusOccupied": "Bezet",
+    "capacity": "{{seats}} plaatsen",
+    "capacityOne": "{{seats}} plaats"
+  },
+  "today_labels": {
+    "bookingsToday": "Reserveringen vandaag",
+    "ordersToday": "Bestellingen vandaag",
+    "expectedGuests": "Verwachte gasten",
+    "openTabsLabel": "Open rekeningen",
+    "outstanding": "Openstaand",
+    "ofWhichOrders": "Waarvan bestellingen",
+    "ofWhichKeptDeposits": "Waarvan ingehouden aanbetalingen",
+    "inService": "In dienst",
+    "staleOver4h": "Oud >4u",
+    "seeAllBookings": "Alle reserveringen",
+    "seeAllOrders": "Alle bestellingen"
+  },
+  "common_toasts": {
+    "notConnected": "Nog niet verbonden met productie.",
+    "rateLimited": "Even wachten — probeer het zo meteen opnieuw.",
+    "sharingUnavailable": "Delen is niet beschikbaar op dit apparaat.",
+    "noCacheDir": "Geen cache-map voor QR-export.",
+    "noTempStorage": "Tijdelijke opslag is niet beschikbaar op dit apparaat.",
+    "sessionExpired": "Je sessie is verlopen. Log opnieuw in."
+  },
+  "share_toasts": {
+    "qrReady": "QR klaar om te delen.",
+    "qrShareFailed": "Kon de QR-afbeelding niet delen.",
+    "qrRenderFailed": "QR-codes zijn nog niet klaar — probeer het opnieuw.",
+    "qrPackageFailed": "Kon de QR-codes niet inpakken.",
+    "linkCopied": "Link gekopieerd.",
+    "linkShared": "Link gedeeld.",
+    "copyFailed": "Kon de link niet kopiëren.",
+    "shareFailed": "Kon het deelmenu niet openen."
+  },
+  "menu_toasts": {
+    "categoryDeleted": "Categorie verwijderd.",
+    "itemDeleted": "Item verwijderd.",
+    "saveItemFirst": "Sla het item eerst op, voeg daarna een foto toe.",
+    "unsupportedFormat": "Bestandsformaat niet ondersteund. Gebruik JPG, PNG of WebP.",
+    "photoUploaded": "Foto geüpload.",
+    "photoRemoved": "Foto verwijderd.",
+    "variantAdded": "Variant toegevoegd.",
+    "variantSaved": "Variant opgeslagen.",
+    "variantDeleted": "Variant verwijderd."
+  },
+  "orders_toasts": {
+    "orderCancelled": "Bestelling geannuleerd."
+  },
+  "tabs_toasts": {
+    "alreadyClosed": "Deze rekening is al gesloten. Vernieuwen…",
+    "writeOffReasonRequired": "Reden is verplicht bij afboeken.",
+    "settled": "Rekening afgerond.",
+    "writtenOff": "Rekening afgeboekt."
+  },
+  "errors": {
+    "generic": "Er ging iets mis. Probeer het nog eens.",
+    "forbidden": "Je hebt geen toegang tot dit onderdeel.",
+    "deactivated": "Je toegang tot dit restaurant is uitgeschakeld. Neem contact op met de eigenaar.",
+    "offline": "Geen internetverbinding.",
+    "unexpected": "Er is een onverwachte fout opgetreden."
+  },
+  "shell": {
+    "eyebrow": "THE TAFEL",
+    "errorBoundary": {
+      "eyebrow": "THE TAFEL · ONVERWACHTE FOUT",
+      "title": "Er ging iets mis.",
+      "subtitle": "Probeer het opnieuw. Blijft het misgaan, neem dan contact op met support.",
+      "action": "Opnieuw proberen"
+    },
+    "offline": {
+      "title": "Geen internetverbinding",
+      "subtitle": "Zodra je weer online bent, synchroniseert de app automatisch."
+    }
+  },
+  "today": {
+    "banners": {
+      "pausedManual": "Restaurant gepauzeerd — nieuwe reserveringen zijn uitgeschakeld.",
+      "pausedBilling": "Restaurant gepauzeerd wegens een factureringsprobleem.",
+      "pausedCancelled": "Abonnement opgezegd — restaurant staat op pauze.",
+      "pastDue": "Betaling achterstallig — werk je betaalmethode bij om pauzering te voorkomen.",
+      "resume": "Hervatten",
+      "pause": "Pauzeren",
+      "confirmPauseTitle": "Restaurant pauzeren?",
+      "confirmPauseBody": "Nieuwe online reserveringen en bestellingen worden geblokkeerd tot je hervat.",
+      "confirmPauseAction": "Ja, pauzeer",
+      "confirmResumeTitle": "Restaurant hervatten?",
+      "confirmResumeBody": "Gasten kunnen weer online reserveren en bestellen.",
+      "confirmResumeAction": "Ja, hervat",
+      "paused": "Gepauzeerd.",
+      "resumed": "Hervat.",
+      "failed": "Kon niet wisselen — probeer het opnieuw."
+    },
+    "title": "Vandaag",
+    "subtitle": {
+      "updated": "Bijgewerkt {{time}}",
+      "devFixture": " · dev fixture",
+      "signedInAs": "Ingelogd als {{email}}",
+      "default": "Zo ziet jouw dienst er vandaag uit."
+    },
+    "hero": {
+      "eyebrow": "DRAAI DE SHIFT",
+      "loadingTitle": "Je dag wordt geladen…",
+      "loadingSubtitle": "Reserveringen, bestellingen, lopende rekeningen en meldingen komen hier binnen.",
+      "quietStart": "Rustige start.",
+      "steadyDay": "Een rustige dag voor de boeg.",
+      "busyShift": "Drukke dienst voor de boeg.",
+      "fullHouse": "Vol vandaag.",
+      "summary": "{{booked}} couverts geboekt · {{expected}} nog te verwachten."
+    },
+    "errorTitle": "Vandaag kon niet worden geladen",
+    "footer": {
+      "devFixture": "Dev fixture — zet de Bearer-branch van de backend live om echte data te zien.",
+      "pullToRefresh": "Trek omlaag om te vernieuwen."
+    }
+  },
+  "bookings": {
+    "title": "Reserveringen",
+    "detailTitle": "Reservering",
+    "errorTitle": "Reserveringen konden niet worden geladen",
+    "addWalkIn": "Walk-in toevoegen",
+    "stub": {
+      "moreDetail": "MEER DETAIL",
+      "moreDetailBody": "Gastgeschiedenis, bezorg-tijdlijn en Tafel toewijzen zijn nog niet beschikbaar op mobiel — de server biedt hiervoor nog geen eindpunt."
+    },
+    "bookingLink": {
+      "overline": "RESERVERINGSLINK",
+      "notAvailable": "Reserveringslink niet beschikbaar voor deze reservering."
+    },
+    "actions": {
+      "cancel": "Annuleren",
+      "noShow": "No-show",
+      "attend": "Aangekomen",
+      "edit": "Bewerken",
+      "walkIn": "Walk-in"
+    }
+  },
+  "auth": {
+    "eyebrow": "THE TAFEL · MOBILE",
+    "login": {
+      "title": "Inloggen",
+      "subtitle": "Gebruik je account om je dienst overal op de vloer te draaien.",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "jij@restaurant.nl",
+      "emailRequired": "Vul je e-mail in.",
+      "passwordLabel": "Wachtwoord",
+      "passwordPlaceholder": "••••••••",
+      "passwordRequired": "Vul je wachtwoord in.",
+      "forgot": "Wachtwoord vergeten?",
+      "signIn": "Inloggen",
+      "signingIn": "Bezig met inloggen…",
+      "fail": "Inloggen mislukt.",
+      "welcome": "Welkom terug.",
+      "signupPrefix": "Nieuw restaurant? Zet eerst je account op op ",
+      "signupLink": "thetafel.nl",
+      "signupSuffix": "."
+    },
+    "forgot": {
+      "title": "Wachtwoord vergeten",
+      "subtitle": "Vul je e-mail in. Als er een account bestaat, sturen we een link om je wachtwoord opnieuw in te stellen.",
+      "send": "Stuur link",
+      "sending": "Bezig met verzenden…",
+      "sent": "Als dit e-mailadres bestaat, hebben we een link gestuurd om je wachtwoord opnieuw in te stellen.",
+      "back": "Terug naar inloggen"
+    },
+    "verify": {
+      "title": "Bevestig je e-mail",
+      "subtitle": "Open de link in de e-mail die we naar {{email}} hebben gestuurd. Deze pagina ververst zichzelf zodra je dat hebt gedaan.",
+      "resend": "E-mail opnieuw sturen",
+      "resent": "E-mail opnieuw verzonden.",
+      "signOut": "Uitloggen"
+    }
+  },
+  "orders": {
+    "title": "Bestellingen",
+    "errorTitle": "Bestellingen konden niet worden geladen",
+    "refund": {
+      "title": "Bestelling terugbetalen",
+      "preamble": "Dit stuurt een volledige terugbetaling naar de gast.",
+      "amount": "Bedrag: {{amount}}.",
+      "mollieNote": "Terugbetaling duurt 1–3 werkdagen via Mollie.",
+      "reasonLabel": "Reden (optioneel, max {{max}})",
+      "reasonPlaceholder": "bv. gast-klacht, verkeerd item geserveerd",
+      "keep": "Bestelling behouden",
+      "confirm": "Terugbetalen",
+      "submitting": "Bezig met terugbetalen…",
+      "alreadyRefunded": "Al terugbetaald",
+      "failed": "Terugbetaling mislukt — probeer het later opnieuw of neem contact op met support."
+    },
+    "deposit": {
+      "paid": "Betaald",
+      "pending": "In afwachting",
+      "refunded": "Terugbetaald",
+      "kept": "Ingehouden",
+      "refundFailed": "Terugbetaling mislukt",
+      "failed": "Betaling mislukt",
+      "retryRefund": "Terugbetaling opnieuw proberen"
+    }
+  },
+  "bookings_dialog": {
+    "cancelTitle": "Reservering annuleren",
+    "cancelSubtitle": "Dit kan niet ongedaan worden gemaakt. De gast krijgt bericht.",
+    "cancelPaidDeposit": "De gast krijgt de aanbetaling van {{amount}} volledig terug. Terugbetaling duurt 1–3 werkdagen via Mollie. De gast ontvangt een annuleringsmail met de terugbetaling.",
+    "cancelReasonLabel": "Reden (optioneel, max {{max}})",
+    "cancelReasonPlaceholder": "bv. gast belde om te annuleren",
+    "cancelKeep": "Reservering behouden",
+    "cancelConfirm": "Reservering annuleren",
+    "cancelSubmitting": "Bezig met annuleren…",
+    "noShowTitle": "Markeren als no-show?",
+    "noShowSubtitle": "De gast heeft het niet gehaald. De reservering wordt afgesloten.",
+    "noShowPaidDeposit": "De aanbetaling van {{amount}} blijft bij het restaurant. De gast krijgt hierover een e-mail.",
+    "noShowKeep": "Nog niet",
+    "noShowConfirm": "Markeer no-show",
+    "noShowSubmitting": "Bezig…"
+  },
+  "tables": {
+    "title": "Tafels"
+  },
+  "share": {
+    "title": "Deel je menu",
+    "subtitle": "Gasten scannen de QR of openen de link om jouw actuele menu te zien."
+  },
+  "analytics": {
+    "title": "Analytics",
+    "errorTitle": "Analytics konden niet worden geladen"
+  },
+  "guests": {
+    "title": "Gasten"
+  },
+  "menu": {
+    "title": "Menu",
+    "notConnected": "Menu-data is nog niet gekoppeld"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "subtitle": "Beheer hoe je restaurant op The Tafel draait.",
+    "appearance": {
+      "overline": "WEERGAVE",
+      "theme": {
+        "label": "Thema",
+        "help": "Donker is de standaard. Systeem volgt de instelling van je apparaat.",
+        "dark": "Donker",
+        "light": "Licht",
+        "system": "Systeem"
+      },
+      "language": {
+        "label": "Taal",
+        "help": "Nederlands is de standaard. Je kunt wisselen naar Engels.",
+        "nl": "Nederlands",
+        "en": "English"
+      }
+    },
+    "sections": {
+      "shareMenu": {
+        "title": "Deel je menu",
+        "subtitle": "QR en openbare link voor gasten"
+      },
+      "guests": {
+        "title": "Gasten",
+        "subtitle": "Gastenlijst en bezoekgeschiedenis"
+      },
+      "analytics": {
+        "title": "Analytics",
+        "subtitle": "Omzet, dekkingen en topitems"
+      },
+      "notifications": {
+        "title": "Meldingen",
+        "subtitle": "Geluid en haptisch voor nieuwe bestellingen"
+      },
+      "booking": {
+        "title": "Boekingsregels",
+        "subtitle": "Modus, aanbetalingen, voorlooptijd"
+      },
+      "floor": {
+        "title": "Plattegrond",
+        "subtitle": "Zones en tafels"
+      },
+      "hours": {
+        "title": "Openingstijden",
+        "subtitle": "Weekrooster en uitzonderingen"
+      },
+      "ordering": {
+        "title": "Bestellen",
+        "subtitle": "Minimale bestelling, bereidingstijd"
+      },
+      "payments": {
+        "title": "Betalingen",
+        "subtitle": "Mollie-status (web)"
+      },
+      "qr": {
+        "title": "QR",
+        "subtitle": "Stijl en downloadbaar pakket"
+      }
+    },
+    "account": {
+      "overline": "ACCOUNT",
+      "sessionNote": "Sessie wordt opgeslagen in de systeemkluis. Log uit om de lokale gegevens van dit apparaat te wissen.",
+      "signOut": "Uitloggen"
+    },
+    "lockedByTier": {
+      "plus": "Beschikbaar vanaf Plus",
+      "premium": "Beschikbaar vanaf Premium"
+    }
+  },
+  "a11y_labels": {
+    "acceptingTakeaway": "Afhaalbestellingen accepteren",
+    "scheduledTakeaway": "Geplande afhaalbestellingen toegestaan",
+    "takeawayNotes": "Notities bij afhaal-items toegestaan",
+    "waitlist": "Wachtlijst ingeschakeld",
+    "guestZoneChoice": "Gast kiest zone",
+    "emailReminders": "E-mailherinneringen ingeschakeld",
+    "whatsappReminders": "WhatsApp-herinneringen ingeschakeld",
+    "reconfirmRequired": "Herbevestiging vereist",
+    "prepaidDeposit": "Aanbetaling ingeschakeld",
+    "askAllergies": "Vraag naar allergieën",
+    "askOccasion": "Vraag naar gelegenheid",
+    "askSpecialRequests": "Vraag naar speciale wensen",
+    "toggleChime": "Nieuwe-bestelling geluid aan/uit",
+    "toggleHaptics": "Trillingen aan/uit",
+    "perServiceOverride": "Per-service override",
+    "autoAcceptQr": "QR-bestellingen automatisch accepteren",
+    "qrItemNotes": "QR-items notities toegestaan",
+    "payNow": "Direct betalen aan",
+    "payAtTableA11y": "Aan tafel betalen aan",
+    "closeSheet": "Sluit paneel",
+    "tafel": "Tafel",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "edit": "Bewerken",
+    "visibleOnQr": "Zichtbaar op QR-menu",
+    "visibleOnTakeawayA11y": "Zichtbaar bij afhalen",
+    "editVariant": "Variant bewerken",
+    "addCategory": "Categorie toevoegen",
+    "available": "Beschikbaar",
+    "addItem": "Item toevoegen",
+    "viewTab": "Open rekening",
+    "downloadAllQrs": "Download alle tafel-QR-codes als zip",
+    "vipToggle": "VIP aan/uit"
+  },
+  "empty": {
+    "noBookingsForDay": "Geen reserveringen voor deze dag",
+    "upcomingBookings": "Komende reserveringen",
+    "noBookingsAhead": "Geen reserveringen in de pijplijn",
+    "noActiveOrders": "Geen actieve bestellingen",
+    "noCategoriesYet": "Nog geen categorieën",
+    "noItemsInCategory": "Nog geen items in deze categorie",
+    "menuNotConnected": "Menu-data is nog niet gekoppeld",
+    "categoryNotFound": "Categorie niet gevonden",
+    "itemNotFound": "Item niet gevonden",
+    "noRevenue": "Geen omzet",
+    "noRevenueDesc": "Nog geen betaalde bestellingen of aanbetalingen in dit bereik.",
+    "noBookings": "Geen reserveringen",
+    "noBookingsDesc": "Nog geen data in dit bereik.",
+    "noOrders": "Geen bestellingen",
+    "noDishes": "Geen gerechten",
+    "noDishesDesc": "Nog geen besteld items in dit bereik.",
+    "noQrTables": "Nog geen tafels met QR",
+    "shareNotConnected": "Delen is nog niet gekoppeld",
+    "noGuestsMatch": "Geen gasten gevonden",
+    "noGuestsYet": "Nog geen gasten",
+    "orderLoadError": "Kon bestelling niet laden",
+    "orderNotFound": "Bestelling niet gevonden"
+  },
+  "analytics_errors": {
+    "plusFeature": "Analytics is een Plus-functie",
+    "pleaseSignIn": "Log opnieuw in",
+    "cannotView": "Je kunt analytics niet bekijken",
+    "restaurantNotSetUp": "Restaurant nog niet ingesteld"
+  },
+  "sheets_more": {
+    "filterBookings": "Reserveringen filteren",
+    "itemPhoto": "Item-foto",
+    "deleteCategory": "Categorie verwijderen?",
+    "deleteItem": "Item verwijderen?",
+    "cancelOrderTitle": "Bestelling annuleren",
+    "cancelOrderSubtitle": "Dit kan niet ongedaan worden gemaakt. Er wordt geen Mollie-call gedaan — geldbewegingen worden apart afgehandeld.",
+    "actionsTitle": "Acties"
+  }
+}

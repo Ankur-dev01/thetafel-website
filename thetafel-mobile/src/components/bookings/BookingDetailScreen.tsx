@@ -10,7 +10,12 @@ import {
   View,
 } from 'react-native';
 
+import { retryDepositRefund } from '@/api/bookings';
+import { TafelApiError } from '@/api/client';
 import { Card, ErrorState, useToast } from '@/components/composite';
+import { useCan } from '@/hooks/useMe';
+import i18n, { useT } from '@/i18n';
+import { DepositChip } from './DepositChip';
 import {
   Button,
   StatusChip,
@@ -18,7 +23,8 @@ import {
   type Status,
 } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { fontFamily, palette, semantic, spacing } from '@/design-system';
+import { fontFamily, palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useBookings } from '@/hooks/useBookings';
 import { formatEuros, formatTime } from '@/lib/format';
 import {
@@ -34,8 +40,10 @@ import {
 } from '@/lib/bookings/types';
 
 import { BookingActionsSheet } from './BookingActionsSheet';
+import { BookingQrCard } from './BookingQrCard';
 import { BookingsSkeleton } from './BookingsSkeleton';
 import { CancelReasonSheet } from './CancelReasonSheet';
+import { NoShowConfirmSheet } from './NoShowConfirmSheet';
 
 const STATUS_CHIP: Record<BookingStatus, Status> = {
   pending: 'pending',
@@ -46,10 +54,13 @@ const STATUS_CHIP: Record<BookingStatus, Status> = {
 };
 
 export function BookingDetailScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
   const bookings = useBookings();
   const toast = useToast();
+  const { t } = useT();
 
   const booking: DayBooking | null = useMemo(() => {
     if (!bookings.data) return null;
@@ -58,9 +69,34 @@ export function BookingDetailScreen() {
 
   const [actions, setActions] = useState(false);
   const [cancelSheet, setCancelSheet] = useState(false);
-  const [submitting, setSubmitting] = useState<'attend' | 'noShow' | 'cancel' | null>(
-    null,
-  );
+  const [noShowSheet, setNoShowSheet] = useState(false);
+  const [submitting, setSubmitting] = useState<
+    'attend' | 'noShow' | 'cancel' | 'depositRefund' | null
+  >(null);
+  const canDepositRefund = useCan('deposit_refund');
+  const depositLocale: 'nl' | 'en' = i18n.language === 'en' ? 'en' : 'nl';
+
+  async function handleRetryDepositRefund() {
+    if (!booking) return;
+    setSubmitting('depositRefund');
+    try {
+      await retryDepositRefund(booking.id);
+      toast.show(t('orders.refund.title'), 'success');
+      await bookings.refresh();
+    } catch (err) {
+      if (err instanceof TafelApiError) {
+        if (err.code === 'already_refunded') {
+          toast.show(t('orders.refund.alreadyRefunded'), 'info');
+        } else if (err.status === 502 || err.code === 'refund_failed') {
+          toast.show(t('orders.refund.failed'), 'error');
+        } else {
+          toast.show(err.message, 'error');
+        }
+      }
+    } finally {
+      setSubmitting(null);
+    }
+  }
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: 'Booking' });
@@ -80,7 +116,7 @@ export function BookingDetailScreen() {
     const result = await bookings.attend(booking.id);
     setSubmitting(null);
     setActions(false);
-    if (result.ok) toast.show('Guest seated.', 'success');
+    if (result.ok) toast.show(t('bookings_toasts.seated'), 'success');
     else surfaceError(result.error, 'mark seated');
   }
 
@@ -89,8 +125,9 @@ export function BookingDetailScreen() {
     setSubmitting('noShow');
     const result = await bookings.noShow(booking.id);
     setSubmitting(null);
+    setNoShowSheet(false);
     setActions(false);
-    if (result.ok) toast.show('Marked as no-show.', 'success');
+    if (result.ok) toast.show(t('bookings_toasts.noShow'), 'success');
     else surfaceError(result.error, 'mark no-show');
   }
 
@@ -101,7 +138,7 @@ export function BookingDetailScreen() {
     setSubmitting(null);
     setCancelSheet(false);
     setActions(false);
-    if (result.ok) toast.show('Booking cancelled.', 'success');
+    if (result.ok) toast.show(t('bookings_toasts.cancelled'), 'success');
     else surfaceError(result.error, 'cancel booking');
   }
 
@@ -129,7 +166,7 @@ export function BookingDetailScreen() {
         ) : bookings.error ? (
           <Card>
             <ErrorState
-              title="Could not load booking"
+              title={t("errors_detail.bookingLoad")}
               message={bookings.error.message}
               onRetry={bookings.refresh}
             />
@@ -137,26 +174,32 @@ export function BookingDetailScreen() {
         ) : !booking ? (
           <Card>
             <ErrorState
-              title="Booking not found"
+              title={t("errors_detail.bookingNotFound")}
               message="It may have been cancelled, moved to another day, or the link is stale."
               onRetry={bookings.refresh}
             />
             <View style={{ height: spacing.md }} />
             <Button
-              label="Back to bookings"
+              label={t("labels.backToBookings")}
               variant="ghost"
               onPress={() => router.replace('/bookings')}
             />
           </Card>
         ) : (
-          <BookingDetailBody booking={booking} />
+          <BookingDetailBody
+            booking={booking}
+            depositLocale={depositLocale}
+            canDepositRefund={canDepositRefund}
+            retryingDepositRefund={submitting === 'depositRefund'}
+            onRetryDepositRefund={handleRetryDepositRefund}
+          />
         )}
       </ScrollView>
 
       {booking && hasActionsAvailable ? (
         <View style={styles.actionBar}>
           <Button
-            label="Actions"
+            label={t("labels.actions")}
             onPress={() => setActions(true)}
             fullWidth
             size="lg"
@@ -170,15 +213,27 @@ export function BookingDetailScreen() {
         submitting={submitting === 'attend' ? 'attend' : submitting === 'noShow' ? 'noShow' : null}
         onDismiss={() => setActions(false)}
         onAttend={handleAttend}
-        onNoShow={handleNoShow}
+        onNoShow={() => {
+          setActions(false);
+          setNoShowSheet(true);
+        }}
         onCancel={() => {
           setActions(false);
           setCancelSheet(true);
         }}
       />
 
+      <NoShowConfirmSheet
+        visible={noShowSheet}
+        deposit={booking?.deposit}
+        submitting={submitting === 'noShow'}
+        onDismiss={() => (submitting === 'noShow' ? undefined : setNoShowSheet(false))}
+        onConfirm={handleNoShow}
+      />
+
       <CancelReasonSheet
         visible={cancelSheet}
+        deposit={booking?.deposit}
         onDismiss={() => (submitting === 'cancel' ? undefined : setCancelSheet(false))}
         onConfirm={handleCancel}
         submitting={submitting === 'cancel'}
@@ -187,7 +242,21 @@ export function BookingDetailScreen() {
   );
 }
 
-function BookingDetailBody({ booking }: { booking: DayBooking }) {
+function BookingDetailBody({
+  booking,
+  depositLocale,
+  canDepositRefund,
+  retryingDepositRefund,
+  onRetryDepositRefund,
+}: {
+  booking: DayBooking;
+  depositLocale: 'nl' | 'en';
+  canDepositRefund: boolean;
+  retryingDepositRefund: boolean;
+  onRetryDepositRefund: () => void;
+}) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const status = BOOKING_STATUS_LABELS[booking.status].en;
   const source = BOOKING_SOURCE_LABELS[booking.source].en;
   const tables = booking.table_labels.length
@@ -280,7 +349,23 @@ function BookingDetailBody({ booking }: { booking: DayBooking }) {
         <Text variant="overline" tone="muted">
           DEPOSIT
         </Text>
-        {booking.deposit_amount_cents ? (
+        {booking.deposit ? (
+          <View style={{ marginTop: spacing.sm }}>
+            <Text variant="h3" style={{ marginBottom: spacing.xs }}>
+              {formatEuros(booking.deposit.amount_cents)}
+            </Text>
+            <DepositChip
+              deposit={booking.deposit}
+              locale={depositLocale}
+              onRetryRefund={
+                booking.deposit.status === 'refund_failed' && canDepositRefund
+                  ? onRetryDepositRefund
+                  : undefined
+              }
+              retrying={retryingDepositRefund}
+            />
+          </View>
+        ) : booking.deposit_amount_cents ? (
           <>
             <Text variant="h3" style={{ marginTop: spacing.xs }}>
               {formatEuros(booking.deposit_amount_cents)}
@@ -303,6 +388,22 @@ function BookingDetailBody({ booking }: { booking: DayBooking }) {
         )}
       </Card>
 
+      {booking.booking_ref ? (
+        <BookingQrCard
+          bookingRef={booking.booking_ref}
+          guestName={booking.guest_anonymised ? null : booking.guest_name}
+        />
+      ) : (
+        <Card>
+          <Text variant="overline" tone="muted">
+            BOOKING LINK
+          </Text>
+          <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
+            Booking link not available for this booking.
+          </Text>
+        </Card>
+      )}
+
       <Card style={styles.deferredCard}>
         <Text variant="overline" tone="muted">
           MORE DETAIL
@@ -317,7 +418,7 @@ function BookingDetailBody({ booking }: { booking: DayBooking }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

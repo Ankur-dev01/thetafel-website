@@ -31,7 +31,19 @@ yarn-error.*
 *.pem
 
 # local env files
-.env*.local
+.env
+.env.*
+!.env.example
+
+# MCP server configs (user-scope only; machine-specific absolute paths)
+.mcp.json
+
+# Personal / machine-scoped Claude Code settings
+.claude/
+
+# QA / review screenshots: may contain production guest PII — keep local only
+docs/qa/screenshots/
+docs/qa/app-1/
 
 # typescript
 *.tsbuildinfo

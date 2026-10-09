@@ -1,7 +1,10 @@
-// Orders data hook with 30s polling and typed mutation helpers.
+// Orders data hook with 10s polling and typed mutation helpers.
 //
 // Poll behavior:
-//   - Every 30 s while the app is foregrounded (AppState 'active').
+//   - Every 10 s while the app is foregrounded (AppState 'active').
+//   - The website polls on this cadence too (contract §5 Orders).
+//   - Kitchen mode uses the same interval; new-order chime is handled
+//     by the kitchen screen, not here.
 //   - Pauses when the app goes to background; resumes on foreground.
 //   - Manual pull-to-refresh coexists with polling.
 //
@@ -21,7 +24,7 @@ import {
   getOrders,
   refundOrder,
 } from '@/api/orders';
-import { makeOrdersFixture } from '@/api/dev/ordersFixture';
+
 import type { OrderStatus, OrdersPayload } from '@/lib/orders/types';
 
 export type OrdersSource = 'live' | 'fixture';
@@ -43,7 +46,7 @@ export type OrdersState = {
   refund: (id: string, reason?: string) => Promise<MutationResult>;
 };
 
-const POLL_INTERVAL_MS = 30_000;
+const POLL_INTERVAL_MS = 10_000;
 
 export function useOrders(): OrdersState {
   const [data, setData] = useState<OrdersPayload | null>(null);
@@ -75,6 +78,8 @@ export function useOrders(): OrdersState {
           ? err
           : new TafelApiError('UNKNOWN', String(err), 0);
       if (__DEV__ && apiErr.kind === 'UNAUTHENTICATED') {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { makeOrdersFixture } = require('@/api/dev/ordersFixture') as typeof import('@/api/dev/ordersFixture');
         setData(makeOrdersFixture());
         setSource('fixture');
         setError(null);

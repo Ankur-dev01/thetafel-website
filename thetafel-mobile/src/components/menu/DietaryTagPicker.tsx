@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, semantic, spacing } from '@/design-system';
+import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import {
   ALLERGEN_CODES,
   ALLERGEN_LABELS,
@@ -26,6 +28,8 @@ export function DietaryTagPicker({
   disabled,
   locale = 'en',
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   function toggle(tag: string) {
     if (disabled) return;
     if (value.includes(tag)) onChange(value.filter((t) => t !== tag));
@@ -86,6 +90,8 @@ function TagChip({
   disabled: boolean;
   onPress: () => void;
 }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const activeBg = tone === 'allergen' ? '#8f2d15' : palette.amber;
   return (
     <Pressable
@@ -110,7 +116,7 @@ function TagChip({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   section: {
     marginBottom: spacing.sm,
   },

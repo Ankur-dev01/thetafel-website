@@ -15,7 +15,6 @@ import {
   type WalkInBody,
   type WalkInResult,
 } from '@/api/bookings';
-import { makeBookingsFixture } from '@/api/dev/bookingsFixture';
 import type { BookingsDayPayload } from '@/lib/bookings/types';
 
 export type BookingsSource = 'live' | 'fixture';
@@ -78,6 +77,8 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
             ? err
             : new TafelApiError('UNKNOWN', String(err), 0);
         if (__DEV__ && apiErr.kind === 'UNAUTHENTICATED') {
+          // eslint-disable-next-line @typescript-eslint/no-require-imports
+          const { makeBookingsFixture } = require('@/api/dev/bookingsFixture') as typeof import('@/api/dev/bookingsFixture');
           setData(makeBookingsFixture(target));
           setSource('fixture');
           setError(null);

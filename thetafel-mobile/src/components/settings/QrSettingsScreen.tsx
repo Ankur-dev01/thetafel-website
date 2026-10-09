@@ -14,7 +14,9 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useQrSettings } from '@/hooks/useDashboardSettings';
 
@@ -33,6 +35,9 @@ export function QrSettingsScreen() {
   const state = useQrSettings();
   const toast = useToast();
   const offline = useIsOffline();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
 
   const initial = state.data?.config ?? null;
   const [payload, setPayload] = useState<QrSettingsPayload | null>(null);
@@ -66,7 +71,7 @@ export function QrSettingsScreen() {
     if (!payload) return;
     const result = await state.save(payload);
     if (result.ok) {
-      toast.show('QR settings saved.', 'success');
+      toast.show(t('common.saved'), 'success');
     } else {
       toast.show(result.error.message, 'error');
     }
@@ -84,7 +89,7 @@ export function QrSettingsScreen() {
     return (
       <View style={styles.center}>
         <ErrorState
-          title="Could not load QR settings"
+          title={t("errors_detail.qrSettings")}
           message={state.error.message}
           onRetry={state.refresh}
         />
@@ -95,7 +100,7 @@ export function QrSettingsScreen() {
   if (!state.data || !payload) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">No data.</Text>
+        <Text tone="secondary">{t("common.noData")}</Text>
       </View>
     );
   }
@@ -142,7 +147,7 @@ export function QrSettingsScreen() {
         ) : null}
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Order flow</Text>
+          <Text variant="h3">{t("inline_text.orderFlow")}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
               <Text>Auto-accept orders</Text>
@@ -153,12 +158,12 @@ export function QrSettingsScreen() {
             <Toggle
               value={payload.qr_auto_accept}
               onValueChange={(v) => setPayload({ ...payload, qr_auto_accept: v })}
-              accessibilityLabel="Auto-accept QR orders"
+              accessibilityLabel={t("a11y_labels.autoAcceptQr")}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Guest item notes</Text>
+              <Text>{t("inline_text.guestItemNotes")}</Text>
               <Text tone="secondary" variant="caption">
                 Allow guests to add free-text notes to individual items.
               </Text>
@@ -166,15 +171,15 @@ export function QrSettingsScreen() {
             <Toggle
               value={payload.qr_item_notes_enabled}
               onValueChange={(v) => setPayload({ ...payload, qr_item_notes_enabled: v })}
-              accessibilityLabel="QR item notes enabled"
+              accessibilityLabel={t("a11y_labels.qrItemNotes")}
             />
           </View>
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Menu language</Text>
+          <Text variant="h3">{t("inline_text.menuLanguage")}</Text>
           <Select
-            label="Language shown to guests"
+            label={t("settings_fields.languageShownToGuests")}
             value={payload.qr_menu_language}
             options={languageOptions}
             onChange={(v) => setPayload({ ...payload, qr_menu_language: v })}
@@ -182,7 +187,7 @@ export function QrSettingsScreen() {
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Widget accent</Text>
+          <Text variant="h3">{t("inline_text.widgetAccent")}</Text>
           <View style={styles.accentRow}>
             <View
               style={[
@@ -198,7 +203,7 @@ export function QrSettingsScreen() {
             />
             <View style={styles.accentInput}>
               <Input
-                label="Accent colour (hex)"
+                label={t("misc_fields.accentColourHex")}
                 autoCapitalize="none"
                 autoCorrect={false}
                 value={payload.qr_widget_accent_color}
@@ -213,7 +218,7 @@ export function QrSettingsScreen() {
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Payment methods</Text>
+          <Text variant="h3">{t("inline_text.paymentMethods")}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
               <Text>Pay now (online)</Text>
@@ -224,12 +229,12 @@ export function QrSettingsScreen() {
             <Toggle
               value={payload.qr_pay_now_enabled}
               onValueChange={(v) => setPayload({ ...payload, qr_pay_now_enabled: v })}
-              accessibilityLabel="Pay-now enabled"
+              accessibilityLabel={t("a11y_labels.payNow")}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Pay at table</Text>
+              <Text>{t("inline_text.payAtTable")}</Text>
               <Text tone="secondary" variant="caption">
                 Guests pay after service.
               </Text>
@@ -239,7 +244,7 @@ export function QrSettingsScreen() {
               onValueChange={(v) =>
                 setPayload({ ...payload, qr_pay_at_table_enabled: v })
               }
-              accessibilityLabel="Pay-at-table enabled"
+              accessibilityLabel={t("a11y_labels.payAtTableA11y")}
             />
           </View>
         </Card>
@@ -255,7 +260,7 @@ export function QrSettingsScreen() {
             {dirty ? 'Unsaved changes' : 'All changes saved'}
           </Text>
           <Button
-            label="Save changes"
+            label={t('common.saveChanges')}
             onPress={onSave}
             loading={state.saving}
             disabled={!dirty || !!localError || disabled}
@@ -272,7 +277,7 @@ export function QrSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: semantic.bg.default,

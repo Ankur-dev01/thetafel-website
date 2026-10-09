@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { palette, radius, semantic, spacing } from '@/design-system';
+import { palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from './Text';
 
 type Tone = 'default' | 'accent' | 'danger' | 'success' | 'neutral';
@@ -13,13 +15,20 @@ type Props = ViewProps & {
   max?: number;
 };
 
-const toneBg: Record<Tone, string> = {
-  default: palette.amber,
-  accent: palette.amber,
-  danger: semantic.status.danger,
-  success: semantic.status.success,
-  neutral: palette.stone,
-};
+function toneBgFor(semantic: Semantic, tone: Tone): string {
+  switch (tone) {
+    case 'danger':
+      return semantic.status.danger;
+    case 'success':
+      return semantic.status.success;
+    case 'neutral':
+      return palette.stone;
+    case 'default':
+    case 'accent':
+    default:
+      return palette.amber;
+  }
+}
 
 export function Badge({
   count,
@@ -30,10 +39,13 @@ export function Badge({
   style,
   ...rest
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const bg = toneBgFor(semantic, tone);
   if (dot) {
     return (
       <View
-        style={[styles.dot, { backgroundColor: toneBg[tone] }, style]}
+        style={[styles.dot, { backgroundColor: bg }, style]}
         accessibilityElementsHidden
         {...rest}
       />
@@ -43,7 +55,7 @@ export function Badge({
     label ?? (typeof count === 'number' ? (count > max ? `${max}+` : `${count}`) : '');
   return (
     <View
-      style={[styles.pill, { backgroundColor: toneBg[tone] }, style]}
+      style={[styles.pill, { backgroundColor: bg }, style]}
       accessibilityLabel={text}
       {...rest}>
       <Text style={styles.text}>{text}</Text>
@@ -51,7 +63,7 @@ export function Badge({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   pill: {
     minWidth: 20,
     height: 20,

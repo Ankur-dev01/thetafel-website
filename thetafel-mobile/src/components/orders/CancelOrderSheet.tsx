@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Sheet } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
+import { useT } from '@/i18n';
 
 const MAX = 500;
 
@@ -20,6 +21,7 @@ export function CancelOrderSheet({
   onDismiss,
   onConfirm,
 }: Props) {
+  const { t } = useT();
   const [reason, setReason] = useState('');
 
   useEffect(() => {
@@ -30,8 +32,8 @@ export function CancelOrderSheet({
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title="Cancel order"
-      subtitle="This can't be undone. No Mollie call is made here — money movement is reconciled separately."
+      title={t("sheets_more.cancelOrderTitle")}
+      subtitle={t("sheets_more.cancelOrderSubtitle")}
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
         <Input
@@ -48,7 +50,7 @@ export function CancelOrderSheet({
         </Text>
         <View style={styles.actions}>
           <Button
-            label="Keep order"
+            label={t("orders_fields.keepOrder")}
             variant="ghost"
             onPress={onDismiss}
             disabled={submitting}

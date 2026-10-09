@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { TodayBooking, TodayBookingStatus } from '@/api';
 import { Avatar, Card, EmptyState, ListRow } from '@/components/composite';
 import { Button, StatusChip, Text, type Status } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { formatTime, minutesUntil, relativeMinutes } from '@/lib/format';
+import { useT } from '@/i18n';
 
 type Props = {
   bookings: TodayBooking[];
@@ -19,6 +22,9 @@ const STATUS_MAP: Record<TodayBookingStatus, Status> = {
 };
 
 export function BookingsPreview({ bookings, nowIso }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const now = new Date(nowIso);
   const upcoming = bookings
     .filter((b) => {
@@ -31,12 +37,12 @@ export function BookingsPreview({ bookings, nowIso }: Props) {
     return (
       <Card>
         <SectionHeader
-          title="Upcoming bookings"
+          title={t("empty.upcomingBookings")}
           count={0}
           onSeeAll={() => router.push('/bookings')}
         />
         <EmptyState
-          title="No bookings ahead"
+          title={t("empty.noBookingsAhead")}
           description="Nothing on the timeline until the next service."
           actionLabel="View bookings"
           onAction={() => router.push('/bookings')}
@@ -71,7 +77,7 @@ export function BookingsPreview({ bookings, nowIso }: Props) {
       ))}
       <View style={styles.footer}>
         <Button
-          label="See all bookings"
+          label={t("today_labels.seeAllBookings")}
           variant="ghost"
           onPress={() => router.push('/bookings')}
           fullWidth
@@ -90,6 +96,8 @@ function SectionHeader({
   count: number;
   onSeeAll: () => void;
 }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View style={styles.sectionHeader}>
       <Text variant="h3">{title}</Text>
@@ -102,7 +110,7 @@ function SectionHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   header: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,

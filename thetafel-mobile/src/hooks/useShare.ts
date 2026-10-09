@@ -9,8 +9,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { getHealth, TafelApiError } from '@/api';
+import { useMeStore } from '@/state/meStore';
 
-export const PUBLIC_ORIGIN = 'https://thetafel.nl';
+export const PUBLIC_ORIGIN = 'https://www.thetafel.nl';
 export const FIXTURE_SLUG = 'fixture-dev-only';
 
 export type ShareSource = 'live' | 'fixture';
@@ -24,8 +25,46 @@ export type ShareState = {
   refresh: () => Promise<void>;
 };
 
+// Origin for guest-facing links. Prefers the restaurant's `public_origin`
+// from /me (contract §4), then EXPO_PUBLIC_API_BASE_URL, then the www apex —
+// never the bare apex. Same precedence as `bookingPublicUrlFor` below.
+function resolvePublicOrigin(): string {
+  return (
+    useMeStore.getState().data?.restaurant.public_origin ||
+    process.env.EXPO_PUBLIC_API_BASE_URL ||
+    PUBLIC_ORIGIN
+  );
+}
+
 function venueUrlFor(slug: string): string {
-  return `${PUBLIC_ORIGIN}/r/${slug}`;
+  return `${resolvePublicOrigin()}/r/${slug}`;
+}
+
+/** Build the public booking confirmation URL.
+ *
+ * The confirmed page accepts `?ref=<booking_ref>` without a magic-link token
+ * (idempotent replay path); no PII is exposed on that path. Safe to display
+ * / share from the dashboard-side booking detail.
+ *
+ * The origin comes from `me.restaurant.public_origin` (contract §4) when
+ * available; falls back to `EXPO_PUBLIC_API_BASE_URL` and then the
+ * hard-coded www origin so a cold-start share still works. The locale
+ * segment follows the app language (nl default, en only when the user
+ * has chosen English or /me returned `user.language === 'en'`).
+ */
+export function bookingPublicUrlFor(slug: string, bookingRef: string): string {
+  // Dynamic require to avoid a module-load cycle with the api/me module.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { useMeStore } = require('@/state/meStore') as typeof import('@/state/meStore');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { getLocale } = require('@/i18n') as typeof import('@/i18n');
+  const me = useMeStore.getState().data;
+  const origin =
+    me?.restaurant.public_origin ||
+    process.env.EXPO_PUBLIC_API_BASE_URL ||
+    'https://www.thetafel.nl';
+  const locale = getLocale();
+  return `${origin}/${locale}/r/${encodeURIComponent(slug)}/book/confirmed?ref=${encodeURIComponent(bookingRef)}`;
 }
 
 export function useShare(): ShareState {

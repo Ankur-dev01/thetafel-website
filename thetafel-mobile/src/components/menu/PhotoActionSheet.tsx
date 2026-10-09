@@ -1,9 +1,11 @@
 import * as ImagePicker from 'expo-image-picker';
 import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Sheet } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import {
   PHOTO_ALLOWED_MIME,
   PHOTO_MAX_BYTES,
@@ -11,6 +13,7 @@ import {
 } from '@/lib/menu/validation';
 
 import type { PhotoAsset } from '@/api/menu';
+import { useT } from '@/i18n';
 
 type Props = {
   visible: boolean;
@@ -31,6 +34,9 @@ export function PhotoActionSheet({
   onDeleteExisting,
   submitting,
 }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   async function pickFromLibrary() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return;
@@ -84,7 +90,7 @@ export function PhotoActionSheet({
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title="Item photo"
+      title={t("sheets_more.itemPhoto")}
       subtitle={
         hasExistingPhoto
           ? 'Replace or delete the current photo.'
@@ -99,7 +105,7 @@ export function PhotoActionSheet({
           fullWidth
         />
         <Button
-          label="Choose from library"
+          label={t("labels.chooseFromLibrary")}
           variant="secondary"
           onPress={pickFromLibrary}
           disabled={submitting}
@@ -108,7 +114,7 @@ export function PhotoActionSheet({
 
         {hasExistingPhoto ? (
           <Button
-            label="Delete photo"
+            label={t("labels.deletePhoto")}
             variant="destructive"
             onPress={onDeleteExisting}
             disabled={submitting}
@@ -123,13 +129,13 @@ export function PhotoActionSheet({
           </Text>
         </View>
 
-        <Button label="Cancel" variant="ghost" onPress={onDismiss} fullWidth />
+        <Button label={t("common.cancel")} variant="ghost" onPress={onDismiss} fullWidth />
       </View>
     </Sheet>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   hintWrap: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: semantic.border.default,

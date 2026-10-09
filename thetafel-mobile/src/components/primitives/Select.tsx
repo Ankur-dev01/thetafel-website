@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -7,7 +7,8 @@ import {
   View,
 } from 'react-native';
 
-import { palette, radius, semantic, shadow, spacing, typography } from '@/design-system';
+import { palette, radius, shadow, spacing, typography, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from './Text';
 
 export type SelectOption<T extends string = string> = {
@@ -32,6 +33,8 @@ export function Select<T extends string>({
   onChange,
   disabled,
 }: Props<T>) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value) ?? null;
 
@@ -116,7 +119,7 @@ export function Select<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',

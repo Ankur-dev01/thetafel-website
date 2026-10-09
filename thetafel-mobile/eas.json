@@ -7,6 +7,11 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://www.thetafel.nl",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ipjzrprddlsxjsiiozgh.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_WUv-Q71WEenKbGq8Vn5uRQ_uGjPwjJl"
+      },
       "android": {
         "buildType": "apk"
       },
@@ -17,6 +22,11 @@
     "preview": {
       "distribution": "internal",
       "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://www.thetafel.nl",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ipjzrprddlsxjsiiozgh.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_WUv-Q71WEenKbGq8Vn5uRQ_uGjPwjJl"
+      },
       "android": {
         "buildType": "apk"
       },
@@ -26,6 +36,11 @@
     },
     "production": {
       "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://www.thetafel.nl",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ipjzrprddlsxjsiiozgh.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_WUv-Q71WEenKbGq8Vn5uRQ_uGjPwjJl"
+      },
       "android": {
         "buildType": "app-bundle"
       }

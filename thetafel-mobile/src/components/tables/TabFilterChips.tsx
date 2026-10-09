@@ -1,7 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, semantic, spacing } from '@/design-system';
+import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { TAB_FILTER_LABELS, type TabFilterKey } from '@/lib/tabs/types';
 
 const KEYS: readonly TabFilterKey[] = ['all', 'stale'];
@@ -14,6 +16,8 @@ type Props = {
 };
 
 export function TabFilterChips({ value, onChange, counts, locale = 'en' }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <ScrollView
       horizontal
@@ -60,7 +64,7 @@ export function TabFilterChips({ value, onChange, counts, locale = 'en' }: Props
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   row: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,

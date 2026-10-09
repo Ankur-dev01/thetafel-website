@@ -1,8 +1,11 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Card } from '@/components/composite';
 import { Badge, IconButton, Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import type { MenuCategory } from '@/lib/menu/types';
 
 type Props = {
@@ -26,6 +29,9 @@ export function CategoryRow({
   onMoveDown,
   disabled,
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const visibleLabel =
     category.visible_qr && category.visible_takeaway
       ? 'QR · Takeaway'
@@ -63,18 +69,18 @@ export function CategoryRow({
             </View>
             <View style={styles.actions}>
               <IconButton
-                accessibilityLabel="Move up"
+                accessibilityLabel={t("a11y_labels.moveUp")}
                 disabled={disabled || index === 0}
                 onPress={onMoveUp}>
                 <Text style={styles.arrow}>↑</Text>
               </IconButton>
               <IconButton
-                accessibilityLabel="Move down"
+                accessibilityLabel={t("a11y_labels.moveDown")}
                 disabled={disabled || index === total - 1}
                 onPress={onMoveDown}>
                 <Text style={styles.arrow}>↓</Text>
               </IconButton>
-              <IconButton accessibilityLabel="Edit" onPress={onEdit} disabled={disabled}>
+              <IconButton accessibilityLabel={t("a11y_labels.edit")} onPress={onEdit} disabled={disabled}>
                 <Text style={styles.editGlyph}>✎</Text>
               </IconButton>
             </View>
@@ -85,7 +91,7 @@ export function CategoryRow({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   pressed: {
     backgroundColor: semantic.bg.muted,
   },

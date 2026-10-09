@@ -3,7 +3,9 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 
 import { Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 
 type Props = ViewProps & {
   eyebrow?: string;
@@ -29,12 +31,16 @@ export function ScreenHeader({
   style,
   ...rest
 }: Props) {
+  const { semantic } = useTheme();
+  const { t } = useT();
   return (
-    <View style={[styles.wrap, style]} {...rest}>
+    <View
+      style={[styles.wrap, { backgroundColor: semantic.bg.default }, style]}
+      {...rest}>
       {showBack ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={t('common.back')}
           hitSlop={12}
           onPress={() => {
             if (onBack) {
@@ -79,7 +85,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     paddingBottom: spacing.base,
     gap: spacing.sm,
-    backgroundColor: semantic.bg.default,
   },
   back: {
     alignSelf: 'flex-start',

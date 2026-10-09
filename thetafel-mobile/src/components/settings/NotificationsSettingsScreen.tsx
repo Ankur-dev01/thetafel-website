@@ -5,12 +5,14 @@
 // haptics, plus the OS notification permission. No push registration here —
 // there's no backend to register a device token with (PRD §51 Q4).
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/composite';
 import { Button, Text, Toggle } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useNotificationPrefs } from '@/hooks/useNotificationPrefs';
 
 function permissionLabel(status: string): string {
@@ -25,6 +27,9 @@ function permissionLabel(status: string): string {
 }
 
 export function NotificationsSettingsScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const {
     chimeEnabled,
     hapticsEnabled,
@@ -87,7 +92,7 @@ export function NotificationsSettingsScreen() {
             value={chimeEnabled}
             onValueChange={setChimeEnabled}
             disabled={loading}
-            accessibilityLabel="Toggle new-order chime"
+            accessibilityLabel={t("a11y_labels.toggleChime")}
           />
         </View>
         <View style={styles.divider} />
@@ -102,7 +107,7 @@ export function NotificationsSettingsScreen() {
             value={hapticsEnabled}
             onValueChange={setHapticsEnabled}
             disabled={loading}
-            accessibilityLabel="Toggle haptics"
+            accessibilityLabel={t("a11y_labels.toggleHaptics")}
           />
         </View>
       </Card>
@@ -118,7 +123,7 @@ export function NotificationsSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   body: {
     padding: spacing.lg,
     backgroundColor: semantic.bg.default,

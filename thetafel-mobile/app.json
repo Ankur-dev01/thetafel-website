@@ -61,7 +61,9 @@
           "photosPermission": "Allow Tafel to access your photos so you can attach existing images to menu items.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-localization",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

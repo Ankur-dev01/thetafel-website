@@ -19,6 +19,7 @@ import { palette, spacing } from '@/design-system';
 import { base64ToBytes, buildZip, bytesToBase64 } from '@/lib/zip';
 
 import type { TableQrGroup } from '@/hooks/useTableQrLinks';
+import { useT } from '@/i18n';
 
 type SvgRef = { toDataURL: (cb: (data: string) => void) => void } | null;
 
@@ -32,6 +33,7 @@ type Props = {
 
 export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
   const toast = useToast();
+  const { t } = useT();
   const [busy, setBusy] = useState(false);
   // Mount the hidden QR codes only while the user is downloading, then
   // unmount so the SVGs don't live in the tree permanently.
@@ -47,7 +49,7 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
     setBusy(true);
     try {
       if (!CACHE_DIR) {
-        toast.show('Temporary storage is not available on this device.', 'error');
+        toast.show(t('common_toasts.noTempStorage'), 'error');
         return;
       }
       refs.current = {};
@@ -75,7 +77,7 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
         });
       }
       if (entries.length === 0) {
-        toast.show('Could not render any QR codes just yet — try again.', 'error');
+        toast.show(t('share_toasts.qrRenderFailed'), 'error');
         return;
       }
 
@@ -88,7 +90,7 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
 
       const available = await Sharing.isAvailableAsync();
       if (!available) {
-        toast.show('Sharing is not available on this device.', 'error');
+        toast.show(t('common_toasts.sharingUnavailable'), 'error');
         return;
       }
       await Sharing.shareAsync(path, {
@@ -98,7 +100,7 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
       });
       toast.show(`Packed ${entries.length} QR code${entries.length === 1 ? '' : 's'}.`, 'success');
     } catch {
-      toast.show('Could not package the QR codes.', 'error');
+      toast.show(t('share_toasts.qrPackageFailed'), 'error');
     } finally {
       setStaging(false);
       setBusy(false);
@@ -116,7 +118,7 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
         loading={busy}
         disabled={busy}
         fullWidth
-        accessibilityLabel="Download all table QR codes as a zip file"
+        accessibilityLabel={t("a11y_labels.downloadAllQrs")}
       />
       <Text tone="muted" variant="caption" style={styles.hint}>
         One PNG per QR-ready table, packed into a .zip you can save or share.

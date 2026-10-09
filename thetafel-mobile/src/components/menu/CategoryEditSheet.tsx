@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Sheet } from '@/components/composite';
 import { Button, Input, Text, Toggle } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
-import type { MenuCategory } from '@/lib/menu/types';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
+import type { CategoryPatch, MenuCategory } from '@/lib/menu/types';
 import {
   MAX_CATEGORY_NAME_LENGTH,
   normalizeCategoryPatch,
   validateCategoryPatch,
 } from '@/lib/menu/validation';
-import type { CategoryPatch } from '@/lib/menu/types';
 
 type Props = {
   visible: boolean;
@@ -27,6 +28,9 @@ export function CategoryEditSheet({
   onDismiss,
   onSubmit,
 }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const [nameNl, setNameNl] = useState('');
   const [nameEn, setNameEn] = useState('');
   const [windowStart, setWindowStart] = useState('');
@@ -103,7 +107,7 @@ export function CategoryEditSheet({
 
         <View style={styles.windowRow}>
           <Input
-            label="Window start (HH:MM)"
+            label={t("settings_fields.windowStart")}
             placeholder="17:00"
             value={windowStart}
             onChangeText={setWindowStart}
@@ -112,7 +116,7 @@ export function CategoryEditSheet({
             autoCapitalize="none"
           />
           <Input
-            label="Window end (HH:MM)"
+            label={t("settings_fields.windowEnd")}
             placeholder="22:30"
             value={windowEnd}
             onChangeText={setWindowEnd}
@@ -142,12 +146,12 @@ export function CategoryEditSheet({
             value={visibleQr}
             onValueChange={setVisibleQr}
             disabled={submitting}
-            accessibilityLabel="Visible on QR menu"
+            accessibilityLabel={t("a11y_labels.visibleOnQr")}
           />
         </View>
         <View style={styles.toggleRow}>
           <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong">Visible on takeaway</Text>
+            <Text variant="bodyStrong">{t("inline_text.visibleOnTakeaway")}</Text>
             <Text tone="muted" variant="caption">
               Online-ordering guests see this category.
             </Text>
@@ -156,13 +160,13 @@ export function CategoryEditSheet({
             value={visibleTakeaway}
             onValueChange={setVisibleTakeaway}
             disabled={submitting}
-            accessibilityLabel="Visible on takeaway"
+            accessibilityLabel={t("a11y_labels.visibleOnTakeawayA11y")}
           />
         </View>
 
         <View style={styles.actions}>
           <Button
-            label="Cancel"
+            label={t("common.cancel")}
             variant="ghost"
             onPress={onDismiss}
             disabled={submitting}
@@ -181,7 +185,7 @@ export function CategoryEditSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   windowRow: {
     flexDirection: 'row',
     gap: spacing.md,

@@ -31,6 +31,18 @@ export function cancelBooking(id: string, reason?: string): Promise<void> {
   );
 }
 
+/** Retry a failed deposit refund (contract §5 Bookings).
+ *  `POST /api/dashboard/bookings/{id}/deposit-refund` — owner / manager
+ *  only (`me.can.deposit_refund`). Returns on 200; the caller treats
+ *  409 (`already_refunded`, `refund_in_progress`, `no_deposit`,
+ *  `not_refundable`) and 502 (`refund_failed`) as expected and reads
+ *  `error.code` to render the right chip / toast. */
+export function retryDepositRefund(id: string): Promise<void> {
+  return api.post<void>(
+    `/api/dashboard/bookings/${encodeURIComponent(id)}/deposit-refund`,
+  );
+}
+
 // Walk-in body mirrors the website's ParsedBody exactly.
 export type WalkInBody = {
   full_name: string;

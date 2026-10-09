@@ -13,6 +13,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { Card, useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { palette, spacing } from '@/design-system';
+import { useT } from '@/i18n';
 
 const QR_DARK = palette.earth;
 const QR_LIGHT = '#ffffff';
@@ -37,6 +38,7 @@ export const TableQrCard = forwardRef<TableQrHandle, Props>(function TableQrCard
 ) {
   const svgRef = useRef<{ toDataURL: (cb: (data: string) => void) => void } | null>(null);
   const toast = useToast();
+  const { t } = useT();
   const [busy, setBusy] = useState<'copy' | 'shareUrl' | 'shareQr' | null>(null);
 
   useImperativeHandle(
@@ -63,9 +65,9 @@ export const TableQrCard = forwardRef<TableQrHandle, Props>(function TableQrCard
     setBusy('copy');
     try {
       await Clipboard.setStringAsync(url);
-      toast.show('Link copied.', 'success');
+      toast.show(t('share_toasts.linkCopied'), 'success');
     } catch {
-      toast.show('Could not copy the link.', 'error');
+      toast.show(t('share_toasts.copyFailed'), 'error');
     } finally {
       setBusy(null);
     }
@@ -78,9 +80,9 @@ export const TableQrCard = forwardRef<TableQrHandle, Props>(function TableQrCard
         message: url,
         url: Platform.OS === 'ios' ? url : undefined,
       });
-      if (result.action === Share.sharedAction) toast.show('Link shared.', 'success');
+      if (result.action === Share.sharedAction) toast.show(t('share_toasts.linkShared'), 'success');
     } catch {
-      toast.show('Could not open the share sheet.', 'error');
+      toast.show(t('share_toasts.shareFailed'), 'error');
     } finally {
       setBusy(null);
     }
@@ -104,11 +106,11 @@ export const TableQrCard = forwardRef<TableQrHandle, Props>(function TableQrCard
       }
       const available = await Sharing.isAvailableAsync();
       if (!available) {
-        toast.show('Sharing is not available on this device.', 'error');
+        toast.show(t('common_toasts.sharingUnavailable'), 'error');
         return;
       }
       if (!CACHE_DIR) {
-        toast.show('No cache directory for QR export.', 'error');
+        toast.show(t('common_toasts.noCacheDir'), 'error');
         return;
       }
       const path = `${CACHE_DIR}tafel-table-${tableLabel.replace(/\W+/g, '-')}-qr.png`;
@@ -120,9 +122,9 @@ export const TableQrCard = forwardRef<TableQrHandle, Props>(function TableQrCard
         dialogTitle: `Share QR for table ${tableLabel}`,
         UTI: 'public.png',
       });
-      toast.show('QR ready to share.', 'success');
+      toast.show(t('share_toasts.qrReady'), 'success');
     } catch {
-      toast.show('Could not share the QR image.', 'error');
+      toast.show(t('share_toasts.qrShareFailed'), 'error');
     } finally {
       setBusy(null);
     }
@@ -173,7 +175,7 @@ export const TableQrCard = forwardRef<TableQrHandle, Props>(function TableQrCard
 
       <View style={styles.actions}>
         <Button
-          label="Share link"
+          label={t("labels.shareLink")}
           onPress={handleShareUrl}
           loading={busy === 'shareUrl'}
           disabled={busy !== null}
@@ -182,7 +184,7 @@ export const TableQrCard = forwardRef<TableQrHandle, Props>(function TableQrCard
           accessibilityLabel={`Share menu link for table ${tableLabel}`}
         />
         <Button
-          label="Copy link"
+          label={t("labels.copyLink")}
           variant="secondary"
           onPress={handleCopy}
           loading={busy === 'copy'}
@@ -191,7 +193,7 @@ export const TableQrCard = forwardRef<TableQrHandle, Props>(function TableQrCard
           accessibilityLabel={`Copy menu link for table ${tableLabel}`}
         />
         <Button
-          label="Download / share QR image"
+          label={t("labels.downloadShareQr")}
           variant="ghost"
           onPress={handleShareQrImage}
           loading={busy === 'shareQr'}

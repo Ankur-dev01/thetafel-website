@@ -1,7 +1,9 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { radius, semantic, spacing } from '@/design-system';
+import { radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 type Metric = {
   label: string;
@@ -17,6 +19,8 @@ type Props = {
 
 // Grid of small KPI tiles. Mirrors the website's <Stat/> card.
 export function MetricCard({ metrics, columns = 2, style }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View style={[styles.wrap, style]}>
       {metrics.map((m) => (
@@ -43,7 +47,7 @@ export function MetricCard({ metrics, columns = 2, style }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',

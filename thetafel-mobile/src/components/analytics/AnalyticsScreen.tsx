@@ -11,7 +11,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { TafelApiError } from '@/api';
 import { Card, ErrorState, LoadingView } from '@/components/composite';
 import { ScreenHeader } from '@/components/shell';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 
@@ -23,6 +25,9 @@ import { RevenueCard } from './RevenueCard';
 import { TopDishesCard } from './TopDishesCard';
 
 export function AnalyticsScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const a = useAnalytics('30');
   const bottomInset = useBottomContentInset();
 
@@ -38,8 +43,8 @@ export function AnalyticsScreen() {
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
           showBack
-          eyebrow="THE TAFEL · ANALYTICS"
-          title="Analytics"
+          eyebrow={t('shell.eyebrow')}
+          title={t('analytics.title')}
           subtitle={subtitle}
         />
         <View style={styles.rangeWrap}>
@@ -55,7 +60,7 @@ export function AnalyticsScreen() {
       </SafeAreaView>
 
       {a.loading && !a.data ? (
-        <LoadingView label="Loading…" />
+        <LoadingView label={t("labels.loading")} />
       ) : a.error && !a.data ? (
         <View style={styles.body}>
           <Card>
@@ -96,13 +101,14 @@ function TopLevelError({
   error: TafelApiError;
   onRetry: () => void;
 }) {
+  const { t } = useT();
   // 402 at the top level means the restaurant isn't on Plus — the whole page
   // becomes an upgrade state (website equivalent: InsightsTeaser). Revenue
   // (Premium) is handled separately inside RevenueCard.
   if (error.status === 402) {
     return (
       <ErrorState
-        title="Analytics is a Plus feature"
+        title={t("analytics_errors.plusFeature")}
         message="Upgrade to the Plus plan on the web dashboard to see occupancy, booking patterns, orders and top dishes."
       />
     );
@@ -110,7 +116,7 @@ function TopLevelError({
   if (error.kind === 'UNAUTHENTICATED') {
     return (
       <ErrorState
-        title="Please sign in again"
+        title={t("analytics_errors.pleaseSignIn")}
         message="Your session may have expired. Sign in and try again."
       />
     );
@@ -118,7 +124,7 @@ function TopLevelError({
   if (error.kind === 'FORBIDDEN') {
     return (
       <ErrorState
-        title="You can’t view analytics"
+        title={t("analytics_errors.cannotView")}
         message="This account doesn’t have permission to see analytics."
       />
     );
@@ -126,21 +132,21 @@ function TopLevelError({
   if (error.kind === 'NOT_FOUND') {
     return (
       <ErrorState
-        title="Restaurant not set up"
+        title={t("analytics_errors.restaurantNotSetUp")}
         message="This user isn’t linked to a restaurant yet."
       />
     );
   }
   return (
     <ErrorState
-      title="Could not load analytics"
+      title={t('analytics.errorTitle')}
       message="Pull to refresh or try again."
       onRetry={onRetry}
     />
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: { flex: 1, backgroundColor: semantic.bg.default },
   rangeWrap: {
     paddingHorizontal: spacing.lg,

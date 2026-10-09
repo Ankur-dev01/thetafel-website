@@ -1,7 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, semantic, spacing } from '@/design-system';
+import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import {
   ORDER_FILTER_LABELS,
   type OrderFilterKey,
@@ -23,6 +25,8 @@ const ORDER: readonly OrderFilterKey[] = [
 ];
 
 export function OrderFilterChips({ value, onChange, counts, locale = 'en' }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <ScrollView
       horizontal
@@ -69,7 +73,7 @@ export function OrderFilterChips({ value, onChange, counts, locale = 'en' }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   row: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,

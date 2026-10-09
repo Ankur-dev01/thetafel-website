@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -6,7 +7,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { minTapTarget, radius, semantic } from '@/design-system';
+import { minTapTarget, radius, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   children: React.ReactNode;
@@ -24,6 +26,8 @@ export function IconButton({
   style,
   ...rest
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const dim = Math.max(size, minTapTarget);
   return (
     <Pressable
@@ -59,7 +63,7 @@ export function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',

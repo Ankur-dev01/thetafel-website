@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card, ErrorState } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
+import { useT } from '@/i18n';
 import { matchesTabFilter } from '@/lib/tabs/state';
 import type { OpenTab, TabFilterKey, TabsPayload, TabsTotals } from '@/lib/tabs/types';
 
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export function TabsPane({ data, loading, errorMessage, onRetry, now }: Props) {
+  const { t } = useT();
   const [filter, setFilter] = useState<TabFilterKey>('all');
 
   const counts = useMemo<Record<TabFilterKey, number>>(() => {
@@ -42,7 +44,7 @@ export function TabsPane({ data, loading, errorMessage, onRetry, now }: Props) {
     return (
       <Card>
         <ErrorState
-          title="Could not load tabs"
+          title={t("errors_detail.tabs")}
           message={errorMessage}
           onRetry={onRetry}
         />

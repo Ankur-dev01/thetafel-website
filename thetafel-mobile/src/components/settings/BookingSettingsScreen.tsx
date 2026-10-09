@@ -18,7 +18,9 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, LoadingView, useToast } from '@/components/composite';
 import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useBookingSettings } from '@/hooks/useDashboardSettings';
 
@@ -36,10 +38,20 @@ const leadOptions = MIN_LEAD_TIME_OPTIONS.map((v) => ({
             : '1 day',
 }));
 
-const partySizeOptions = [
-  { value: 'null', label: 'No cap' },
-  ...MAX_PARTY_SIZE_ONLINE_OPTIONS.map((v) => ({ value: String(v), label: `${v} guests` })),
-];
+// Built inside the component so "No cap" + "{n} guests" can be translated.
+function usePartySizeOptions() {
+  const { t } = useT();
+  return useMemo(
+    () => [
+      { value: 'null', label: t('booking_filter.noCap') },
+      ...MAX_PARTY_SIZE_ONLINE_OPTIONS.map((v) => ({
+        value: String(v),
+        label: `${v} ${t('settings_fields.guestsSuffix')}`,
+      })),
+    ],
+    [t],
+  );
+}
 
 const bookingWindowOptions = BOOKING_WINDOW_OPTIONS.map((v) => ({
   value: String(v),
@@ -86,6 +98,10 @@ export function BookingSettingsScreen() {
   const state = useBookingSettings();
   const toast = useToast();
   const offline = useIsOffline();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
+  const partySizeOptions = usePartySizeOptions();
 
   const initial = state.data?.rules ?? null;
   const [payload, setPayload] = useState<BookingRulesPayload | null>(null);
@@ -159,21 +175,21 @@ export function BookingSettingsScreen() {
     if (!payload) return;
     const result = await state.save(payload);
     if (result.ok) {
-      toast.show('Booking rules saved.', 'success');
+      toast.show(t('common.saved'), 'success');
     } else {
       toast.show(result.error.message, 'error');
     }
   }
 
   if (state.loading && !state.data) {
-    return <LoadingView label="Loading…" />;
+    return <LoadingView label={t("labels.loading")} />;
   }
 
   if (state.error && !state.data) {
     return (
       <View style={styles.center}>
         <ErrorState
-          title="Could not load booking rules"
+          title={t("errors_detail.bookingRules")}
           message={state.error.message}
           onRetry={state.refresh}
         />
@@ -184,7 +200,7 @@ export function BookingSettingsScreen() {
   if (!state.data || !payload) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">No data.</Text>
+        <Text tone="secondary">{t("common.noData")}</Text>
       </View>
     );
   }
@@ -228,19 +244,19 @@ export function BookingSettingsScreen() {
         <Card padding="lg" style={styles.card}>
           <Text variant="h3">Reservations</Text>
           <Select
-            label="Minimum lead time"
+            label={t("settings_fields.minLeadTime")}
             value={String(payload.min_lead_time_minutes)}
             options={leadOptions}
             onChange={(v) => setPayload({ ...payload, min_lead_time_minutes: Number(v) })}
           />
           <Select
-            label="Booking window"
+            label={t("settings_fields.bookingWindow")}
             value={String(payload.booking_window_days)}
             options={bookingWindowOptions}
             onChange={(v) => setPayload({ ...payload, booking_window_days: Number(v) })}
           />
           <Select
-            label="Max party size online"
+            label={t("settings_fields.maxPartyOnline")}
             value={partyValue}
             options={partySizeOptions}
             onChange={(v) =>
@@ -251,7 +267,7 @@ export function BookingSettingsScreen() {
             }
           />
           <Input
-            label="Max guests per slot"
+            label={t("settings_fields.maxGuestsPerSlot")}
             keyboardType="number-pad"
             value={payload.max_guests_per_slot == null ? '' : String(payload.max_guests_per_slot)}
             onChangeText={(raw) => {
@@ -265,7 +281,7 @@ export function BookingSettingsScreen() {
                 setPayload({ ...payload, max_guests_per_slot: n });
               }
             }}
-            placeholder="Leave empty for no cap"
+            placeholder={t("misc_fields.bookingNoCap")}
             hint="Guests, not tables — pacing across concurrent slot times."
           />
           <View style={styles.row}>
@@ -278,12 +294,12 @@ export function BookingSettingsScreen() {
             <Toggle
               value={payload.waitlist_enabled}
               onValueChange={(v) => setPayload({ ...payload, waitlist_enabled: v })}
-              accessibilityLabel="Waitlist enabled"
+              accessibilityLabel={t("a11y_labels.waitlist")}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Guest zone choice</Text>
+              <Text>{t("inline_text.guestZoneChoice")}</Text>
               <Text tone="secondary" variant="caption">
                 Let guests pick a preferred zone at booking time.
               </Text>
@@ -293,7 +309,7 @@ export function BookingSettingsScreen() {
               onValueChange={(v) =>
                 setPayload({ ...payload, guest_zone_choice_enabled: v })
               }
-              accessibilityLabel="Guest zone choice"
+              accessibilityLabel={t("a11y_labels.guestZoneChoice")}
             />
           </View>
         </Card>
@@ -302,7 +318,7 @@ export function BookingSettingsScreen() {
           <Text variant="h3">No-show handling</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Email reminders</Text>
+              <Text>{t("inline_text.emailReminders")}</Text>
               <Text tone="secondary" variant="caption">
                 Send an email the day before, asking guests to reconfirm.
               </Text>
@@ -312,7 +328,7 @@ export function BookingSettingsScreen() {
               onValueChange={(v) =>
                 setPayload({ ...payload, noshow_reminders_email_enabled: v })
               }
-              accessibilityLabel="Email reminders enabled"
+              accessibilityLabel={t("a11y_labels.emailReminders")}
             />
           </View>
           <View style={styles.row}>
@@ -330,12 +346,12 @@ export function BookingSettingsScreen() {
                 setPayload({ ...payload, noshow_reminders_whatsapp_enabled: v })
               }
               disabled={!isPremium}
-              accessibilityLabel="WhatsApp reminders enabled"
+              accessibilityLabel={t("a11y_labels.whatsappReminders")}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Require reconfirmation</Text>
+              <Text>{t("inline_text.requireReconfirmation")}</Text>
               <Text tone="secondary" variant="caption">
                 Bookings that aren&apos;t reconfirmed auto-cancel before the slot.
               </Text>
@@ -345,13 +361,13 @@ export function BookingSettingsScreen() {
               onValueChange={(v) =>
                 setPayload({ ...payload, noshow_reconfirmation_enabled: v })
               }
-              accessibilityLabel="Reconfirmation required"
+              accessibilityLabel={t("a11y_labels.reconfirmRequired")}
             />
           </View>
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Prepaid deposit</Text>
+          <Text variant="h3">{t("inline_text.prepaidDeposit")}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
               <Text>Enable prepaid deposit {mollieOk ? '' : '· Needs Mollie'}</Text>
@@ -367,13 +383,13 @@ export function BookingSettingsScreen() {
                 setPayload({ ...payload, noshow_prepaid_enabled: v })
               }
               disabled={!mollieOk}
-              accessibilityLabel="Prepaid deposit enabled"
+              accessibilityLabel={t("a11y_labels.prepaidDeposit")}
             />
           </View>
           {payload.noshow_prepaid_enabled ? (
             <>
               <Input
-                label="Deposit per guest (€)"
+                label={t("settings_fields.depositPerGuest")}
                 keyboardType="decimal-pad"
                 value={prepaidAmountInput}
                 onChangeText={(raw) => {
@@ -386,7 +402,7 @@ export function BookingSettingsScreen() {
                 hint={`Minimum €${(MIN_PREPAID_AMOUNT_CENTS / 100).toFixed(2)} per guest.`}
               />
               <Select
-                label="Applies to parties of"
+                label={t("settings_fields.appliesToPartiesOf")}
                 value={
                   payload.noshow_prepaid_threshold == null
                     ? ''
@@ -402,14 +418,14 @@ export function BookingSettingsScreen() {
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Confirmation templates</Text>
+          <Text variant="h3">{t("inline_text.confirmationTemplates")}</Text>
           <Text variant="caption" tone="secondary">
             Placeholders: {KNOWN_PLACEHOLDERS.map((p) => `{${p}}`).join(', ')}.
             {' '}
             {'{restaurant}'} is required when the template is non-empty.
           </Text>
           <Input
-            label="Dutch template"
+            label={t("settings_fields.dutchTemplate")}
             multiline
             numberOfLines={4}
             value={payload.confirmation_template_nl}
@@ -417,7 +433,7 @@ export function BookingSettingsScreen() {
             style={styles.textarea}
           />
           <Input
-            label="English template"
+            label={t("settings_fields.englishTemplate")}
             multiline
             numberOfLines={4}
             value={payload.confirmation_template_en}
@@ -427,41 +443,41 @@ export function BookingSettingsScreen() {
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Booking questions</Text>
+          <Text variant="h3">{t("inline_text.bookingQuestions")}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Ask about allergies</Text>
+              <Text>{t("inline_text.askAllergies")}</Text>
             </View>
             <Toggle
               value={payload.booking_question_allergies}
               onValueChange={(v) =>
                 setPayload({ ...payload, booking_question_allergies: v })
               }
-              accessibilityLabel="Ask about allergies"
+              accessibilityLabel={t("a11y_labels.askAllergies")}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Ask about occasion</Text>
+              <Text>{t("inline_text.askOccasion")}</Text>
             </View>
             <Toggle
               value={payload.booking_question_occasion}
               onValueChange={(v) =>
                 setPayload({ ...payload, booking_question_occasion: v })
               }
-              accessibilityLabel="Ask about occasion"
+              accessibilityLabel={t("a11y_labels.askOccasion")}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Ask for special requests</Text>
+              <Text>{t("inline_text.askSpecialRequests")}</Text>
             </View>
             <Toggle
               value={payload.booking_question_requests}
               onValueChange={(v) =>
                 setPayload({ ...payload, booking_question_requests: v })
               }
-              accessibilityLabel="Ask for special requests"
+              accessibilityLabel={t("a11y_labels.askSpecialRequests")}
             />
           </View>
         </Card>
@@ -477,7 +493,7 @@ export function BookingSettingsScreen() {
             {dirty ? 'Unsaved changes' : 'All changes saved'}
           </Text>
           <Button
-            label="Save changes"
+            label={t('common.saveChanges')}
             onPress={onSave}
             loading={state.saving}
             disabled={!dirty || !!localError || disabled}
@@ -494,7 +510,7 @@ export function BookingSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: semantic.bg.default },
   body: { padding: spacing.lg, gap: spacing.md },
   card: { gap: spacing.md },

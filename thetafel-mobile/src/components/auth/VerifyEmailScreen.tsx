@@ -6,6 +6,7 @@ import { GradientBackdrop } from '@/components/brand';
 import { useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { palette, spacing } from '@/design-system';
+import { useT } from '@/i18n';
 import { useAuthStore } from '@/state/authStore';
 
 // Shown when signed-in user's email is not yet confirmed.
@@ -15,6 +16,7 @@ export function VerifyEmailScreen() {
   const refresh = useAuthStore((s) => s.refresh);
   const signOut = useAuthStore((s) => s.signOut);
   const toast = useToast();
+  const { t } = useT();
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export function VerifyEmailScreen() {
     setChecking(true);
     await refresh();
     setChecking(false);
-    toast.show('Checked. Still waiting for confirmation.', 'info');
+    toast.show(t('auth.verify.resent'), 'info');
   }
 
   return (
@@ -40,29 +42,21 @@ export function VerifyEmailScreen() {
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.header}>
             <Text variant="overline" tone="accent">
-              THE TAFEL · MOBILE
+              {t('auth.eyebrow')}
             </Text>
             <Text variant="displayL" tone="inverse" style={{ marginTop: spacing.sm }}>
-              Verify your email
+              {t('auth.verify.title')}
             </Text>
             <Text tone="inverse" style={{ opacity: 0.8, marginTop: spacing.sm }}>
-              We sent a confirmation link to{' '}
-              <Text tone="inverse" variant="bodyStrong">
-                {session?.user.email ?? 'your inbox'}
-              </Text>
-              . Tap the link on this device, then return to the app.
+              {t('auth.verify.subtitle', { email: session?.user.email ?? '' })}
             </Text>
           </View>
 
           <View style={styles.card}>
-            <Text variant="h2">Waiting for confirmation…</Text>
-            <Text tone="secondary" style={{ marginTop: spacing.sm }}>
-              This screen updates automatically once you&apos;ve verified. You
-              can also tap below to check now.
-            </Text>
+            <Text variant="h2">{t('auth.verify.title')}</Text>
             <View style={{ height: spacing.xl }} />
             <Button
-              label={checking ? 'Checking…' : 'I have verified — check now'}
+              label={checking ? t('common.loading') : t('auth.verify.resend')}
               onPress={handleCheckNow}
               loading={checking}
               fullWidth
@@ -70,7 +64,7 @@ export function VerifyEmailScreen() {
             />
             <View style={{ height: spacing.md }} />
             <Button
-              label="Sign out"
+              label={t('auth.verify.signOut')}
               variant="ghost"
               onPress={signOut}
               fullWidth

@@ -6,31 +6,33 @@ import { spacing } from '@/design-system';
 import { formatEurosCompact } from '@/lib/format';
 
 import type { TodayPayload } from '@/api';
+import { useT } from '@/i18n';
 
 type Props = {
   tiles: TodayPayload['tiles'];
 };
 
 export function TileGrid({ tiles }: Props) {
+  const { t } = useT();
   return (
     <View style={styles.grid}>
       <Tile
-        label="Bookings today"
+        label={t("today_labels.bookingsToday")}
         primary={String(tiles.bookings.count)}
         secondary={`${tiles.bookings.covers} covers`}
       />
       <Tile
-        label="Orders today"
+        label={t("today_labels.ordersToday")}
         primary={String(tiles.orders.count)}
         secondary={formatEurosCompact(tiles.orders.revenue_cents)}
       />
       <Tile
-        label="Open tabs"
+        label={t("today_labels.openTabsLabel")}
         primary={String(tiles.open_tabs.count)}
         secondary={formatEurosCompact(tiles.open_tabs.total_cents)}
       />
       <Tile
-        label="Expected guests"
+        label={t("today_labels.expectedGuests")}
         primary={String(tiles.expected_guests.covers)}
         secondary="still to arrive"
       />

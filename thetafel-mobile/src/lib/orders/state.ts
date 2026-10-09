@@ -48,6 +48,8 @@ export function legalAdvanceTarget(
   }
 }
 
+/** Legacy English label (kept for callers that haven't moved to the i18n
+ *  key yet). Prefer `advanceButtonLabelKey` + `t(...)`. */
 export function advanceButtonLabel(
   status: OrderStatus,
   orderType: OrderType,
@@ -63,6 +65,27 @@ export function advanceButtonLabel(
       return orderType === 'takeaway' ? 'Complete' : 'Serve';
     case 'served':
       return 'Complete';
+    default:
+      return null;
+  }
+}
+
+/** i18n key under `orders_advance.*`, or null when there's no next step. */
+export function advanceButtonLabelKey(
+  status: OrderStatus,
+  orderType: OrderType,
+): string | null {
+  switch (status) {
+    case 'pending':
+      return 'orders_advance.accept';
+    case 'confirmed':
+      return 'orders_advance.startPreparing';
+    case 'preparing':
+      return 'orders_advance.markReady';
+    case 'ready':
+      return orderType === 'takeaway' ? 'orders_advance.complete' : 'orders_advance.serve';
+    case 'served':
+      return 'orders_advance.complete';
     default:
       return null;
   }

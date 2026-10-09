@@ -1,8 +1,11 @@
 import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Sheet } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import {
   canCancel,
   canMarkNoShow,
@@ -32,6 +35,9 @@ export function BookingActionsSheet({
   onNoShow,
   onCancel,
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   if (!booking) return null;
   const canSeat = canMarkSeated(booking);
   const canNoShow = canMarkNoShow(booking, now);
@@ -39,11 +45,11 @@ export function BookingActionsSheet({
   const noShowHint = noShowGraceReason(booking, now);
 
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title="Actions">
+    <Sheet visible={visible} onDismiss={onDismiss} title={t("sheets.actionsTitle")}>
       <View style={{ gap: spacing.md }}>
         {canSeat ? (
           <Button
-            label={submitting === 'attend' ? 'Seating…' : 'Mark seated'}
+            label={submitting === 'attend' ? t('sheets.seating') : t('sheets.markSeated')}
             onPress={onAttend}
             loading={submitting === 'attend'}
             fullWidth
@@ -53,7 +59,7 @@ export function BookingActionsSheet({
         {booking.status === 'confirmed' ? (
           <View>
             <Button
-              label={submitting === 'noShow' ? 'Marking…' : 'Mark no-show'}
+              label={submitting === 'noShow' ? t('sheets.marking') : t('sheets.markNoShow')}
               variant="secondary"
               onPress={onNoShow}
               disabled={!canNoShow || submitting !== null}
@@ -73,7 +79,7 @@ export function BookingActionsSheet({
 
         {canCancelIt ? (
           <Button
-            label="Cancel booking"
+            label={t("bookings_fields.cancelBooking")}
             variant="destructive"
             onPress={onCancel}
             disabled={submitting !== null}
@@ -83,17 +89,17 @@ export function BookingActionsSheet({
 
         <View style={styles.deferred}>
           <Text tone="muted" variant="caption" style={{ textAlign: 'center' }}>
-            Assign table and Edit arrive in Phase 6.1.
+            {t('sheets.assignTableNotYet')}
           </Text>
         </View>
 
-        <Button label="Close" variant="ghost" onPress={onDismiss} fullWidth />
+        <Button label={t("common.close")} variant="ghost" onPress={onDismiss} fullWidth />
       </View>
     </Sheet>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   deferred: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: semantic.border.default,

@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Platform,
   RefreshControl,
@@ -16,7 +16,9 @@ import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useShare } from '@/hooks/useShare';
 
@@ -30,6 +32,9 @@ const CACHE_DIR = (FileSystem as unknown as { cacheDirectory?: string })
   .cacheDirectory;
 
 export function ShareScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const share = useShare();
   const toast = useToast();
   const qrRef = useRef<VenueQrHandle>(null);
@@ -47,10 +52,10 @@ export function ShareScreen() {
         url: Platform.OS === 'ios' ? url : undefined,
       });
       if (result.action === Share.sharedAction) {
-        toast.show('Link shared.', 'success');
+        toast.show(t('share_toasts.linkShared'), 'success');
       }
     } catch {
-      toast.show('Could not open the share sheet.', 'error');
+      toast.show(t('share_toasts.shareFailed'), 'error');
     } finally {
       setBusy(null);
     }
@@ -61,9 +66,9 @@ export function ShareScreen() {
     setBusy('copy');
     try {
       await Clipboard.setStringAsync(url);
-      toast.show('Link copied.', 'success');
+      toast.show(t('share_toasts.linkCopied'), 'success');
     } catch {
-      toast.show('Could not copy the link.', 'error');
+      toast.show(t('share_toasts.copyFailed'), 'error');
     } finally {
       setBusy(null);
     }
@@ -87,7 +92,7 @@ export function ShareScreen() {
         return;
       }
       if (!CACHE_DIR) {
-        toast.show('Temporary storage is not available on this device.', 'error');
+        toast.show(t('common_toasts.noTempStorage'), 'error');
         return;
       }
       // Write to cache, then hand off to native share. Nothing persists in
@@ -101,9 +106,9 @@ export function ShareScreen() {
         dialogTitle: 'Share your menu QR',
         UTI: 'public.png',
       });
-      toast.show('QR ready to share.', 'success');
+      toast.show(t('share_toasts.qrReady'), 'success');
     } catch {
-      toast.show('Could not share the QR image.', 'error');
+      toast.show(t('share_toasts.qrShareFailed'), 'error');
     } finally {
       setBusy(null);
     }
@@ -114,9 +119,9 @@ export function ShareScreen() {
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
           showBack
-          eyebrow="THE TAFEL · SHARE"
-          title="Share your menu"
-          subtitle="Guests scan the QR or open the link to see your live menu."
+          eyebrow={t('shell.eyebrow')}
+          title={t('share.title')}
+          subtitle={t('share.subtitle')}
         />
       </SafeAreaView>
 
@@ -138,7 +143,7 @@ export function ShareScreen() {
         ) : share.error || !url ? (
           <Card>
             <ErrorState
-              title="Share is not connected yet"
+              title={t("empty.shareNotConnected")}
               message={
                 share.error?.message ||
                 "Your restaurant's public link is not available right now. Try again shortly."
@@ -165,7 +170,7 @@ export function ShareScreen() {
 
             <View style={styles.actions}>
               <Button
-                label="Share link"
+                label={t("labels.shareLink")}
                 onPress={handleShareUrl}
                 loading={busy === 'shareUrl'}
                 disabled={busy !== null}
@@ -173,7 +178,7 @@ export function ShareScreen() {
                 size="lg"
               />
               <Button
-                label="Copy link"
+                label={t("labels.copyLink")}
                 variant="secondary"
                 onPress={handleCopy}
                 loading={busy === 'copy'}
@@ -181,7 +186,7 @@ export function ShareScreen() {
                 fullWidth
               />
               <Button
-                label="Share QR image"
+                label={t("labels.shareQrImage")}
                 variant="ghost"
                 onPress={handleShareQrImage}
                 loading={busy === 'shareQr'}
@@ -198,7 +203,7 @@ export function ShareScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

@@ -1,4 +1,5 @@
 import { Dialog } from '@/components/composite';
+import { useT } from '@/i18n';
 import type { MenuCategory } from '@/lib/menu/types';
 
 type Props = {
@@ -17,11 +18,12 @@ export function CategoryDeleteConfirm({
   onDismiss,
   onConfirm,
 }: Props) {
+  const { t } = useT();
   return (
     <Dialog
       visible={visible}
       variant="destructive"
-      title="Delete category?"
+      title={t("sheets_more.deleteCategory")}
       message={
         category
           ? `"${category.name_nl}" will be removed. This cannot be undone. If items still belong to this category, the server will block the delete.`

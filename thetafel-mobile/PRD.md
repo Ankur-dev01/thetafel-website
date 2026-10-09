@@ -352,7 +352,7 @@ Mirrors `getTodayPayload(restaurantId, date, role)`:
 
 ## 24. API Architecture
 
-- **Base URL:** `EXPO_PUBLIC_API_BASE_URL` = production `https://thetafel.nl` (or configurable per environment).
+- **Base URL:** `EXPO_PUBLIC_API_BASE_URL` = production `https://www.thetafel.nl` (or configurable per environment). **Always use `www`, never the apex `https://thetafel.nl`.** The apex 307-redirects to `www` and the cross-origin redirect strips the `Authorization` header, so every API call ends up 401.
 - **Client:** thin `fetch` wrapper with:
   - Supabase auth header injection (cookie mode won't work on native; use Bearer token from Supabase session).
   - 401 interceptor → global logout.

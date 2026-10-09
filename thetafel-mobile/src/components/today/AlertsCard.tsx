@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import type { DashboardAlert, DashboardAlertTone } from '@/api';
 import { Card } from '@/components/composite';
 import { Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 
 type Props = {
   alerts: DashboardAlert[];
@@ -18,10 +21,13 @@ const TONE_COLORS: Record<DashboardAlertTone, { bg: string; fg: string; dot: str
 };
 
 export function AlertsCard({ alerts, locale = 'en' }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   if (alerts.length === 0) {
     return (
       <Card>
-        <Text variant="h3">All clear</Text>
+        <Text variant="h3">{t("common.allClear")}</Text>
         <Text tone="secondary" style={{ marginTop: spacing.xs }}>
           No attention items right now. Nice one.
         </Text>
@@ -34,7 +40,7 @@ export function AlertsCard({ alerts, locale = 'en' }: Props) {
   return (
     <Card padding="none">
       <View style={styles.header}>
-        <Text variant="h3">Needs attention</Text>
+        <Text variant="h3">{t("common.needsAttention")}</Text>
         <Text tone="muted" variant="caption">
           {alerts.length}
         </Text>
@@ -50,6 +56,8 @@ export function AlertsCard({ alerts, locale = 'en' }: Props) {
 }
 
 function AlertRow({ alert, locale }: { alert: DashboardAlert; locale: 'nl' | 'en' }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const tone = TONE_COLORS[alert.tone];
   const label = locale === 'nl' ? alert.label_nl : alert.label_en;
   const actionLabel =
@@ -97,7 +105,7 @@ function routeForAlert(href: string) {
   else router.push('/today');
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',

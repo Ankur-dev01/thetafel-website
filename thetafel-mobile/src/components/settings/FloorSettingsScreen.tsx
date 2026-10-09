@@ -24,7 +24,9 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, IconButton, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useFloorSettings } from '@/hooks/useDashboardSettings';
 
@@ -77,6 +79,9 @@ let nextLocalId = 1;
 export function FloorSettingsScreen() {
   const state = useFloorSettings();
   const toast = useToast();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const offline = useIsOffline();
 
   const [zones, setZones] = useState<LocalZone[]>([]);
@@ -164,7 +169,7 @@ export function FloorSettingsScreen() {
     const payload = toPayload(zones, tables, deletedIds);
     const result = await state.save(payload);
     if (result.ok) {
-      toast.show('Floor plan saved.', 'success');
+      toast.show(t('common.saved'), 'success');
       return;
     }
     if (result.code === 'table_has_future_bookings') {
@@ -194,7 +199,7 @@ export function FloorSettingsScreen() {
     return (
       <View style={styles.center}>
         <ErrorState
-          title="Could not load floor plan"
+          title={t("errors_detail.floorPlan")}
           message={state.error.message}
           onRetry={state.refresh}
         />
@@ -205,7 +210,7 @@ export function FloorSettingsScreen() {
   if (!state.data || !initialized) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">No data.</Text>
+        <Text tone="secondary">{t("common.noData")}</Text>
       </View>
     );
   }
@@ -293,7 +298,7 @@ export function FloorSettingsScreen() {
               <View key={id} style={styles.blockedRow}>
                 <Text tone="danger">· {id}</Text>
                 <Button
-                  label="Restore"
+                  label={t("labels.restore")}
                   variant="secondary"
                   size="sm"
                   onPress={() => undoDelete(id)}
@@ -336,66 +341,66 @@ export function FloorSettingsScreen() {
                   No tables in this zone yet.
                 </Text>
               ) : null}
-              {zoneTables.map((t) => (
-                <View key={t.clientId} style={styles.tableCard}>
+              {zoneTables.map((tbl) => (
+                <View key={tbl.clientId} style={styles.tableCard}>
                   <View style={styles.tableHeader}>
                     <Text variant="bodyStrong">
-                      {t.label.trim() || '(unlabeled table)'}
-                      {t.id === null ? '  · new' : ''}
+                      {tbl.label.trim() || '(unlabeled table)'}
+                      {tbl.id === null ? '  · new' : ''}
                     </Text>
                     <IconButton
-                      accessibilityLabel={`Delete table ${t.label || 'unlabeled'}`}
-                      onPress={() => removeTable(t)}>
+                      accessibilityLabel={`Delete table ${tbl.label || 'unlabeled'}`}
+                      onPress={() => removeTable(tbl)}>
                       <Text tone="danger">✕</Text>
                     </IconButton>
                   </View>
                   <Input
-                    label="Label"
-                    value={t.label}
-                    onChangeText={(v) => updateTable(t.clientId, { label: v })}
+                    label={t("settings_fields.labelField")}
+                    value={tbl.label}
+                    onChangeText={(v) => updateTable(tbl.clientId, { label: v })}
                   />
                   <Input
-                    label="Seats"
+                    label={t("settings_fields.seats")}
                     keyboardType="number-pad"
-                    value={String(t.seats)}
+                    value={String(tbl.seats)}
                     onChangeText={(raw) => {
                       const n = Number(raw.trim());
-                      if (Number.isInteger(n)) updateTable(t.clientId, { seats: n });
+                      if (Number.isInteger(n)) updateTable(tbl.clientId, { seats: n });
                     }}
                   />
                   <Select
-                    label="Zone"
-                    value={t.zoneId}
+                    label={t("bookings_fields.zone")}
+                    value={tbl.zoneId}
                     options={zoneOptions}
-                    onChange={(v) => updateTable(t.clientId, { zoneId: v })}
+                    onChange={(v) => updateTable(tbl.clientId, { zoneId: v })}
                   />
                   <View style={styles.row}>
                     <View style={styles.rowText}>
-                      <Text>Bookable online</Text>
+                      <Text>{t("inline_text.bookableOnline")}</Text>
                     </View>
                     <Toggle
-                      value={t.isBookable}
-                      onValueChange={(v) => updateTable(t.clientId, { isBookable: v })}
-                      accessibilityLabel={`Bookable ${t.label}`}
+                      value={tbl.isBookable}
+                      onValueChange={(v) => updateTable(tbl.clientId, { isBookable: v })}
+                      accessibilityLabel={`Bookable ${tbl.label}`}
                     />
                   </View>
                   <View style={styles.row}>
                     <View style={styles.rowText}>
                       <Text>QR ordering enabled</Text>
                       <Text tone="secondary" variant="caption">
-                        {t.id === null
+                        {tbl.id === null
                           ? 'New tables have no printed QR yet — enable after printing.'
                           : 'Turn off if the QR code is no longer valid.'}
                       </Text>
                     </View>
                     <Toggle
-                      value={t.isQrEnabled}
-                      onValueChange={(v) => updateTable(t.clientId, { isQrEnabled: v })}
-                      disabled={t.id === null}
-                      accessibilityLabel={`QR enabled ${t.label}`}
+                      value={tbl.isQrEnabled}
+                      onValueChange={(v) => updateTable(tbl.clientId, { isQrEnabled: v })}
+                      disabled={tbl.id === null}
+                      accessibilityLabel={`QR enabled ${tbl.label}`}
                     />
                   </View>
-                  {blockedSet.has(t.id ?? '') ? (
+                  {blockedSet.has(tbl.id ?? '') ? (
                     <Text tone="danger" variant="caption">
                       Delete blocked — table has future bookings.
                     </Text>
@@ -423,7 +428,7 @@ export function FloorSettingsScreen() {
                   · {id}
                 </Text>
                 <Button
-                  label="Restore"
+                  label={t("labels.restore")}
                   variant="ghost"
                   size="sm"
                   onPress={() => undoDelete(id)}
@@ -444,7 +449,7 @@ export function FloorSettingsScreen() {
             {dirty ? 'Unsaved changes' : 'All changes saved'}
           </Text>
           <Button
-            label="Save changes"
+            label={t('common.saveChanges')}
             onPress={onSave}
             loading={state.saving}
             disabled={!dirty || !!localError || disabled}
@@ -461,7 +466,7 @@ export function FloorSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: semantic.bg.default },
   body: { padding: spacing.lg, gap: spacing.md },
   card: { gap: spacing.md },

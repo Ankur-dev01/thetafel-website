@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -7,7 +8,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { radius, semantic, spacing } from '@/design-system';
+import { radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from '../primitives/Text';
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
@@ -30,6 +32,8 @@ export function ListRow({
   style,
   ...rest
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const Wrapper = onPress ? Pressable : View;
   return (
     <Wrapper
@@ -63,7 +67,7 @@ export function ListRow({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
