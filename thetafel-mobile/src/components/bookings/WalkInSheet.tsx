@@ -5,6 +5,7 @@ import { Sheet } from '@/components/composite';
 import { Button, Input } from '@/components/primitives';
 import { spacing } from '@/design-system';
 import type { WalkInBody } from '@/api/bookings';
+import { useT } from '@/i18n';
 
 type Props = {
   visible: boolean;
@@ -18,6 +19,7 @@ type Props = {
 // so this sheet accepts raw zone/table IDs. Nothing is fabricated against
 // Supabase; the backend contract is unchanged.
 export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props) {
+  const { t } = useT();
   const [fullName, setFullName] = useState('');
   const [partySize, setPartySize] = useState('2');
   const [zoneId, setZoneId] = useState('');
@@ -80,8 +82,8 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title="Add walk-in"
-      subtitle="Seats a guest already at the table — no confirmation email or reminder."
+      title={t("sheets.walkInTitle")}
+      subtitle={t("sheets.walkInSubtitle")}
       size="full"
       dismissible={!submitting}>
       <ScrollView
@@ -90,7 +92,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <Input
-          label="Guest name"
+          label={t("bookings_fields.guestName")}
           placeholder="e.g. Jan de Boer"
           value={fullName}
           onChangeText={setFullName}
@@ -101,7 +103,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
 
         <View style={styles.row}>
           <Input
-            label="Party size"
+            label={t("bookings_fields.partySize")}
             placeholder="2"
             value={partySize}
             onChangeText={(v) => setPartySize(v.replace(/[^0-9]/g, ''))}
@@ -110,7 +112,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
             containerStyle={{ flex: 1 }}
           />
           <Input
-            label="Duration (min, optional)"
+            label={t("bookings_fields.durationOptional")}
             placeholder="90"
             value={duration}
             onChangeText={(v) => setDuration(v.replace(/[^0-9]/g, ''))}
@@ -121,7 +123,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
         </View>
 
         <Input
-          label="Zone id"
+          label={t("bookings_fields.zoneId")}
           placeholder="zone uuid"
           value={zoneId}
           onChangeText={setZoneId}
@@ -129,7 +131,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
           editable={!submitting}
         />
         <Input
-          label="Table ids (comma-separated)"
+          label={t("bookings_fields.tableIdsCsv")}
           placeholder="table-uuid-1, table-uuid-2"
           value={tableIds}
           onChangeText={setTableIds}
@@ -139,7 +141,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
         />
 
         <Input
-          label="Phone (optional)"
+          label={t("bookings_fields.phoneOptional")}
           placeholder="+31…"
           value={phone}
           onChangeText={setPhone}
@@ -149,8 +151,8 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
         />
 
         <Input
-          label="Note (optional)"
-          placeholder="Allergies, seating preference…"
+          label={t("bookings_fields.noteOptional")}
+          placeholder={t("misc_fields.walkInNoteHint")}
           value={guestNote}
           onChangeText={setGuestNote}
           multiline
@@ -161,14 +163,14 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
 
       <View style={styles.actions}>
         <Button
-          label="Cancel"
+          label={t("common.cancel")}
           variant="ghost"
           onPress={onDismiss}
           disabled={submitting}
           style={{ flex: 1 }}
         />
         <Button
-          label={submitting ? 'Seating…' : 'Seat walk-in'}
+          label={submitting ? t('sheets.seating') : t('sheets.seatWalkIn')}
           onPress={handleSubmit}
           disabled={!isValid || submitting}
           loading={submitting}

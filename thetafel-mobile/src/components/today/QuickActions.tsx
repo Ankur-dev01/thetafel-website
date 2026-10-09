@@ -1,32 +1,38 @@
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/composite';
 import { Text } from '@/components/primitives';
-import { palette, radius, semantic, spacing } from '@/design-system';
+import { palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 
 type Action = {
-  label: string;
-  hint: string;
+  labelKey: string;
+  hintKey: string;
   href: Parameters<typeof router.push>[0];
   glyph: string;
 };
 
 const ACTIONS: readonly Action[] = [
-  { label: 'Bookings', hint: 'List, walk-in, seat', href: '/bookings', glyph: '⌘' },
-  { label: 'Orders', hint: 'Mark ready, close', href: '/orders', glyph: '❯' },
-  { label: 'Tables', hint: 'Zones and tabs', href: '/tables', glyph: '▦' },
-  { label: 'Menu', hint: 'Items and availability', href: '/menu', glyph: '☰' },
+  { labelKey: 'quick_actions.bookings', hintKey: 'quick_actions.bookingsHint', href: '/bookings', glyph: '⌘' },
+  { labelKey: 'quick_actions.orders', hintKey: 'quick_actions.ordersHint', href: '/orders', glyph: '❯' },
+  { labelKey: 'quick_actions.tables', hintKey: 'quick_actions.tablesHint', href: '/tables', glyph: '▦' },
+  { labelKey: 'quick_actions.menu', hintKey: 'quick_actions.menuHint', href: '/menu', glyph: '☰' },
 ] as const;
 
 export function QuickActions() {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Card>
-      <Text variant="h3">Jump into</Text>
+      <Text variant="h3">{t("inline_text.jumpInto")}</Text>
       <View style={styles.grid}>
         {ACTIONS.map((a) => (
           <Pressable
-            key={a.label}
+            key={a.labelKey}
             accessibilityRole="button"
             onPress={() => router.push(a.href)}
             style={({ pressed }) => [
@@ -37,9 +43,9 @@ export function QuickActions() {
               <Text style={styles.glyph}>{a.glyph}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text variant="bodyStrong">{a.label}</Text>
+              <Text variant="bodyStrong">{t(a.labelKey)}</Text>
               <Text tone="secondary" variant="caption" numberOfLines={1}>
-                {a.hint}
+                {t(a.hintKey)}
               </Text>
             </View>
             <Text tone="muted" style={styles.chev}>
@@ -52,7 +58,7 @@ export function QuickActions() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   grid: {
     marginTop: spacing.md,
     gap: spacing.sm,

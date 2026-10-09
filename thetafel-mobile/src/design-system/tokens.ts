@@ -78,9 +78,13 @@ export const colors = {
 
 // ─── Semantic tokens ───────────────────────────────────────────────────────
 // Names deliberately map onto Brandbook roles so screens don't hard-code hex.
-export const semantic = {
+// Two parallel sets, one per scheme. `useTheme()` returns the active one.
+// The top-level `semantic` export stays as a backwards-compat alias pointing
+// at the active scheme (dark by default — see A1 note below).
+
+export const semanticLight = {
   bg: {
-    default: palette.neutralCream,      // #fff6ec — page background
+    default: palette.neutralCream,       // #fff6ec — page background
     elevated: palette.white,             // cards / elevated surfaces
     muted: palette.neutralWarm,          // #ffecd3 — subtle warm surface
     subtle: palette.neutralYellowTint,   // #fdf5c8 — softest warm tint
@@ -115,6 +119,54 @@ export const semantic = {
     info: palette.neutralGrey700,        // #434343 — neutral info
   },
 } as const;
+
+export const semanticDark = {
+  bg: {
+    default: '#0a0a0a',                  // Brandbook dark background
+    elevated: '#1a1a1a',                 // dark card surface
+    muted: '#141414',                    // subtle dark surface
+    subtle: '#121212',                   // softest dark tint
+    dark: palette.neutralGrey900,        // #101010 — unchanged accent dark
+    darkElevated: palette.neutralGrey800,// #292929
+  },
+  text: {
+    primary: palette.neutralGrey50,      // #fafafa — primary text on dark
+    secondary: palette.neutralGrey300,   // #a5a5a5 — secondary text
+    muted: palette.neutralGrey500,       // #767676 — muted / captions
+    disabled: palette.neutralGrey700,    // #434343 — disabled text
+    inverse: palette.neutralGrey900,     // text on light surfaces
+    accent: palette.brandPrimary400,     // #ff6e0d — slightly brighter on dark
+  },
+  border: {
+    default: 'rgba(255,255,255,0.08)',   // hairline / dividers on dark
+    strong: 'rgba(255,255,255,0.16)',    // strong border on dark
+    warm: 'rgba(255,214,167,0.08)',      // warm-tinted border on dark
+    dark: 'rgba(255,255,255,0.08)',      // alias
+  },
+  accent: {
+    primary: palette.brandPrimary,       // #e84f03 — primary CTA (unchanged)
+    primaryPressed: palette.brandPrimary400, // #ff6e0d — pressed on dark
+    primaryTint: 'rgba(232,79,3,0.12)',  // subtle primary tint on dark
+    secondary: palette.brandSecondary400,// #f2aa0e — brighter ochre on dark
+    secondaryTint: 'rgba(242,170,14,0.12)',
+  },
+  status: {
+    success: '#5fa63b',                  // semantic success, lifted for dark
+    warning: palette.brandSecondary400,  // #f2aa0e
+    danger: '#e05a35',                   // semantic danger, lifted for dark
+    info: palette.neutralGrey300,        // #a5a5a5 — neutral info on dark
+  },
+} as const;
+
+type Widen<T> = { [K in keyof T]: T[K] extends object ? Widen<T[K]> : string };
+export type Semantic = Widen<typeof semanticLight>;
+
+// A1: `semantic` is the DEFAULT scheme (dark). Screens that still import
+// `semantic` directly render in dark mode without further changes. Screens
+// migrated to `useTheme()` switch live when the user flips the Theme row.
+// The remaining ~70 static imports are tracked for migration in
+// docs/APP-1-progress.md (follow-up to P0-7).
+export const semantic = semanticDark;
 
 // ─── Spacing (4pt grid, PRD §35.1) ─────────────────────────────────────────
 export const spacing = {

@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { palette, radius, semantic, spacing } from '@/design-system';
+import { palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Button } from '../primitives/Button';
 import { Text } from '../primitives/Text';
 
@@ -19,6 +21,8 @@ export function EmptyState({
   actionLabel,
   onAction,
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View style={styles.wrap}>
       <View style={styles.iconWrap}>{icon ?? <View style={styles.glyph} />}</View>
@@ -37,7 +41,7 @@ export function EmptyState({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   wrap: {
     alignItems: 'center',
     padding: spacing.xl,

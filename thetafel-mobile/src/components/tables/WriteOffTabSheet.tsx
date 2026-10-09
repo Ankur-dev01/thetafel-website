@@ -5,6 +5,7 @@ import { Sheet } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
 import { formatEuros } from '@/lib/format';
+import { useT } from '@/i18n';
 
 const MAX = 500;
 
@@ -27,6 +28,7 @@ export function WriteOffTabSheet({
   onDismiss,
   onConfirm,
 }: Props) {
+  const { t } = useT();
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
 
@@ -46,12 +48,12 @@ export function WriteOffTabSheet({
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title="Write off tab"
-      subtitle="Marks the tab cancelled. Order statuses and payments are left untouched — reconciled separately."
+      title={t("sheets.writeOffTitle")}
+      subtitle={t("sheets.writeOffSubtitle")}
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
         <View style={styles.total}>
-          <Text tone="secondary">Amount to write off</Text>
+          <Text tone="secondary">{t("inline_text.amountToWriteOff")}</Text>
           <Text variant="bodyStrong">{formatEuros(totalCents)}</Text>
         </View>
 
@@ -72,7 +74,7 @@ export function WriteOffTabSheet({
 
         <View style={styles.actions}>
           <Button
-            label="Cancel"
+            label={t("common.cancel")}
             variant="ghost"
             onPress={onDismiss}
             disabled={submitting}

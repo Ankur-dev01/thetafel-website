@@ -13,6 +13,7 @@ import { GradientBackdrop } from '@/components/brand';
 import { useToast } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
 import { palette, spacing } from '@/design-system';
+import { useT } from '@/i18n';
 import { useAuthStore } from '@/state/authStore';
 
 type Props = {
@@ -22,6 +23,7 @@ type Props = {
 export function ForgotPasswordScreen({ onBack }: Props) {
   const requestPasswordReset = useAuthStore((s) => s.requestPasswordReset);
   const toast = useToast();
+  const { t } = useT();
 
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -34,9 +36,9 @@ export function ForgotPasswordScreen({ onBack }: Props) {
     setSubmitting(false);
     if (ok) {
       setSent(true);
-      toast.show('Reset email sent (if the account exists).', 'success');
+      toast.show(t('auth.forgot.sent'), 'success');
     } else {
-      toast.show('Could not send reset email.', 'error');
+      toast.show(t('errors.generic'), 'error');
     }
   }
 
@@ -53,43 +55,39 @@ export function ForgotPasswordScreen({ onBack }: Props) {
           keyboardShouldPersistTaps="handled">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back to sign in"
+            accessibilityLabel={t('auth.forgot.back')}
             onPress={onBack}
             hitSlop={12}
             style={styles.back}>
-            <Text tone="inverse">‹ Back</Text>
+            <Text tone="inverse">{`‹ ${t('common.back')}`}</Text>
           </Pressable>
 
           <View style={styles.header}>
             <Text variant="overline" tone="accent">
-              THE TAFEL · MOBILE
+              {t('auth.eyebrow')}
             </Text>
             <Text variant="displayL" tone="inverse" style={{ marginTop: spacing.sm }}>
-              Reset password
+              {t('auth.forgot.title')}
             </Text>
             <Text
               tone="inverse"
               style={{ opacity: 0.8, marginTop: spacing.sm }}>
-              Enter the email you use to sign in. We&apos;ll send a reset link if
-              the account exists.
+              {t('auth.forgot.subtitle')}
             </Text>
           </View>
 
           <View style={styles.card}>
             {sent ? (
               <View style={{ gap: spacing.base }}>
-                <Text variant="h2">Check your inbox</Text>
-                <Text tone="secondary">
-                  If an account exists for that email, a reset link is on its
-                  way. It expires shortly — use it soon.
-                </Text>
-                <Button label="Back to sign in" onPress={onBack} fullWidth size="lg" />
+                <Text variant="h2">{t('auth.forgot.title')}</Text>
+                <Text tone="secondary">{t('auth.forgot.sent')}</Text>
+                <Button label={t('auth.forgot.back')} onPress={onBack} fullWidth size="lg" />
               </View>
             ) : (
               <View style={{ gap: spacing.base }}>
                 <Input
-                  label="Email"
-                  placeholder="you@restaurant.nl"
+                  label={t('auth.login.emailLabel')}
+                  placeholder={t('auth.login.emailPlaceholder')}
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
@@ -101,7 +99,7 @@ export function ForgotPasswordScreen({ onBack }: Props) {
                   editable={!submitting}
                 />
                 <Button
-                  label={submitting ? 'Sending…' : 'Send reset link'}
+                  label={submitting ? t('auth.forgot.sending') : t('auth.forgot.send')}
                   onPress={handleSubmit}
                   loading={submitting}
                   disabled={!email.trim() || submitting}
@@ -109,7 +107,7 @@ export function ForgotPasswordScreen({ onBack }: Props) {
                   size="lg"
                 />
                 <Button
-                  label="Cancel"
+                  label={t('common.cancel')}
                   variant="ghost"
                   onPress={onBack}
                   disabled={submitting}

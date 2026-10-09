@@ -9,18 +9,23 @@
 // footer leaves one `spacing.lg` of breathing room for the Sheet's safe
 // area.
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, EmptyState, ListRow, Sheet } from '@/components/composite';
 import { Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useTableQrLinks, type TableQrLink } from '@/hooks/useTableQrLinks';
+import { useT } from '@/i18n';
 
 import { DownloadAllTableQrs } from './DownloadAllTableQrs';
 import { TableQrCard } from './TableQrCard';
 
 export function TableQrListSection() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const links = useTableQrLinks();
   const [open, setOpen] = useState<TableQrLink | null>(null);
 
@@ -57,7 +62,7 @@ export function TableQrListSection() {
     return (
       <Card>
         <EmptyState
-          title="No QR-enabled tables yet"
+          title={t("empty.noQrTables")}
           description="Turn QR on for a table under Settings → Floor, then come back here to share its QR."
         />
       </Card>
@@ -157,7 +162,7 @@ export function TableQrListSection() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   sectionHeader: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,

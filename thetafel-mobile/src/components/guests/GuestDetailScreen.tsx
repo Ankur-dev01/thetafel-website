@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -11,12 +11,16 @@ import {
 import { TafelApiError } from '@/api';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Badge, Button, Input, Text, Toggle } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { GUEST_NOTE_MAX, type GuestDetail, type GuestHistoryItem } from '@/api/guests';
 import { useGuestDetail } from '@/hooks/useGuestDetail';
 import { formatEuros } from '@/lib/format';
+import { useT } from '@/i18n';
 
 export function GuestDetailScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const detail = useGuestDetail(id);
   const toast = useToast();
@@ -112,13 +116,16 @@ export function GuestDetailScreen() {
 // ── Pieces ─────────────────────────────────────────────────────────────────
 
 function HeaderBlock({ data }: { data: GuestDetail }) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View style={styles.header}>
       <View style={styles.titleRow}>
         <Text variant="h1" style={styles.name}>
           {data.name || 'Unnamed guest'}
         </Text>
-        {data.vip ? <Badge label="VIP" tone="accent" /> : null}
+        {data.vip ? <Badge label={t("guests_fields.vip")} tone="accent" /> : null}
       </View>
       <Text tone="muted" style={{ marginTop: spacing.xs }}>
         Customer since {formatCivil(data.customerSince)}
@@ -128,15 +135,18 @@ function HeaderBlock({ data }: { data: GuestDetail }) {
 }
 
 function ContactCard({ data }: { data: GuestDetail }) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Card>
       <Text variant="h3" style={styles.cardTitle}>
         Contact
       </Text>
-      <Row label="Email" value={data.email ?? '—'} />
-      <Row label="Phone" value={data.phone ?? '—'} />
+      <Row label={t("misc_fields.guestEmail")} value={data.email ?? '—'} />
+      <Row label={t("bookings_fields.phone")} value={data.phone ?? '—'} />
       <Row
-        label="Marketing"
+        label={t("guests_fields.marketing")}
         value={
           data.marketingConsent
             ? data.marketingConsentAt
@@ -150,19 +160,22 @@ function ContactCard({ data }: { data: GuestDetail }) {
 }
 
 function KpiCard({ data }: { data: GuestDetail }) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Card>
       <Text variant="h3" style={styles.cardTitle}>
         Activity
       </Text>
-      <Row label="Visits" value={String(data.visits)} />
+      <Row label={t("guests_fields.visits")} value={String(data.visits)} />
       <Row
-        label="Last visit"
+        label={t("guests_fields.lastVisit")}
         value={data.lastVisit ? formatCivil(data.lastVisit) : '—'}
       />
-      <Row label="Total spend" value={formatEuros(data.spend.totalCents)} />
-      <Row label="Of which orders" value={formatEuros(data.spend.ordersCents)} />
-      <Row label="Of which kept deposits" value={formatEuros(data.spend.depositsCents)} />
+      <Row label={t("guests_fields.totalSpend")} value={formatEuros(data.spend.totalCents)} />
+      <Row label={t("today_labels.ofWhichOrders")} value={formatEuros(data.spend.ordersCents)} />
+      <Row label={t("today_labels.ofWhichKeptDeposits")} value={formatEuros(data.spend.depositsCents)} />
     </Card>
   );
 }
@@ -178,6 +191,9 @@ function NoteCard({
   saving: boolean;
   onSave: (text: string) => Promise<boolean>;
 }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const [draft, setDraft] = useState(note ?? '');
   const [dirty, setDirty] = useState(false);
 
@@ -206,7 +222,7 @@ function NoteCard({
           setDraft(t);
           setDirty(true);
         }}
-        placeholder="Dietary preferences, service notes, anniversaries…"
+        placeholder={t("misc_fields.guestNoteHint")}
         error={over ? `${draft.length}/${GUEST_NOTE_MAX}` : undefined}
         containerStyle={{ marginTop: spacing.sm }}
       />
@@ -218,7 +234,7 @@ function NoteCard({
           {!empty || note ? (
             <Button
               variant="ghost"
-              label="Clear"
+              label={t("labels.clear")}
               onPress={async () => {
                 const ok = await onSave('');
                 if (ok) {
@@ -253,6 +269,9 @@ function VipCard({
   pending: boolean;
   onToggle: (next: boolean) => Promise<boolean>;
 }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   return (
     <Card>
       <View style={styles.vipRow}>
@@ -270,7 +289,7 @@ function VipCard({
           onValueChange={async (next) => {
             await onToggle(next);
           }}
-          accessibilityLabel="VIP toggle"
+          accessibilityLabel={t("a11y_labels.vipToggle")}
         />
       </View>
     </Card>
@@ -278,13 +297,16 @@ function VipCard({
 }
 
 function HistoryCard({ history }: { history: GuestHistoryItem[] }) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Card>
       <Text variant="h3" style={styles.cardTitle}>
         History
       </Text>
       {history.length === 0 ? (
-        <Text tone="muted">No bookings or orders yet.</Text>
+        <Text tone="muted">{t("inline_text.noBookingsOrOrders")}</Text>
       ) : (
         history.map((item, i) => (
           <View
@@ -317,6 +339,8 @@ function HistoryCard({ history }: { history: GuestHistoryItem[] }) {
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View style={styles.kvRow}>
       <Text tone="muted" style={styles.kvLabel}>
@@ -346,7 +370,7 @@ function messageForError(err: TafelApiError, fallback: string): string {
   return fallback;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: { flex: 1, backgroundColor: semantic.bg.default },
   content: {
     padding: spacing.lg,

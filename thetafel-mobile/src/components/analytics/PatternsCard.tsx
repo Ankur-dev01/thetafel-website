@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card, EmptyState } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
+import { useT } from '@/i18n';
 
 import { MetricCard } from './MetricCard';
 import { RankedBars } from './MiniBars';
@@ -36,6 +37,7 @@ const PARTY_LABELS: Record<(typeof PARTY_BUCKETS)[number], string> = {
 };
 
 export function PatternsCard({ patterns }: Props) {
+  const { t } = useT();
   const { current, previous, lead, party } = patterns;
   if (current.total === 0) {
     return (
@@ -43,7 +45,7 @@ export function PatternsCard({ patterns }: Props) {
         <Text variant="h3" style={styles.title}>
           Booking patterns
         </Text>
-        <EmptyState title="No bookings" description="No data in this range yet." />
+        <EmptyState title={t("empty.noBookings")} description={t("empty.noBookingsDesc")} />
       </Card>
     );
   }
@@ -54,12 +56,12 @@ export function PatternsCard({ patterns }: Props) {
         Booking patterns
       </Text>
 
-      <Text style={styles.section}>Lead time</Text>
+      <Text style={styles.section}>{t("inline_text.leadTime")}</Text>
       <RankedBars
         rows={LEAD_BUCKETS.map((k) => ({ label: LEAD_LABELS[k], value: lead[k] }))}
       />
 
-      <Text style={[styles.section, { marginTop: spacing.lg }]}>Party size</Text>
+      <Text style={[styles.section, { marginTop: spacing.lg }]}>{t("inline_text.partySize")}</Text>
       <RankedBars
         rows={PARTY_BUCKETS.map((k) => ({ label: PARTY_LABELS[k], value: party[k] }))}
       />
@@ -68,14 +70,14 @@ export function PatternsCard({ patterns }: Props) {
         <MetricCard
           metrics={[
             {
-              label: 'Cancellation rate',
+              label: t('analytics_patterns.cancellationRate'),
               value: percent(current.cancellationRate),
               note: previous
                 ? delta(current.cancellationRate, previous.cancellationRate)
                 : undefined,
             },
             {
-              label: 'No-show rate',
+              label: t('analytics_patterns.noShowRate'),
               value: percent(current.noShowRate),
               note: previous
                 ? delta(current.noShowRate, previous.noShowRate)

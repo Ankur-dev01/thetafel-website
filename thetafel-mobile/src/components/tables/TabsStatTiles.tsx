@@ -5,21 +5,23 @@ import { Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
 import { formatEurosCompact } from '@/lib/format';
 import type { TabsTotals } from '@/lib/tabs/types';
+import { useT } from '@/i18n';
 
 type Props = {
   totals: TabsTotals;
 };
 
 export function TabsStatTiles({ totals }: Props) {
+  const { t } = useT();
   return (
     <View style={styles.row}>
-      <Tile label="Open tabs" value={String(totals.open_count)} />
+      <Tile label={t("today_labels.openTabsLabel")} value={String(totals.open_count)} />
       <Tile
-        label="Outstanding"
+        label={t("today_labels.outstanding")}
         value={formatEurosCompact(totals.outstanding_cents)}
       />
       <Tile
-        label="Stale >4h"
+        label={t("today_labels.staleOver4h")}
         value={String(totals.stale_count)}
         emphasise={totals.stale_count > 0}
       />

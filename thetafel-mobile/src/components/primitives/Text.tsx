@@ -1,6 +1,7 @@
 import { Text as RNText, type TextProps } from 'react-native';
 
-import { semantic, typography, type TypographyVariant } from '@/design-system';
+import { typography, type Semantic, type TypographyVariant } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 type Tone = 'primary' | 'secondary' | 'muted' | 'inverse' | 'accent' | 'danger';
 
@@ -9,14 +10,22 @@ type Props = TextProps & {
   tone?: Tone;
 };
 
-const toneColor: Record<Tone, string> = {
-  primary: semantic.text.primary,
-  secondary: semantic.text.secondary,
-  muted: semantic.text.muted,
-  inverse: semantic.text.inverse,
-  accent: semantic.text.accent,
-  danger: semantic.status.danger,
-};
+function toneColorFor(semantic: Semantic, tone: Tone): string {
+  switch (tone) {
+    case 'secondary':
+      return semantic.text.secondary;
+    case 'muted':
+      return semantic.text.muted;
+    case 'inverse':
+      return semantic.text.inverse;
+    case 'accent':
+      return semantic.text.accent;
+    case 'danger':
+      return semantic.status.danger;
+    default:
+      return semantic.text.primary;
+  }
+}
 
 export function Text({
   variant = 'body',
@@ -24,9 +33,10 @@ export function Text({
   style,
   ...rest
 }: Props) {
+  const { semantic } = useTheme();
   return (
     <RNText
-      style={[typography[variant], { color: toneColor[tone] }, style]}
+      style={[typography[variant], { color: toneColorFor(semantic, tone) }, style]}
       {...rest}
     />
   );

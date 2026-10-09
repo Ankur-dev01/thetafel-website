@@ -6,49 +6,22 @@
 // changing payout details, per PRD §22 ("Payments screen is read + deep-link
 // to web onboarding; no Mollie flow in-app").
 //
-// Owner-gated: the endpoint itself only resolves a restaurant for
-// `restaurants.user_id = auth.uid()` (no staff join), matching PRD §6/§22.
-// Role is resolved the same way OrderDetailScreen does it — via
-// `getHealth().staff_role` — since there's no shared role hook in the
-// codebase yet.
+// Owner-only: gated client-side via `me.can.payments_manage` (contract §4);
+// the Mollie endpoint itself only resolves for `restaurants.user_id =
+// auth.uid()`, so the server is the real authority regardless.
 
 import { Linking, StyleSheet, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 
-import { getHealth } from '@/api';
 import { Card, EmptyState, ErrorState } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useCan } from '@/hooks/useMe';
+import { useTheme } from '@/hooks/use-theme';
 import { useMollieStatus } from '@/hooks/useMollieStatus';
+import { useT } from '@/i18n';
 
-const WEB_PAYMENTS_SETTINGS_URL = 'https://thetafel.nl/dashboard/settings/payments';
-
-type Role = 'owner' | 'staff' | null;
-
-function useStaffRole(): { role: Role; resolved: boolean } {
-  const [role, setRole] = useState<Role>(null);
-  const [resolved, setResolved] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    getHealth()
-      .then((res) => {
-        if (cancelled) return;
-        const r = res?.staff_role;
-        if (r === 'owner' || r === 'staff') setRole(r);
-      })
-      .catch(() => {
-        // Silent — server-side auth is the real gate; this only drives
-        // which UI we show while a session is being resolved.
-      })
-      .finally(() => {
-        if (!cancelled) setResolved(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return { role, resolved };
-}
+const WEB_PAYMENTS_SETTINGS_URL = 'https://www.thetafel.nl/dashboard/settings/payments';
 
 function statusLabel(status: string): string {
   switch (status) {
@@ -64,16 +37,19 @@ function statusLabel(status: string): string {
 }
 
 export function PaymentsSettingsScreen() {
-  const { role, resolved } = useStaffRole();
+  const { t } = useT();
+  const canManage = useCan('payments_manage');
   const { data, loading, error, refresh } = useMollieStatus();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
 
-  if (resolved && role === 'staff') {
+  if (!canManage) {
     return (
       <View style={styles.body}>
         <Card padding="lg">
           <EmptyState
-            title="Owner only"
-            description="Payments settings are only visible to the restaurant owner on both web and mobile."
+            title={t("errors_detail.ownerOnly")}
+            description={t("sheets.ownerOnlyDescription")}
           />
         </Card>
       </View>
@@ -84,10 +60,10 @@ export function PaymentsSettingsScreen() {
     <View style={styles.body}>
       <Card padding="lg">
         {loading ? (
-          <Text tone="secondary">Loading Mollie status…</Text>
+          <Text tone="secondary">{t("sheets.loadingMollie")}</Text>
         ) : error ? (
           <ErrorState
-            title="Couldn't load payment status"
+            title={t("errors_detail.paymentStatus")}
             message={error.message}
             onRetry={refresh}
           />
@@ -104,7 +80,7 @@ export function PaymentsSettingsScreen() {
             ) : null}
           </View>
         ) : (
-          <Text tone="secondary">No payment status available.</Text>
+          <Text tone="secondary">{t("inline_text.noPaymentStatus")}</Text>
         )}
       </Card>
 
@@ -114,7 +90,7 @@ export function PaymentsSettingsScreen() {
           web dashboard — this screen is read-only.
         </Text>
         <Button
-          label="Open payments settings on web"
+          label={t("settings_fields.openPaymentsOnWeb")}
           variant="secondary"
           onPress={() => Linking.openURL(WEB_PAYMENTS_SETTINGS_URL)}
           style={{ marginTop: spacing.base }}
@@ -125,7 +101,7 @@ export function PaymentsSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   body: {
     padding: spacing.lg,
     backgroundColor: semantic.bg.default,

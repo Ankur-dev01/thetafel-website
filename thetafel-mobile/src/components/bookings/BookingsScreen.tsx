@@ -13,9 +13,11 @@ import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useBookings } from '@/hooks/useBookings';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
+import { useT } from '@/i18n';
 import {
   countByFilter,
   groupBookings,
@@ -41,6 +43,9 @@ const GROUP_LABELS: Record<ServiceGroupKey, string> = {
 const GROUP_ORDER: readonly ServiceGroupKey[] = ['brunch', 'lunch', 'dinner', 'other'];
 
 export function BookingsScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const bookings = useBookings();
   const toast = useToast();
   const bottomInset = useBottomContentInset();
@@ -78,8 +83,8 @@ export function BookingsScreen() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · BOOKINGS"
-          title="Bookings"
+          eyebrow={t('shell.eyebrow')}
+          title={t('bookings.title')}
           subtitle={
             bookings.fetchedAt
               ? `Updated ${bookings.fetchedAt.toLocaleTimeString([], {
@@ -134,7 +139,7 @@ export function BookingsScreen() {
         ) : bookings.error ? (
           <Card>
             <ErrorState
-              title="Could not load bookings"
+              title={t('bookings.errorTitle')}
               message={bookings.error.message}
               onRetry={bookings.refresh}
             />
@@ -174,7 +179,7 @@ export function BookingsScreen() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Add walk-in"
+        accessibilityLabel={t('bookings.addWalkIn')}
         onPress={() => setWalkIn(true)}
         style={({ pressed }) => [styles.fab, pressed && { opacity: 0.85 }]}>
         <Text tone="inverse" style={styles.fabGlyph}>
@@ -199,7 +204,7 @@ export function BookingsScreen() {
           setWalkInSubmitting(false);
           if (result.ok) {
             setWalkIn(false);
-            toast.show('Walk-in seated.', 'success');
+            toast.show(t('bookings_toasts.walkInSeated'), 'success');
             router.push(`/bookings/${result.data.booking_id}`);
           } else {
             const msg =
@@ -214,7 +219,7 @@ export function BookingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

@@ -11,20 +11,25 @@ import {
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useMenu } from '@/hooks/useMenu';
 import type { MenuItem } from '@/lib/menu/types';
+import { useT } from '@/i18n';
 
 import { EmptyMenu } from './EmptyMenu';
 import { ItemsList } from './ItemsList';
 import { MenuSkeleton } from './MenuSkeleton';
 
 export function CategoryDetailScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
   const navigation = useNavigation();
   const menu = useMenu();
   const toast = useToast();
+  const { t } = useT();
   const bottomInset = useBottomContentInset();
 
   const category = useMemo(() => {
@@ -45,7 +50,7 @@ export function CategoryDetailScreen() {
 
   function surface(err: { kind: string; status: number; message: string }, verb: string) {
     if (err.kind === 'UNAUTHENTICATED') {
-      toast.show('Not connected to production yet.', 'error');
+      toast.show(t('common_toasts.notConnected'), 'error');
       return;
     }
     if (err.status === 403 || err.kind === 'FORBIDDEN') {
@@ -53,7 +58,7 @@ export function CategoryDetailScreen() {
       return;
     }
     if (err.status === 429) {
-      toast.show('Slow down — please try again in a moment.', 'error');
+      toast.show(t('common_toasts.rateLimited'), 'error');
       return;
     }
     toast.show(err.message || `Failed to ${verb}.`, 'error');
@@ -99,7 +104,7 @@ export function CategoryDetailScreen() {
         ) : menu.error ? (
           <Card>
             <ErrorState
-              title="Menu data is not connected yet"
+              title={t("empty.menuNotConnected")}
               message={menu.error.message}
               onRetry={menu.refresh}
             />
@@ -107,7 +112,7 @@ export function CategoryDetailScreen() {
         ) : !category ? (
           <Card>
             <ErrorState
-              title="Category not found"
+              title={t("empty.categoryNotFound")}
               message="It may have been deleted or the link is stale."
               onRetry={menu.refresh}
             />
@@ -136,7 +141,7 @@ export function CategoryDetailScreen() {
 
             {items.length === 0 ? (
               <EmptyMenu
-                title="No items in this category"
+                title={t("empty.noItemsInCategory")}
                 description="Add your first item to start filling this category."
                 actionLabel="Add item"
                 onAction={() =>
@@ -158,7 +163,7 @@ export function CategoryDetailScreen() {
       {category ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Add item"
+          accessibilityLabel={t("a11y_labels.addItem")}
           onPress={() => router.push(`/menu/item/new?category=${category.id}`)}
           style={({ pressed }) => [
             styles.fab,
@@ -174,7 +179,7 @@ export function CategoryDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

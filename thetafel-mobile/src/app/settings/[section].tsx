@@ -10,7 +10,9 @@ import { HoursSettingsScreen } from '@/components/settings/HoursSettingsScreen';
 import { OrderingSettingsScreen } from '@/components/settings/OrderingSettingsScreen';
 import { PaymentsSettingsScreen } from '@/components/settings/PaymentsSettingsScreen';
 import { QrSettingsScreen } from '@/components/settings/QrSettingsScreen';
-import { semantic, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 
 // Phase 12 · Live settings sections. Payments, Booking, Floor, Opening
 // hours, Ordering and QR all have real GET+POST endpoints (backend
@@ -19,19 +21,22 @@ import { semantic, spacing } from '@/design-system';
 // reported after a real HTTP 200; failure surfaces the backend's actual
 // error code/message and preserves the operator's unsaved edits.
 
-const TITLES: Record<string, string> = {
-  booking: 'Booking rules',
-  floor: 'Floor plan',
-  hours: 'Opening hours',
-  ordering: 'Ordering',
-  qr: 'QR ordering',
-  payments: 'Payments',
+const SECTION_KEYS: Record<string, string> = {
+  booking: 'settings.sections.booking.title',
+  floor: 'settings.sections.floor.title',
+  hours: 'settings.sections.hours.title',
+  ordering: 'settings.sections.ordering.title',
+  qr: 'settings.sections.qr.title',
+  payments: 'settings.sections.payments.title',
 };
 
 export default function SettingsSection() {
   const { section } = useLocalSearchParams<{ section: string }>();
   const navigation = useNavigation();
-  const title = section ? (TITLES[section] ?? 'Settings') : 'Settings';
+  const { semantic } = useTheme();
+  const { t } = useT();
+  const titleKey = section ? SECTION_KEYS[section] : undefined;
+  const title = titleKey ? t(titleKey) : t('settings.title');
 
   useLayoutEffect(() => {
     navigation.setOptions({ title });
@@ -53,15 +58,16 @@ export default function SettingsSection() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.body}>
+    <ScrollView
+      contentContainerStyle={[styles.body, { backgroundColor: semantic.bg.default }]}>
       <Card padding="lg">
         <View>
-          <Text variant="h2">Unknown section</Text>
+          <Text variant="h2">{t('errors.unexpected')}</Text>
           <Text tone="secondary" style={{ marginTop: spacing.sm }}>
             No settings section named &quot;{section}&quot;.
           </Text>
           <EmptyState
-            title="Not found"
+            title={t('common.notAvailable')}
             description="Try another entry from the settings list."
           />
         </View>
@@ -73,7 +79,6 @@ export default function SettingsSection() {
 const styles = StyleSheet.create({
   body: {
     padding: spacing.lg,
-    backgroundColor: semantic.bg.default,
     flexGrow: 1,
   },
 });

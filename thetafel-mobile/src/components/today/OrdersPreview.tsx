@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import type { TodayOrder, TodayOrderStatus } from '@/api';
 import { Card, EmptyState, ListRow } from '@/components/composite';
 import { Button, StatusChip, Text, type Status } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { formatEuros, formatTime } from '@/lib/format';
+import { useT } from '@/i18n';
 
 type Props = {
   orders: TodayOrder[];
@@ -30,16 +33,19 @@ const ACTIVE_STATUSES: TodayOrderStatus[] = [
 ];
 
 export function OrdersPreview({ orders }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const active = orders.filter((o) => ACTIVE_STATUSES.includes(o.status)).slice(0, 4);
 
   if (active.length === 0) {
     return (
       <Card>
         <View style={styles.sectionHeader}>
-          <Text variant="h3">Active orders</Text>
+          <Text variant="h3">{t("inline_text.activeOrders")}</Text>
         </View>
         <EmptyState
-          title="No active orders"
+          title={t("empty.noActiveOrders")}
           description="Everything is served or closed. New orders will appear here."
           actionLabel="View all orders"
           onAction={() => router.push('/orders')}
@@ -52,7 +58,7 @@ export function OrdersPreview({ orders }: Props) {
     <Card padding="none">
       <View style={styles.header}>
         <View style={styles.sectionHeader}>
-          <Text variant="h3">Active orders</Text>
+          <Text variant="h3">{t("inline_text.activeOrders")}</Text>
           <Text tone="muted" variant="caption">
             {orders.length} total
           </Text>
@@ -72,7 +78,7 @@ export function OrdersPreview({ orders }: Props) {
       ))}
       <View style={styles.footer}>
         <Button
-          label="See all orders"
+          label={t("today_labels.seeAllOrders")}
           variant="ghost"
           onPress={() => router.push('/orders')}
           fullWidth
@@ -88,7 +94,7 @@ function labelFor(order: TodayOrder): string {
   return `${type}${who}`;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   header: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,

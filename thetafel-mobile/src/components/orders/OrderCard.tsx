@@ -1,24 +1,49 @@
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/composite';
 import { Badge, Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { formatEuros, formatTime } from '@/lib/format';
-import { elapsedLabel } from '@/lib/orders/state';
+import {
+  advanceButtonLabelKey,
+  elapsedLabel,
+  legalAdvanceTarget,
+} from '@/lib/orders/state';
 import {
   ORDER_TYPE_LABELS,
   type OrderListRow,
+  type OrderStatus,
 } from '@/lib/orders/types';
 
 import { OrderStatusChip } from './OrderStatusChip';
+
+export type AdvanceResult = { ok: true } | { ok: false; code: string | null };
 
 type Props = {
   order: OrderListRow;
   now: Date;
   onPress: () => void;
+  /** Larger text + taller touch targets for kitchen staff. P0-3b. */
+  large?: boolean;
+  /** When provided + `large`, renders a full-width advance CTA directly on
+   *  the card (kitchen flow). Caller is responsible for the actual API
+   *  call via `orders.advance(id, to)`. The CTA stays in a "spinner"
+   *  state until the returned promise resolves. On an
+   *  `already_advanced` 409 the parent should refresh its order list; the
+   *  button doesn't optimistically update. */
+  onAdvance?: (orderId: string, to: OrderStatus) => Promise<AdvanceResult>;
 };
 
-export function OrderCard({ order, now, onPress }: Props) {
+export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
+  const [advancing, setAdvancing] = useState(false);
+  const refVariant = large ? 'displayL' : 'h3';
+  const metaVariant = large ? 'h2' : 'bodyStrong';
   const type = ORDER_TYPE_LABELS[order.order_type].en;
   const tableOrTab = order.table_label
     ? `Table ${order.table_label}`
@@ -29,14 +54,34 @@ export function OrderCard({ order, now, onPress }: Props) {
         : 'No table';
   const guest = order.guest_name ?? '—';
 
+  const next = legalAdvanceTarget(order.status, order.order_type);
+  const advanceKey = advanceButtonLabelKey(order.status, order.order_type);
+  const showInlineAdvance = large && !!onAdvance && next != null && advanceKey != null;
+  const advanceLabel = advanceKey ? t(advanceKey) : '';
+
+  async function handleAdvance() {
+    if (!onAdvance || !next || advancing) return;
+    setAdvancing(true);
+    try {
+      // Non-optimistic: wait for the server. The caller refreshes its
+      // list on success / on `already_advanced` so this card re-renders
+      // against the new status.
+      await onAdvance(order.id, next);
+    } finally {
+      setAdvancing(false);
+    }
+  }
+
   return (
     <Pressable onPress={onPress} accessibilityRole="button">
       {({ pressed }) => (
-        <Card padding="md" style={pressed ? styles.pressed : undefined}>
+        <Card
+          padding={large ? 'lg' : 'md'}
+          style={pressed ? styles.pressed : undefined}>
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <View style={styles.refRow}>
-                <Text variant="h3">{order.order_ref}</Text>
+                <Text variant={refVariant}>{order.order_ref}</Text>
                 <Badge
                   label={type}
                   tone={order.order_type === 'takeaway' ? 'accent' : 'neutral'}
@@ -54,13 +99,13 @@ export function OrderCard({ order, now, onPress }: Props) {
               <Text variant="overline" tone="muted">
                 ELAPSED
               </Text>
-              <Text variant="bodyStrong">{elapsedLabel(order.created_at, now)}</Text>
+              <Text variant={metaVariant}>{elapsedLabel(order.created_at, now)}</Text>
             </View>
             <View style={styles.metaCell}>
               <Text variant="overline" tone="muted">
                 {order.pickup_time ? 'PICKUP' : 'PLACED'}
               </Text>
-              <Text variant="bodyStrong">
+              <Text variant={metaVariant}>
                 {formatTime(order.pickup_time ?? order.created_at)}
               </Text>
             </View>
@@ -68,49 +113,75 @@ export function OrderCard({ order, now, onPress }: Props) {
               <Text variant="overline" tone="muted">
                 TOTAL
               </Text>
-              <Text variant="bodyStrong">{formatEuros(order.total_cents)}</Text>
+              <Text variant={metaVariant}>{formatEuros(order.total_cents)}</Text>
               <Text tone="muted" variant="caption">
                 {order.item_count} {order.item_count === 1 ? 'item' : 'items'}
               </Text>
             </View>
           </View>
+
+          {showInlineAdvance ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={advanceLabel}
+              accessibilityState={{ disabled: advancing }}
+              disabled={advancing}
+              onPress={handleAdvance}
+              style={({ pressed: p }) => [
+                styles.advance,
+                {
+                  backgroundColor: p ? semantic.accent.primaryPressed : semantic.accent.primary,
+                  opacity: advancing ? 0.6 : 1,
+                },
+              ]}>
+              <Text variant="h2" style={{ color: palette.cream }}>
+                {advancing ? `${advanceLabel}…` : advanceLabel}
+              </Text>
+            </Pressable>
+          ) : null}
         </Card>
       )}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  pressed: {
-    backgroundColor: semantic.bg.muted,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  refRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: semantic.border.default,
-    gap: spacing.md,
-  },
-  metaCell: {
-    flex: 1,
-    gap: 2,
-  },
-  metaRight: {
-    alignItems: 'flex-end',
-  },
-});
-
-// silence unused palette import if not directly used
-void palette;
+const makeStyles = (semantic: Semantic) =>
+  StyleSheet.create({
+    pressed: {
+      backgroundColor: semantic.bg.muted,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      gap: spacing.md,
+    },
+    refRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      marginTop: spacing.md,
+      paddingTop: spacing.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: semantic.border.default,
+      gap: spacing.md,
+    },
+    metaCell: {
+      flex: 1,
+      gap: 2,
+    },
+    metaRight: {
+      alignItems: 'flex-end',
+    },
+    advance: {
+      marginTop: spacing.lg,
+      minHeight: 64,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.lg,
+    },
+  });

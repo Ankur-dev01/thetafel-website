@@ -1,4 +1,5 @@
 import { Dialog } from '@/components/composite';
+import { useT } from '@/i18n';
 import type { MenuItem } from '@/lib/menu/types';
 
 type Props = {
@@ -12,11 +13,12 @@ type Props = {
 // order rows keep their snapshot fields so past receipts stay complete;
 // we still warn the operator this is irreversible.
 export function ItemDeleteConfirm({ visible, item, onDismiss, onConfirm }: Props) {
+  const { t } = useT();
   return (
     <Dialog
       visible={visible}
       variant="destructive"
-      title="Delete item?"
+      title={t("sheets_more.deleteItem")}
       message={
         item
           ? `"${item.name_nl}" will be permanently deleted. Its variants are removed with it. Past orders keep their receipt data.`

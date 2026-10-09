@@ -1,9 +1,12 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Card } from '@/components/composite';
 import { Badge, IconButton, Text, Toggle } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { formatEuros } from '@/lib/format';
 import { splitTags, type MenuItem } from '@/lib/menu/types';
 
@@ -28,6 +31,9 @@ export function ItemRow({
   onMoveDown,
   disabled,
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const { allergens, diet } = splitTags(item.dietary_tags);
   const visibleLabel =
     item.visible_qr && item.visible_takeaway
@@ -72,13 +78,13 @@ export function ItemRow({
             </View>
             <View style={styles.actions}>
               <IconButton
-                accessibilityLabel="Move up"
+                accessibilityLabel={t("a11y_labels.moveUp")}
                 disabled={disabled || index === 0}
                 onPress={onMoveUp}>
                 <Text style={styles.arrow}>↑</Text>
               </IconButton>
               <IconButton
-                accessibilityLabel="Move down"
+                accessibilityLabel={t("a11y_labels.moveDown")}
                 disabled={disabled || index === total - 1}
                 onPress={onMoveDown}>
                 <Text style={styles.arrow}>↓</Text>
@@ -104,7 +110,7 @@ export function ItemRow({
                 value={item.available}
                 onValueChange={onToggleAvailable}
                 disabled={disabled}
-                accessibilityLabel="Available"
+                accessibilityLabel={t("a11y_labels.available")}
               />
             </View>
           </View>
@@ -114,7 +120,7 @@ export function ItemRow({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   pressed: {
     backgroundColor: semantic.bg.muted,
   },

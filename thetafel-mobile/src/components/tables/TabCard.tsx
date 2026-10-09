@@ -1,11 +1,14 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Card } from '@/components/composite';
 import { Badge, StatusChip, Text } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { formatEuros } from '@/lib/format';
 import { elapsedTabLabel, isStale } from '@/lib/tabs/state';
 import type { OpenTab } from '@/lib/tabs/types';
+import { useT } from '@/i18n';
 
 type Props = {
   tab: OpenTab;
@@ -14,6 +17,9 @@ type Props = {
 };
 
 export function TabCard({ tab, now, onPress }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const stale = isStale(tab, now);
   const table = tab.table_label ? `Table ${tab.table_label}` : 'No table';
   const shortId = tab.id.slice(0, 6);
@@ -32,9 +38,9 @@ export function TabCard({ tab, now, onPress }: Props) {
               </Text>
             </View>
             {stale ? (
-              <StatusChip status="pending" label="Stale >4h" />
+              <StatusChip status="pending" label={t("today_labels.staleOver4h")} />
             ) : (
-              <StatusChip status="in-progress" label="Open" />
+              <StatusChip status="in-progress" label={t("labels.open")} />
             )}
           </View>
           <View style={styles.metaRow}>
@@ -63,7 +69,7 @@ export function TabCard({ tab, now, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   pressed: {
     backgroundColor: semantic.bg.muted,
   },

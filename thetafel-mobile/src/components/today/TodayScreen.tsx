@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   RefreshControl,
   ScrollView,
@@ -9,9 +10,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, ErrorState } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
+import { useTheme } from '@/hooks/use-theme';
 import { useToday } from '@/hooks/useToday';
+import { formatTime, useT } from '@/i18n';
 import { useAuthStore } from '@/state/authStore';
 
 import { AlertsCard } from './AlertsCard';
@@ -19,6 +22,7 @@ import { BookingsPreview } from './BookingsPreview';
 import { DevFixtureBanner } from './DevFixtureBanner';
 import { OrdersPreview } from './OrdersPreview';
 import { QuickActions } from './QuickActions';
+import { RestaurantStatusBanner } from './RestaurantStatusBanner';
 import { TileGrid } from './TileGrid';
 import { TodayHero } from './TodayHero';
 import { TodaySkeleton } from './TodaySkeleton';
@@ -27,23 +31,25 @@ export function TodayScreen() {
   const email = useAuthStore((s) => s.session?.user.email);
   const { data, loading, refreshing, error, source, fetchedAt, refresh } = useToday();
   const bottomInset = useBottomContentInset();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
+
+  const subtitle = fetchedAt
+    ? `${t('today.subtitle.updated', { time: formatTime(fetchedAt) })}${
+        source === 'fixture' ? t('today.subtitle.devFixture') : ''
+      }`
+    : email
+      ? t('today.subtitle.signedInAs', { email })
+      : t('today.subtitle.default');
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: semantic.bg.default }]}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · TODAY"
-          title="Today"
-          subtitle={
-            fetchedAt
-              ? `Updated ${fetchedAt.toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}${source === 'fixture' ? ' · dev fixture' : ''}`
-              : email
-                ? `Signed in as ${email}`
-                : "Here's what's happening on the floor."
-          }
+          eyebrow={t('shell.eyebrow')}
+          title={t('today.title')}
+          subtitle={subtitle}
         />
       </SafeAreaView>
 
@@ -60,13 +66,15 @@ export function TodayScreen() {
         }>
         {source === 'fixture' ? <DevFixtureBanner /> : null}
 
+        <RestaurantStatusBanner />
+
         <TodayHero
-          eyebrow="RUN THE SHIFT"
-          title={data ? greetingFor(data) : 'Loading your day…'}
+          eyebrow={t('today.hero.eyebrow')}
+          title={data ? greetingFor(data, t) : t('today.hero.loadingTitle')}
           subtitle={
             data
-              ? summaryFor(data)
-              : 'Bookings, orders, tabs and alerts land here.'
+              ? summaryFor(data, t)
+              : t('today.hero.loadingSubtitle')
           }
         />
 
@@ -75,7 +83,7 @@ export function TodayScreen() {
         ) : error ? (
           <Card>
             <ErrorState
-              title="Could not load Today"
+              title={t('today.errorTitle')}
               message={error.message}
               onRetry={refresh}
             />
@@ -96,43 +104,49 @@ export function TodayScreen() {
 }
 
 function FooterNote({ source }: { source: 'live' | 'fixture' | null }) {
+  const { t } = useT();
   return (
-    <View style={styles.footer}>
+    <View style={{ alignItems: 'center', paddingVertical: spacing.base }}>
       <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
         {source === 'fixture'
-          ? 'Dev fixture — deploy the backend Bearer branch to see live data.'
-          : 'Pull to refresh.'}
+          ? t('today.footer.devFixture')
+          : t('today.footer.pullToRefresh')}
       </Text>
     </View>
   );
 }
 
-function greetingFor(data: { tiles: { bookings: { count: number } } }): string {
+type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
+
+function greetingFor(
+  data: { tiles: { bookings: { count: number } } },
+  t: TranslateFn,
+): string {
   const b = data.tiles.bookings.count;
-  if (b === 0) return 'Quiet start.';
-  if (b <= 5) return 'A steady day ahead.';
-  if (b <= 15) return 'Busy shift ahead.';
-  return 'Full house today.';
+  if (b === 0) return t('today.hero.quietStart');
+  if (b <= 5) return t('today.hero.steadyDay');
+  if (b <= 15) return t('today.hero.busyShift');
+  return t('today.hero.fullHouse');
 }
 
-function summaryFor(data: { tiles: { bookings: { covers: number }; expected_guests: { covers: number } } }): string {
-  const b = data.tiles.bookings.covers;
-  const e = data.tiles.expected_guests.covers;
-  return `${b} covers booked · ${e} still to arrive.`;
+function summaryFor(
+  data: { tiles: { bookings: { covers: number }; expected_guests: { covers: number } } },
+  t: TranslateFn,
+): string {
+  return t('today.hero.summary', {
+    booked: data.tiles.bookings.covers,
+    expected: data.tiles.expected_guests.covers,
+  });
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: semantic.bg.default,
-  },
-  body: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxxl,
-    gap: spacing.lg,
-  },
-  footer: {
-    alignItems: 'center',
-    paddingVertical: spacing.base,
-  },
-});
+const makeStyles = (_semantic: Semantic) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+    },
+    body: {
+      padding: spacing.lg,
+      paddingBottom: spacing.xxxl,
+      gap: spacing.lg,
+    },
+  });

@@ -13,8 +13,11 @@ import { Card, ErrorState } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
+import { useKitchenMode } from '@/hooks/useKitchenMode';
 import { useOrders } from '@/hooks/useOrders';
 import { useOrderNotifier } from '@/hooks/useOrderNotifier';
 import { bucketFor, type OrderBucket } from '@/lib/orders/state';
@@ -33,8 +36,15 @@ const SECTIONS: readonly { key: OrderBucket; title: string }[] = [
 ];
 
 export function OrdersScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const orders = useOrders();
   useOrderNotifier(orders.data, { source: orders.source });
+  // Side-effect hook: keeps the screen awake while kitchen staff watch
+  // the queue (no-op otherwise). Visual "large cards + big advance"
+  // tweak is a P0-3b polish item.
+  const { isKitchen } = useKitchenMode();
   const bottomInset = useBottomContentInset();
 
   const [filter, setFilter] = useState<OrderFilterKey>('all');
@@ -81,8 +91,8 @@ export function OrdersScreen() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · ORDERS"
-          title="Orders"
+          eyebrow={t('shell.eyebrow')}
+          title={t('orders.title')}
           subtitle={
             orders.fetchedAt
               ? `Updated ${orders.fetchedAt.toLocaleTimeString([], {
@@ -115,7 +125,7 @@ export function OrdersScreen() {
         ) : orders.error ? (
           <Card>
             <ErrorState
-              title="Could not load orders"
+              title={t('orders.errorTitle')}
               message={orders.error.message}
               onRetry={orders.refresh}
             />
@@ -136,12 +146,34 @@ export function OrdersScreen() {
                     <Text variant="overline" tone="muted" style={styles.groupTitle}>
                       {section.title} · {rows.length}
                     </Text>
-                    {rows.map((o) => (
+                    {(isKitchen
+                      ? [...rows].sort((a, b) =>
+                          b.created_at.localeCompare(a.created_at),
+                        )
+                      : rows
+                    ).map((o) => (
                       <OrderCard
                         key={o.id}
                         order={o}
                         now={now}
                         onPress={() => router.push(`/orders/${o.id}`)}
+                        large={isKitchen}
+                        onAdvance={
+                          isKitchen
+                            ? async (id, to) => {
+                                const r = await orders.advance(id, to);
+                                if (r.ok) return { ok: true };
+                                if (r.error.code === 'already_advanced') {
+                                  // Someone else moved it on. Pull a fresh
+                                  // list so the card re-renders against
+                                  // the new status instead of showing a
+                                  // misleading error.
+                                  void orders.refresh();
+                                }
+                                return { ok: false, code: r.error.code };
+                              }
+                            : undefined
+                        }
                       />
                     ))}
                   </View>
@@ -170,6 +202,7 @@ export function OrdersScreen() {
                         order={o}
                         now={now}
                         onPress={() => router.push(`/orders/${o.id}`)}
+                        large={isKitchen}
                       />
                     ))
                   : null}
@@ -182,7 +215,7 @@ export function OrdersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

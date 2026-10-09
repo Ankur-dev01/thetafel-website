@@ -14,7 +14,9 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useOrderingSettings } from '@/hooks/useDashboardSettings';
 
@@ -43,6 +45,9 @@ export function OrderingSettingsScreen() {
   const state = useOrderingSettings();
   const toast = useToast();
   const offline = useIsOffline();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
 
   const initial = state.data?.config ?? null;
   const [payload, setPayload] = useState<OrderingPayload | null>(null);
@@ -85,7 +90,7 @@ export function OrderingSettingsScreen() {
     if (!payload) return;
     const result = await state.save(payload);
     if (result.ok) {
-      toast.show('Ordering settings saved.', 'success');
+      toast.show(t('common.saved'), 'success');
     } else {
       toast.show(result.error.message, 'error');
     }
@@ -103,7 +108,7 @@ export function OrderingSettingsScreen() {
     return (
       <View style={styles.center}>
         <ErrorState
-          title="Could not load ordering settings"
+          title={t("errors_detail.orderingSettings")}
           message={state.error.message}
           onRetry={state.refresh}
         />
@@ -114,7 +119,7 @@ export function OrderingSettingsScreen() {
   if (!state.data || !payload) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">No data.</Text>
+        <Text tone="secondary">{t("common.noData")}</Text>
       </View>
     );
   }
@@ -124,7 +129,7 @@ export function OrderingSettingsScreen() {
       <SafeAreaView style={styles.safe} edges={['bottom']}>
         <ScrollView contentContainerStyle={styles.body}>
           <Card padding="lg">
-            <Text variant="h2">Takeaway is not enabled</Text>
+            <Text variant="h2">{t("inline_text.takeawayNotEnabled")}</Text>
             <Text tone="secondary" style={styles.paragraph}>
               Enable takeaway service on the web dashboard first, then come
               back here to configure prep time, slot interval, and other
@@ -164,7 +169,7 @@ export function OrderingSettingsScreen() {
           <Text variant="h3">Availability</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Accepting orders</Text>
+              <Text>{t("inline_text.acceptingOrders")}</Text>
               <Text tone="secondary" variant="caption">
                 When off, the takeaway menu is closed to new orders.
               </Text>
@@ -174,12 +179,12 @@ export function OrderingSettingsScreen() {
               onValueChange={(v) =>
                 setPayload({ ...payload, takeaway_accepting_orders: v })
               }
-              accessibilityLabel="Accepting takeaway orders"
+              accessibilityLabel={t("a11y_labels.acceptingTakeaway")}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Scheduled orders</Text>
+              <Text>{t("inline_text.scheduledOrders")}</Text>
               <Text tone="secondary" variant="caption">
                 Allow guests to book a pickup time later today or beyond.
               </Text>
@@ -189,12 +194,12 @@ export function OrderingSettingsScreen() {
               onValueChange={(v) =>
                 setPayload({ ...payload, takeaway_scheduled_orders_allowed: v })
               }
-              accessibilityLabel="Scheduled takeaway orders allowed"
+              accessibilityLabel={t("a11y_labels.scheduledTakeaway")}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Guest item notes</Text>
+              <Text>{t("inline_text.guestItemNotes")}</Text>
               <Text tone="secondary" variant="caption">
                 Allow guests to add free-text notes to individual items.
               </Text>
@@ -204,7 +209,7 @@ export function OrderingSettingsScreen() {
               onValueChange={(v) =>
                 setPayload({ ...payload, takeaway_item_notes_allowed: v })
               }
-              accessibilityLabel="Takeaway item notes allowed"
+              accessibilityLabel={t("a11y_labels.takeawayNotes")}
             />
           </View>
         </Card>
@@ -212,7 +217,7 @@ export function OrderingSettingsScreen() {
         <Card padding="lg" style={styles.card}>
           <Text variant="h3">Timing</Text>
           <Select
-            label="Preparation time"
+            label={t("menu_fields.preparationTime")}
             value={String(payload.takeaway_prep_time_minutes)}
             options={prepTimeOptions}
             onChange={(v) =>
@@ -220,7 +225,7 @@ export function OrderingSettingsScreen() {
             }
           />
           <Select
-            label="Slot interval"
+            label={t("menu_fields.slotInterval")}
             value={String(payload.takeaway_slot_interval_minutes)}
             options={slotIntervalOptions}
             onChange={(v) =>
@@ -230,9 +235,9 @@ export function OrderingSettingsScreen() {
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Minimum order</Text>
+          <Text variant="h3">{t("inline_text.minimumOrder")}</Text>
           <Input
-            label="Minimum order value (€)"
+            label={t("settings_fields.minimumOrderValue")}
             keyboardType="decimal-pad"
             value={minOrderInput}
             onChangeText={(raw) => {
@@ -257,7 +262,7 @@ export function OrderingSettingsScreen() {
             {dirty ? 'Unsaved changes' : 'All changes saved'}
           </Text>
           <Button
-            label="Save changes"
+            label={t('common.saveChanges')}
             onPress={onSave}
             loading={state.saving}
             disabled={!dirty || !!localError || disabled}
@@ -274,7 +279,7 @@ export function OrderingSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: semantic.bg.default,

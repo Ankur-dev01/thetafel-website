@@ -5,9 +5,11 @@
 
 import Svg, { Rect, Line, Text as SvgText } from 'react-native-svg';
 import { View, StyleSheet, type ViewStyle } from 'react-native';
+import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 type VerticalBarsProps = {
   values: number[];
@@ -26,6 +28,7 @@ export function VerticalBars({
   axisLabelInterval = 1,
   style,
 }: VerticalBarsProps) {
+  const { semantic } = useTheme();
   if (values.length === 0) return null;
   const WIDTH = Math.max(240, values.length * 10);
   const AXIS_H = labels ? 16 : 0;
@@ -79,6 +82,8 @@ type RankedBarsProps = {
 };
 
 export function RankedBars({ rows, color = palette.amber }: RankedBarsProps) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   if (rows.length === 0) return null;
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
@@ -112,7 +117,7 @@ export function RankedBars({ rows, color = palette.amber }: RankedBarsProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   rankedWrap: {
     gap: spacing.xs,
   },

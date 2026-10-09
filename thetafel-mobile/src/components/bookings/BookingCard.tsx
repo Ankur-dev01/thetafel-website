@@ -1,10 +1,15 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Card } from '@/components/composite';
 import { Badge, StatusChip, Text, type Status } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { formatEuros, formatTime, relativeMinutes, minutesUntil } from '@/lib/format';
 import { BOOKING_SOURCE_LABELS, type BookingStatus, type DayBooking } from '@/lib/bookings/types';
+
+import { DepositChip } from './DepositChip';
 
 const STATUS_MAP: Record<BookingStatus, Status> = {
   pending: 'pending',
@@ -22,6 +27,9 @@ type Props = {
 };
 
 export function BookingCard({ booking, now, onPress, locale = 'en' }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const mins = minutesUntil(booking.slot_time, now);
   const guestLabel = booking.guest_anonymised
     ? 'Anonymous guest'
@@ -51,7 +59,7 @@ export function BookingCard({ booking, now, onPress, locale = 'en' }: Props) {
               <StatusChip status={STATUS_MAP[booking.status]} />
               {booking.deposit_state === 'pending' ? (
                 <View style={{ marginTop: spacing.xs }}>
-                  <Badge label="deposit pending" tone="neutral" />
+                  <Badge label={t("misc_fields.depositPending")} tone="neutral" />
                 </View>
               ) : null}
             </View>
@@ -73,7 +81,9 @@ export function BookingCard({ booking, now, onPress, locale = 'en' }: Props) {
                 </Text>
               </View>
             ) : null}
-            {booking.deposit_amount_cents ? (
+            {booking.deposit ? (
+              <DepositChip deposit={booking.deposit} locale={locale} />
+            ) : booking.deposit_amount_cents ? (
               <Text tone="muted" variant="caption">
                 Deposit {formatEuros(booking.deposit_amount_cents)} ·{' '}
                 {booking.deposit_state}
@@ -86,7 +96,7 @@ export function BookingCard({ booking, now, onPress, locale = 'en' }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   pressed: {
     backgroundColor: semantic.bg.muted,
   },

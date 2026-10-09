@@ -1,0 +1,618 @@
+{
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "saved": "Saved.",
+    "saveFailed": "Couldn't save — please try again.",
+    "retry": "Try again",
+    "close": "Close",
+    "signOut": "Sign out",
+    "signedOut": "Signed out.",
+    "loading": "Loading…",
+    "updated": "Updated",
+    "notAvailable": "Not available",
+    "noData": "No data.",
+    "allClear": "All clear",
+    "needsAttention": "Needs attention",
+    "chevron": "›"
+  },
+  "inline_text": {
+    "takeawayNotEnabled": "Takeaway is not enabled",
+    "acceptingOrders": "Accepting orders",
+    "scheduledOrders": "Scheduled orders",
+    "guestItemNotes": "Guest item notes",
+    "minimumOrder": "Minimum order",
+    "guestZoneChoice": "Guest zone choice",
+    "emailReminders": "Email reminders",
+    "requireReconfirmation": "Require reconfirmation",
+    "prepaidDeposit": "Prepaid deposit",
+    "confirmationTemplates": "Confirmation templates",
+    "bookingQuestions": "Booking questions",
+    "askAllergies": "Ask about allergies",
+    "askOccasion": "Ask about occasion",
+    "askSpecialRequests": "Ask for special requests",
+    "orderFlow": "Order flow",
+    "menuLanguage": "Menu language",
+    "widgetAccent": "Widget accent",
+    "paymentMethods": "Payment methods",
+    "payAtTable": "Pay at table",
+    "bookableOnline": "Bookable online",
+    "visibleOnTakeaway": "Visible on takeaway",
+    "amountToWriteOff": "Amount to write off",
+    "runningTotal": "Running total",
+    "jumpInto": "Jump into",
+    "activeOrders": "Active orders",
+    "leadTime": "Lead time",
+    "partySize": "Party size",
+    "dailyGrossRevenue": "Daily gross revenue",
+    "revenueByZone": "Revenue by zone",
+    "revenueByCategory": "Revenue by category",
+    "bestSellers": "Best sellers",
+    "noPaymentStatus": "No payment status available.",
+    "noBookingsOrOrders": "No bookings or orders yet."
+  },
+  "bookings_toasts": {
+    "seated": "Guest seated.",
+    "noShow": "Marked as no-show.",
+    "cancelled": "Booking cancelled.",
+    "walkInSeated": "Walk-in seated.",
+    "linkCopied": "Booking link copied.",
+    "linkShared": "Link shared.",
+    "copyFailed": "Could not copy the link.",
+    "shareFailed": "Could not open the share sheet.",
+    "openFailed": "Could not open the link."
+  },
+  "misc_fields": {
+    "accentColourHex": "Accent colour (hex)",
+    "depositPending": "deposit pending",
+    "filterAny": "Any",
+    "filterApply": "Apply",
+    "menuAvailable": "Available (not 86'd)",
+    "addVariant": "Add variant",
+    "guestEmail": "Email",
+    "bookingNoCap": "Leave empty for no cap",
+    "walkInNoteHint": "Allergies, seating preference…",
+    "variantExample": "Extra cheddar",
+    "guestSearchPlaceholder": "Search by name, email or phone",
+    "guestNoteHint": "Dietary preferences, service notes, anniversaries…"
+  },
+  "errors_detail": {
+    "orderingSettings": "Could not load ordering settings",
+    "bookingRules": "Could not load booking rules",
+    "openingHours": "Could not load opening hours",
+    "tabs": "Could not load tabs",
+    "ownerOnly": "Owner only",
+    "paymentStatus": "Couldn't load payment status",
+    "qrSettings": "Could not load QR settings",
+    "floorPlan": "Could not load floor plan",
+    "bookingLoad": "Could not load booking",
+    "bookingNotFound": "Booking not found",
+    "tabLoad": "Could not load tab",
+    "tabNotFound": "Tab not found"
+  },
+  "sheets": {
+    "markSeated": "Mark seated",
+    "seating": "Seating…",
+    "markNoShow": "Mark no-show",
+    "marking": "Marking…",
+    "seatWalkIn": "Seat walk-in",
+    "assignTableNotYet": "Assign Table and Edit arrive in a later release.",
+    "ownerOnlyDescription": "Payments settings are only visible to the restaurant owner — on both web and mobile.",
+    "loadingMollie": "Loading Mollie status…",
+    "closeTab": "Close tab",
+    "settleTitle": "Settle · paid at table",
+    "settleSubtitle": "Confirms the guest paid at the table. All non-terminal orders on this tab are marked completed.",
+    "walkInTitle": "Add walk-in",
+    "walkInSubtitle": "Seats a guest already at the table — no confirmation email or reminder.",
+    "writeOffTitle": "Write off tab",
+    "writeOffSubtitle": "Marks the tab cancelled. Order statuses and payments are left untouched — reconciled separately.",
+    "actionsTitle": "Actions"
+  },
+  "booking_filter": {
+    "paid": "Paid",
+    "pending": "Pending",
+    "notRequired": "Not required",
+    "noCap": "No cap"
+  },
+  "quick_actions": {
+    "bookings": "Bookings",
+    "bookingsHint": "List, walk-in, seat",
+    "orders": "Orders",
+    "ordersHint": "Mark ready, close",
+    "tables": "Tables",
+    "tablesHint": "Zones and tabs",
+    "menu": "Menu",
+    "menuHint": "Items and availability"
+  },
+  "analytics_patterns": {
+    "cancellationRate": "Cancellation rate",
+    "noShowRate": "No-show rate"
+  },
+  "status_chip": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "seated": "Seated",
+    "inProgress": "In progress",
+    "ready": "Ready",
+    "completed": "Completed",
+    "closed": "Closed",
+    "cancelled": "Cancelled",
+    "noShow": "No-show"
+  },
+  "labels": {
+    "open": "Open",
+    "openLink": "Open link",
+    "shareLink": "Share link",
+    "copyLink": "Copy link",
+    "shareQrImage": "Share QR image",
+    "downloadShareQr": "Download / share QR image",
+    "restore": "Restore",
+    "reset": "Reset",
+    "clear": "Clear",
+    "delete": "Delete",
+    "retryLabel": "Retry",
+    "actions": "Actions",
+    "loading": "Loading…",
+    "goToToday": "Go to Today",
+    "backToBookings": "Back to bookings",
+    "backToOrders": "Back to orders",
+    "backToTables": "Back to tables",
+    "chooseFromLibrary": "Choose from library",
+    "deletePhoto": "Delete photo"
+  },
+  "bookings_fields": {
+    "cancelBooking": "Cancel booking",
+    "partySize": "Party size",
+    "guestName": "Guest name",
+    "phone": "Phone",
+    "phoneOptional": "Phone (optional)",
+    "noteOptional": "Note (optional)",
+    "durationOptional": "Duration (min, optional)",
+    "zone": "Zone",
+    "zoneId": "Zone id",
+    "tableIdsCsv": "Table ids (comma-separated)"
+  },
+  "orders_fields": {
+    "cancelOrder": "Cancel order",
+    "keepOrder": "Keep order",
+    "refund": "Refund"
+  },
+  "orders_advance": {
+    "accept": "Accept",
+    "startPreparing": "Start preparing",
+    "markReady": "Mark ready",
+    "serve": "Serve",
+    "complete": "Complete"
+  },
+  "tabs_fields": {
+    "closeTab": "Close tab",
+    "keepTabOpen": "Keep tab open",
+    "settlePaidAtTable": "Settle · paid at table",
+    "writeOff": "Write off"
+  },
+  "menu_fields": {
+    "priceEur": "Price (€)",
+    "priceDelta": "Price delta (€, negative allowed)",
+    "visibleOnQr": "Visible on QR menu",
+    "visibleOnTakeaway": "Visible on takeaway",
+    "preparationTime": "Preparation time",
+    "slotInterval": "Slot interval",
+    "deleteItem": "Delete item"
+  },
+  "settings_fields": {
+    "minLeadTime": "Minimum lead time",
+    "bookingWindow": "Booking window",
+    "maxPartyOnline": "Max party size online",
+    "maxGuestsPerSlot": "Max guests per slot",
+    "appliesToPartiesOf": "Applies to parties of",
+    "dutchTemplate": "Dutch template",
+    "englishTemplate": "English template",
+    "minimumOrderValue": "Minimum order value (€)",
+    "depositPerGuest": "Deposit per guest (€)",
+    "languageShownToGuests": "Language shown to guests",
+    "labelField": "Label",
+    "seats": "Seats",
+    "open": "Open",
+    "closeDay": "Close",
+    "brunch": "Brunch",
+    "lunch": "Lunch",
+    "dinner": "Dinner",
+    "windowStart": "Window start (HH:MM)",
+    "windowEnd": "Window end (HH:MM)",
+    "openPaymentsOnWeb": "Open payments settings on web",
+    "guestsSuffix": "guests"
+  },
+  "guests_fields": {
+    "visits": "Visits",
+    "totalSpend": "Total spend",
+    "lastVisit": "Last visit",
+    "vip": "VIP",
+    "marketing": "Marketing"
+  },
+  "tables_pane": {
+    "freeOfTotal": "{{free}} free · {{total}} tables",
+    "noTables": "No tables yet",
+    "noTablesHelp": "As soon as your floor plan has tables, they'll appear here.",
+    "statusFree": "Free",
+    "statusOccupied": "Occupied",
+    "capacity": "{{seats}} seats",
+    "capacityOne": "{{seats}} seat"
+  },
+  "today_labels": {
+    "bookingsToday": "Bookings today",
+    "ordersToday": "Orders today",
+    "expectedGuests": "Expected guests",
+    "openTabsLabel": "Open tabs",
+    "outstanding": "Outstanding",
+    "ofWhichOrders": "Of which orders",
+    "ofWhichKeptDeposits": "Of which kept deposits",
+    "inService": "In service",
+    "staleOver4h": "Stale >4h",
+    "seeAllBookings": "See all bookings",
+    "seeAllOrders": "See all orders"
+  },
+  "common_toasts": {
+    "notConnected": "Not connected to production yet.",
+    "rateLimited": "Slow down — please try again in a moment.",
+    "sharingUnavailable": "Sharing is not available on this device.",
+    "noCacheDir": "No cache directory for QR export.",
+    "noTempStorage": "Temporary storage is not available on this device.",
+    "sessionExpired": "Your session expired. Please sign in again."
+  },
+  "share_toasts": {
+    "qrReady": "QR ready to share.",
+    "qrShareFailed": "Could not share the QR image.",
+    "qrRenderFailed": "Could not render any QR codes just yet — try again.",
+    "qrPackageFailed": "Could not package the QR codes.",
+    "linkCopied": "Link copied.",
+    "linkShared": "Link shared.",
+    "copyFailed": "Could not copy the link.",
+    "shareFailed": "Could not open the share sheet."
+  },
+  "menu_toasts": {
+    "categoryDeleted": "Category deleted.",
+    "itemDeleted": "Item deleted.",
+    "saveItemFirst": "Save the item first, then attach a photo.",
+    "unsupportedFormat": "That file type is not supported. Use JPG, PNG, or WebP.",
+    "photoUploaded": "Photo uploaded.",
+    "photoRemoved": "Photo removed.",
+    "variantAdded": "Variant added.",
+    "variantSaved": "Variant saved.",
+    "variantDeleted": "Variant deleted."
+  },
+  "orders_toasts": {
+    "orderCancelled": "Order cancelled."
+  },
+  "tabs_toasts": {
+    "alreadyClosed": "This tab was already closed. Refreshing…",
+    "writeOffReasonRequired": "A reason is required to write off.",
+    "settled": "Tab settled.",
+    "writtenOff": "Tab written off."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "forbidden": "You don't have access to this.",
+    "deactivated": "Your access to this restaurant has been turned off. Contact the owner.",
+    "offline": "You're offline.",
+    "unexpected": "An unexpected error occurred."
+  },
+  "shell": {
+    "eyebrow": "THE TAFEL",
+    "errorBoundary": {
+      "eyebrow": "THE TAFEL · UNEXPECTED ERROR",
+      "title": "Something went wrong.",
+      "subtitle": "Please try again. If it keeps happening, contact support.",
+      "action": "Try again"
+    },
+    "offline": {
+      "title": "No internet connection",
+      "subtitle": "As soon as you're back online the app syncs automatically."
+    }
+  },
+  "today": {
+    "banners": {
+      "pausedManual": "Restaurant paused — new bookings are off.",
+      "pausedBilling": "Restaurant paused due to a billing issue.",
+      "pausedCancelled": "Subscription cancelled — restaurant is paused.",
+      "pastDue": "Payment past due — update your billing to avoid a pause.",
+      "resume": "Resume",
+      "pause": "Pause",
+      "confirmPauseTitle": "Pause restaurant?",
+      "confirmPauseBody": "New online bookings and orders will be blocked until you resume.",
+      "confirmPauseAction": "Yes, pause",
+      "confirmResumeTitle": "Resume restaurant?",
+      "confirmResumeBody": "Guests can book and order online again.",
+      "confirmResumeAction": "Yes, resume",
+      "paused": "Paused.",
+      "resumed": "Resumed.",
+      "failed": "Couldn't switch — please try again."
+    },
+    "title": "Today",
+    "subtitle": {
+      "updated": "Updated {{time}}",
+      "devFixture": " · dev fixture",
+      "signedInAs": "Signed in as {{email}}",
+      "default": "Here's what's happening on the floor."
+    },
+    "hero": {
+      "eyebrow": "RUN THE SHIFT",
+      "loadingTitle": "Loading your day…",
+      "loadingSubtitle": "Bookings, orders, tabs and alerts land here.",
+      "quietStart": "Quiet start.",
+      "steadyDay": "A steady day ahead.",
+      "busyShift": "Busy shift ahead.",
+      "fullHouse": "Full house today.",
+      "summary": "{{booked}} covers booked · {{expected}} still to arrive."
+    },
+    "errorTitle": "Could not load Today",
+    "footer": {
+      "devFixture": "Dev fixture — deploy the backend Bearer branch to see live data.",
+      "pullToRefresh": "Pull to refresh."
+    }
+  },
+  "bookings": {
+    "title": "Bookings",
+    "detailTitle": "Booking",
+    "errorTitle": "Could not load bookings",
+    "addWalkIn": "Add walk-in",
+    "stub": {
+      "moreDetail": "MORE DETAIL",
+      "moreDetailBody": "Guest history, delivery timeline and Assign Table are not yet available on mobile — the server does not currently expose a booking-detail endpoint for this app."
+    },
+    "bookingLink": {
+      "overline": "BOOKING LINK",
+      "notAvailable": "Booking link not available for this booking."
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "noShow": "No-show",
+      "attend": "Attended",
+      "edit": "Edit",
+      "walkIn": "Walk-in"
+    }
+  },
+  "auth": {
+    "eyebrow": "THE TAFEL · MOBILE",
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Use your account to run the shift from anywhere on the floor.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@restaurant.nl",
+      "emailRequired": "Enter your email.",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "••••••••",
+      "passwordRequired": "Enter your password.",
+      "forgot": "Forgot password?",
+      "signIn": "Sign in",
+      "signingIn": "Signing in…",
+      "fail": "Sign-in failed.",
+      "welcome": "Welcome back.",
+      "signupPrefix": "New restaurant? Set up your account on ",
+      "signupLink": "thetafel.nl",
+      "signupSuffix": " first."
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email. If an account exists, we'll send a link to reset your password.",
+      "send": "Send link",
+      "sending": "Sending…",
+      "sent": "If this email exists, we've sent a reset link.",
+      "back": "Back to sign in"
+    },
+    "verify": {
+      "title": "Confirm your email",
+      "subtitle": "Open the link in the email we sent to {{email}}. This page refreshes as soon as you do.",
+      "resend": "Resend email",
+      "resent": "Email resent.",
+      "signOut": "Sign out"
+    }
+  },
+  "orders": {
+    "title": "Orders",
+    "errorTitle": "Could not load orders",
+    "refund": {
+      "title": "Refund order",
+      "preamble": "This sends a full refund to the guest.",
+      "amount": "Amount: {{amount}}.",
+      "mollieNote": "Refunds take 1–3 business days via Mollie.",
+      "reasonLabel": "Reason (optional, max {{max}})",
+      "reasonPlaceholder": "e.g. guest complaint, wrong item served",
+      "keep": "Keep order",
+      "confirm": "Refund",
+      "submitting": "Refunding…",
+      "alreadyRefunded": "Already refunded",
+      "failed": "Refund failed — try again later or contact support."
+    },
+    "deposit": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "refunded": "Refunded",
+      "kept": "Kept",
+      "refundFailed": "Refund failed",
+      "failed": "Payment failed",
+      "retryRefund": "Retry refund"
+    }
+  },
+  "bookings_dialog": {
+    "cancelTitle": "Cancel booking",
+    "cancelSubtitle": "This can't be undone. The guest will be notified.",
+    "cancelPaidDeposit": "The guest gets the {{amount}} deposit back in full. Refunds take 1–3 business days via Mollie. The guest receives a cancellation email with the refund.",
+    "cancelReasonLabel": "Reason (optional, max {{max}})",
+    "cancelReasonPlaceholder": "e.g. guest called to cancel",
+    "cancelKeep": "Keep booking",
+    "cancelConfirm": "Cancel booking",
+    "cancelSubmitting": "Cancelling…",
+    "noShowTitle": "Mark as no-show?",
+    "noShowSubtitle": "The guest didn't make it. The booking will be closed.",
+    "noShowPaidDeposit": "The {{amount}} deposit stays with the restaurant. The guest gets an email about it.",
+    "noShowKeep": "Not yet",
+    "noShowConfirm": "Mark no-show",
+    "noShowSubmitting": "Marking…"
+  },
+  "tables": {
+    "title": "Tables"
+  },
+  "share": {
+    "title": "Share your menu",
+    "subtitle": "Guests scan the QR or open the link to see your live menu."
+  },
+  "analytics": {
+    "title": "Analytics",
+    "errorTitle": "Could not load analytics"
+  },
+  "guests": {
+    "title": "Guests"
+  },
+  "menu": {
+    "title": "Menu",
+    "notConnected": "Menu data is not connected yet"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Configure how your restaurant runs on The Tafel.",
+    "appearance": {
+      "overline": "APPEARANCE",
+      "theme": {
+        "label": "Theme",
+        "help": "Dark is the default. System follows the device setting.",
+        "dark": "Dark",
+        "light": "Light",
+        "system": "System"
+      },
+      "language": {
+        "label": "Language",
+        "help": "Dutch is the default. You can switch to English.",
+        "nl": "Nederlands",
+        "en": "English"
+      }
+    },
+    "sections": {
+      "shareMenu": {
+        "title": "Share your menu",
+        "subtitle": "Venue QR + public link for guests"
+      },
+      "guests": {
+        "title": "Guests",
+        "subtitle": "Guest list and visit history"
+      },
+      "analytics": {
+        "title": "Analytics",
+        "subtitle": "Revenue, covers and top items"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "subtitle": "Chime and haptics for new orders"
+      },
+      "booking": {
+        "title": "Booking rules",
+        "subtitle": "Accept mode, deposits, lead time"
+      },
+      "floor": {
+        "title": "Floor",
+        "subtitle": "Zones and tables"
+      },
+      "hours": {
+        "title": "Opening hours",
+        "subtitle": "Weekly schedule and exceptions"
+      },
+      "ordering": {
+        "title": "Ordering",
+        "subtitle": "Minimum order, prep time"
+      },
+      "payments": {
+        "title": "Payments",
+        "subtitle": "Mollie status (web)"
+      },
+      "qr": {
+        "title": "QR",
+        "subtitle": "Style and downloadable pack"
+      }
+    },
+    "account": {
+      "overline": "ACCOUNT",
+      "sessionNote": "Session persisted in the OS keychain. Sign out to wipe local credentials from this device.",
+      "signOut": "Sign out"
+    },
+    "lockedByTier": {
+      "plus": "Available from Plus",
+      "premium": "Available from Premium"
+    }
+  },
+  "a11y_labels": {
+    "acceptingTakeaway": "Accepting takeaway orders",
+    "scheduledTakeaway": "Scheduled takeaway orders allowed",
+    "takeawayNotes": "Takeaway item notes allowed",
+    "waitlist": "Waitlist enabled",
+    "guestZoneChoice": "Guest zone choice",
+    "emailReminders": "Email reminders enabled",
+    "whatsappReminders": "WhatsApp reminders enabled",
+    "reconfirmRequired": "Reconfirmation required",
+    "prepaidDeposit": "Prepaid deposit enabled",
+    "askAllergies": "Ask about allergies",
+    "askOccasion": "Ask about occasion",
+    "askSpecialRequests": "Ask for special requests",
+    "toggleChime": "Toggle new-order chime",
+    "toggleHaptics": "Toggle haptics",
+    "perServiceOverride": "Per-service override",
+    "autoAcceptQr": "Auto-accept QR orders",
+    "qrItemNotes": "QR item notes enabled",
+    "payNow": "Pay-now enabled",
+    "payAtTableA11y": "Pay-at-table enabled",
+    "closeSheet": "Close sheet",
+    "tafel": "Tafel",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "edit": "Edit",
+    "visibleOnQr": "Visible on QR menu",
+    "visibleOnTakeawayA11y": "Visible on takeaway",
+    "editVariant": "Edit variant",
+    "addCategory": "Add category",
+    "available": "Available",
+    "addItem": "Add item",
+    "viewTab": "View tab",
+    "downloadAllQrs": "Download all table QR codes as a zip file",
+    "vipToggle": "VIP toggle"
+  },
+  "empty": {
+    "noBookingsForDay": "No bookings for this day",
+    "upcomingBookings": "Upcoming bookings",
+    "noBookingsAhead": "No bookings ahead",
+    "noActiveOrders": "No active orders",
+    "noCategoriesYet": "No categories yet",
+    "noItemsInCategory": "No items in this category",
+    "menuNotConnected": "Menu data is not connected yet",
+    "categoryNotFound": "Category not found",
+    "itemNotFound": "Item not found",
+    "noRevenue": "No revenue",
+    "noRevenueDesc": "No paid orders or deposits in this range yet.",
+    "noBookings": "No bookings",
+    "noBookingsDesc": "No data in this range yet.",
+    "noOrders": "No orders",
+    "noDishes": "No dishes",
+    "noDishesDesc": "No order items in this range yet.",
+    "noQrTables": "No QR-enabled tables yet",
+    "shareNotConnected": "Share is not connected yet",
+    "noGuestsMatch": "No guests match",
+    "noGuestsYet": "No guests yet",
+    "orderLoadError": "Could not load order",
+    "orderNotFound": "Order not found"
+  },
+  "analytics_errors": {
+    "plusFeature": "Analytics is a Plus feature",
+    "pleaseSignIn": "Please sign in again",
+    "cannotView": "You can’t view analytics",
+    "restaurantNotSetUp": "Restaurant not set up"
+  },
+  "sheets_more": {
+    "filterBookings": "Filter bookings",
+    "itemPhoto": "Item photo",
+    "deleteCategory": "Delete category?",
+    "deleteItem": "Delete item?",
+    "cancelOrderTitle": "Cancel order",
+    "cancelOrderSubtitle": "This can't be undone. No Mollie call is made here — money movement is reconciled separately.",
+    "actionsTitle": "Actions"
+  }
+}

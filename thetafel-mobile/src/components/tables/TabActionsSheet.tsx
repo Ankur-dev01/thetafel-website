@@ -1,8 +1,11 @@
 import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Sheet } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 
 type Props = {
   visible: boolean;
@@ -21,17 +24,20 @@ export function TabActionsSheet({
   onSettle,
   onWriteOff,
 }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title="Close tab">
+    <Sheet visible={visible} onDismiss={onDismiss} title={t("sheets.closeTab")}>
       <View style={{ gap: spacing.md }}>
         <Button
-          label="Settle · paid at table"
+          label={t("tabs_fields.settlePaidAtTable")}
           onPress={onSettle}
           disabled={disabled}
           fullWidth
         />
         <Button
-          label="Write off"
+          label={t("tabs_fields.writeOff")}
           variant="destructive"
           onPress={onWriteOff}
           disabled={disabled}
@@ -43,13 +49,13 @@ export function TabActionsSheet({
             separately in the accounting flow.
           </Text>
         </View>
-        <Button label="Cancel" variant="ghost" onPress={onDismiss} fullWidth />
+        <Button label={t("common.cancel")} variant="ghost" onPress={onDismiss} fullWidth />
       </View>
     </Sheet>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   hint: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: semantic.border.default,

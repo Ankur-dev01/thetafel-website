@@ -17,8 +17,49 @@ export type BookingSource = 'online' | 'walk_in' | 'phone';
 
 export type DepositState = 'none' | 'paid' | 'pending';
 
+/** Full deposit status per contract §5. The server returns this on the
+ *  `deposit` object on bookings / booking detail / Today; older callers
+ *  still read the thinner `deposit_state` + `deposit_amount_cents`
+ *  fields. New code should prefer `DepositStatus` and the `deposit`
+ *  object on the booking.
+ *
+ *  `paid`          — held, deducted from the bill at the till.
+ *  `pending`       — payment not completed.
+ *  `refunded`      — returned to the guest.
+ *  `kept`          — restaurant keeps it (no-show / late guest cancel).
+ *  `refund_failed` — cancellation went through but Mollie didn't refund;
+ *                    offer the retry button when `me.can.deposit_refund`.
+ *  `failed`        — the payment itself failed (gets its own chip,
+ *                    distinct from `refund_failed`). */
+export type DepositStatus =
+  | 'paid'
+  | 'pending'
+  | 'refunded'
+  | 'kept'
+  | 'refund_failed'
+  | 'failed';
+
+export type DepositObject = {
+  amount_cents: number;
+  currency: 'EUR';
+  status: DepositStatus;
+  /** Non-null only while `status === 'paid'`. Shown on the booking card
+   *  / detail / Today in the user's language. */
+  line: { nl: string; en: string } | null;
+} | null;
+
 export type DayBooking = {
   id: string;
+  /** Human-readable booking reference (format XXX-XXXX) used to build the
+   *  public confirmation URL for the booking QR / shareable link.
+   *
+   *  Optional: contract 4c8b405 does not yet expose `booking_ref` on
+   *  `GET /api/dashboard/bookings` or `GET /api/dashboard/bookings/{id}`
+   *  (only on cancel / deposit-refund responses, walk-in create, and the
+   *  guest history). The mobile UI renders the QR when this is present and
+   *  falls back to "Booking link not available" when it is absent, so adding
+   *  the field server-side is a drop-in. */
+  booking_ref?: string;
   slot_time: string;
   party_size: number;
   status: BookingStatus;
@@ -36,6 +77,10 @@ export type DayBooking = {
   deposit_state: DepositState;
   deposit_amount_cents: number | null;
   deposit_intent_status: string | null;
+  /** Rich deposit object per contract §5. Optional for backwards
+   *  compatibility with the legacy `deposit_state` fields above; new UI
+   *  prefers this when present. */
+  deposit?: DepositObject;
 };
 
 export type ServiceWindow = {

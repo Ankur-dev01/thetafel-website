@@ -1,12 +1,16 @@
+import { useMemo } from 'react';
 import { router, usePathname } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function NotFound() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const pathname = usePathname();
   return (
     <View style={styles.root}>
@@ -40,7 +44,7 @@ export default function NotFound() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: palette.night,

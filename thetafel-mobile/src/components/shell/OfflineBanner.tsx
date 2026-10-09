@@ -19,11 +19,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { fontFamily, motion, palette, spacing } from '@/design-system';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
+import { useT } from '@/i18n';
 import { Text } from '../primitives/Text';
 
 export function OfflineBanner() {
   const offline = useIsOffline();
   const reducedMotion = useReducedMotion();
+  const { t: tr } = useT();
   // Keep the banner mounted through its hide animation instead of
   // unmounting the instant connectivity returns, so the transition is a
   // visible collapse rather than a jump cut.
@@ -56,8 +58,8 @@ export function OfflineBanner() {
           style={styles.banner}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          accessibilityLabel="You're offline. Data may be out of date.">
-          <Text style={styles.label}>You&apos;re offline — data may be out of date</Text>
+          accessibilityLabel={tr('shell.offline.title')}>
+          <Text style={styles.label}>{tr('shell.offline.title')}</Text>
         </View>
       </SafeAreaView>
     </Animated.View>

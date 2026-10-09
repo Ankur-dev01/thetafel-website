@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card, Sheet } from '@/components/composite';
 import { Button, Checkbox, Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
+import { useT } from '@/i18n';
 import {
   BOOKING_SOURCE_LABELS,
   BOOKING_STATUS_LABELS,
@@ -34,10 +35,10 @@ const ALL_STATUSES: readonly BookingStatus[] = [
 
 const ALL_SOURCES: readonly BookingSource[] = ['online', 'walk_in', 'phone'];
 
-const DEPOSIT_OPTIONS: readonly { value: DepositState; label: string }[] = [
-  { value: 'paid', label: 'Paid' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'none', label: 'Not required' },
+const DEPOSIT_OPTIONS: readonly { value: DepositState; labelKey: string }[] = [
+  { value: 'paid', labelKey: 'booking_filter.paid' },
+  { value: 'pending', labelKey: 'booking_filter.pending' },
+  { value: 'none', labelKey: 'booking_filter.notRequired' },
 ];
 
 type Props = {
@@ -55,6 +56,7 @@ export function BookingFilterSheet({
   onApply,
   locale = 'en',
 }: Props) {
+  const { t } = useT();
   const [draft, setDraft] = useState<BookingFilterState>(value);
 
   // Sync when the sheet opens with a fresh value.
@@ -68,7 +70,7 @@ export function BookingFilterSheet({
   }
 
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title="Filter bookings" size="full">
+    <Sheet visible={visible} onDismiss={onDismiss} title={t("sheets_more.filterBookings")} size="full">
       <View style={{ gap: spacing.lg }}>
         <Card>
           <Text variant="overline" tone="muted">
@@ -110,7 +112,7 @@ export function BookingFilterSheet({
             <Checkbox
               value={draft.deposit === null}
               onValueChange={() => setDraft((d) => ({ ...d, deposit: null }))}
-              label="Any"
+              label={t("misc_fields.filterAny")}
             />
             {DEPOSIT_OPTIONS.map((opt) => (
               <Checkbox
@@ -122,7 +124,7 @@ export function BookingFilterSheet({
                     deposit: d.deposit === opt.value ? null : opt.value,
                   }))
                 }
-                label={opt.label}
+                label={t(opt.labelKey)}
               />
             ))}
           </View>
@@ -130,13 +132,13 @@ export function BookingFilterSheet({
 
         <View style={styles.actions}>
           <Button
-            label="Reset"
+            label={t("labels.reset")}
             variant="ghost"
             onPress={() => setDraft(EMPTY_FILTERS)}
             style={{ flex: 1 }}
           />
           <Button
-            label="Apply"
+            label={t("misc_fields.filterApply")}
             onPress={() => {
               onApply(draft);
               onDismiss();

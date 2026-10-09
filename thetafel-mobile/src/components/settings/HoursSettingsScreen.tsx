@@ -23,7 +23,9 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Tabs, Text, Toggle } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useHoursSettings } from '@/hooks/useDashboardSettings';
 
@@ -110,6 +112,9 @@ export function HoursSettingsScreen() {
   const state = useHoursSettings();
   const toast = useToast();
   const offline = useIsOffline();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
 
   const [override, setOverride] = useState<boolean>(false);
   const [days, setDays] = useState<Record<ServiceScope, Record<DayOfWeek, DayConfig>>>(
@@ -155,7 +160,7 @@ export function HoursSettingsScreen() {
     const payload = toPayload(override, days);
     const result = await state.save(payload);
     if (result.ok) {
-      toast.show('Opening hours saved.', 'success');
+      toast.show(t('common.saved'), 'success');
     } else {
       toast.show(result.error.message, 'error');
     }
@@ -173,7 +178,7 @@ export function HoursSettingsScreen() {
     return (
       <View style={styles.center}>
         <ErrorState
-          title="Could not load opening hours"
+          title={t("errors_detail.openingHours")}
           message={state.error.message}
           onRetry={state.refresh}
         />
@@ -184,7 +189,7 @@ export function HoursSettingsScreen() {
   if (!state.data || !initialized) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">No data.</Text>
+        <Text tone="secondary">{t("common.noData")}</Text>
       </View>
     );
   }
@@ -245,7 +250,7 @@ export function HoursSettingsScreen() {
             <Toggle
               value={override}
               onValueChange={toggleOverride}
-              accessibilityLabel="Per-service override"
+              accessibilityLabel={t("a11y_labels.perServiceOverride")}
             />
           </View>
         </Card>
@@ -284,7 +289,7 @@ export function HoursSettingsScreen() {
                     <View style={styles.timeRow}>
                       <View style={styles.timeCol}>
                         <Input
-                          label="Open"
+                          label={t("labels.open")}
                           value={cfg.openTime}
                           onChangeText={(v) =>
                             updateDay(activeScopeForRender, day, { openTime: v })
@@ -296,7 +301,7 @@ export function HoursSettingsScreen() {
                       </View>
                       <View style={styles.timeCol}>
                         <Input
-                          label="Close"
+                          label={t("common.close")}
                           value={cfg.closeTime}
                           onChangeText={(v) =>
                             updateDay(activeScopeForRender, day, { closeTime: v })
@@ -316,7 +321,7 @@ export function HoursSettingsScreen() {
                     ) : null}
                     <View style={styles.tagsRow}>
                       <Button
-                        label="Brunch"
+                        label={t("settings_fields.brunch")}
                         variant={cfg.tagBrunch ? 'primary' : 'ghost'}
                         size="sm"
                         onPress={() =>
@@ -324,7 +329,7 @@ export function HoursSettingsScreen() {
                         }
                       />
                       <Button
-                        label="Lunch"
+                        label={t("settings_fields.lunch")}
                         variant={cfg.tagLunch ? 'primary' : 'ghost'}
                         size="sm"
                         onPress={() =>
@@ -332,7 +337,7 @@ export function HoursSettingsScreen() {
                         }
                       />
                       <Button
-                        label="Dinner"
+                        label={t("settings_fields.dinner")}
                         variant={cfg.tagDinner ? 'primary' : 'ghost'}
                         size="sm"
                         onPress={() =>
@@ -362,7 +367,7 @@ export function HoursSettingsScreen() {
             {dirty ? 'Unsaved changes' : 'All changes saved'}
           </Text>
           <Button
-            label="Save changes"
+            label={t('common.saveChanges')}
             onPress={onSave}
             loading={state.saving}
             disabled={!dirty || !!localError || disabled}
@@ -379,7 +384,7 @@ export function HoursSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: semantic.bg.default },
   body: { padding: spacing.lg, gap: spacing.md },
   card: { gap: spacing.md },

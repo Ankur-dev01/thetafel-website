@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, semantic, spacing } from '@/design-system';
+import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { VAT_HIGH_BP, VAT_LOW_BP } from '@/lib/menu/types';
 
 type Props = {
@@ -16,6 +18,8 @@ const OPTIONS: readonly { bp: number; label: string; hint: string }[] = [
 ];
 
 export function VatPicker({ value, onChange, disabled }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View>
       <Text variant="caption" tone="secondary" style={{ marginBottom: spacing.xs }}>
@@ -57,7 +61,7 @@ export function VatPicker({ value, onChange, disabled }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: spacing.md,

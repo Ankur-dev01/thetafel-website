@@ -4,6 +4,7 @@ import { Card, Sheet } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { palette, spacing } from '@/design-system';
 import { formatEuros } from '@/lib/format';
+import { useT } from '@/i18n';
 
 type Props = {
   visible: boolean;
@@ -23,12 +24,13 @@ export function SettleTabSheet({
   onDismiss,
   onConfirm,
 }: Props) {
+  const { t } = useT();
   return (
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title="Settle · paid at table"
-      subtitle="Confirms the guest paid at the table. All non-terminal orders on this tab are marked completed."
+      title={t("sheets.settleTitle")}
+      subtitle={t("sheets.settleSubtitle")}
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
         <Card style={styles.notice}>
@@ -46,7 +48,7 @@ export function SettleTabSheet({
 
         <View style={styles.actions}>
           <Button
-            label="Keep tab open"
+            label={t("tabs_fields.keepTabOpen")}
             variant="ghost"
             onPress={onDismiss}
             disabled={submitting}

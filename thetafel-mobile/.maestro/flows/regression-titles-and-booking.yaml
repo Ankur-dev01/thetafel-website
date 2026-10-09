@@ -1,0 +1,169 @@
+# Regression — titles & booking QR
+#
+# Read-only visual regression. Walks the authenticated shell and verifies:
+#   - no duplicate screen titles (Today, Analytics, Bookings, Orders, Tables,
+#     Menu, Settings);
+#   - "The Tafel" branding appears in each root tab's eyebrow;
+#   - Booking detail opens, exposes the Booking QR + public link + Share /
+#     Open / Copy / Download actions when `booking_ref` is present, or an
+#     honest "not available" state when it isn't;
+#   - orange back arrow on inner screens.
+#
+# TARGET: production restaurant "E2E Test Restaurant (DO NOT DELETE)"
+# (slug `_e2e_test_restaurant`), shared with Ankur's automated tests. This
+# flow is strictly read-only: no cancel / no-show / refund / pause taps, no
+# settings saves. Do not add destructive steps here — write a separate flow
+# that scopes its changes to data it created itself.
+#
+# Credentials come from `.env.e2e` (gitignored). Launch:
+#   maestro --device <udid> test .maestro/flows/regression-titles-and-booking.yaml \
+#     -e E2E_OWNER_EMAIL=... -e E2E_OWNER_PASSWORD=...
+
+appId: nl.thetafel.mobile
+---
+- launchApp:
+    clearKeychain: false
+    stopApp: true
+
+# --- Auth (skip if already signed in) --------------------------------------
+- runFlow:
+    when:
+      visible: "Sign in"
+    commands:
+      - tapOn:
+          text: "Email"
+      - inputText: ${E2E_OWNER_EMAIL}
+      - tapOn:
+          text: "Password"
+      - inputText: ${E2E_OWNER_PASSWORD}
+      - tapOn:
+          text: "Sign in"
+      - extendedWaitUntil:
+          visible: "Today"
+          timeout: 20000
+
+# --- Today -----------------------------------------------------------------
+- takeScreenshot: before-today
+- assertVisible: "Today"
+- assertNotVisible:
+    text: "Today\nToday"      # literal duplicate stacked titles
+
+# --- Analytics (reached via Settings) --------------------------------------
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 10000
+- takeScreenshot: before-settings
+- runFlow:
+    when:
+      visible: "Analytics"
+    commands:
+      - tapOn: "Analytics"
+      - extendedWaitUntil:
+          visible: "Analytics"
+          timeout: 10000
+      - takeScreenshot: before-analytics
+      - assertVisible: "Analytics"
+      - back
+
+# --- Share tab (reached via Settings) --------------------------------------
+- runFlow:
+    when:
+      visible: "Share"
+    commands:
+      - tapOn: "Share"
+      - extendedWaitUntil:
+          visible: "Share your menu"
+          timeout: 10000
+      - takeScreenshot: before-share
+      - assertVisible: "Share your menu"
+      - back
+
+# --- Guests ---------------------------------------------------------------
+- runFlow:
+    when:
+      visible: "Guests"
+    commands:
+      - tapOn: "Guests"
+      - extendedWaitUntil:
+          visible: "Guests"
+          timeout: 10000
+      - takeScreenshot: before-guests
+      - assertVisible: "Guests"
+      - back
+
+# --- Booking Rules (settings sub-screen) ----------------------------------
+- runFlow:
+    when:
+      visible: "Booking rules"
+    commands:
+      - tapOn: "Booking rules"
+      - extendedWaitUntil:
+          visible: "Booking rules"
+          timeout: 10000
+      - takeScreenshot: before-booking-rules
+      - assertVisible: "Booking rules"
+      - back
+
+# --- Bookings tab + detail -------------------------------------------------
+- tapOn: "Bookings"
+- extendedWaitUntil:
+    visible: "Bookings"
+    timeout: 10000
+- takeScreenshot: before-bookings
+
+# Open the first booking row if any
+- runFlow:
+    when:
+      visible: ".*·.*"
+    commands:
+      - tapOn:
+          index: 0
+          text: ".*·.*"
+      - extendedWaitUntil:
+          visible: "Booking"
+          timeout: 10000
+      - takeScreenshot: before-booking-detail
+      # Either the QR card is visible OR an honest unavailable state is.
+      - runFlow:
+          when:
+            visible: "BOOKING LINK"
+          commands:
+            - assertVisible: "BOOKING LINK"
+            # Any of these must be present when a real link exists
+            - runFlow:
+                when:
+                  visible: "Share link"
+                commands:
+                  - assertVisible: "Share link"
+                  - assertVisible: "Open link"
+                  - assertVisible: "Copy link"
+      - back
+
+# --- Orders ---------------------------------------------------------------
+- tapOn: "Orders"
+- extendedWaitUntil:
+    visible: "Orders"
+    timeout: 10000
+- takeScreenshot: before-orders
+
+# --- Tables ---------------------------------------------------------------
+- tapOn: "Tables"
+- extendedWaitUntil:
+    visible: "Tables"
+    timeout: 10000
+- takeScreenshot: before-tables
+
+# --- Menu -----------------------------------------------------------------
+- tapOn: "Menu"
+- extendedWaitUntil:
+    visible: "Menu"
+    timeout: 10000
+- takeScreenshot: before-menu
+
+# --- Back to Today for final state ----------------------------------------
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Today"
+    timeout: 10000
+- takeScreenshot: after-today

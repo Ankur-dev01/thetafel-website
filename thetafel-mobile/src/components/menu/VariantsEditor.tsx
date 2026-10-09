@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Sheet } from '@/components/composite';
 import { Button, IconButton, Input, Text } from '@/components/primitives';
-import { fontFamily, palette, semantic, spacing } from '@/design-system';
+import { fontFamily, palette, spacing } from '@/design-system';
 import { formatEuros } from '@/lib/format';
 import type { MenuItemVariant, VariantPatch } from '@/lib/menu/types';
+import { useT } from '@/i18n';
 import {
   MAX_PRICE_DELTA_CENTS,
   MAX_VARIANT_NAME_LENGTH,
@@ -28,6 +29,7 @@ export function VariantsEditor({
   onUpdate,
   onDelete,
 }: Props) {
+  const { t } = useT();
   const [editing, setEditing] = useState<MenuItemVariant | 'new' | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -60,7 +62,7 @@ export function VariantsEditor({
           </Text>
         </View>
         <Button
-          label="Add variant"
+          label={t("misc_fields.addVariant")}
           variant="secondary"
           size="sm"
           onPress={() => setEditing('new')}
@@ -90,7 +92,7 @@ export function VariantsEditor({
                 </Text>
               </View>
               <IconButton
-                accessibilityLabel="Edit variant"
+                accessibilityLabel={t("a11y_labels.editVariant")}
                 onPress={() => setEditing(v)}
                 disabled={disabled}>
                 <Text style={styles.editGlyph}>✎</Text>
@@ -131,6 +133,7 @@ function VariantEditSheet({
   onSubmit: (patch: VariantPatch) => Promise<void> | void;
   onDelete?: () => Promise<void> | void;
 }) {
+  const { t } = useT();
   const [nameNl, setNameNl] = useState('');
   const [deltaEuros, setDeltaEuros] = useState('');
   const [touched, setTouched] = useState(false);
@@ -166,7 +169,7 @@ function VariantEditSheet({
       <View style={{ gap: spacing.md }}>
         <Input
           label={`Dutch name (required, max ${MAX_VARIANT_NAME_LENGTH})`}
-          placeholder="Extra cheddar"
+          placeholder={t("misc_fields.variantExample")}
           value={nameNl}
           onChangeText={(t) => setNameNl(t.slice(0, MAX_VARIANT_NAME_LENGTH))}
           editable={!submitting}
@@ -179,7 +182,7 @@ function VariantEditSheet({
           }
         />
         <Input
-          label="Price delta (€, negative allowed)"
+          label={t("menu_fields.priceDelta")}
           placeholder="1.50 or -2.00"
           value={deltaEuros}
           onChangeText={setDeltaEuros}
@@ -197,7 +200,7 @@ function VariantEditSheet({
         <View style={styles.actions}>
           {onDelete ? (
             <Button
-              label="Delete"
+              label={t("labels.delete")}
               variant="destructive"
               onPress={onDelete}
               disabled={submitting}
@@ -205,7 +208,7 @@ function VariantEditSheet({
             />
           ) : (
             <Button
-              label="Cancel"
+              label={t("common.cancel")}
               variant="ghost"
               onPress={onDismiss}
               disabled={submitting}
@@ -283,5 +286,4 @@ const styles = StyleSheet.create({
   },
 });
 
-// silence unused import — keeps semantic in scope for future consumers.
-void semantic;
+// `semantic` was imported here as a placeholder; dropped in P0-7c.

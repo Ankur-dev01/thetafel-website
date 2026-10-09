@@ -40,7 +40,7 @@ function getBaseUrl(): string {
   if (!RAW_BASE_URL) {
     throw new TafelApiError(
       'CONFIG',
-      'EXPO_PUBLIC_API_BASE_URL is not set. Add it to thetafel-mobile/.env.local (e.g. `EXPO_PUBLIC_API_BASE_URL=https://thetafel.nl`) and restart the dev server.',
+      'EXPO_PUBLIC_API_BASE_URL is not set. Add it to thetafel-mobile/.env.local (e.g. `EXPO_PUBLIC_API_BASE_URL=https://www.thetafel.nl` — always use www, never the apex) and restart the dev server.',
       0,
     );
   }
@@ -62,6 +62,7 @@ export type TafelApiErrorKind =
 export class TafelApiError extends Error {
   readonly kind: TafelApiErrorKind;
   readonly status: number;
+  readonly code: string | null;
   readonly details?: unknown;
 
   constructor(
@@ -69,11 +70,13 @@ export class TafelApiError extends Error {
     message: string,
     status: number,
     details?: unknown,
+    code?: string | null,
   ) {
     super(message);
     this.name = 'TafelApiError';
     this.kind = kind;
     this.status = status;
+    this.code = code ?? null;
     this.details = details;
   }
 }
@@ -122,14 +125,26 @@ function kindForStatus(status: number): TafelApiErrorKind {
   return 'UNKNOWN';
 }
 
-async function parseErrorBody(res: Response): Promise<{ error?: string; details?: unknown } | null> {
+async function parseErrorBody(
+  res: Response,
+): Promise<{ code: string | null; message: string | null; details?: unknown } | null> {
+  // Contract §3: the server ships TWO error shapes today.
+  //   Shape A (older routes):  { "error": "not_authenticated" }
+  //   Shape B (newer routes):  { "ok": false, "code": "forbidden", "message": "…" }
+  // We normalise both — code = body.code ?? body.error — and also tolerate
+  // a non-JSON body (e.g. an HTML 404 for an unknown path) by returning null.
   try {
     const contentType = res.headers.get('content-type') ?? '';
     if (!contentType.includes('application/json')) return null;
-    const json = (await res.json()) as { error?: unknown; details?: unknown } | null;
+    const json = (await res.json()) as
+      | { error?: unknown; code?: unknown; message?: unknown; details?: unknown }
+      | null;
     if (json && typeof json === 'object') {
-      const error = typeof json.error === 'string' ? json.error : undefined;
-      return { error, details: json.details };
+      const rawCode = typeof json.code === 'string' ? json.code : undefined;
+      const rawError = typeof json.error === 'string' ? json.error : undefined;
+      const code = rawCode ?? rawError ?? null;
+      const message = typeof json.message === 'string' ? json.message : null;
+      return { code, message, details: json.details };
     }
   } catch {
     // ignore
@@ -218,8 +233,10 @@ export async function apiRequest<T = unknown>(
   // Error branch — normalise but preserve the server shape.
   const parsed = await parseErrorBody(response);
   const kind = kindForStatus(response.status);
+  const code = parsed?.code ?? null;
   const message =
-    parsed?.error ??
+    parsed?.message ??
+    parsed?.code ??
     (kind === 'UNAUTHENTICATED'
       ? 'Your session has expired. Please sign in again.'
       : kind === 'FORBIDDEN'
@@ -250,7 +267,16 @@ export async function apiRequest<T = unknown>(
     }
   }
 
-  throw new TafelApiError(kind, message, response.status, parsed?.details);
+  // Deactivated branch (contract §3): any endpoint can answer
+  // `403 not_staff` (older routes) or `404 restaurant_not_found` (newer
+  // routes) when the caller's active staff membership is gone. Both mean
+  // the same thing: sign out. Caller gets the TafelApiError the same way;
+  // the AuthGate's sign-out listener surfaces the deactivated message.
+  if (code === 'not_staff' || code === 'restaurant_not_found') {
+    void useAuthStore.getState().signOut();
+  }
+
+  throw new TafelApiError(kind, message, response.status, parsed?.details, code);
 }
 
 export const api = {

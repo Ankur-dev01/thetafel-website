@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useMemo, useEffect } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -7,8 +7,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { motion, palette, radius, semantic, shadow, spacing } from '@/design-system';
+import { motion, palette, radius, shadow, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useT } from '@/i18n';
 import { Text } from '../primitives/Text';
 
 type Props = {
@@ -30,19 +32,22 @@ export function Sheet({
   size = 'half',
   dismissible = true,
 }: Props) {
-  const t = useSharedValue(0);
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
+  const progress = useSharedValue(0);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    t.value = withTiming(visible ? 1 : 0, { duration: reducedMotion ? 0 : motion.slow });
-  }, [visible, t, reducedMotion]);
+    progress.value = withTiming(visible ? 1 : 0, { duration: reducedMotion ? 0 : motion.slow });
+  }, [visible, progress, reducedMotion]);
 
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: t.value,
+    opacity: progress.value,
   }));
   const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - t.value) * 40 }],
-    opacity: t.value,
+    transform: [{ translateY: (1 - progress.value) * 40 }],
+    opacity: progress.value,
   }));
 
   return (
@@ -57,7 +62,7 @@ export function Sheet({
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={() => dismissible && onDismiss()}
-            accessibilityLabel="Close sheet"
+            accessibilityLabel={t("a11y_labels.closeSheet")}
           />
         </Animated.View>
 
@@ -92,7 +97,7 @@ export function Sheet({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   wrap: {
     flex: 1,
     justifyContent: 'flex-end',

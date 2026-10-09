@@ -1,9 +1,12 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Badge, Text } from '@/components/primitives';
-import { palette, radius, semantic, spacing } from '@/design-system';
+import { palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import type { GuestRow as GuestRowData } from '@/api/guests';
 import { formatEuros } from '@/lib/format';
+import { useT } from '@/i18n';
 
 type Props = {
   guest: GuestRowData;
@@ -13,6 +16,9 @@ type Props = {
 // A compact row for the paginated guest list. Mirrors the website's columns
 // (name · contact · visits · last visit · spend · VIP) in a vertical layout.
 export function GuestRow({ guest, onPress }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const contact =
     guest.email && guest.phone
       ? `${guest.email} · ${guest.phone}`
@@ -30,7 +36,7 @@ export function GuestRow({ guest, onPress }: Props) {
         <Text variant="body" style={styles.name}>
           {guest.name || 'Unnamed guest'}
         </Text>
-        {guest.vip ? <Badge label="VIP" tone="accent" style={styles.vip} /> : null}
+        {guest.vip ? <Badge label={t("guests_fields.vip")} tone="accent" style={styles.vip} /> : null}
       </View>
       <Text tone="muted" numberOfLines={1} style={styles.contact}>
         {contact}
@@ -61,7 +67,7 @@ function formatCivilDate(iso: string): string {
   return `${d}/${m}/${y.slice(2)}`;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   row: {
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,

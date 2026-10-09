@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import { radius, semantic, shadow, spacing } from '@/design-system';
+import { radius, shadow, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Button, type ButtonVariant } from '../primitives/Button';
 import { Text } from '../primitives/Text';
 
@@ -25,6 +27,8 @@ export function Dialog({
   onConfirm,
   onDismiss,
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const confirmVariant: ButtonVariant =
     variant === 'destructive'
       ? 'destructive'
@@ -73,7 +77,7 @@ export function Dialog({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(15,13,8,0.55)',

@@ -12,7 +12,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getToday, TafelApiError, type TodayPayload } from '@/api';
-import { makeTodayFixture } from '@/api/dev/todayFixture';
 
 export type TodaySource = 'live' | 'fixture';
 
@@ -57,6 +56,8 @@ export function useToday(): TodayState {
       // Dev-only fallback so the Today UI can be developed while the backend
       // Bearer branch is un-deployed. Production surfaces the real error.
       if (__DEV__ && apiErr.kind === 'UNAUTHENTICATED') {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { makeTodayFixture } = require('@/api/dev/todayFixture') as typeof import('@/api/dev/todayFixture');
         setData(makeTodayFixture());
         setSource('fixture');
         setError(null);

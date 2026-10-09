@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Sheet } from '@/components/composite';
+import { Card, Sheet } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
-import { spacing } from '@/design-system';
+import { palette, spacing } from '@/design-system';
+import { formatMoneyCents, useT } from '@/i18n';
+import type { DepositObject } from '@/lib/bookings/types';
 
 type Props = {
   visible: boolean;
+  /** Deposit object from the booking (contract §5). When present and
+   *  `status === 'paid'` we render the mandatory full-refund copy from
+   *  contract §5 verbatim ("Terugbetaling duurt 1–3 werkdagen via
+   *  Mollie…" / "Refunds take 1–3 business days…"). Pass `null` if the
+   *  server hasn't returned the rich `deposit` yet. */
+  deposit?: DepositObject;
   onDismiss: () => void;
   onConfirm: (reason: string | undefined) => Promise<void> | void;
   submitting?: boolean;
@@ -16,13 +24,15 @@ const MAX_REASON = 500;
 
 // Bottom sheet for capturing an optional cancellation reason before hitting
 // POST /api/dashboard/bookings/[id]/cancel. Server accepts a missing body
-// too; we let the operator submit without a reason.
+// too; the operator can submit without a reason.
 export function CancelReasonSheet({
   visible,
+  deposit,
   onDismiss,
   onConfirm,
   submitting,
 }: Props) {
+  const { t } = useT();
   const [reason, setReason] = useState('');
 
   useEffect(() => {
@@ -34,19 +44,30 @@ export function CancelReasonSheet({
     await onConfirm(trimmed.length > 0 ? trimmed : undefined);
   }
 
+  const hasPaidDeposit = deposit?.status === 'paid' && deposit.amount_cents > 0;
+
   return (
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title="Cancel booking"
-      subtitle="This can't be undone. The guest will be notified."
+      title={t('bookings_dialog.cancelTitle')}
+      subtitle={t('bookings_dialog.cancelSubtitle')}
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
+        {hasPaidDeposit ? (
+          <Card style={styles.notice}>
+            <Text>
+              {t('bookings_dialog.cancelPaidDeposit', {
+                amount: formatMoneyCents(deposit!.amount_cents),
+              })}
+            </Text>
+          </Card>
+        ) : null}
         <Input
-          label={`Reason (optional, max ${MAX_REASON})`}
-          placeholder="e.g. Guest called to cancel"
+          label={t('bookings_dialog.cancelReasonLabel', { max: MAX_REASON })}
+          placeholder={t('bookings_dialog.cancelReasonPlaceholder')}
           value={reason}
-          onChangeText={(t) => setReason(t.slice(0, MAX_REASON))}
+          onChangeText={(txt) => setReason(txt.slice(0, MAX_REASON))}
           multiline
           numberOfLines={4}
           editable={!submitting}
@@ -56,14 +77,14 @@ export function CancelReasonSheet({
         </Text>
         <View style={styles.actions}>
           <Button
-            label="Keep booking"
+            label={t('bookings_dialog.cancelKeep')}
             variant="ghost"
             onPress={onDismiss}
             disabled={submitting}
             style={{ flex: 1 }}
           />
           <Button
-            label={submitting ? 'Cancelling…' : 'Cancel booking'}
+            label={submitting ? t('bookings_dialog.cancelSubmitting') : t('bookings_dialog.cancelConfirm')}
             variant="destructive"
             onPress={handleConfirm}
             loading={submitting}
@@ -76,6 +97,9 @@ export function CancelReasonSheet({
 }
 
 const styles = StyleSheet.create({
+  notice: {
+    backgroundColor: palette.amberLight,
+  },
   actions: {
     flexDirection: 'row',
     gap: spacing.md,

@@ -6,17 +6,19 @@ import { spacing } from '@/design-system';
 
 import { RankedBars } from './MiniBars';
 import type { TopDishes } from '@/types/analytics';
+import { useT } from '@/i18n';
 
 type Props = { dishes: TopDishes };
 
 export function TopDishesCard({ dishes }: Props) {
+  const { t } = useT();
   if (dishes.distinct === 0) {
     return (
       <Card>
         <Text variant="h3" style={styles.title}>
           Top dishes
         </Text>
-        <EmptyState title="No dishes" description="No order items in this range yet." />
+        <EmptyState title={t("empty.noDishes")} description={t("empty.noDishesDesc")} />
       </Card>
     );
   }
@@ -25,7 +27,7 @@ export function TopDishesCard({ dishes }: Props) {
       <Text variant="h3" style={styles.title}>
         Top dishes
       </Text>
-      <Text style={styles.section}>Best sellers</Text>
+      <Text style={styles.section}>{t("inline_text.bestSellers")}</Text>
       <RankedBars
         rows={dishes.top.map((d) => ({
           label: d.name,

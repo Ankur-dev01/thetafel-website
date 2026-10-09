@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { palette, radius, semantic, spacing, typography } from '@/design-system';
+import { palette, radius, spacing, typography, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from './Text';
 
 export type TabItem<T extends string = string> = {
@@ -21,6 +23,8 @@ export function Tabs<T extends string>({
   onChange,
   scrollable,
 }: Props<T>) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const content = (
     <View style={styles.track}>
       {items.map((item) => {
@@ -58,7 +62,7 @@ export function Tabs<T extends string>({
   return content;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   track: {
     flexDirection: 'row',
     padding: spacing.xs,

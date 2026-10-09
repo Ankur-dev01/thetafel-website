@@ -1,22 +1,26 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider as NavThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { AuthGate } from '@/components/auth';
 import { ToastProvider } from '@/components/composite';
 import { OfflineBanner, RootErrorBoundary } from '@/components/shell';
-import { useTafelFonts } from '@/design-system';
+import { ThemeProvider, useTafelFonts } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { initI18n } from '@/i18n';
+
+initI18n();
 
 SplashScreen.preventAutoHideAsync();
 
 // App-wide fallback for uncaught render errors (Expo Router picks this up).
 export { RootErrorBoundary as ErrorBoundary };
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function AppShell() {
+  const { isDark } = useTheme();
   const [fontsLoaded, fontError] = useTafelFonts();
 
   useEffect(() => {
@@ -30,7 +34,11 @@ export default function TabLayout() {
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <NavThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+      {/* Follow the in-app theme, not the OS, so a user who picked Light
+          via Settings → Appearance sees light status-bar glyphs even when
+          the device is in dark mode (and vice versa). */}
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <ToastProvider>
         <AnimatedSplashOverlay />
         <AuthGate>
@@ -38,6 +46,14 @@ export default function TabLayout() {
         </AuthGate>
         <OfflineBanner />
       </ToastProvider>
+    </NavThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <AppShell />
     </ThemeProvider>
   );
 }

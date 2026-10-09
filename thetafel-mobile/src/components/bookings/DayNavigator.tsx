@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, semantic, spacing } from '@/design-system';
+import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
   civilDate: string; // YYYY-MM-DD
@@ -46,6 +48,8 @@ function labelFor(civilDate: string): string {
 }
 
 export function DayNavigator({ civilDate, onChange }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const isToday = civilDate === today();
   return (
     <View style={styles.wrap}>
@@ -85,6 +89,8 @@ function Arrow({
   direction: 'prev' | 'next';
   onPress: () => void;
 }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Pressable
       accessibilityRole="button"
@@ -100,7 +106,7 @@ function Arrow({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',

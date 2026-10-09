@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { palette, semantic } from '@/design-system';
+import { palette, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from '../primitives/Text';
 
 type Size = 'sm' | 'md' | 'lg';
@@ -17,11 +19,13 @@ const sizeMap: Record<Size, { dim: number; font: number }> = {
   lg: { dim: 56, font: 20 },
 };
 
-const toneMap = {
-  amber: { bg: palette.amberLight, fg: palette.amberDark },
-  earth: { bg: palette.earth, fg: palette.cream },
-  stone: { bg: palette.warm2, fg: semantic.text.primary },
-} as const;
+function toneMapFor(semantic: Semantic) {
+  return {
+    amber: { bg: palette.amberLight, fg: palette.amberDark },
+    earth: { bg: palette.earth, fg: palette.cream },
+    stone: { bg: palette.warm2, fg: semantic.text.primary },
+  } as const;
+}
 
 export function Avatar({
   name,
@@ -30,8 +34,10 @@ export function Avatar({
   style,
   ...rest
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { dim, font } = sizeMap[size];
-  const { bg, fg } = toneMap[tone];
+  const { bg, fg } = toneMapFor(semantic)[tone];
   const initials = initialsOf(name);
   return (
     <View
@@ -61,7 +67,7 @@ function initialsOf(name: string | undefined): string {
   return parts.map((p) => p[0]?.toUpperCase() ?? '').join('') || '·';
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   wrap: {
     alignItems: 'center',
     justifyContent: 'center',

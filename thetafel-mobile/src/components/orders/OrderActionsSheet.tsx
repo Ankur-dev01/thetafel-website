@@ -1,8 +1,10 @@
 import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Sheet } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import {
   advanceButtonLabel,
   canCancel,
@@ -10,6 +12,7 @@ import {
   legalAdvanceTarget,
 } from '@/lib/orders/state';
 import type { OrderListRow } from '@/lib/orders/types';
+import { useT } from '@/i18n';
 
 type Props = {
   visible: boolean;
@@ -32,6 +35,9 @@ export function OrderActionsSheet({
   onCancel,
   onRefund,
 }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   if (!order) return null;
 
   const nextStatus = legalAdvanceTarget(order.status, order.order_type);
@@ -42,7 +48,7 @@ export function OrderActionsSheet({
   const hasAnyAction = !!(nextStatus && advanceLabel) || showCancel || showRefund;
 
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title="Actions">
+    <Sheet visible={visible} onDismiss={onDismiss} title={t("sheets_more.actionsTitle")}>
       <View style={{ gap: spacing.md }}>
         {nextStatus && advanceLabel ? (
           <Button
@@ -55,7 +61,7 @@ export function OrderActionsSheet({
 
         {showCancel ? (
           <Button
-            label="Cancel order"
+            label={t("orders_fields.cancelOrder")}
             variant="destructive"
             onPress={onCancel}
             disabled={submitting !== null}
@@ -65,7 +71,7 @@ export function OrderActionsSheet({
 
         {showRefund ? (
           <Button
-            label="Refund"
+            label={t("orders_fields.refund")}
             variant="secondary"
             onPress={onRefund}
             disabled={submitting !== null}
@@ -87,13 +93,13 @@ export function OrderActionsSheet({
           </View>
         ) : null}
 
-        <Button label="Close" variant="ghost" onPress={onDismiss} fullWidth />
+        <Button label={t("common.close")} variant="ghost" onPress={onDismiss} fullWidth />
       </View>
     </Sheet>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   notice: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: semantic.border.default,

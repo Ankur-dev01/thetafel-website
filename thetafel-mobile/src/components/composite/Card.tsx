@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -8,7 +9,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { radius, semantic, shadow, spacing } from '@/design-system';
+import { radius, shadow, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 type Variant = 'default' | 'elevated' | 'dark' | 'flat';
 
@@ -24,7 +26,7 @@ const paddingMap = {
   lg: spacing.xl,
 } as const;
 
-function variantStyle(variant: Variant): ViewStyle {
+function variantStyle(semantic: Semantic, variant: Variant): ViewStyle {
   switch (variant) {
     case 'elevated':
       return { backgroundColor: semantic.bg.elevated, ...shadow.card };
@@ -52,12 +54,14 @@ export function Card({
   style,
   ...rest
 }: ViewProps & BaseProps) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View
       style={[
         styles.base,
         { padding: paddingMap[padding] },
-        variantStyle(variant),
+        variantStyle(semantic, variant),
         style,
       ]}
       {...rest}
@@ -76,13 +80,15 @@ export function PressableCard({
   style,
   ...rest
 }: PressableCardProps) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Pressable
       android_ripple={{ color: 'rgba(30,21,8,0.05)' }}
       style={({ pressed }) => [
         styles.base,
         { padding: paddingMap[padding] },
-        variantStyle(variant),
+        variantStyle(semantic, variant),
         pressed && shadow.cardPressed,
         style,
       ]}
@@ -91,8 +97,9 @@ export function PressableCard({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: radius.card,
-  },
-});
+const makeStyles = (_semantic: Semantic) =>
+  StyleSheet.create({
+    base: {
+      borderRadius: radius.card,
+    },
+  });

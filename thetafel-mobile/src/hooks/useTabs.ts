@@ -9,7 +9,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import { TafelApiError } from '@/api';
 import { getTabs, settleTab, writeOffTab } from '@/api/tabs';
-import { makeTabsFixture } from '@/api/dev/tabsFixture';
+
 import type { TabsPayload } from '@/lib/tabs/types';
 
 export type TabsSource = 'live' | 'fixture';
@@ -61,6 +61,8 @@ export function useTabs(): TabsState {
           ? err
           : new TafelApiError('UNKNOWN', String(err), 0);
       if (__DEV__ && apiErr.kind === 'UNAUTHENTICATED') {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { makeTabsFixture } = require('@/api/dev/tabsFixture') as typeof import('@/api/dev/tabsFixture');
         setData(makeTabsFixture());
         setSource('fixture');
         setError(null);

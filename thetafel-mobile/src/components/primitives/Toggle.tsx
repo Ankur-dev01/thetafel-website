@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useMemo, useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -6,7 +6,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { motion, palette, semantic } from '@/design-system';
+import { motion, palette, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 type Props = {
@@ -22,6 +23,8 @@ const KNOB = 22;
 const PAD = (TRACK_H - KNOB) / 2;
 
 export function Toggle({ value, onValueChange, disabled, accessibilityLabel }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const t = useSharedValue(value ? 1 : 0);
   const reducedMotion = useReducedMotion();
 
@@ -55,7 +58,7 @@ export function Toggle({ value, onValueChange, disabled, accessibilityLabel }: P
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   track: {
     width: TRACK_W,
     height: TRACK_H,

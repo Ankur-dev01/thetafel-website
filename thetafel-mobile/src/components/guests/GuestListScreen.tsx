@@ -12,7 +12,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, ErrorState } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useGuests } from '@/hooks/useGuests';
 
@@ -20,6 +22,9 @@ import { EmptyGuests } from './EmptyGuests';
 import { GuestRow } from './GuestRow';
 
 export function GuestListScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const g = useGuests();
   const bottomInset = useBottomContentInset();
 
@@ -37,10 +42,10 @@ export function GuestListScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
-        <ScreenHeader showBack eyebrow="THE TAFEL · GUESTS" title="Guests" subtitle={subtitle} />
+        <ScreenHeader showBack eyebrow={t('shell.eyebrow')} title={t('guests.title')} subtitle={subtitle} />
         <View style={styles.searchWrap}>
           <Input
-            placeholder="Search by name, email or phone"
+            placeholder={t("misc_fields.guestSearchPlaceholder")}
             value={g.query}
             onChangeText={g.setQuery}
             autoCapitalize="none"
@@ -125,7 +130,7 @@ function ErrorStateFromKind({
   return <ErrorState title={title} message={message} onRetry={onRetry} />;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: { flex: 1, backgroundColor: semantic.bg.default },
   searchWrap: {
     paddingHorizontal: spacing.lg,

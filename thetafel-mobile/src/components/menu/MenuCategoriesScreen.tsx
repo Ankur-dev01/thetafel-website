@@ -13,7 +13,9 @@ import { Card, ErrorState, useToast } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useMenu } from '@/hooks/useMenu';
 import type { CategoryPatch, MenuCategory } from '@/lib/menu/types';
@@ -25,6 +27,9 @@ import { EmptyMenu } from './EmptyMenu';
 import { MenuSkeleton } from './MenuSkeleton';
 
 export function MenuCategoriesScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const menu = useMenu();
   const toast = useToast();
   const bottomInset = useBottomContentInset();
@@ -43,7 +48,7 @@ export function MenuCategoriesScreen() {
 
   function surface(err: { kind: string; status: number; message: string }, verb: string) {
     if (err.kind === 'UNAUTHENTICATED') {
-      toast.show('Not connected to production yet.', 'error');
+      toast.show(t('common_toasts.notConnected'), 'error');
       return;
     }
     if (err.status === 403 || err.kind === 'FORBIDDEN') {
@@ -51,7 +56,7 @@ export function MenuCategoriesScreen() {
       return;
     }
     if (err.status === 429) {
-      toast.show('Slow down — please try again in a moment.', 'error');
+      toast.show(t('common_toasts.rateLimited'), 'error');
       return;
     }
     if (err.status === 409) {
@@ -98,7 +103,7 @@ export function MenuCategoriesScreen() {
     setBusy(null);
     if (result.ok) {
       setDeleting(null);
-      toast.show('Category deleted.', 'success');
+      toast.show(t('menu_toasts.categoryDeleted'), 'success');
     } else {
       surface(result.error, 'delete category');
     }
@@ -108,8 +113,8 @@ export function MenuCategoriesScreen() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow="THE TAFEL · MENU"
-          title="Menu"
+          eyebrow={t('shell.eyebrow')}
+          title={t('menu.title')}
           subtitle={
             menu.fetchedAt
               ? `Updated ${menu.fetchedAt.toLocaleTimeString([], {
@@ -139,7 +144,7 @@ export function MenuCategoriesScreen() {
         ) : menu.error ? (
           <Card>
             <ErrorState
-              title="Menu data is not connected yet"
+              title={t('menu.notConnected')}
               message={
                 menu.error.message ||
                 'The dashboard menu read endpoint is not available in this environment.'
@@ -149,7 +154,7 @@ export function MenuCategoriesScreen() {
           </Card>
         ) : sorted.length === 0 ? (
           <EmptyMenu
-            title="No categories yet"
+            title={t("empty.noCategoriesYet")}
             description="Add your first category — Starters, Mains, Drinks — to get going."
             actionLabel="Add category"
             onAction={() => {
@@ -185,7 +190,7 @@ export function MenuCategoriesScreen() {
       {/* FAB for add-category */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Add category"
+        accessibilityLabel={t("a11y_labels.addCategory")}
         onPress={() => {
           setEditing(null);
           setSheetOpen('create');
@@ -222,7 +227,7 @@ export function MenuCategoriesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

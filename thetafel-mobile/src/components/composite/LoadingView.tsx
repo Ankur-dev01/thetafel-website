@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 
 type Props = {
@@ -12,6 +14,8 @@ type Props = {
 // Centered loading state. Used by inner screens so the spinner sits in the
 // middle of the available content area, respecting the bottom-tab safe-area.
 export function LoadingView({ label, style }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const bottomInset = useBottomContentInset();
   return (
     <View style={[styles.wrap, { paddingBottom: bottomInset }, style]}>
@@ -25,7 +29,7 @@ export function LoadingView({ label, style }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   wrap: {
     flex: 1,
     alignItems: 'center',

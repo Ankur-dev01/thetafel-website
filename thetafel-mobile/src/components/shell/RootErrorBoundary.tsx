@@ -4,7 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 
 // Expo Router calls the exported `ErrorBoundary` from any route file with
 // `{ error, retry }`. This is the app-wide fallback used from the root layout.
@@ -14,30 +16,33 @@ type Props = {
 };
 
 export function RootErrorBoundary({ error, retry }: Props) {
+  const { semantic } = useTheme();
+  const { t } = useT();
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
+      <SafeAreaView
+        edges={['top', 'bottom']}
+        style={[styles.safe, { backgroundColor: semantic.bg.default }]}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <Card padding="lg">
             <Text variant="overline" tone="accent">
-              THE TAFEL · UNEXPECTED ERROR
+              {t('shell.errorBoundary.eyebrow')}
             </Text>
             <Text variant="h1" style={{ marginTop: spacing.sm }}>
-              Something broke
+              {t('shell.errorBoundary.title')}
             </Text>
             <Text tone="secondary" style={{ marginTop: spacing.sm }}>
-              The app hit an unrecoverable error. Try again — if it keeps
-              happening, sign out and back in.
+              {t('shell.errorBoundary.subtitle')}
             </Text>
             <View style={styles.errorBox}>
               <Text tone="inverse" variant="caption">
                 {error?.message ?? String(error)}
               </Text>
             </View>
-            <Button label="Try again" onPress={retry} fullWidth />
+            <Button label={t('shell.errorBoundary.action')} onPress={retry} fullWidth />
             <View style={{ height: spacing.md }} />
             <Button
-              label="Go to Today"
+              label={t("labels.goToToday")}
               variant="ghost"
               onPress={() => {
                 retry();
@@ -59,7 +64,6 @@ const styles = StyleSheet.create({
   },
   safe: {
     flex: 1,
-    backgroundColor: semantic.bg.default,
   },
   scroll: {
     flexGrow: 1,

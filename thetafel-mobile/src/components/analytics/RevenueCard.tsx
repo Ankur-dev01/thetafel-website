@@ -1,13 +1,16 @@
 import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Card, EmptyState } from '@/components/composite';
 import { Text } from '@/components/primitives';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { formatEuros } from '@/lib/format';
 
 import { MetricCard } from './MetricCard';
 import { VerticalBars } from './MiniBars';
 import type { NoShowCost, Revenue, RevenueBreakdown } from '@/types/analytics';
+import { useT } from '@/i18n';
 
 type Props = {
   isPremium: boolean;
@@ -17,6 +20,9 @@ type Props = {
 };
 
 export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   if (!isPremium || !revenue) return <RevenueLocked />;
 
   if (revenue.totalInclCents === 0) {
@@ -25,7 +31,7 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
         <Text variant="h3" style={styles.title}>
           Revenue
         </Text>
-        <EmptyState title="No revenue" description="No paid orders or deposits in this range yet." />
+        <EmptyState title={t("empty.noRevenue")} description={t("empty.noRevenueDesc")} />
       </Card>
     );
   }
@@ -49,7 +55,7 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
         ]}
       />
 
-      <Text style={styles.section}>Daily gross revenue</Text>
+      <Text style={styles.section}>{t("inline_text.dailyGrossRevenue")}</Text>
       <VerticalBars
         values={revenue.days.map((d) => d.ordersGrossCents)}
         labels={revenue.days.map((d) => d.date.slice(5))}
@@ -60,7 +66,7 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
         <>
           {breakdown.perZone.length > 0 ? (
             <>
-              <Text style={[styles.section, styles.sectionGap]}>Revenue by zone</Text>
+              <Text style={[styles.section, styles.sectionGap]}>{t("inline_text.revenueByZone")}</Text>
               {breakdown.perZone.map((row) => (
                 <SplitRow key={row.key} label={row.label} cents={row.cents} />
               ))}
@@ -68,7 +74,7 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
           ) : null}
           {breakdown.perCategory.length > 0 ? (
             <>
-              <Text style={[styles.section, styles.sectionGap]}>Revenue by category</Text>
+              <Text style={[styles.section, styles.sectionGap]}>{t("inline_text.revenueByCategory")}</Text>
               {breakdown.perCategory.map((row) => (
                 <SplitRow key={row.key} label={row.label} cents={row.cents} />
               ))}
@@ -102,6 +108,8 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
 }
 
 function SplitRow({ label, cents }: { label: string; cents: number }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View style={styles.splitRow}>
       <Text numberOfLines={1} style={styles.splitLabel}>
@@ -113,6 +121,8 @@ function SplitRow({ label, cents }: { label: string; cents: number }) {
 }
 
 function RevenueLocked() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Card>
       <Text variant="h3" style={styles.title}>
@@ -134,7 +144,7 @@ function RevenueLocked() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   title: { marginBottom: spacing.md },
   metrics: { marginBottom: spacing.md },
   section: {

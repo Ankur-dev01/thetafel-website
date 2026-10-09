@@ -1,4 +1,4 @@
-import { forwardRef, useState } from 'react';
+import { useMemo, forwardRef, useState } from 'react';
 import {
   StyleSheet,
   TextInput,
@@ -8,7 +8,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { palette, radius, semantic, spacing, typography } from '@/design-system';
+import { palette, radius, spacing, typography, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from './Text';
 
 type Props = TextInputProps & {
@@ -36,6 +37,8 @@ export const Input = forwardRef<TextInput, Props>(function Input(
   },
   ref,
 ) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const [focused, setFocused] = useState(false);
 
   const borderColor = error
@@ -92,7 +95,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
   );
 });
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   wrap: {
     gap: spacing.xs,
   },

@@ -37,7 +37,7 @@ import {
   uploadItemPhoto,
   type PhotoAsset,
 } from '@/api/menu';
-import { makeMenuFixture } from '@/api/dev/menuFixture';
+
 import type {
   CategoryPatch,
   ItemPatch,
@@ -122,6 +122,8 @@ export function useMenu(): MenuState {
       // as an error state — never silently masked by fake production-looking
       // data.
       if (__DEV__ && apiErr.kind === 'UNAUTHENTICATED') {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { makeMenuFixture } = require('@/api/dev/menuFixture') as typeof import('@/api/dev/menuFixture');
         setData(makeMenuFixture());
         setSource('fixture');
         setError(null);

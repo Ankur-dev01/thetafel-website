@@ -1,7 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, semantic, spacing } from '@/design-system';
+import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import {
   BOOKING_FILTER_KEYS,
   BOOKING_FILTER_LABELS,
@@ -26,6 +28,8 @@ export function BookingFilterChips({
   counts,
   locale = 'en',
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <ScrollView
       horizontal
@@ -72,7 +76,7 @@ export function BookingFilterChips({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   row: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,

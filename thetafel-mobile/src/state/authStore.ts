@@ -80,14 +80,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   requestPasswordReset: async (email) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      email.trim().toLowerCase(),
-      { redirectTo: 'https://thetafel.nl/auth/confirm?type=recovery' },
-    );
-    if (error) {
-      // The website's forgot-password route also silently succeeds for
-      // enumeration protection — mirror that here.
-      return { ok: true };
+    // Contract §6: `POST /api/auth/forgot-password { email }`.
+    //   - Always returns 200 (no email enumeration), 429 when rate limited.
+    //   - The server owns the redirect URL — the apex `/auth/confirm` link
+    //     that is on Supabase Auth's allow-list — so the app doesn't carry
+    //     that dependency any more.
+    // We treat EVERY outcome as success in the UI (neutral "If this email
+    // exists, we've sent a reset link" message), matching the website.
+    const base =
+      process.env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/+$/, '') ||
+      'https://www.thetafel.nl';
+    try {
+      await fetch(`${base}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      });
+    } catch {
+      // Even on a network blip, surface the neutral success so no attacker
+      // can distinguish a reachable from an unreachable address.
     }
     return { ok: true };
   },

@@ -1,11 +1,15 @@
 import { StyleSheet } from 'react-native';
+import { useMemo } from 'react';
 
 import { Card } from '@/components/composite';
 import { Text } from '@/components/primitives';
-import { semantic, spacing } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 // Honest callout — venue QR ships in Phase 10, per-table QR is deferred.
 export function Phase101Card() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Card style={styles.card}>
       <Text variant="overline" tone="muted">
@@ -20,7 +24,7 @@ export function Phase101Card() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   card: {
     borderStyle: 'dashed' as const,
     borderWidth: 1,

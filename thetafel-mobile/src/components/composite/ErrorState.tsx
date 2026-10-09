@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { palette, radius, spacing } from '@/design-system';
+import { useT } from '@/i18n';
 import { Button } from '../primitives/Button';
 import { Text } from '../primitives/Text';
 
@@ -17,6 +18,7 @@ export function ErrorState({
   onRetry,
   variant = 'error',
 }: Props) {
+  const { t } = useT();
   const resolvedTitle =
     title ?? (variant === 'offline' ? "You're offline" : 'Something went wrong');
   const resolvedMessage =
@@ -39,7 +41,7 @@ export function ErrorState({
       </Text>
       {onRetry ? (
         <Button
-          label="Retry"
+          label={t("labels.retryLabel")}
           variant="secondary"
           onPress={onRetry}
           style={{ marginTop: spacing.lg }}

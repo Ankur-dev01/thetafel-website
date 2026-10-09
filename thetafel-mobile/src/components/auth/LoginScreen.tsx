@@ -14,9 +14,10 @@ import { GradientBackdrop, Logo } from '@/components/brand';
 import { useToast } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
 import { palette, spacing } from '@/design-system';
+import { useT } from '@/i18n';
 import { useAuthStore } from '@/state/authStore';
 
-const SIGNUP_URL = 'https://thetafel.nl';
+const SIGNUP_URL = 'https://www.thetafel.nl';
 
 type Props = {
   onForgotPassword: () => void;
@@ -25,6 +26,7 @@ type Props = {
 export function LoginScreen({ onForgotPassword }: Props) {
   const signIn = useAuthStore((s) => s.signIn);
   const toast = useToast();
+  const { t } = useT();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,11 +43,11 @@ export function LoginScreen({ onForgotPassword }: Props) {
     setPasswordError(undefined);
 
     if (!email.trim()) {
-      setEmailError('Enter your email.');
+      setEmailError(t('auth.login.emailRequired'));
       return;
     }
     if (!password) {
-      setPasswordError('Enter your password.');
+      setPasswordError(t('auth.login.passwordRequired'));
       return;
     }
 
@@ -54,10 +56,11 @@ export function LoginScreen({ onForgotPassword }: Props) {
     setSubmitting(false);
 
     if (!ok) {
-      setServerError(error ?? 'Sign-in failed.');
-      toast.show(error ?? 'Sign-in failed.', 'error');
+      const msg = error ?? t('auth.login.fail');
+      setServerError(msg);
+      toast.show(msg, 'error');
     } else {
-      toast.show('Welcome back.', 'success');
+      toast.show(t('auth.login.welcome'), 'success');
     }
   }
 
@@ -78,23 +81,23 @@ export function LoginScreen({ onForgotPassword }: Props) {
               variant="overline"
               tone="accent"
               style={{ marginTop: spacing.lg }}>
-              THE TAFEL · MOBILE
+              {t('auth.eyebrow')}
             </Text>
             <Text variant="displayL" tone="inverse" style={{ marginTop: spacing.sm }}>
-              Sign in
+              {t('auth.login.title')}
             </Text>
             <Text
               tone="inverse"
               style={{ opacity: 0.8, marginTop: spacing.sm }}>
-              Use your account to run the shift from anywhere on the floor.
+              {t('auth.login.subtitle')}
             </Text>
           </View>
 
           <View style={styles.card}>
             <View style={{ gap: spacing.base }}>
               <Input
-                label="Email"
-                placeholder="you@restaurant.nl"
+                label={t('auth.login.emailLabel')}
+                placeholder={t('auth.login.emailPlaceholder')}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -108,13 +111,14 @@ export function LoginScreen({ onForgotPassword }: Props) {
                 editable={!submitting}
               />
               <Input
-                label="Password"
-                placeholder="••••••••"
+                label={t('auth.login.passwordLabel')}
+                placeholder={t('auth.login.passwordPlaceholder')}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
                 autoCapitalize="none"
                 autoCorrect={false}
+                autoComplete="password"
                 textContentType="password"
                 importantForAutofill="yes"
                 returnKeyType="done"
@@ -129,7 +133,7 @@ export function LoginScreen({ onForgotPassword }: Props) {
                 hitSlop={8}
                 style={styles.forgotWrap}>
                 <Text tone="accent" variant="bodyStrong">
-                  Forgot password?
+                  {t('auth.login.forgot')}
                 </Text>
               </Pressable>
 
@@ -142,7 +146,7 @@ export function LoginScreen({ onForgotPassword }: Props) {
               ) : null}
 
               <Button
-                label={submitting ? 'Signing in…' : 'Sign in'}
+                label={submitting ? t('auth.login.signingIn') : t('auth.login.signIn')}
                 onPress={handleSubmit}
                 disabled={!canSubmit}
                 loading={submitting}
@@ -153,7 +157,7 @@ export function LoginScreen({ onForgotPassword }: Props) {
 
             <View style={styles.footer}>
               <Text tone="secondary" variant="caption" style={{ textAlign: 'center' }}>
-                New restaurant? Set up your account on{' '}
+                {t('auth.login.signupPrefix')}
                 <Text
                   tone="accent"
                   variant="caption"
@@ -162,9 +166,9 @@ export function LoginScreen({ onForgotPassword }: Props) {
                     WebBrowser.openBrowserAsync(SIGNUP_URL).catch(() => {});
                   }}
                   accessibilityRole="link">
-                  thetafel.nl
-                </Text>{' '}
-                first.
+                  {t('auth.login.signupLink')}
+                </Text>
+                {t('auth.login.signupSuffix')}
               </Text>
             </View>
           </View>

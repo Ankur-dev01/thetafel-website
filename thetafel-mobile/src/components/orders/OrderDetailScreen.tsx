@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   RefreshControl,
@@ -8,12 +8,15 @@ import {
   View,
 } from 'react-native';
 
-import { getHealth, TafelApiError } from '@/api';
+import { TafelApiError } from '@/api';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useCan } from '@/hooks/useMe';
+import { useTheme } from '@/hooks/use-theme';
 import { useOrders } from '@/hooks/useOrders';
+import { useT } from '@/i18n';
 import { formatEuros, formatTime } from '@/lib/format';
 import {
   advanceButtonLabel,
@@ -31,36 +34,15 @@ import { OrderStatusChip } from './OrderStatusChip';
 import { OrdersSkeleton } from './OrdersSkeleton';
 import { RefundOrderSheet } from './RefundOrderSheet';
 
-type Role = 'owner' | 'staff' | null;
-
-function useStaffRole(): Role {
-  const [role, setRole] = useState<Role>(null);
-  useEffect(() => {
-    let cancelled = false;
-    getHealth()
-      .then((res) => {
-        if (cancelled) return;
-        const r = res?.staff_role;
-        if (r === 'owner' || r === 'staff') setRole(r);
-      })
-      .catch(() => {
-        // Silent — the actions sheet defaults to hiding owner-only actions
-        // if we couldn't resolve the role. Server enforcement is the source
-        // of truth regardless.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return role;
-}
-
 export function OrderDetailScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
   const orders = useOrders();
   const toast = useToast();
-  const role = useStaffRole();
+  const canRefund = useCan('order_refund');
+  const { t } = useT();
 
   const order: OrderListRow | null = useMemo(() => {
     if (!orders.data) return null;
@@ -107,19 +89,33 @@ export function OrderDetailScreen() {
     setBusy(null);
     setCancelOpen(false);
     setActionsOpen(false);
-    if (result.ok) toast.show('Order cancelled.', 'success');
+    if (result.ok) toast.show(t('orders_toasts.orderCancelled'), 'success');
     else surfaceError(result.error, 'cancel');
   }
 
   async function handleRefund(reason: string | undefined) {
     if (!order) return;
+    // Non-optimistic: close sheets AFTER the server answers so the parent
+    // keeps showing "Refunding…" until it's really done.
     setBusy('refund');
     const result = await orders.refund(order.id, reason);
     setBusy(null);
     setRefundOpen(false);
     setActionsOpen(false);
-    if (result.ok) toast.show('Order marked refunded.', 'success');
-    else surfaceError(result.error, 'refund');
+    if (result.ok) {
+      toast.show(t('orders.refund.title'), 'success');
+      return;
+    }
+    const code = result.error.code;
+    if (code === 'already_refunded') {
+      toast.show(t('orders.refund.alreadyRefunded'), 'info');
+      return;
+    }
+    if (code === 'refund_failed' || result.error.status === 502) {
+      toast.show(t('orders.refund.failed'), 'error');
+      return;
+    }
+    surfaceError(result.error, 'refund');
   }
 
   return (
@@ -142,7 +138,7 @@ export function OrderDetailScreen() {
         ) : orders.error ? (
           <Card>
             <ErrorState
-              title="Could not load order"
+              title={t("empty.orderLoadError")}
               message={orders.error.message}
               onRetry={orders.refresh}
             />
@@ -150,13 +146,13 @@ export function OrderDetailScreen() {
         ) : !order ? (
           <Card>
             <ErrorState
-              title="Order not found"
+              title={t("empty.orderNotFound")}
               message="It may have been cancelled or the link is stale."
               onRetry={orders.refresh}
             />
             <View style={{ height: spacing.md }} />
             <Button
-              label="Back to orders"
+              label={t("labels.backToOrders")}
               variant="ghost"
               onPress={() => router.replace('/orders')}
             />
@@ -169,7 +165,7 @@ export function OrderDetailScreen() {
       {order ? (
         <View style={styles.actionBar}>
           <Button
-            label="Actions"
+            label={t("labels.actions")}
             onPress={() => setActionsOpen(true)}
             fullWidth
             size="lg"
@@ -180,7 +176,7 @@ export function OrderDetailScreen() {
       <OrderActionsSheet
         visible={actionsOpen}
         order={order}
-        isOwner={role === 'owner'}
+        isOwner={canRefund}
         submitting={busy === 'advance' ? 'advance' : null}
         onDismiss={() => setActionsOpen(false)}
         onAdvance={handleAdvance}
@@ -202,6 +198,7 @@ export function OrderDetailScreen() {
       />
 
       <RefundOrderSheet
+        amountCents={order?.total_cents ?? null}
         visible={refundOpen}
         submitting={busy === 'refund'}
         onDismiss={() => (busy === 'refund' ? undefined : setRefundOpen(false))}
@@ -212,6 +209,9 @@ export function OrderDetailScreen() {
 }
 
 function OrderDetailBody({ order }: { order: OrderListRow }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { t } = useT();
   const type = ORDER_TYPE_LABELS[order.order_type].en;
   const nextLabel = advanceButtonLabel(order.status, order.order_type);
   const tableOrTab = order.table_label
@@ -282,7 +282,7 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
         {order.tab_id ? (
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel="View tab"
+            accessibilityLabel={t("a11y_labels.viewTab")}
             onPress={() => router.push(`/tables/${order.tab_id}`)}
             hitSlop={8}
             style={styles.viewTabLink}>
@@ -329,7 +329,7 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

@@ -11,11 +11,13 @@ import { TafelApiError } from '@/api';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, StatusChip, Text } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useTabs } from '@/hooks/useTabs';
 import { formatEuros, formatTime } from '@/lib/format';
 import { elapsedTabLabel, isStale } from '@/lib/tabs/state';
 import type { OpenTab } from '@/lib/tabs/types';
+import { useT } from '@/i18n';
 
 import { SettleTabSheet } from './SettleTabSheet';
 import { TabActionsSheet } from './TabActionsSheet';
@@ -23,10 +25,13 @@ import { TabsSkeleton } from './TabsSkeleton';
 import { WriteOffTabSheet } from './WriteOffTabSheet';
 
 export function TabDetailScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
   const tabs = useTabs();
   const toast = useToast();
+  const { t } = useT();
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: 'Tab' });
@@ -45,7 +50,7 @@ export function TabDetailScreen() {
 
   function surfaceError(err: TafelApiError, verb: string) {
     if (err.kind === 'UNAUTHENTICATED') {
-      toast.show('Not connected to production yet.', 'error');
+      toast.show(t('common_toasts.notConnected'), 'error');
       return;
     }
     // Server error taxonomy (see /api/dashboard/tabs/[id]/close route):
@@ -56,17 +61,17 @@ export function TabDetailScreen() {
     //   rate_limited        → 429
     const raw = err.message?.toLowerCase() ?? '';
     if (raw.includes('already_closed') || err.status === 409) {
-      toast.show('This tab was already closed. Refreshing…', 'info');
+      toast.show(t('tabs_toasts.alreadyClosed'), 'info');
       void tabs.refresh();
       return;
     }
     if (raw.includes('rate') || err.status === 429) {
-      toast.show('Slow down — please try again in a moment.', 'error');
+      toast.show(t('common_toasts.rateLimited'), 'error');
       return;
     }
     if (raw.includes('reason_required')) {
       setServerReasonError(true);
-      toast.show('A reason is required to write off.', 'error');
+      toast.show(t('tabs_toasts.writeOffReasonRequired'), 'error');
       return;
     }
     if (err.status === 403 || err.kind === 'FORBIDDEN') {
@@ -84,7 +89,7 @@ export function TabDetailScreen() {
     if (result.ok) {
       setSettleOpen(false);
       setActionsOpen(false);
-      toast.show('Tab settled.', 'success');
+      toast.show(t('tabs_toasts.settled'), 'success');
     } else {
       surfaceError(result.error, 'settle tab');
     }
@@ -99,7 +104,7 @@ export function TabDetailScreen() {
     if (result.ok) {
       setWriteOffOpen(false);
       setActionsOpen(false);
-      toast.show('Tab written off.', 'success');
+      toast.show(t('tabs_toasts.writtenOff'), 'success');
     } else {
       surfaceError(result.error, 'write off tab');
     }
@@ -125,7 +130,7 @@ export function TabDetailScreen() {
         ) : tabs.error ? (
           <Card>
             <ErrorState
-              title="Could not load tab"
+              title={t("errors_detail.tabLoad")}
               message={tabs.error.message}
               onRetry={tabs.refresh}
             />
@@ -133,13 +138,13 @@ export function TabDetailScreen() {
         ) : !tab ? (
           <Card>
             <ErrorState
-              title="Tab not found"
+              title={t("errors_detail.tabNotFound")}
               message="It may have been closed already, or the link is stale."
               onRetry={tabs.refresh}
             />
             <View style={{ height: spacing.md }} />
             <Button
-              label="Back to tables"
+              label={t("labels.backToTables")}
               variant="ghost"
               onPress={() => router.replace('/tables')}
             />
@@ -152,7 +157,7 @@ export function TabDetailScreen() {
       {tab ? (
         <View style={styles.actionBar}>
           <Button
-            label="Close tab"
+            label={t("tabs_fields.closeTab")}
             variant="destructive"
             onPress={() => setActionsOpen(true)}
             fullWidth
@@ -200,6 +205,9 @@ export function TabDetailScreen() {
 }
 
 function TabDetailBody({ tab }: { tab: OpenTab }) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const now = new Date();
   const stale = isStale(tab, now);
   const table = tab.table_label ? `Table ${tab.table_label}` : 'Unlabelled table';
@@ -220,9 +228,9 @@ function TabDetailBody({ tab }: { tab: OpenTab }) {
             </Text>
           </View>
           {stale ? (
-            <StatusChip status="pending" label="Stale >4h" />
+            <StatusChip status="pending" label={t("today_labels.staleOver4h")} />
           ) : (
-            <StatusChip status="in-progress" label="Open" />
+            <StatusChip status="in-progress" label={t("labels.open")} />
           )}
         </View>
       </Card>
@@ -244,7 +252,7 @@ function TabDetailBody({ tab }: { tab: OpenTab }) {
           TOTALS
         </Text>
         <View style={styles.totalsRow}>
-          <Text tone="secondary">Running total</Text>
+          <Text tone="secondary">{t("inline_text.runningTotal")}</Text>
           <Text variant="bodyStrong">{formatEuros(tab.total_cents)}</Text>
         </View>
         <View style={styles.totalsRow}>
@@ -261,7 +269,7 @@ function TabDetailBody({ tab }: { tab: OpenTab }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

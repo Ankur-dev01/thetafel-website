@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { palette, radius, semantic, spacing } from '@/design-system';
+import { palette, radius, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from './Text';
 
 type Props = {
@@ -18,6 +20,8 @@ export function Checkbox({
   label,
   accessibilityLabel,
 }: Props) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const checked = value === true;
   const indeterminate = value === 'indeterminate';
   const filled = checked || indeterminate;
@@ -62,7 +66,7 @@ export function Checkbox({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',

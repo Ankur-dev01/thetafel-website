@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { Card, EmptyState } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
+import { useT } from '@/i18n';
 import { formatEuros } from '@/lib/format';
 
 import { MetricCard } from './MetricCard';
@@ -12,13 +13,14 @@ import type { OrdersSummary } from '@/types/analytics';
 type Props = { orders: OrdersSummary };
 
 export function OrdersSummaryCard({ orders }: Props) {
+  const { t } = useT();
   if (orders.total === 0) {
     return (
       <Card>
         <Text variant="h3" style={styles.title}>
           Orders
         </Text>
-        <EmptyState title="No orders" description="No data in this range yet." />
+        <EmptyState title={t("empty.noOrders")} description={t("empty.noBookingsDesc")} />
       </Card>
     );
   }

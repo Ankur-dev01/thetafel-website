@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { Card, EmptyState } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
+import { useT } from '@/i18n';
 
 import { MetricCard } from './MetricCard';
 import { VerticalBars } from './MiniBars';
@@ -15,6 +16,7 @@ type Props = {
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function OccupancyCard({ occupancy }: Props) {
+  const { t } = useT();
   const covers = occupancy.days.map((d) => d.covers);
   const step = Math.max(1, Math.ceil(occupancy.days.length / 10));
   const labels = occupancy.days.map((d) => d.date.slice(5)); // MM-DD
@@ -27,7 +29,7 @@ export function OccupancyCard({ occupancy }: Props) {
         Bookings and covers across the range (cancellations excluded).
       </Text>
       {occupancy.totalBookings === 0 ? (
-        <EmptyState title="No bookings" description="No data in this range yet." />
+        <EmptyState title={t("empty.noBookings")} description={t("empty.noBookingsDesc")} />
       ) : (
         <>
           <MetricCard

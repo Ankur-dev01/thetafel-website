@@ -11,7 +11,8 @@ import type { PhotoAsset } from '@/api/menu';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Text, Toggle } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, semantic, spacing } from '@/design-system';
+import { palette, spacing, type Semantic } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useMenu } from '@/hooks/useMenu';
 import type { ItemPatch, MenuItem } from '@/lib/menu/types';
 import {
@@ -23,6 +24,7 @@ import {
   validateItemPatch,
 } from '@/lib/menu/validation';
 import { VAT_LOW_BP } from '@/lib/menu/types';
+import { useT } from '@/i18n';
 
 import { DietaryTagPicker } from './DietaryTagPicker';
 import { ItemDeleteConfirm } from './ItemDeleteConfirm';
@@ -32,10 +34,13 @@ import { VariantsEditor } from './VariantsEditor';
 import { VatPicker } from './VatPicker';
 
 export function ItemEditorScreen() {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const params = useLocalSearchParams<{ itemId: string; category?: string }>();
   const navigation = useNavigation();
   const menu = useMenu();
   const toast = useToast();
+  const { t } = useT();
 
   const isCreate = params.itemId === 'new';
   const item: MenuItem | null = useMemo(() => {
@@ -108,7 +113,7 @@ export function ItemEditorScreen() {
 
   function surface(err: { kind: string; status: number; message: string }, verb: string) {
     if (err.kind === 'UNAUTHENTICATED') {
-      toast.show('Not connected to production yet.', 'error');
+      toast.show(t('common_toasts.notConnected'), 'error');
       return;
     }
     if (err.status === 403 || err.kind === 'FORBIDDEN') {
@@ -116,7 +121,7 @@ export function ItemEditorScreen() {
       return;
     }
     if (err.status === 429) {
-      toast.show('Slow down — please try again in a moment.', 'error');
+      toast.show(t('common_toasts.rateLimited'), 'error');
       return;
     }
     toast.show(err.message || `Failed to ${verb}.`, 'error');
@@ -145,7 +150,7 @@ export function ItemEditorScreen() {
     setBusy(null);
     setDeleteOpen(false);
     if (result.ok) {
-      toast.show('Item deleted.', 'success');
+      toast.show(t('menu_toasts.itemDeleted'), 'success');
       router.back();
     } else {
       surface(result.error, 'delete item');
@@ -154,13 +159,13 @@ export function ItemEditorScreen() {
 
   async function handlePhotoPicked(asset: PhotoAsset) {
     if (!item) {
-      toast.show('Save the item first, then attach a photo.', 'info');
+      toast.show(t('menu_toasts.saveItemFirst'), 'info');
       setPhotoSheetOpen(false);
       return;
     }
     const smokeErrors = checkPhotoSmoke({ mime: asset.mime });
     if (smokeErrors.length > 0) {
-      toast.show('That file type is not supported. Use JPG, PNG, or WebP.', 'error');
+      toast.show(t('menu_toasts.unsupportedFormat'), 'error');
       return;
     }
     setBusy('photo');
@@ -168,7 +173,7 @@ export function ItemEditorScreen() {
     setBusy(null);
     setPhotoSheetOpen(false);
     if (result.ok) {
-      toast.show('Photo uploaded.', 'success');
+      toast.show(t('menu_toasts.photoUploaded'), 'success');
     } else {
       surface(result.error, 'upload photo');
     }
@@ -181,7 +186,7 @@ export function ItemEditorScreen() {
     setBusy(null);
     setPhotoSheetOpen(false);
     if (result.ok) {
-      toast.show('Photo removed.', 'success');
+      toast.show(t('menu_toasts.photoRemoved'), 'success');
     } else {
       surface(result.error, 'delete photo');
     }
@@ -200,7 +205,7 @@ export function ItemEditorScreen() {
       <ScrollView contentContainerStyle={styles.body}>
         <Card>
           <ErrorState
-            title="Menu data is not connected yet"
+            title={t("empty.menuNotConnected")}
             message={menu.error.message}
             onRetry={menu.refresh}
           />
@@ -214,7 +219,7 @@ export function ItemEditorScreen() {
       <ScrollView contentContainerStyle={styles.body}>
         <Card>
           <ErrorState
-            title="Item not found"
+            title={t("empty.itemNotFound")}
             message="It may have been deleted or the link is stale."
             onRetry={menu.refresh}
           />
@@ -358,7 +363,7 @@ export function ItemEditorScreen() {
           </Text>
           <View style={{ gap: spacing.md }}>
             <Input
-              label="Price (€)"
+              label={t("menu_fields.priceEur")}
               placeholder="24.50"
               value={priceEuros}
               onChangeText={setPriceEuros}
@@ -396,21 +401,21 @@ export function ItemEditorScreen() {
           </Text>
           <View style={{ gap: spacing.sm }}>
             <ToggleRow
-              label="Available (not 86'd)"
+              label={t("misc_fields.menuAvailable")}
               hint="Cooks can currently plate this item."
               value={available}
               onChange={setAvailable}
               disabled={busy !== null}
             />
             <ToggleRow
-              label="Visible on QR menu"
+              label={t("menu_fields.visibleOnQr")}
               hint="Guests scanning table QR codes can see this item."
               value={visibleQr}
               onChange={setVisibleQr}
               disabled={busy !== null}
             />
             <ToggleRow
-              label="Visible on takeaway"
+              label={t("menu_fields.visibleOnTakeaway")}
               hint="Online-ordering guests can see this item."
               value={visibleTakeaway}
               onChange={setVisibleTakeaway}
@@ -428,7 +433,7 @@ export function ItemEditorScreen() {
                 setBusy('save');
                 const r = await menu.createVariant(item.id, p);
                 setBusy(null);
-                if (r.ok) toast.show('Variant added.', 'success');
+                if (r.ok) toast.show(t('menu_toasts.variantAdded'), 'success');
                 else surface(r.error, 'add variant');
                 return { ok: r.ok };
               }}
@@ -436,7 +441,7 @@ export function ItemEditorScreen() {
                 setBusy('save');
                 const r = await menu.updateVariant(item.id, id, p);
                 setBusy(null);
-                if (r.ok) toast.show('Variant saved.', 'success');
+                if (r.ok) toast.show(t('menu_toasts.variantSaved'), 'success');
                 else surface(r.error, 'save variant');
                 return { ok: r.ok };
               }}
@@ -444,7 +449,7 @@ export function ItemEditorScreen() {
                 setBusy('save');
                 const r = await menu.deleteVariant(item.id, id);
                 setBusy(null);
-                if (r.ok) toast.show('Variant deleted.', 'success');
+                if (r.ok) toast.show(t('menu_toasts.variantDeleted'), 'success');
                 else surface(r.error, 'delete variant');
                 return { ok: r.ok };
               }}
@@ -454,7 +459,7 @@ export function ItemEditorScreen() {
 
         {!isCreate && item ? (
           <Button
-            label="Delete item"
+            label={t("menu_fields.deleteItem")}
             variant="destructive"
             onPress={() => setDeleteOpen(true)}
             disabled={busy !== null}
@@ -508,6 +513,8 @@ function ToggleRow({
   onChange: (next: boolean) => void;
   disabled?: boolean;
 }) {
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View style={styles.toggleRow}>
       <View style={{ flex: 1 }}>
@@ -540,7 +547,7 @@ function parseCentsInput(v: string): number | null {
   return Math.round(n * 100);
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,

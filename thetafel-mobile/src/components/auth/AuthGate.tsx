@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { useToast } from '@/components/composite';
 import { attachAuthListener, useAuthStore } from '@/state/authStore';
+import { useMeStore } from '@/state/meStore';
+import { useT } from '@/i18n';
 
 import { AuthNavigator } from './AuthNavigator';
 import { SessionRestoreSplash } from './SessionRestoreSplash';
@@ -20,6 +23,9 @@ export function AuthGate({ children }: Props) {
   const bootstrap = useAuthStore((s) => s.bootstrap);
   const previous = useAuthStore((s) => s.session);
   const toast = useToast();
+  const { t } = useT();
+  const loadMe = useMeStore((s) => s.load);
+  const resetMe = useMeStore((s) => s.reset);
 
   useEffect(() => {
     attachAuthListener();
@@ -29,11 +35,27 @@ export function AuthGate({ children }: Props) {
   // Notify on unexpected sign-out (session expiry / server-side revocation).
   useEffect(() => {
     if (status === 'unauthenticated' && previous) {
-      toast.show('Your session expired. Please sign in again.', 'info');
+      toast.show(t('common_toasts.sessionExpired'), 'info');
     }
     // We only care about the transition edge; `previous` is captured above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
+
+  // Load /me once auth is confirmed; clear it on sign-out. Also refresh on
+  // foreground so the tab bar / role / plan stay honest after a long sleep.
+  useEffect(() => {
+    if (status === 'authenticated') {
+      void loadMe();
+      const sub = AppState.addEventListener('change', (next) => {
+        if (next === 'active') void loadMe();
+      });
+      return () => sub.remove();
+    }
+    if (status === 'unauthenticated') {
+      resetMe();
+    }
+    return;
+  }, [status, loadMe, resetMe]);
 
   if (status === 'initializing') return <SessionRestoreSplash />;
   if (status === 'unauthenticated') return <AuthNavigator />;
