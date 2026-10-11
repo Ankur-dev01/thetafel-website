@@ -22,9 +22,52 @@ import {
 // Decided with the user (see conversation) rather than silently skipping or
 // asserting a happy path that can't occur today.
 
+// The fixture restaurant's opening hours cover Monday to Saturday only. Ordering is disabled outside the
+// takeaway window (the menu's "Toevoegen" buttons are disabled), so on a Sunday this spec could never pass:
+// it was weekday-dependent. It now makes sure there is an open window for TODAY's weekday (Amsterdam) and
+// removes it again afterwards, touching only the fixture restaurant.
+let insertedHoursId: string | null = null
+
+async function ensureOpenToday(): Promise<void> {
+  const weekday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', weekday: 'short' }).format(new Date())
+  // ISO weekday numbers, as in the availability table: Monday = 1 … Sunday = 7.
+  const dayOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(weekday) + 1
+  const db = adminClient()
+  const { data: existing } = await db
+    .from('availability')
+    .select('id')
+    .eq('restaurant_id', TEST_RESTAURANT_ID)
+    .eq('day_of_week', dayOfWeek)
+    .eq('is_active', true)
+    .limit(1)
+  if ((existing ?? []).length > 0) return // a normal weekday: the fixture hours already apply
+  const { data, error } = await db
+    .from('availability')
+    .insert({
+      restaurant_id: TEST_RESTAURANT_ID,
+      day_of_week: dayOfWeek,
+      service_scope: 'all',
+      open_time: '00:00:00',
+      close_time: '23:59:00',
+      closes_next_day: false,
+      is_active: true,
+    })
+    .select('id')
+    .single()
+  if (error || !data) throw new Error(`could not add opening hours for today: ${error?.message}`)
+  insertedHoursId = data.id as string
+}
+
 test.describe('takeaway payment kickoff — Mollie not connected', () => {
+  test.beforeEach(async () => {
+    await ensureOpenToday()
+  })
   test.afterEach(async () => {
     await wipeTestRestaurant()
+    if (insertedHoursId) {
+      await adminClient().from('availability').delete().eq('id', insertedHoursId)
+      insertedHoursId = null
+    }
   })
 
   test('order + payment_intent are created then marked dead when Mollie is not connected', async ({
