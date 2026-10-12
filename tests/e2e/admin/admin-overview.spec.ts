@@ -47,7 +47,7 @@ test('list: restaurants with the columns, search and status filter', async () =>
   await expect(page).toHaveURL(/q=e2e\+test|q=e2e%20test/)
   await expect(page.getByTestId(`admin-row-${TEST_RESTAURANT_SLUG}`)).toBeVisible()
   await expect(page.locator('[data-testid^="admin-row-"]')).toHaveCount(
-    (await db.from('restaurants').select('id').is('deleted_at', null).or('display_name.ilike.%e2e test%,legal_name.ilike.%e2e test%,name.ilike.%e2e test%,slug.ilike.%e2e test%')).data?.length ?? 1,
+    (await db.from('restaurants').select('id').or('display_name.ilike.%e2e test%,legal_name.ilike.%e2e test%,name.ilike.%e2e test%,slug.ilike.%e2e test%')).data?.length ?? 1,
   )
 
   const ownerEmail = process.env.E2E_DASHBOARD_EMAIL!
@@ -60,14 +60,14 @@ test('list: restaurants with the columns, search and status filter', async () =>
   // status filter
   await page.goto('/admin?status=live')
   const liveRows = page.locator('[data-testid^="admin-row-"]')
-  const liveCount = (await db.from('restaurants').select('id').eq('status', 'live').is('deleted_at', null)).data?.length ?? 0
+  const liveCount = (await db.from('restaurants').select('id').eq('status', 'live')).data?.length ?? 0
   await expect(liveRows).toHaveCount(liveCount)
   for (const t of await liveRows.allTextContents()) expect(t).toContain('Live')
 })
 
 test('pending-review restaurants come first, with a count badge', async () => {
   const page = s.page
-  const { data: pending } = await db.from('restaurants').select('id').eq('status', 'pending_review').is('deleted_at', null)
+  const { data: pending } = await db.from('restaurants').select('id').eq('status', 'pending_review')
   await page.goto('/admin')
   if ((pending?.length ?? 0) > 0) {
     await expect(page.getByTestId('pending-badge')).toContainText(`${pending!.length} pending review`)

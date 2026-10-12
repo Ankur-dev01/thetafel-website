@@ -99,6 +99,11 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
                     {r.name}
                   </Link>
                   <div className="text-[11px] text-[#8c8577]">{r.slug}</div>
+                  {r.deletedAt && (
+                    <span className="mt-1 inline-block rounded-full bg-[#f8e0dd] px-2 py-0.5 text-[10px] font-semibold text-[#a3261c]" data-testid={`deleted-${r.slug}`}>
+                      Deleted {fmtDate(r.deletedAt)}
+                    </span>
+                  )}
                 </td>
                 <td className="px-3 py-2">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[r.status] ?? 'bg-[#eee9df] text-[#5f5846]'}`}>

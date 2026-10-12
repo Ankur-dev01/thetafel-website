@@ -8,6 +8,7 @@
 
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { ownerLoginEmails } from '@/lib/auth/ownerEmail'
 
 export const STATUS_LABEL: Record<string, string> = {
   onboarding: 'Onboarding',
@@ -25,6 +26,8 @@ export type AdminRestaurantRow = {
   ownerEmail: string | null
   city: string | null
   createdAt: string
+  /** Soft-deleted (restaurants.deleted_at). Still listed: the admin sees every restaurant. */
+  deletedAt: string | null
   kvk: string | null
   mollieStatus: string | null
   mollieConnected: boolean
@@ -43,6 +46,7 @@ type RestaurantListRow = {
   name: string | null
   legal_address_city: string | null
   created_at: string
+  deleted_at: string | null
   kvk_number: string | null
   mollie_status: string | null
   subscription_tier: string | null
@@ -60,25 +64,44 @@ async function countSince(admin: SupabaseClient, table: 'bookings' | 'orders', r
   return count ?? 0
 }
 
+/** Every row of a query, page by page (PostgREST caps one response at 1000 rows). Throws on a database error: an
+ *  error must never look like "no restaurants". */
+async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+  const PAGE = 1000
+  const out: T[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1)
+    if (error) throw new Error(`admin list query failed: ${error.message}`)
+    const rows = data ?? []
+    out.push(...rows)
+    if (rows.length < PAGE) break
+  }
+  return out
+}
+
 export async function listRestaurants(
   admin: SupabaseClient,
   opts: { q?: string; status?: string } = {},
 ): Promise<{ rows: AdminRestaurantRow[]; pendingCount: number; statusCounts: Record<string, number> }> {
-  const { data } = await admin
-    .from('restaurants')
-    .select('id, slug, status, display_name, legal_name, name, legal_address_city, created_at, kvk_number, mollie_status, subscription_tier, user_id')
-    .is('deleted_at', null)
-    .order('created_at', { ascending: false })
-  const base = (data ?? []) as RestaurantListRow[]
+  // EVERY restaurant, soft-deleted ones included (flagged in the list, never hidden), and no inner joins:
+  // owner, subscription, KVK, Mollie are all optional extras that show as "—" when missing.
+  const base = await fetchAll<RestaurantListRow>((from, to) =>
+    admin
+      .from('restaurants')
+      .select('id, slug, status, display_name, legal_name, name, legal_address_city, created_at, deleted_at, kvk_number, mollie_status, subscription_tier, user_id')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to),
+  )
 
-  const userIds = [...new Set(base.map((r) => r.user_id))]
-  const [{ data: profiles }, { data: subs }] = await Promise.all([
-    userIds.length ? admin.from('profiles').select('id, email').in('id', userIds) : Promise.resolve({ data: [] as { id: string; email: string }[] }),
-    admin.from('subscriptions').select('restaurant_id, tier, status, created_at').order('created_at', { ascending: false }),
+  const [emailByUser, subs] = await Promise.all([
+    ownerLoginEmails(admin, base.map((r) => r.user_id)),
+    fetchAll<{ restaurant_id: string; tier: string; status: string; created_at: string }>((from, to) =>
+      admin.from('subscriptions').select('restaurant_id, tier, status, created_at').order('created_at', { ascending: false }).order('id').range(from, to),
+    ),
   ])
-  const emailByUser = new Map(((profiles ?? []) as { id: string; email: string }[]).map((p) => [p.id, p.email]))
   const subByRestaurant = new Map<string, { tier: string; status: string }>()
-  for (const s of (subs ?? []) as { restaurant_id: string; tier: string; status: string }[]) {
+  for (const s of subs) {
     if (!subByRestaurant.has(s.restaurant_id)) subByRestaurant.set(s.restaurant_id, { tier: s.tier, status: s.status })
   }
 
@@ -114,6 +137,7 @@ export async function listRestaurants(
         ownerEmail: emailByUser.get(r.user_id) ?? null,
         city: r.legal_address_city,
         createdAt: r.created_at,
+        deletedAt: r.deleted_at,
         kvk: r.kvk_number,
         mollieStatus: r.mollie_status,
         mollieConnected: r.mollie_status === 'verified',
@@ -133,6 +157,8 @@ export async function listRestaurants(
 export type AdminRestaurantDetail = {
   restaurant: Record<string, unknown> & { id: string; slug: string; status: string; name: string }
   ownerEmail: string | null
+  /** Soft-deleted? (restaurants.deleted_at). The detail page still opens and says so. */
+  deletedAt: string | null
   onboarding: { label: string; value: string }[]
   staff: { name: string; role: string; active: boolean; language: string | null; lastActive: string | null }[]
   mollie: { status: string | null; initiatedAt: string | null; verifiedAt: string | null; organizationId: string | null }
@@ -161,7 +187,7 @@ export async function getRestaurantDetail(admin: SupabaseClient, id: string): Pr
         'takeaway_prep_time_minutes', 'takeaway_min_order_cents', 'takeaway_accepting_orders',
         'qr_plan', 'qr_codes_generated_at', 'qr_pay_now_enabled', 'qr_pay_at_table_enabled', 'menu_same_for_both', 'menu_cuisine_description',
         'mollie_status', 'mollie_initiated_at', 'mollie_verified_at', 'mollie_organization_id',
-        'subscription_tier', 'paused_at', 'pause_reason', 'marketplace_visible',
+        'subscription_tier', 'paused_at', 'pause_reason', 'marketplace_visible', 'deleted_at',
       ].join(','),
     )
     .eq('id', id)
@@ -170,7 +196,7 @@ export async function getRestaurantDetail(admin: SupabaseClient, id: string): Pr
   const row = r as unknown as Record<string, unknown> & { id: string; user_id: string; slug: string; status: string }
 
   const [
-    { data: owner },
+    owner,
     { data: staffRows },
     { data: subs },
     { data: payments },
@@ -184,7 +210,7 @@ export async function getRestaurantDetail(admin: SupabaseClient, id: string): Pr
     { data: orders },
     { data: activity },
   ] = await Promise.all([
-    admin.from('profiles').select('email').eq('id', row.user_id).maybeSingle<{ email: string }>(),
+    ownerLoginEmails(admin, [row.user_id]),
     admin.from('restaurant_staff').select('id, user_id, display_name, role, language, deactivated_at, last_active_at').eq('restaurant_id', id).order('created_at'),
     admin.from('subscriptions').select('tier, status, monthly_amount_cents, trial_ends_at, current_period_end, cancelled_at, created_at').eq('restaurant_id', id).order('created_at', { ascending: false }),
     admin.from('payments').select('invoice_number, kind, status, amount_cents, currency, paid_at, created_at').eq('restaurant_id', id).order('created_at', { ascending: false }).limit(25),
@@ -230,7 +256,8 @@ export async function getRestaurantDetail(admin: SupabaseClient, id: string): Pr
 
   return {
     restaurant: { ...row, name: String(row.display_name ?? row.legal_name ?? row.name ?? row.slug) } as AdminRestaurantDetail['restaurant'],
-    ownerEmail: owner?.email ?? null,
+    ownerEmail: owner.get(row.user_id) ?? null,
+    deletedAt: (row.deleted_at as string | null) ?? null,
     onboarding,
     staff: staffList.map((s) => ({ name: s.display_name, role: s.role, active: s.deactivated_at === null, language: s.language, lastActive: s.last_active_at })),
     mollie: {

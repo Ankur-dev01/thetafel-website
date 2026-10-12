@@ -30,12 +30,14 @@ type RestaurantState = {
   current_onboarding_step: number | null
   submitted_at: string | null
   went_live_at: string | null
+  deleted_at: string | null
 }
 
-const STATE_COLUMNS = 'id, slug, status, current_onboarding_step, submitted_at, went_live_at'
+const STATE_COLUMNS = 'id, slug, status, current_onboarding_step, submitted_at, went_live_at, deleted_at'
 
 async function loadState(admin: SupabaseClient, id: string): Promise<RestaurantState | null> {
-  const { data } = await admin.from('restaurants').select(STATE_COLUMNS).eq('id', id).is('deleted_at', null).maybeSingle<RestaurantState>()
+  // No deleted_at filter: the admin must be able to act on any restaurant it can see, soft-deleted ones included.
+  const { data } = await admin.from('restaurants').select(STATE_COLUMNS).eq('id', id).maybeSingle<RestaurantState>()
   return data ?? null
 }
 
@@ -78,7 +80,7 @@ export async function approvalReadiness(
 // ── approve ──────────────────────────────────────────────────────────────────
 
 export type ApproveResult =
-  | { ok: true; status: 'live'; from: string; slug: string; oldSlug: string; email: 'sent' | 'failed' }
+  | { ok: true; status: 'live'; from: string; slug: string; oldSlug: string; email: 'sent' | 'failed'; restoredFromDeletedAt: string | null }
   | ActionFailure
 
 export async function approveRestaurant(admin: SupabaseClient, id: string, adminUserId: string): Promise<ApproveResult> {
@@ -88,10 +90,13 @@ export async function approveRestaurant(admin: SupabaseClient, id: string, admin
   if (!readiness.ready) return { ok: false, code: 'not_ready', detail: readiness.reason ?? undefined }
 
   const now = new Date().toISOString()
+  // A restaurant that goes live must not stay flagged as deleted: approving restores it (and says so in the
+  // audit row). The dialog on the detail page tells the admin before they confirm.
   const moved = await moveStatus(admin, id, r.status, {
     status: 'live',
     went_live_at: r.went_live_at ?? now,
     submitted_at: r.submitted_at ?? now,
+    ...(r.deleted_at ? { deleted_at: null } : {}),
   })
   if (!moved) return { ok: false, code: 'invalid_state', detail: 'The status changed while you were looking at it. Reload and try again.' }
 
@@ -113,7 +118,7 @@ export async function approveRestaurant(admin: SupabaseClient, id: string, admin
 
   const email = await sendRestaurantGoLiveEmail(id)
   void slugResult
-  return { ok: true, status: 'live', from: r.status, slug, oldSlug: r.slug, email: email.ok ? 'sent' : 'failed' }
+  return { ok: true, status: 'live', from: r.status, slug, oldSlug: r.slug, email: email.ok ? 'sent' : 'failed', restoredFromDeletedAt: r.deleted_at }
 }
 
 // ── reject ───────────────────────────────────────────────────────────────────

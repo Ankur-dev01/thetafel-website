@@ -48,7 +48,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (action === 'approve') {
     const r = await approveRestaurant(admin, id, ctx.userId)
     if (!r.ok) return fail(r)
-    await adminAudit(admin, { adminUserId: ctx.userId, action: 'admin.approve', restaurantId: id, details: { from: r.from, old_slug: r.oldSlug, new_slug: r.slug, email: r.email } })
+    await adminAudit(admin, { adminUserId: ctx.userId, action: 'admin.approve', restaurantId: id, details: { from: r.from, old_slug: r.oldSlug, new_slug: r.slug, email: r.email, restored_from_deleted_at: r.restoredFromDeletedAt } })
     return NextResponse.json({ ok: true, status: r.status, slug: r.slug, email: r.email }, { headers: NO_STORE })
   }
 

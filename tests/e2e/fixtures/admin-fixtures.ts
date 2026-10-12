@@ -112,7 +112,7 @@ export type TempRestaurant = {
   id: string
   slug: string
   name: string
-  city: string
+  city: string | null
   owner: { id: string; email: string }
   cleanup: () => Promise<void>
 }
@@ -128,7 +128,14 @@ export async function createTempRestaurant(opts: {
   language?: 'nl' | 'en'
   withContract?: boolean
   name?: string
-  city?: string
+  /** null = no city at all (a missing-data case). */
+  city?: string | null
+  /** Only the restaurant row and the owner staff row: no review task, subscription or contract. */
+  minimal?: boolean
+  /** Delete the owner's profiles row (some real owners have none): the auth account is all that is left. */
+  noProfile?: boolean
+  /** Soft-deleted: restaurants.deleted_at is set. */
+  deleted?: boolean
 }): Promise<TempRestaurant> {
   const db = adminClient()
   const stamp = `${Date.now()}-${randomUUID().slice(0, 5)}`
@@ -142,7 +149,7 @@ export async function createTempRestaurant(opts: {
   const ownerId = created.user.id
 
   const name = opts.name ?? 'E2E Approve Temp'
-  const city = opts.city ?? 'Testdam'
+  const city = opts.city === null ? null : (opts.city ?? 'Testdam')
   const slug = `draft-e2e${randomBytes(6).toString('hex')}`
   const now = new Date().toISOString()
 
@@ -162,6 +169,7 @@ export async function createTempRestaurant(opts: {
       current_onboarding_step: opts.step ?? (opts.status === 'onboarding' ? 5 : 15),
       contact_email: email,
       submitted_at: opts.status === 'pending_review' ? now : null,
+      ...(opts.deleted ? { deleted_at: now } : {}),
     })
     .select('id')
     .single()
@@ -195,6 +203,8 @@ export async function createTempRestaurant(opts: {
 
   try {
     must('staff', (await db.from('restaurant_staff').insert({ restaurant_id: id, user_id: ownerId, role: 'owner', display_name: 'E2E Temp Owner', language: opts.language ?? 'nl' })).error)
+    if (opts.noProfile) must('profile delete', (await db.from('profiles').delete().eq('id', ownerId)).error)
+    if (opts.minimal) return tempRestaurant
     must('review task', (await db.from('review_tasks').insert({ restaurant_id: id, status: 'pending' })).error)
     must(
       'subscription',

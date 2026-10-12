@@ -8,6 +8,8 @@ type Props = {
   id: string
   slug: string
   status: string
+  /** Set when the restaurant is soft-deleted: approving restores it, and the dialog says so. */
+  deletedAt?: string | null
   /** From the server: can this restaurant be approved right now, and if not, why. */
   readyForApproval: boolean
   notReadyReason: string | null
@@ -17,7 +19,7 @@ type Pending = Omit<ConfirmDialogProps, 'onClose'> | null
 
 const btn = 'rounded-full px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.08em] disabled:opacity-40'
 
-export default function AdminActions({ id, slug, status, readyForApproval, notReadyReason }: Props) {
+export default function AdminActions({ id, slug, status, deletedAt = null, readyForApproval, notReadyReason }: Props) {
   const router = useRouter()
   const [dialog, setDialog] = useState<Pending>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -63,7 +65,9 @@ export default function AdminActions({ id, slug, status, readyForApproval, notRe
             onClick={() =>
               open({
                 title: 'Approve and go live?',
-                description: `${slug} becomes public, gets a readable link, and the owner receives the go-live email.`,
+                description: `${slug} becomes public, gets a readable link, and the owner receives the go-live email.${
+                  deletedAt ? ' It is currently marked as deleted: approving restores it.' : ''
+                }`,
                 confirmLabel: 'Approve and go live',
                 onConfirm: async () => {
                   const r = await call('approve', {})

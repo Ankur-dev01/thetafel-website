@@ -8,6 +8,7 @@
 import 'server-only'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { sendConsumerEmail } from '@/lib/consumer/email/send'
+import { ownerLoginEmails } from '@/lib/auth/ownerEmail'
 import { PRODUCTION_ORIGIN } from '@/lib/url/publicOrigin'
 import { renderRestaurantGoLive } from './templates/goLive'
 
@@ -67,7 +68,9 @@ export async function sendRestaurantGoLiveEmail(restaurantId: string): Promise<D
         .maybeSingle<{ trial_ends_at: string | null }>(),
     ])
 
-    const to = profile?.email?.trim() || r.contact_email?.trim() || null
+    // login email: profile row, else the auth account; the restaurant contact email is the last resort
+    const loginEmail = (await ownerLoginEmails(admin, [r.user_id])).get(r.user_id)?.trim() || null
+    const to = loginEmail || profile?.email?.trim() || r.contact_email?.trim() || null
     if (!to) return { ok: false, reason: 'no_recipient' }
 
     const language = staff?.language ?? profile?.locale

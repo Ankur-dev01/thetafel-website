@@ -123,10 +123,17 @@ export default async function AdminRestaurantPage({ params }: { params: Promise<
         )}
       </div>
 
+      {d.deletedAt && (
+        <p className="mt-3 rounded-lg border border-[#e8b4ae] bg-[#fbe9e7] px-3 py-2 text-[13px] text-[#a3261c]" data-testid="deleted-banner">
+          This restaurant is marked as deleted ({fmtDateTime(d.deletedAt)}). Approving it brings it back and makes it live.
+        </p>
+      )}
+
       <AdminActions
         id={id}
         slug={d.restaurant.slug}
         status={d.restaurant.status}
+        deletedAt={d.deletedAt}
         readyForApproval={readiness.ready}
         notReadyReason={readiness.reason}
       />
