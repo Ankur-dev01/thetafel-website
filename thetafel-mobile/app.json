@@ -63,7 +63,14 @@
         }
       ],
       "expo-localization",
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/brand/tafel-monochrome.png",
+          "color": "#E84F03"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

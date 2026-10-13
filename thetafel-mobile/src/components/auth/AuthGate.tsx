@@ -2,11 +2,20 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { useToast } from '@/components/composite';
+import {
+  attachPushTapListener,
+  attachPushTokenListener,
+  initPush,
+  onAuthOrMeChanged,
+  registerCurrentToken,
+  setKitchenForegroundSilence,
+} from '@/lib/push';
 import { attachAuthListener, useAuthStore } from '@/state/authStore';
 import { useMeStore } from '@/state/meStore';
 import { useT } from '@/i18n';
 
 import { AuthNavigator } from './AuthNavigator';
+import { PushPermissionGate } from './PushPermissionGate';
 import { SessionRestoreSplash } from './SessionRestoreSplash';
 import { VerifyEmailScreen } from './VerifyEmailScreen';
 
@@ -26,11 +35,33 @@ export function AuthGate({ children }: Props) {
   const { t } = useT();
   const loadMe = useMeStore((s) => s.load);
   const resetMe = useMeStore((s) => s.reset);
+  const meStatus = useMeStore((s) => s.status);
+  const isKitchen = useMeStore((s) => s.data?.kitchen_mode === true);
 
   useEffect(() => {
     attachAuthListener();
+    // Push channels + listeners are process-level — safe to attach once
+    // on mount. They no-op on unsupported runtimes.
+    void initPush();
+    attachPushTapListener();
+    attachPushTokenListener();
     bootstrap();
   }, [bootstrap]);
+
+  // Flush any tap that arrived before auth / me were ready; also upsert
+  // the token on every signed-in app start.
+  useEffect(() => {
+    onAuthOrMeChanged();
+    if (status === 'authenticated' && meStatus === 'ready') {
+      void registerCurrentToken();
+    }
+  }, [status, meStatus]);
+
+  // Kitchen role: keep the OS banner silent in the foreground so we don't
+  // double up on the in-app chime (contract §5.7 / Unit 1 §7).
+  useEffect(() => {
+    setKitchenForegroundSilence(!!isKitchen);
+  }, [isKitchen]);
 
   // Notify on unexpected sign-out (session expiry / server-side revocation).
   useEffect(() => {
@@ -60,5 +91,10 @@ export function AuthGate({ children }: Props) {
   if (status === 'initializing') return <SessionRestoreSplash />;
   if (status === 'unauthenticated') return <AuthNavigator />;
   if (status === 'awaiting_verification') return <VerifyEmailScreen />;
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <PushPermissionGate />
+    </>
+  );
 }
