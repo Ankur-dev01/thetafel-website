@@ -65,6 +65,7 @@ export type DashboardAction =
   | 'settings.payments.reconnect'
   | 'settings.billing.change_tier'
   | 'settings.billing.cancel'
+  | 'settings.billing.fees'
   | 'settings.privacy.act'
   | 'guests.read'
   | 'guests.note.edit'
@@ -130,6 +131,7 @@ export const PERMISSIONS: Record<DashboardAction, readonly StaffRole[]> = {
   'settings.payments.reconnect': O,
   'settings.billing.change_tier': O,
   'settings.billing.cancel': O,
+  'settings.billing.fees': O, // Transactiekosten: owner only
   'settings.privacy.act': OM,
 
   // Guests: owner/manager full; service read-only; kitchen none. Tier gating

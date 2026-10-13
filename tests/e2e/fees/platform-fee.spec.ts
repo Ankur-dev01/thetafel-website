@@ -2,7 +2,6 @@ import type { APIRequestContext } from '@playwright/test'
 import { test, expect } from '../fixtures/base'
 import {
   adminClient,
-  wipeTestRestaurant,
   TEST_RESTAURANT_ID,
   TEST_RESTAURANT_SLUG,
   TEST_RESTAURANT_TABLE_ID,

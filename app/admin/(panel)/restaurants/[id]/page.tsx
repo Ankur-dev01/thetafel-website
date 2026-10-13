@@ -9,6 +9,8 @@ import AdminActions from './AdminActions'
 import { fmtDate, fmtDateTime, fmtEuros, STATUS_TONE } from '@/lib/admin/format'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { PRODUCTION_ORIGIN } from '@/lib/url/publicOrigin'
+import { loadMonthFees } from '@/lib/fees/query'
+import { addMonths, amsterdamMonthOf } from '@/lib/fees/summary'
 
 export const dynamic = 'force-dynamic'
 
@@ -89,6 +91,13 @@ export default async function AdminRestaurantPage({ params }: { params: Promise<
     status: d.restaurant.status,
     current_onboarding_step: (d.restaurant as Record<string, unknown>).current_onboarding_step as number | null,
   })
+
+  const thisMonth = amsterdamMonthOf(new Date())
+  const lastMonth = addMonths(thisMonth, -1)
+  const [feesThis, feesLast] = await Promise.all([
+    loadMonthFees(admin, id, thisMonth),
+    loadMonthFees(admin, id, lastMonth),
+  ])
 
   const r = d.restaurant as Record<string, unknown>
   const s = (k: string) => (r[k] === null || r[k] === undefined || r[k] === '' ? null : String(r[k]))
@@ -180,6 +189,17 @@ export default async function AdminRestaurantPage({ params }: { params: Promise<
               { label: 'Connection started', value: fmtDateTime(d.mollie.initiatedAt) },
               { label: 'Verified', value: fmtDateTime(d.mollie.verifiedAt) },
               { label: 'Organisation id', value: d.mollie.organizationId },
+            ]}
+          />
+        </Card>
+
+        <Card title="Transaction fees (5%)" testId="card-fees">
+          <Table
+            head={['Month', 'Collected', 'Credited back', 'Net', 'Orders']}
+            empty="No fees."
+            rows={[
+              [thisMonth + ' (this month)', fmtEuros(feesThis.totals.collectedCents), fmtEuros(feesThis.totals.reversedCents), fmtEuros(feesThis.totals.netCents), String(feesThis.rows.length)],
+              [lastMonth + ' (last month)', fmtEuros(feesLast.totals.collectedCents), fmtEuros(feesLast.totals.reversedCents), fmtEuros(feesLast.totals.netCents), String(feesLast.rows.length)],
             ]}
           />
         </Card>

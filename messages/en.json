@@ -2326,6 +2326,32 @@
             "canceled": "Cancelled"
           }
         },
+        "fees": {
+          "title": "Transaction fees",
+          "subtitle": "The Tafel charges 5% of the food and drink total on orders your guests pay online. No VAT is charged. Fees on refunded orders are credited back.",
+          "month": "Month",
+          "show": "Show",
+          "date": "Date",
+          "order": "Order",
+          "base": "Order amount",
+          "fee": "Fee",
+          "status": "Status",
+          "empty": "No transaction fees this month yet.",
+          "export": "Download CSV",
+          "statuses": {
+            "collected": "Collected",
+            "owed_to_restaurant": "Credited back",
+            "reversed": "Reversed",
+            "partially_reversed": "Partly credited back",
+            "pending": "Pending",
+            "failed": "Failed"
+          },
+          "totals": {
+            "collected": "Collected",
+            "reversed": "Reversed / credited back",
+            "net": "Net"
+          }
+        },
         "cancel": {
           "button": "Cancel subscription",
           "title": "Cancel subscription?",

@@ -2326,6 +2326,32 @@
             "canceled": "Geannuleerd"
           }
         },
+        "fees": {
+          "title": "Transactiekosten",
+          "subtitle": "The Tafel rekent 5% over het eten-en-drinkenbedrag van bestellingen die je gasten online betalen. Er wordt geen btw berekend. Kosten over terugbetaalde bestellingen worden gecrediteerd.",
+          "month": "Maand",
+          "show": "Toon",
+          "date": "Datum",
+          "order": "Bestelling",
+          "base": "Bestelbedrag",
+          "fee": "Kosten",
+          "status": "Status",
+          "empty": "Nog geen transactiekosten deze maand.",
+          "export": "Download CSV",
+          "statuses": {
+            "collected": "Ingehouden",
+            "owed_to_restaurant": "Gecrediteerd",
+            "reversed": "Teruggedraaid",
+            "partially_reversed": "Deels gecrediteerd",
+            "pending": "In afwachting",
+            "failed": "Mislukt"
+          },
+          "totals": {
+            "collected": "Ingehouden",
+            "reversed": "Teruggedraaid / gecrediteerd",
+            "net": "Netto"
+          }
+        },
         "cancel": {
           "button": "Abonnement opzeggen",
           "title": "Abonnement opzeggen?",

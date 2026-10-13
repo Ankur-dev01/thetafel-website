@@ -17,6 +17,7 @@ import {
   type SubscriptionRow,
 } from '@/lib/dashboard/billing/billing'
 import CancelSubscription from './CancelSubscription'
+import FeesSection from './FeesSection'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,8 +37,16 @@ const STATUS_COLOR: Record<string, string> = {
 const KNOWN_SUB_STATUS = ['trialing', 'active', 'past_due', 'suspended', 'cancelled']
 const KNOWN_PAYMENT_STATUS = ['paid', 'pending', 'failed', 'expired', 'canceled']
 
-export default async function BillingSettingsPage({ params }: { params: Promise<Params> }) {
+export default async function BillingSettingsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<Params>
+  searchParams: Promise<{ fees?: string | string[] }>
+}) {
   const { locale: rawLocale } = await params
+  const { fees: feesParam } = await searchParams
+  const requestedFeesMonth = typeof feesParam === 'string' ? feesParam : undefined
   const locale: 'nl' | 'en' = rawLocale === 'en' ? 'en' : 'nl'
 
   const context = await resolveDashboardContext(locale)
@@ -92,6 +101,7 @@ export default async function BillingSettingsPage({ params }: { params: Promise<
             {t('noSubscription')}
           </p>
         </section>
+        <FeesSection restaurantId={restaurantId} locale={locale} requestedMonth={requestedFeesMonth} />
       </div>
     )
   }
@@ -265,6 +275,8 @@ export default async function BillingSettingsPage({ params }: { params: Promise<
           </table>
         )}
       </section>
+
+      <FeesSection restaurantId={restaurantId} locale={locale} requestedMonth={requestedFeesMonth} />
     </div>
   )
 }

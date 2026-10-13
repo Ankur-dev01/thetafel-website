@@ -15,6 +15,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { runBillingLifecycle } from '@/lib/billing/runBillingLifecycle'
+import { sendMonthlyFeeStatements } from '@/lib/fees/sendFeeStatements'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -55,8 +56,18 @@ export async function POST(req: NextRequest) {
     console.log('[cron/billing-lifecycle]', counts)
   }
 
+  // Monthly transaction-fee statement (1st of the month, previous month; no email when it had no fees).
+  let feeStatements = { sent: 0, errors: 0 }
+  try {
+    feeStatements = await sendMonthlyFeeStatements(new Date())
+  } catch (err) {
+    feeStatements.errors += 1
+    console.error('[cron/billing-lifecycle] fee statements failed', err instanceof Error ? err.message : err)
+  }
+
   return NextResponse.json({
     ok: true,
+    feeStatements,
     graceEmails: counts.graceEmails,
     suspended: counts.suspended,
     ended: counts.ended,
