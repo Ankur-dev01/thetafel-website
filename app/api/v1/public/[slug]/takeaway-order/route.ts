@@ -19,7 +19,7 @@ import { assertConsumerWriteAllowed, rejectionPayload } from '@/lib/consumer/gua
 import { normalizePhone } from '@/lib/consumer/sanitize'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { createTakeawayOrder } from '@/lib/orders/createTakeawayOrder'
-import { createConnectedPayment } from '@/lib/mollie/createConnectedPayment'
+import { createOrderPayment } from '@/lib/fees/createOrderPayment'
 import { computeTakeawayOpeningWindow } from '@/lib/takeaway/openingWindow'
 import { publicOrigin, redirectOrigin } from '@/lib/url/publicOrigin'
 
@@ -264,7 +264,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       ? `Afhaal ${orderResult.orderRef} — ${displayName}`
       : `Pickup ${orderResult.orderRef} — ${displayName}`
 
-  const paymentResult = await createConnectedPayment({
+  const paymentResult = await createOrderPayment({
+    paymentIntentId: intent.id,
+    orderId: orderResult.orderId,
+    orderRef: orderResult.orderRef,
+    baseCents: orderResult.totalCents, // server-side food+drink total incl. VAT (no delivery/tip exist yet)
     restaurantId: restaurant.id,
     amountCents: orderResult.totalCents,
     currency: orderResult.currency,

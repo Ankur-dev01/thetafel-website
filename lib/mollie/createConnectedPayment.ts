@@ -2,9 +2,8 @@
 //
 // Creates a one-off Mollie payment on behalf of a restaurant's connected
 // (OAuth) Mollie account. Used for consumer-facing money flows where the
-// restaurant is the merchant of record — no platform fee (PRD §9.1, and
-// Onboarding PRD §9.6: prepaid booking deposit = 0% commission, full amount
-// held in escrow by Mollie).
+// restaurant is the merchant of record. Booking deposits carry no platform fee
+// (Onboarding PRD §9.6); online/takeaway orders pass `applicationFee` (docs/FEE_RULE.md).
 //
 // Refreshes the restaurant's OAuth access token first if it's near expiry,
 // and persists the refreshed token pair so the next call doesn't have to.
@@ -28,10 +27,22 @@ export type CreateConnectedPaymentInput = {
   /** Restrict the hosted checkout to a single method, or omit to let Mollie show the picker. */
   method?: 'ideal' | 'creditcard';
   metadata: Record<string, unknown>;
+  /**
+   * Platform fee moved to The Tafel's balance when the payment succeeds (Mollie Connect
+   * application fee). Only the fee-bearing order flows pass this (lib/fees/createOrderPayment.ts);
+   * deposits never do. Mollie takes it from the connected merchant's balance.
+   */
+  applicationFee?: { cents: number; description: string };
 };
 
 export type CreateConnectedPaymentResult =
-  | { ok: true; molliePaymentId: string; checkoutUrl: string }
+  | {
+      ok: true;
+      molliePaymentId: string;
+      checkoutUrl: string;
+      /** Exactly what was sent to Mollie (echoed by the e2e stub), or null if no fee was sent. */
+      applicationFeeSent: { value: string; currency: string; description: string } | null;
+    }
   | {
       ok: false;
       reason: 'not_connected' | 'token_refresh_failed' | 'mollie_error';
@@ -40,6 +51,14 @@ export type CreateConnectedPaymentResult =
 
 function formatAmount(cents: number): string {
   return (cents / 100).toFixed(2);
+}
+
+function applicationFeePayload(input: CreateConnectedPaymentInput) {
+  if (!input.applicationFee) return null;
+  return {
+    amount: { currency: input.currency, value: formatAmount(input.applicationFee.cents) },
+    description: input.applicationFee.description.slice(0, 255),
+  };
 }
 
 export async function createConnectedPayment(
@@ -60,10 +79,14 @@ export async function createConnectedPayment(
   if (isE2EStubToken(restaurant.mollie_access_token as string)) {
     // Test fixture only (never in production): no Mollie call. The "checkout"
     // is the return URL itself; ideal → a paid stub payment, card → abandoned.
+    const stubFee = applicationFeePayload(input);
     return {
       ok: true,
       molliePaymentId: `tr_e2estub_${input.method === 'creditcard' ? 'abandon' : 'ok'}_${crypto.randomUUID()}`,
       checkoutUrl: input.redirectUrl,
+      applicationFeeSent: stubFee
+        ? { value: stubFee.amount.value, currency: stubFee.amount.currency, description: stubFee.description }
+        : null,
     };
   }
 
@@ -103,6 +126,7 @@ export async function createConnectedPayment(
 
   const client = getMollieOAuthClient(accessToken);
 
+  const fee = applicationFeePayload(input);
   try {
     const payment = await client.payments.create({
       amount: { value: formatAmount(input.amountCents), currency: input.currency },
@@ -110,6 +134,7 @@ export async function createConnectedPayment(
       redirectUrl: input.redirectUrl,
       webhookUrl: input.webhookUrl,
       metadata: input.metadata as Record<string, unknown>,
+      ...(fee ? { applicationFee: fee } : {}),
       ...(input.method
         ? { method: input.method === 'ideal' ? PaymentMethod.ideal : PaymentMethod.creditcard }
         : {}),
@@ -120,7 +145,14 @@ export async function createConnectedPayment(
       return { ok: false, reason: 'mollie_error', message: 'no_checkout_url' };
     }
 
-    return { ok: true, molliePaymentId: payment.id, checkoutUrl };
+    return {
+      ok: true,
+      molliePaymentId: payment.id,
+      checkoutUrl,
+      applicationFeeSent: fee
+        ? { value: fee.amount.value, currency: fee.amount.currency, description: fee.description }
+        : null,
+    };
   } catch (err) {
     console.error(
       '[createConnectedPayment] mollie payment create failed',

@@ -23,6 +23,7 @@ import { dashboardMutationRateLimit } from '@/lib/dashboard/rateLimit';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
 import { refundPaidIntent } from '@/lib/payments/refundIntent';
+import { reverseFeeForRefund } from '@/lib/fees/ledger';
 import { orderRefundEligibility } from '@/lib/payments/refundRules';
 import { sendOrderRefundedEmail } from '@/lib/consumer/notifications/dispatchOrderRefunded';
 
@@ -166,6 +167,28 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     orderId: order.id,
     paymentIntentId: order.payment_intent_id,
   });
+
+  // The restaurant must never pay the platform fee on a refunded order. Mollie application fees are
+  // non-refundable (no reversal API), so a collected fee is credited back on the monthly statement.
+  try {
+    const reversal = await reverseFeeForRefund(admin, order.payment_intent_id);
+    if (reversal) {
+      await dashboardAudit({
+        restaurantId: restaurant.id,
+        staffId: guard.staff.id,
+        eventType: 'fee.reversed',
+        eventData: {
+          fee_status: reversal.status,
+          reversed_cents: reversal.totalFeeCents,
+          order_ref: order.order_ref,
+        },
+        orderId: order.id,
+        paymentIntentId: order.payment_intent_id,
+      });
+    }
+  } catch (err) {
+    console.error('[orders/refund] fee reversal failed', err);
+  }
 
   after(async () => {
     try {

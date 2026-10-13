@@ -31,6 +31,7 @@ import { applyDepositPaymentStatus } from '@/lib/payments/applyDepositStatus'
 import { sendTakeawayOrderConfirmedEmail } from '@/lib/consumer/notifications/dispatchTakeawayConfirmation'
 import { sendRestaurantNewOrderEmail } from '@/lib/notifications/restaurant/dispatchNewOrder'
 import { pushNewOrder } from '@/lib/push/server'
+import { markFeeCollected, markFeeFailed } from '@/lib/fees/ledger'
 import { e2eStubPaymentStatus, isE2EStubPaymentId } from '@/lib/mollie/e2eStub'
 
 export const runtime = 'nodejs'
@@ -160,6 +161,8 @@ async function handlePaid(
 ): Promise<void> {
   // Idempotent guard: already processed.
   if (order.payment_status === 'paid') {
+    // pending → collected only, so a repeated webhook changes nothing (also heals a missed write).
+    await markFeeCollected(admin, intentId).catch(() => {})
     return
   }
 
@@ -167,6 +170,9 @@ async function handlePaid(
     .from('payment_intents')
     .update({ status: 'paid', paid_at: new Date().toISOString() })
     .eq('id', intentId)
+  await markFeeCollected(admin, intentId).catch((err) => {
+    console.error('[webhooks/mollie/consumer] fee ledger collect failed', err)
+  })
 
   if (canTransitionOrderStatus(order.status, 'confirmed')) {
     await admin
@@ -246,6 +252,9 @@ async function handleFailed(
     .from('payment_intents')
     .update({ status: 'failed', failed_at: new Date().toISOString() })
     .eq('id', intentId)
+  await markFeeFailed(admin, intentId, mollieStatus).catch((err) => {
+    console.error('[webhooks/mollie/consumer] fee ledger fail failed', err)
+  })
 
   // Note: orders.payment_status has no 'failed' value in its CHECK
   // constraint (orders_payment_status_check) — status='cancelled' alone

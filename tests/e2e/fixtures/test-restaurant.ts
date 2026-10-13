@@ -146,6 +146,7 @@ export async function wipeTestRestaurant(): Promise<void> {
   // silently eat rows this same wipe is also trying to clean up.
   await resetTestRestaurantFloor()
 
+  await supabase.from('platform_fees').delete().eq('restaurant_id', rId) // FK to payment_intents
   await supabase.from('payment_intents').delete().eq('restaurant_id', rId)
   await supabase.from('consumer_audit_logs').delete().eq('restaurant_id', rId)
   await supabase.from('magic_links').delete().eq('restaurant_id', rId)

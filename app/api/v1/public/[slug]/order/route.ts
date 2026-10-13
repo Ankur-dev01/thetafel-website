@@ -29,7 +29,7 @@ import { auditLog } from '@/lib/consumer/audit'
 import { assertConsumerWriteAllowed, rejectionPayload } from '@/lib/consumer/guards'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { createPayNowOrder, createPayAtTableOrder } from '@/lib/orders/transactionalInsert'
-import { createConnectedPayment } from '@/lib/mollie/createConnectedPayment'
+import { createOrderPayment } from '@/lib/fees/createOrderPayment'
 import { publicOrigin, redirectOrigin } from '@/lib/url/publicOrigin'
 
 export const runtime = 'nodejs'
@@ -285,7 +285,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       ? `Bestelling ${orderResult.orderRef} — ${displayName}`
       : `Order ${orderResult.orderRef} — ${displayName}`
 
-  const paymentResult = await createConnectedPayment({
+  const paymentResult = await createOrderPayment({
+    paymentIntentId: intent.id,
+    orderId: orderResult.orderId,
+    orderRef: orderResult.orderRef,
+    baseCents: orderResult.totalCents, // server-side food+drink total incl. VAT (no delivery/tip exist yet)
     restaurantId: restaurant.id,
     amountCents: orderResult.totalCents,
     currency: orderResult.currency,
