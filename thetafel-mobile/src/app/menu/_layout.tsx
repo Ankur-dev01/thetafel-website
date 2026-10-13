@@ -12,7 +12,7 @@ export default function MenuLayout() {
         headerShadowVisible: false,
         contentStyle: { backgroundColor: palette.cream },
       }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ title: 'Menu', headerBackTitle: 'More' }} />
       <Stack.Screen name="[categoryId]" options={{ title: 'Category' }} />
     </Stack>
   );

@@ -12,7 +12,7 @@ export default function SettingsLayout() {
         headerShadowVisible: false,
         contentStyle: { backgroundColor: palette.cream },
       }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ title: 'Settings', headerBackTitle: 'More' }} />
       <Stack.Screen name="[section]" options={{ title: 'Settings' }} />
       <Stack.Screen name="guests" options={{ headerShown: false }} />
       <Stack.Screen name="analytics" options={{ headerShown: false }} />
