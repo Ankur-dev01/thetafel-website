@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { requirePlatformAdmin } from '@/lib/admin/auth'
 import { adminAudit } from '@/lib/admin/audit'
 import { getRestaurantDetail, STATUS_LABEL } from '@/lib/admin/restaurants'
-import { approvalReadiness } from '@/lib/admin/actions'
+import { approvalReadiness, deletedMessage, GDPR_RESTORE_MESSAGE, ownerErasedByGdpr } from '@/lib/admin/actions'
 import AdminActions from './AdminActions'
 import { fmtDate, fmtDateTime, fmtEuros, STATUS_TONE } from '@/lib/admin/format'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
@@ -92,6 +92,7 @@ export default async function AdminRestaurantPage({ params }: { params: Promise<
     current_onboarding_step: (d.restaurant as Record<string, unknown>).current_onboarding_step as number | null,
   })
 
+  const gdprErased = d.deletedAt ? await ownerErasedByGdpr(admin, id) : false
   const thisMonth = amsterdamMonthOf(new Date())
   const lastMonth = addMonths(thisMonth, -1)
   const [feesThis, feesLast] = await Promise.all([
@@ -134,7 +135,7 @@ export default async function AdminRestaurantPage({ params }: { params: Promise<
 
       {d.deletedAt && (
         <p className="mt-3 rounded-lg border border-[#e8b4ae] bg-[#fbe9e7] px-3 py-2 text-[13px] text-[#a3261c]" data-testid="deleted-banner">
-          This restaurant is marked as deleted ({fmtDateTime(d.deletedAt)}). Approving it brings it back and makes it live.
+          {gdprErased ? GDPR_RESTORE_MESSAGE : deletedMessage(d.deletedAt)}
         </p>
       )}
 
@@ -143,6 +144,8 @@ export default async function AdminRestaurantPage({ params }: { params: Promise<
         slug={d.restaurant.slug}
         status={d.restaurant.status}
         deletedAt={d.deletedAt}
+        deletedMessage={d.deletedAt ? deletedMessage(d.deletedAt) : null}
+        gdprErased={gdprErased}
         readyForApproval={readiness.ready}
         notReadyReason={readiness.reason}
       />

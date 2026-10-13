@@ -15,6 +15,7 @@ export type AdminAction =
   | 'admin.reject'
   | 'admin.unpublish'
   | 'admin.republish'
+  | 'admin.restore'
   | 'admin.kill_switch'
 
 export async function adminAudit(

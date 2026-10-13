@@ -80,7 +80,7 @@ export async function approvalReadiness(
 // ── approve ──────────────────────────────────────────────────────────────────
 
 export type ApproveResult =
-  | { ok: true; status: 'live'; from: string; slug: string; oldSlug: string; email: 'sent' | 'failed'; restoredFromDeletedAt: string | null }
+  | { ok: true; status: 'live'; from: string; slug: string; oldSlug: string; email: 'sent' | 'failed' }
   | ActionFailure
 
 export async function approveRestaurant(admin: SupabaseClient, id: string, adminUserId: string): Promise<ApproveResult> {
@@ -88,15 +88,14 @@ export async function approveRestaurant(admin: SupabaseClient, id: string, admin
   if (!r) return { ok: false, code: 'not_found' }
   const readiness = await approvalReadiness(admin, r)
   if (!readiness.ready) return { ok: false, code: 'not_ready', detail: readiness.reason ?? undefined }
+  // A deleted restaurant is never approved by accident: it has to be restored first (restoreRestaurant).
+  if (r.deleted_at) return { ok: false, code: 'deleted', detail: deletedMessage(r.deleted_at) }
 
   const now = new Date().toISOString()
-  // A restaurant that goes live must not stay flagged as deleted: approving restores it (and says so in the
-  // audit row). The dialog on the detail page tells the admin before they confirm.
   const moved = await moveStatus(admin, id, r.status, {
     status: 'live',
     went_live_at: r.went_live_at ?? now,
     submitted_at: r.submitted_at ?? now,
-    ...(r.deleted_at ? { deleted_at: null } : {}),
   })
   if (!moved) return { ok: false, code: 'invalid_state', detail: 'The status changed while you were looking at it. Reload and try again.' }
 
@@ -118,7 +117,61 @@ export async function approveRestaurant(admin: SupabaseClient, id: string, admin
 
   const email = await sendRestaurantGoLiveEmail(id)
   void slugResult
-  return { ok: true, status: 'live', from: r.status, slug, oldSlug: r.slug, email: email.ok ? 'sent' : 'failed', restoredFromDeletedAt: r.deleted_at }
+  return { ok: true, status: 'live', from: r.status, slug, oldSlug: r.slug, email: email.ok ? 'sent' : 'failed' }
+}
+
+// ── restore (soft-deleted restaurants) ───────────────────────────────────────
+
+export const GDPR_RESTORE_MESSAGE = "Deleted at the owner's request (GDPR). Cannot be restored."
+
+export function deletedMessage(deletedAt: string): string {
+  const d = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(deletedAt))
+  return `This restaurant was deleted on ${d}. Restore it first.`
+}
+
+/** Anonymised accounts carry this address (see anonymise_guest, migration 032). */
+const ANONYMISED_EMAIL = /@deleted.thetafel.nl$/i
+
+/**
+ * Was this restaurant's owner erased through a GDPR deletion? The privacy tables only track guests
+ * (guests.anonymised_at), so the signals are: the owner's auth account is gone, or the owner's login /
+ * contact email is an anonymised address. Fail closed: if the owner cannot be found, treat as erased.
+ */
+export async function ownerErasedByGdpr(admin: SupabaseClient, restaurantId: string): Promise<boolean> {
+  const { data: r } = await admin.from('restaurants').select('user_id, contact_email').eq('id', restaurantId).maybeSingle<{ user_id: string | null; contact_email: string | null }>()
+  if (!r || !r.user_id) return true
+  if (r.contact_email && ANONYMISED_EMAIL.test(r.contact_email)) return true
+  const { data: profile } = await admin.from('profiles').select('email').eq('id', r.user_id).maybeSingle<{ email: string | null }>()
+  if (profile?.email && ANONYMISED_EMAIL.test(profile.email)) return true
+  try {
+    const { data, error } = await admin.auth.admin.getUserById(r.user_id)
+    if (error || !data?.user) return true
+    if (data.user.email && ANONYMISED_EMAIL.test(data.user.email)) return true
+  } catch {
+    return true
+  }
+  return false
+}
+
+export type RestoreResult = { ok: true; status: string; slug: string; deletedAt: string } | ActionFailure
+
+/** Clears deleted_at and keeps the current status. Typed slug required. Never for GDPR-erased owners. */
+export async function restoreRestaurant(admin: SupabaseClient, id: string, confirm: unknown): Promise<RestoreResult> {
+  const r = await loadState(admin, id)
+  if (!r) return { ok: false, code: 'not_found' }
+  if (!r.deleted_at) return { ok: false, code: 'invalid_state', detail: 'This restaurant is not deleted.' }
+  if (await ownerErasedByGdpr(admin, id)) return { ok: false, code: 'gdpr_erased', detail: GDPR_RESTORE_MESSAGE }
+  if (typeof confirm !== 'string' || confirm.trim() !== r.slug) return { ok: false, code: 'confirm_mismatch', detail: 'Type the restaurant slug to confirm.' }
+
+  const { data, error } = await admin
+    .from('restaurants')
+    .update({ deleted_at: null, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .not('deleted_at', 'is', null)
+    .select('id')
+  if (error || (data ?? []).length !== 1) return { ok: false, code: 'invalid_state', detail: 'It changed while you were looking at it. Reload and try again.' }
+  invalidateConsumerPage(r.slug)
+  return { ok: true, status: r.status, slug: r.slug, deletedAt: r.deleted_at }
 }
 
 // ── reject ───────────────────────────────────────────────────────────────────

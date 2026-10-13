@@ -1,4 +1,4 @@
-// POST /api/admin/restaurants/[id]/{approve|reject|unpublish|republish}
+// POST /api/admin/restaurants/[id]/{approve|reject|unpublish|republish|restore}
 //
 // Admin only (platform_admins + aal2, see lib/admin/auth.ts): everyone else gets a plain 404 JSON.
 // Every successful action writes admin_audit_logs. The powers are exactly these four, nothing more.
@@ -6,7 +6,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { requirePlatformAdminApi } from '@/lib/admin/auth'
 import { adminAudit } from '@/lib/admin/audit'
-import { approveRestaurant, rejectRestaurant, republishRestaurant, unpublishRestaurant } from '@/lib/admin/actions'
+import { approveRestaurant, rejectRestaurant, republishRestaurant, restoreRestaurant, unpublishRestaurant } from '@/lib/admin/actions'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
@@ -23,6 +23,8 @@ const HTTP_STATUS: Record<string, number> = {
   reason_too_long: 400,
   confirm_mismatch: 400,
   invalid_body: 400,
+  deleted: 409,
+  gdpr_erased: 409,
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string; action: string }> }) {
@@ -31,7 +33,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { ctx } = gate
 
   const { id, action } = await params
-  if (!UUID.test(id) || !['approve', 'reject', 'unpublish', 'republish'].includes(action)) {
+  if (!UUID.test(id) || !['approve', 'reject', 'unpublish', 'republish', 'restore'].includes(action)) {
     return NextResponse.json({ error: 'not_found' }, { status: 404, headers: NO_STORE })
   }
 
@@ -48,8 +50,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (action === 'approve') {
     const r = await approveRestaurant(admin, id, ctx.userId)
     if (!r.ok) return fail(r)
-    await adminAudit(admin, { adminUserId: ctx.userId, action: 'admin.approve', restaurantId: id, details: { from: r.from, old_slug: r.oldSlug, new_slug: r.slug, email: r.email, restored_from_deleted_at: r.restoredFromDeletedAt } })
+    await adminAudit(admin, { adminUserId: ctx.userId, action: 'admin.approve', restaurantId: id, details: { from: r.from, old_slug: r.oldSlug, new_slug: r.slug, email: r.email } })
     return NextResponse.json({ ok: true, status: r.status, slug: r.slug, email: r.email }, { headers: NO_STORE })
+  }
+
+  if (action === 'restore') {
+    const r = await restoreRestaurant(admin, id, body.confirm)
+    if (!r.ok) return fail(r)
+    await adminAudit(admin, { adminUserId: ctx.userId, action: 'admin.restore', restaurantId: id, details: { slug: r.slug, status: r.status, deleted_at: r.deletedAt } })
+    return NextResponse.json({ ok: true, status: r.status }, { headers: NO_STORE })
   }
 
   if (action === 'reject') {

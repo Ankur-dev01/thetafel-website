@@ -10,6 +10,10 @@ type Props = {
   status: string
   /** Set when the restaurant is soft-deleted: approving restores it, and the dialog says so. */
   deletedAt?: string | null
+  /** "This restaurant was deleted on <date>. Restore it first." */
+  deletedMessage?: string | null
+  /** The owner was erased through a GDPR deletion: it can never be restored. */
+  gdprErased?: boolean
   /** From the server: can this restaurant be approved right now, and if not, why. */
   readyForApproval: boolean
   notReadyReason: string | null
@@ -19,7 +23,7 @@ type Pending = Omit<ConfirmDialogProps, 'onClose'> | null
 
 const btn = 'rounded-full px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.08em] disabled:opacity-40'
 
-export default function AdminActions({ id, slug, status, deletedAt = null, readyForApproval, notReadyReason }: Props) {
+export default function AdminActions({ id, slug, status, deletedAt = null, deletedMessage = null, gdprErased = false, readyForApproval, notReadyReason }: Props) {
   const router = useRouter()
   const [dialog, setDialog] = useState<Pending>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -59,15 +63,13 @@ export default function AdminActions({ id, slug, status, deletedAt = null, ready
           <button
             type="button"
             className={`${btn} bg-[#2e6b2a] text-white`}
-            disabled={!readyForApproval}
-            title={readyForApproval ? undefined : (notReadyReason ?? undefined)}
+            disabled={!readyForApproval || !!deletedAt}
+            title={deletedAt ? (deletedMessage ?? undefined) : readyForApproval ? undefined : (notReadyReason ?? undefined)}
             data-testid="action-approve"
             onClick={() =>
               open({
                 title: 'Approve and go live?',
-                description: `${slug} becomes public, gets a readable link, and the owner receives the go-live email.${
-                  deletedAt ? ' It is currently marked as deleted: approving restores it.' : ''
-                }`,
+                description: `${slug} becomes public, gets a readable link, and the owner receives the go-live email.`,
                 confirmLabel: 'Approve and go live',
                 onConfirm: async () => {
                   const r = await call('approve', {})
@@ -79,6 +81,29 @@ export default function AdminActions({ id, slug, status, deletedAt = null, ready
             }
           >
             Approve and go live
+          </button>
+        )}
+        {deletedAt && !gdprErased && (
+          <button
+            type="button"
+            className={`${btn} border border-[#2e6b2a] text-[#2e6b2a]`}
+            data-testid="action-restore"
+            onClick={() =>
+              open({
+                title: 'Restore this restaurant?',
+                description: 'It is no longer marked as deleted. Its status stays as it is now; restoring does not make it live.',
+                confirmLabel: 'Restore',
+                typedConfirm: { expected: slug, label: `Type the slug (${slug}) to confirm` },
+                onConfirm: async ({ typed }) => {
+                  const r = await call('restore', { confirm: typed })
+                  if (!r.ok) return r.error
+                  finish('Restored. Status unchanged.')
+                  return null
+                },
+              })
+            }
+          >
+            Restore
           </button>
         )}
         {status === 'pending_review' && (
@@ -154,6 +179,11 @@ export default function AdminActions({ id, slug, status, deletedAt = null, ready
         )}
       </div>
 
+      {deletedAt && (
+        <p className="mt-2 text-[12px] text-[#a3261c]" data-testid="approve-deleted-note">
+          {gdprErased ? "Deleted at the owner's request (GDPR). Cannot be restored." : deletedMessage}
+        </p>
+      )}
       {canApprove && !readyForApproval && notReadyReason && (
         <p className="mt-2 text-[12px] text-[#8a5a00]" data-testid="approve-blocked">
           Cannot approve yet: {notReadyReason}

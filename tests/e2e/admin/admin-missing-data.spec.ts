@@ -89,23 +89,29 @@ test('the real pending-review restaurant is in the list too (read-only check)', 
   await expect(s.page.getByTestId('admin-row-draft-9e32787c825147d1')).toBeVisible()
 })
 
-test('detail page opens for it, says it is deleted, and Approve works with no related rows (and restores it)', async () => {
+test('detail page opens for it, says it is deleted, and Approve is blocked until it is restored, then works with no related rows', async () => {
   test.setTimeout(180_000)
   const t = temps[0]
   const page = s.page
   await page.goto(`/admin/restaurants/${t.id}`)
   await expect(page.getByTestId('admin-restaurant')).toBeVisible()
   await expect(page.getByTestId('admin-restaurant-status')).toHaveAttribute('data-status', 'pending_review')
-  await expect(page.getByTestId('deleted-banner')).toContainText('marked as deleted')
+  await expect(page.getByTestId('deleted-banner')).toContainText('was deleted on')
   for (const id of ['business', 'onboarding', 'staff', 'mollie', 'subscription', 'invoices', 'bookings', 'orders', 'activity']) {
     await expect(page.getByTestId(`card-${id}`)).toBeVisible()
   }
   await expect(page.getByTestId('card-subscription')).toContainText('No subscription.')
-  await expect(page.getByTestId('action-approve')).toBeEnabled()
+  // FEE-1 U4: a deleted restaurant is not approved by accident: restore it first.
+  await expect(page.getByTestId('action-approve')).toBeDisabled()
   await expect(page.getByTestId('action-reject')).toBeVisible()
+  await page.getByTestId('action-restore').click()
+  await page.getByTestId('confirm-input').fill(t.slug)
+  await page.getByTestId('confirm-submit').click()
+  await expect(page.getByTestId('action-message')).toContainText('Restored')
+  await expect(page.getByTestId('deleted-banner')).toHaveCount(0)
+  await expect(page.getByTestId('action-approve')).toBeEnabled()
 
   await page.getByTestId('action-approve').click()
-  await expect(page.getByTestId('confirm-dialog')).toContainText('marked as deleted')
   await page.getByTestId('confirm-submit').click()
   await expect(page.getByTestId('action-message')).toContainText('Approved. Live at /r/e2e-minimal-temp')
   await expect(page.getByTestId('admin-restaurant-status')).toHaveAttribute('data-status', 'live')
@@ -116,7 +122,6 @@ test('detail page opens for it, says it is deleted, and Approve works with no re
   expect(row!.went_live_at).not.toBeNull()
   const { data: audit } = await db.from('admin_audit_logs').select('details').eq('restaurant_id', t.id).eq('action', 'admin.approve').single()
   expect(audit!.details).toMatchObject({ from: 'pending_review', new_slug: 'e2e-minimal-temp', email: 'sent' })
-  expect((audit!.details as { restored_from_deleted_at: string | null }).restored_from_deleted_at).not.toBeNull()
 
   // the go-live email went to the owner even though there is no profiles row (auth account used)
   const { data: emails } = await db.from('consumer_audit_logs').select('event_data').eq('restaurant_id', t.id).eq('event_type', 'email.sent')
