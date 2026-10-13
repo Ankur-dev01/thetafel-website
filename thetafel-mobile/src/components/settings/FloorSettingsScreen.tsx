@@ -90,8 +90,10 @@ export function FloorSettingsScreen() {
   const [initialized, setInitialized] = useState(false);
   const [blockedTables, setBlockedTables] = useState<string[]>([]);
 
+  // Hydrate the draft zones from server data when it (re)loads.
   useEffect(() => {
     if (!state.data) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setZones(
       state.data.zones.map((z) => ({
         id: z.id,

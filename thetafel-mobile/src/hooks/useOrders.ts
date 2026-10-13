@@ -99,6 +99,7 @@ export function useOrders(): OrdersState {
 
   // Initial load + polling lifecycle.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(false);
 
     function startPoll() {

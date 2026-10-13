@@ -56,7 +56,9 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
   // See useToday: track the latest payload outside render so a NETWORK
   // failure can be swallowed silently when usable data is already visible.
   const dataRef = useRef<BookingsDayPayload | null>(null);
-  dataRef.current = data;
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   const load = useCallback(
     async (target: string, isRefresh: boolean) => {
@@ -100,7 +102,9 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
     [],
   );
 
+  // Fire the initial fetch on mount and whenever the day changes.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(civilDate, false);
   }, [civilDate, load]);
 

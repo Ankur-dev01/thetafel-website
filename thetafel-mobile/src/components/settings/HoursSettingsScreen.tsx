@@ -14,7 +14,6 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  PER_SERVICE_SCOPES,
   type AvailabilityRow,
   type DayConfig,
   type DayOfWeek,
@@ -123,8 +122,10 @@ export function HoursSettingsScreen() {
   const [initialized, setInitialized] = useState(false);
   const [activeScope, setActiveScope] = useState<Exclude<ServiceScope, 'all'>>('reservations');
 
+  // Hydrate draft hours when server data lands.
   useEffect(() => {
     if (!state.data) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOverride(state.data.hoursPerServiceOverride);
     setDays(cloneDays(state.data.days));
     setInitialized(true);

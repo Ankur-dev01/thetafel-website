@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Sheet } from '@/components/composite';
@@ -59,9 +59,13 @@ export function BookingFilterSheet({
   const { t } = useT();
   const [draft, setDraft] = useState<BookingFilterState>(value);
 
-  // Sync when the sheet opens with a fresh value.
-  useMemo(() => {
+  // Sync when the sheet opens with a fresh value. Resetting a form draft
+  // on an open edge is exactly what a sheet lifecycle hook is for.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (visible) setDraft(value);
+    // Reset ONLY on open; mid-session edits inside the sheet are the
+    // user's draft and must not be overwritten by parent re-renders.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 

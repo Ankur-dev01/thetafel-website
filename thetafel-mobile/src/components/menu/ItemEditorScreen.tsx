@@ -78,6 +78,7 @@ export function ItemEditorScreen() {
   // Hydrate form when the item loads.
   useEffect(() => {
     if (!item) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCategoryId(item.category_id ?? initialCategoryId);
     setNameNl(item.name_nl ?? '');
     setNameEn(item.name_en ?? '');

@@ -28,8 +28,11 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
   const [guestNote, setGuestNote] = useState('');
   const [duration, setDuration] = useState('');
 
+  // Reset form state on the open edge so a prior walk-in's values don't
+  // bleed into a fresh entry.
   useEffect(() => {
     if (visible) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFullName('');
       setPartySize('2');
       setZoneId('');

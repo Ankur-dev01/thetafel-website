@@ -39,8 +39,10 @@ export function CategoryEditSheet({
   const [visibleQr, setVisibleQr] = useState(true);
   const [touched, setTouched] = useState(false);
 
+  // Hydrate form inputs on the open edge from the current `initial`.
   useEffect(() => {
     if (!visible) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNameNl(initial?.name_nl ?? '');
     setNameEn(initial?.name_en ?? '');
     setWindowStart(initial?.window_start ?? '');

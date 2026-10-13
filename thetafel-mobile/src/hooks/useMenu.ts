@@ -139,7 +139,9 @@ export function useMenu(): MenuState {
     }
   }, []);
 
+  // Fire the initial fetch on mount.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(false);
   }, [load]);
 

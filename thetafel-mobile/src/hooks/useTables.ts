@@ -60,11 +60,14 @@ export function useTables(): TablesState {
   }, [data]);
   // dataRef avoids re-firing the mount effect every time data changes.
   const dataRef = useRef<TablesResponse | null>(null);
-  dataRef.current = data;
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   const refresh = useCallback(() => load(true), [load]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load(false);
     const start = () => {
       if (timerRef.current) return;

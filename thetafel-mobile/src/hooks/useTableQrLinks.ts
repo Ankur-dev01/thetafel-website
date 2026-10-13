@@ -14,7 +14,6 @@ import { useMemo } from 'react';
 
 import { PUBLIC_ORIGIN } from '@/hooks/useShare';
 import { useFloorSettings } from '@/hooks/useDashboardSettings';
-import type { FloorTable } from '@/api/settings';
 
 export type TableQrLink = {
   tableId: string;
@@ -58,22 +57,22 @@ export function useTableQrLinks(): UseTableQrLinks {
     let enabled = 0;
     let withToken = 0;
     for (const zone of data.zones) {
-      const tables = (data.tablesByZone[zone.id] ?? [])
-        .filter((t: FloorTable) => t.isQrEnabled)
-        .map((t: FloorTable) => {
-          enabled += 1;
-          if (t.qrToken) withToken += 1;
-          const link: TableQrLink = {
-            tableId: t.id,
-            label: t.label,
-            zoneId: zone.id,
-            zoneName: zone.name,
-            seats: t.seats,
-            qrToken: t.qrToken,
-            publicUrl: urlFor(t.qrToken),
-          };
-          return link;
+      const zoneTables = data.tablesByZone[zone.id] ?? [];
+      const tables: TableQrLink[] = [];
+      for (const tbl of zoneTables) {
+        if (!tbl.isQrEnabled) continue;
+        enabled += 1;
+        if (tbl.qrToken) withToken += 1;
+        tables.push({
+          tableId: tbl.id,
+          label: tbl.label,
+          zoneId: zone.id,
+          zoneName: zone.name,
+          seats: tbl.seats,
+          qrToken: tbl.qrToken,
+          publicUrl: urlFor(tbl.qrToken),
         });
+      }
       if (tables.length > 0) {
         out.push({ zoneId: zone.id, zoneName: zone.name, tables });
       }

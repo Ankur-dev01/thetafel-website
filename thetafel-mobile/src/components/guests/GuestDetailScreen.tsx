@@ -200,6 +200,7 @@ function NoteCard({
   useEffect(() => {
     // Sync incoming server note into the draft only when the user hasn't
     // started editing. This preserves in-progress typing across refetches.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!dirty) setDraft(note ?? '');
   }, [note, dirty]);
 

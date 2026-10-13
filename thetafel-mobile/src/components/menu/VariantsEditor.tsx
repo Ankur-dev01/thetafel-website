@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Sheet } from '@/components/composite';
@@ -231,20 +231,16 @@ function VariantEditSheet({
   );
 }
 
-// Cheap sync-on-open effect without pulling in another useEffect dep.
+// Fires `run` once each time `trigger` flips from false to true. Lives in
+// a plain useEffect so refs aren't accessed during render.
 function useEffectSync(trigger: boolean, run: () => void) {
-  const key = trigger ? 'open' : 'closed';
-  const ref = useRefLazy(() => key);
-  if (ref.current !== key) {
-    ref.current = key;
+  useEffect(() => {
     if (trigger) run();
-  }
-}
-
-function useRefLazy<T>(init: () => T): { current: T } {
-  // useState-backed ref so React persists across renders.
-  const [ref] = useState<{ current: T }>(() => ({ current: init() }));
-  return ref;
+    // The run callback captures the latest props/state by closure; we
+    // only want to re-fire on the open/close edge, not whenever `run`
+    // identity changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trigger]);
 }
 
 function formatCentsForInput(cents: number): string {

@@ -1,7 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { palette } from '@/design-system';
-import { fontFamily } from '@/design-system';
+import { fontFamily, palette } from '@/design-system';
 
 export default function BookingsLayout() {
   return (
