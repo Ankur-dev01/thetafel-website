@@ -35,3 +35,10 @@ credited on the monthly fee statement) or `reversed` (fee never collected). Part
 ## KOR
 The Tafel bills no VAT on the fee, subscriptions or invoices. Restaurants' own VAT (9% / 21%) on guest
 orders is unchanged.
+
+## KOR on The Tafel's own billing (FEE-1 U5)
+`KOR_EXEMPT` in `lib/fees/config.ts` (re-exported by `lib/tax/config.ts`) is the single switch. While it is true,
+`VAT_RATE_BPS` (lib/pricing/subscription.ts) is 0: subscriptions charge exactly EUR 47.00 / EUR 97.00, one-time QR
+fees carry no VAT, new invoices (`TFL-YYYY-NNNNNN`) show no VAT lines, total = amount, plus the KOR sentence. The KVK
+number and VAT ID stay on the invoice. Invoices for payments charged with VAT before the KOR keep their VAT lines
+(their `payments.vat_rate_bps` snapshot is > 0). Restaurants' own 9% / 21% VAT on guest orders is unaffected.

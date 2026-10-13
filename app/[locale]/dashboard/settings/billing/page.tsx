@@ -11,7 +11,6 @@ import {
   daysUntil,
   fetchPaymentMethod,
   isVerificationCharge,
-  splitGross,
   type PaymentMethodInfo,
   type PaymentRow,
   type SubscriptionRow,
@@ -108,7 +107,8 @@ export default async function BillingSettingsPage({
 
   const now = new Date()
   const isStarter = sub.tier === 'starter' || sub.monthly_amount_cents === 0
-  const amounts = splitGross(sub.monthly_amount_cents, sub.vat_rate_bps)
+  // KOR: the amount charged is the price; nothing is split into net and VAT (older subscriptions keep what they were charged).
+  const monthlyCents = sub.monthly_amount_cents
   const statusKey = KNOWN_SUB_STATUS.includes(sub.status) ? sub.status : 'unknown'
   const trialDays = sub.status === 'trialing' ? daysUntil(sub.trial_ends_at, now) : null
   const endsOnIso = sub.current_period_end ?? sub.trial_ends_at
@@ -144,19 +144,14 @@ export default async function BillingSettingsPage({
         </div>
 
         <p className="mt-3 text-[22px] text-[#1e1508]" style={labelStyle} data-testid="billing-price">
-          {isStarter ? t('free') : `${formatEuros(amounts.net, locale)} ${t('perMonthExVat')}`}
+          {isStarter ? t('free') : `${formatEuros(monthlyCents, locale)} ${t('perMonth')}`}
         </p>
-        {!isStarter && (
-          <p className="text-[12px] text-[#6f6353]" style={mutedStyle}>
-            {t('inclVat', { amount: formatEuros(amounts.gross, locale) })}
-          </p>
-        )}
 
         {trialDays !== null && !sub.cancelled_at && (
           <p className="mt-3 text-[14px] text-[#1e1508]" style={bodyStyle} data-testid="billing-trial-countdown">
             {t('trialCountdown', {
               n: trialDays,
-              price: `${formatEuros(amounts.net, locale)} ${t('exVatShort')}`,
+              price: formatEuros(monthlyCents, locale),
             })}
           </p>
         )}

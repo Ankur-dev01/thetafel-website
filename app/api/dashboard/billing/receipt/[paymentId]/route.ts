@@ -65,6 +65,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ paymentId: 
   }
 
   const locale: 'nl' | 'en' = req.nextUrl.searchParams.get('locale') === 'en' ? 'en' : 'nl'
+  // Rows from before the KOR carry their snapshotted rate and keep their VAT lines (existing invoices stay as
+  // they are); KOR rows are 0 and render without VAT. A row with no snapshot predates the KOR: 21%.
   const vatRateBps = payment.vat_rate_bps ?? 2100
   const amounts = splitGross(payment.amount_cents, vatRateBps)
 

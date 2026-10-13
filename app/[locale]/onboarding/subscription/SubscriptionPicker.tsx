@@ -9,7 +9,6 @@ import { useDraftSave } from '@/lib/onboarding/useDraftSave';
 import {
   calculatePricing,
   formatEuros,
-  applyVat,
   TIER_MONTHLY_CENTS,
   QR_SETUP_CENTS,
   TRIAL_DAYS,
@@ -130,7 +129,6 @@ export default function SubscriptionPicker({
   }, []);
 
   const pricing = calculatePricing({ tier: selectedTier, qrPlan, qrTableCount: tableCount });
-  const vatBreakdown = applyVat(pricing.totalDueTodayCents);
   const isQrUnlocked = selectedTier === 'premium';
 
   // ---- Handlers --------------------------------------------------------------
@@ -976,37 +974,11 @@ export default function SubscriptionPicker({
                   />
                 )}
 
-                {/* Line 4: Subtotal */}
-                {pricing.totalDueTodayCents > 0 && (
-                  <BillLine
-                    label={t('oneTimeFees.subtotal')}
-                    amount={formatEuros(pricing.totalDueTodayCents, locale)}
-                    labelSize={14}
-                    labelColor="#a99877"
-                    amountSize={17}
-                    amountColor="#d8cbb2"
-                    leaderStyle="1.5px solid #4a3e2e"
-                  />
-                )}
-
-                {/* Line 5: VAT */}
-                {pricing.totalDueTodayCents > 0 && (
-                  <BillLine
-                    label={t('vatLabel')}
-                    amount={formatEuros(vatBreakdown.vatCents, locale)}
-                    labelSize={14}
-                    labelColor="#a99877"
-                    amountSize={17}
-                    amountColor="#d8cbb2"
-                    leaderStyle="1px dotted #4a3e2e"
-                  />
-                )}
-
-                {/* Line 6: Total today */}
+                {/* Total today (KOR: no VAT is charged, so there is no subtotal / VAT line) */}
                 <BillLine
                   label={t('billTotalToday')}
                   note={pricing.totalDueTodayCents === 0 ? t('billOnTheHouse') : undefined}
-                  amount={formatEuros(vatBreakdown.grossCents, locale)}
+                  amount={formatEuros(pricing.totalDueTodayCents, locale)}
                   labelSize={19}
                   labelWeight={800}
                   labelColor="#f5ecd8"
@@ -1017,17 +989,6 @@ export default function SubscriptionPicker({
                 />
               </div>
 
-              {/* Fine print */}
-              <p style={{
-                margin: '20px 0 0',
-                textAlign: 'center',
-                fontFamily: 'var(--font-jost), Jost, sans-serif',
-                fontWeight: 400,
-                fontSize: 12,
-                color: '#8c7b5e',
-              }}>
-                {t('vatNotice')}
-              </p>
             </div>
 
           </div>

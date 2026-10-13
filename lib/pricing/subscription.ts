@@ -1,3 +1,5 @@
+import { PLATFORM_VAT_RATE_BPS } from '@/lib/tax/config';
+
 export type SubscriptionTier = 'starter' | 'plus' | 'premium';
 export type QrPlan = 'basic' | 'premium';
 
@@ -88,13 +90,14 @@ export function formatEuros(cents: number, locale: 'nl' | 'en' = 'nl'): string {
 }
 
 /**
- * Dutch VAT (BTW) rate in basis points. 2100 = 21%.
+ * VAT (BTW) rate in basis points that The Tafel charges on its OWN billing. 0 while the KOR
+ * (small-business exemption) applies: single switch in lib/fees/config.ts. 2100 = 21% if KOR ever ends.
  *
  * Snapshot this rate onto each subscription / payment row at the time of charge
  * so historical records survive any future statutory rate change. D7.1.B adds
  * a `vat_rate_bps` column to `subscriptions` and `payments` for this purpose.
  */
-export const VAT_RATE_BPS = 2100;
+export const VAT_RATE_BPS = PLATFORM_VAT_RATE_BPS;
 
 export interface VatBreakdown {
   netCents: number;

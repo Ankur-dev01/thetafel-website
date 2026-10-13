@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { PDFDocument, PageSizes, degrees, rgb, type PDFFont } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
+import { receiptAmountLines } from './receiptLines'
 
 /**
  * Payment receipt PDF for a paid platform payment (The Tafel → restaurant).
@@ -10,7 +11,8 @@ import fontkit from '@pdf-lib/fontkit'
  * With an invoice number (TFL-YYYY-NNNNNN, assigned sequentially by the
  * assign_invoice_number RPC) it is titled "Factuur / Invoice" and shows that
  * number. Without one it stays a "Betaalbewijs" receipt with a payment-derived
- * reference — a VAT invoice needs a sequential number, so never fake one.
+ * reference — an invoice needs a sequential number, so never fake one.
+ * The Tafel is KOR-exempt: new invoices show no VAT lines (see lib/tax/config.ts).
  * Reuses the bundled privacy-PDF fonts.
  */
 
@@ -47,9 +49,6 @@ const COPY = {
     kvk: 'KVK',
     btw: 'BTW',
     description: 'Omschrijving',
-    net: 'Bedrag excl. btw',
-    vat: (pct: string) => `Btw ${pct}%`,
-    total: 'Totaal incl. btw',
     note: 'Betaald via automatische incasso of kaart. Bedragen in euro.',
     receiptNote: 'Dit is een betaalbewijs van een betaling via The Tafel.',
     concept: 'CONCEPT',
@@ -66,9 +65,6 @@ const COPY = {
     kvk: 'KVK',
     btw: 'VAT',
     description: 'Description',
-    net: 'Amount excl. VAT',
-    vat: (pct: string) => `VAT ${pct}%`,
-    total: 'Total incl. VAT',
     note: 'Paid by direct debit or card. Amounts in euro.',
     receiptNote: 'This is a receipt for a payment made through The Tafel.',
     concept: 'CONCEPT',
@@ -103,13 +99,6 @@ async function loadFonts() {
   ])
   cachedFonts = { black, regular, bold }
   return cachedFonts
-}
-
-function money(cents: number, currency: string, locale: Locale): string {
-  return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'nl-NL', {
-    style: 'currency',
-    currency: currency || 'EUR',
-  }).format(cents / 100)
 }
 
 function wrap(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
@@ -204,11 +193,19 @@ export async function renderReceiptPdf(input: ReceiptInput): Promise<Uint8Array>
     page.drawText(value, { x: MARGIN + width - w, y, size: 10.5, font, color: NIGHT })
     y -= 18
   }
-  amountRow(t.net, money(input.netCents, input.currency, input.locale))
-  amountRow(t.vat(String(input.vatRateBps / 100)), money(input.vatCents, input.currency, input.locale))
-  page.drawLine({ start: { x: MARGIN, y: y + 10 }, end: { x: MARGIN + width, y: y + 10 }, thickness: 0.6, color: STONE })
-  amountRow(t.total, money(input.grossCents, input.currency, input.locale), true)
-
+  // KOR: no VAT lines for new documents; legacy documents keep theirs (lib/dashboard/billing/receiptLines.ts).
+  const lines = receiptAmountLines(input)
+  for (const row of lines.rows) {
+    if (row.ruleAbove) page.drawLine({ start: { x: MARGIN, y: y + 10 }, end: { x: MARGIN + width, y: y + 10 }, thickness: 0.6, color: STONE })
+    amountRow(row.label, row.value, row.strong)
+  }
+  if (lines.korNote) {
+    y -= 4
+    for (const line of wrap(lines.korNote, regular, 10, width)) {
+      page.drawText(line, { x: MARGIN, y, size: 10, font: regular, color: NIGHT })
+      y -= 14
+    }
+  }
   y -= 20
   page.drawText(input.invoiceNumber ? t.note : t.receiptNote, { x: MARGIN, y, size: 9, font: regular, color: STONE })
 
