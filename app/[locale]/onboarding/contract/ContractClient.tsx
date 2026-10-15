@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 're
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import StepFrame from '@/components/onboarding/shell/StepFrame'
+import { CURRENT_CONTRACT_VERSION } from '@/lib/legal/versions'
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -617,7 +618,7 @@ export default function ContractClient({
             signature_data_url: signatureDataUrl,
             authority_confirmed: true,
             locale_signed: activeLocale,
-            contract_version: '1.0',
+            contract_version: CURRENT_CONTRACT_VERSION,
             document_hash: activeHash,
           }),
         }

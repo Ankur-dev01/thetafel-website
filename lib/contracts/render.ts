@@ -4,9 +4,11 @@ import path from 'path'
 import type { ContractContext, ContractLocale, RenderedContract } from './types'
 import {
   TIER_MONTHLY_CENTS,
+  TRIAL_DAYS,
   applyVat,
   VAT_RATE_BPS,
 } from '@/lib/pricing/subscription'
+import { PLATFORM_FEE_RATE_BPS } from '@/lib/fees/config'
 import {
   CURRENT_CONTRACT_VERSION,
   CURRENT_TERMS_VERSION,
@@ -24,7 +26,7 @@ export async function loadTemplate(locale: ContractLocale): Promise<string> {
     process.cwd(),
     'lib',
     'contracts',
-    'v1.0',
+    `v${CURRENT_CONTRACT_VERSION}`,
     `contract_${locale}.md`
   )
   const raw = await fs.readFile(filePath, 'utf-8')
@@ -40,6 +42,11 @@ export async function loadTemplate(locale: ContractLocale): Promise<string> {
 }
 
 // ── Formatting helpers ──────────────────────────────────────────────────────
+
+/** Whole euros without decimals when possible ("47"), else NL decimals. */
+function fmtPrice(cents: number): string {
+  return cents % 100 === 0 ? String(cents / 100) : fmtAmount(cents)
+}
 
 function fmtAmount(cents: number): string {
   return new Intl.NumberFormat('nl-NL', {
@@ -142,14 +149,14 @@ export function buildOnetimeFeesBreakdown(
         } else {
           label = p.description ?? 'Extra QR-tafels'
         }
-        return `- ${label}: €${netFmt} ex. BTW (€${grossFmt} incl.)`
+        return VAT_RATE_BPS === 0 ? `- ${label}: €${grossFmt}` : `- ${label}: €${netFmt} ex. BTW (€${grossFmt} incl.)`
       } else {
         if (p.kind === 'onetime_qr_setup') {
           label = p.description ?? 'QR setup package'
         } else {
           label = p.description ?? 'Extra QR tables'
         }
-        return `- ${label}: €${netFmt} ex. BTW (€${grossFmt} incl.)`
+        return VAT_RATE_BPS === 0 ? `- ${label}: €${grossFmt}` : `- ${label}: €${netFmt} ex. BTW (€${grossFmt} incl.)`
       }
     })
 
@@ -228,6 +235,10 @@ export function buildContext(args: {
       tier.charAt(0).toUpperCase() + tier.slice(1),
     tier_monthly_ex_vat: fmtAmount(netMonthlyCents),
     tier_monthly_incl_vat: fmtAmount(grossMonthlyCents),
+    plus_monthly: fmtPrice(TIER_MONTHLY_CENTS.plus),
+    premium_monthly: fmtPrice(TIER_MONTHLY_CENTS.premium),
+    platform_fee_percent: String(PLATFORM_FEE_RATE_BPS / 100),
+    trial_days: String(TRIAL_DAYS),
     onetime_fees_breakdown_nl: buildOnetimeFeesBreakdown(payments, 'nl'),
     onetime_fees_breakdown_en: buildOnetimeFeesBreakdown(payments, 'en'),
     onetime_total_ex_vat: fmtAmount(totalNetCents),
@@ -290,6 +301,10 @@ export async function renderContract(
     tier_name: ctx.tier_name,
     tier_monthly_ex_vat: ctx.tier_monthly_ex_vat,
     tier_monthly_incl_vat: ctx.tier_monthly_incl_vat,
+    plus_monthly: ctx.plus_monthly,
+    premium_monthly: ctx.premium_monthly,
+    platform_fee_percent: ctx.platform_fee_percent,
+    trial_days: ctx.trial_days,
     onetime_fees_breakdown_nl: ctx.onetime_fees_breakdown_nl,
     onetime_fees_breakdown_en: ctx.onetime_fees_breakdown_en,
     onetime_total_ex_vat: ctx.onetime_total_ex_vat,

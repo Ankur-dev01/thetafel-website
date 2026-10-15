@@ -16,7 +16,7 @@ const Body = z.object({
     .regex(/^data:image\/png;base64,/),
   authority_confirmed: z.literal(true),
   locale_signed: z.enum(['nl', 'en']),
-  contract_version: z.literal('1.0'),
+  contract_version: z.literal(CURRENT_CONTRACT_VERSION),
   document_hash: z.string().regex(/^[0-9a-f]{64}$/),
 })
 
@@ -142,7 +142,7 @@ export async function POST(
     }
 
     // ── Step G — Upload signature to storage ──────────────────────────────
-    const storagePath = `restaurants/${restaurantId}/contract_signature_v1.0.png`
+    const storagePath = `restaurants/${restaurantId}/contract_signature_v${CURRENT_CONTRACT_VERSION}.png`
     const { error: uploadErr } = await admin.storage
       .from('contracts')
       .upload(storagePath, sigBuffer, {
@@ -166,7 +166,7 @@ export async function POST(
     // are not yet reflected in the generated types — cast via any.
     const contractPayload = {
       restaurant_id: restaurantId,
-      version: '1.0',
+      version: CURRENT_CONTRACT_VERSION,
       signed_at: signedAt,
       signed_name: body.full_name,
       signed_ip: signedIp,
@@ -216,7 +216,7 @@ export async function POST(
         event_type: 'contract.signed',
         event_data: {
           restaurant_id: restaurantId,
-          contract_version: '1.0',
+          contract_version: CURRENT_CONTRACT_VERSION,
           locale_signed: body.locale_signed,
           signed_ip: signedIp,
           signed_user_agent: signedUserAgent,

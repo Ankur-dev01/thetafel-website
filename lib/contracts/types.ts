@@ -19,6 +19,10 @@ export interface ContractContext {
   tier_name: string;
   tier_monthly_ex_vat: string;  // "97,00" (NL comma-decimal, used in both templates)
   tier_monthly_incl_vat: string;
+  plus_monthly: string;           // "47"
+  premium_monthly: string;        // "97"
+  platform_fee_percent: string;   // "5"
+  trial_days: string;             // "84"
   onetime_fees_breakdown_nl: string;
   onetime_fees_breakdown_en: string;
   onetime_total_ex_vat: string;
