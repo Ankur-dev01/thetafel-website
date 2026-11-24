@@ -624,10 +624,7 @@
         "dropLabel": "Sleep bestanden hierheen of klik om te kiezen",
         "acceptText": "PDF, JPG, PNG of WebP — maximaal 20 MB per bestand, tot 5 bestanden.",
         "takeawayHeading": "Afhaalmenu",
-        "qrHeading": "QR-menu",
-        "placeholderSingle": "Het upload-veld wordt in de volgende build toegevoegd.",
-        "placeholderTakeaway": "Afhaal-menu: het upload-veld wordt in de volgende build toegevoegd.",
-        "placeholderQr": "QR-menu: het upload-veld wordt in de volgende build toegevoegd."
+        "qrHeading": "QR-menu"
       },
       "cuisine": {
         "heading": "Vertel over je keuken",
@@ -640,8 +637,7 @@
         "heading": "Foto's (optioneel)",
         "sub": "Eigen foto's van je interieur of gerechten. Optioneel — niet vereist.",
         "dropLabel": "Sleep foto's hierheen of klik om te kiezen",
-        "acceptText": "JPG, PNG of WebP — maximaal 20 MB per bestand, tot 10 foto's.",
-        "placeholder": "Het upload-veld wordt in de volgende build toegevoegd."
+        "acceptText": "JPG, PNG of WebP — maximaal 20 MB per bestand, tot 10 foto's."
       },
       "design": {
         "heading": "Ontwerpvoorkeuren (optioneel)",

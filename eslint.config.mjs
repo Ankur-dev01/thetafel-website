@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // The Expo app is a separate project with its own eslint config and package.json.
     "thetafel-mobile/**",
     "_legacy_c1_c4/**",
+    // Generated Playwright output (HTML report bundles, traces) — not source code.
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

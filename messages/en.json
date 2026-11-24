@@ -624,10 +624,7 @@
         "dropLabel": "Drag files here or click to choose",
         "acceptText": "PDF, JPG, PNG, or WebP — max 20 MB per file, up to 5 files.",
         "takeawayHeading": "Takeaway menu",
-        "qrHeading": "QR menu",
-        "placeholderSingle": "The upload field is added in the next build.",
-        "placeholderTakeaway": "Takeaway menu: the upload field is added in the next build.",
-        "placeholderQr": "QR menu: the upload field is added in the next build."
+        "qrHeading": "QR menu"
       },
       "cuisine": {
         "heading": "Tell us about your food",
@@ -640,8 +637,7 @@
         "heading": "Photos (optional)",
         "sub": "Your own photos of interior or food. Optional — not required.",
         "dropLabel": "Drag photos here or click to choose",
-        "acceptText": "JPG, PNG, or WebP — max 20 MB per file, up to 10 photos.",
-        "placeholder": "The upload field is added in the next build."
+        "acceptText": "JPG, PNG, or WebP — max 20 MB per file, up to 10 photos."
       },
       "design": {
         "heading": "Design preferences (optional)",
