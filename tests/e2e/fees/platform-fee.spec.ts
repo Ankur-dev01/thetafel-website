@@ -23,6 +23,17 @@ async function stubConnect() {
   const db = adminClient()
   const { data } = await db.from('restaurants').select(COLS).eq('id', TEST_RESTAURANT_ID).single()
   restore = data as Record<string, unknown>
+  // A killed earlier run can leave the stub token behind; never "restore" to that. The fixture's real state is unconnected.
+  if (restore.mollie_access_token === E2E_STUB_ACCESS_TOKEN) {
+    restore = {
+      ...restore,
+      mollie_status: 'not_started',
+      mollie_access_token: null,
+      mollie_refresh_token: null,
+      mollie_token_expires_at: null,
+      mollie_organization_id: null,
+    }
+  }
   await db
     .from('restaurants')
     .update({

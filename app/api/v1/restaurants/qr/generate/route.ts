@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
 
   const updatedTables: { id: string; label: string; qr_token: string; qr_image_path: string }[] = []
   const failures: { table_id: string; message: string }[] = []
-  let skippedCount = (allTables?.length ?? 0) - targetTables.length
+  const skippedCount = (allTables?.length ?? 0) - targetTables.length
 
   for (const table of targetTables) {
     try {

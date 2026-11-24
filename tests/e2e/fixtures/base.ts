@@ -7,6 +7,9 @@ import { wipeTestRestaurant } from './test-restaurant'
 // the dedicated test restaurant (see test-restaurant.ts). Wipe it clean
 // before the suite starts so a crashed run never poisons the next one.
 base.beforeAll(async () => {
+  // The wipe walks every leftover test guest over a remote connection and can take minutes; the default 90 s hook
+  // limit made whole files fail before a single test ran. (test.setTimeout inside a hook applies to that hook.)
+  base.setTimeout(600_000)
   await wipeTestRestaurant()
 })
 

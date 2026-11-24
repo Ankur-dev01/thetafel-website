@@ -103,7 +103,7 @@ test.describe('takeaway payment kickoff — Mollie not connected', () => {
     // upsert, order + payment_intent inserts) before even reaching the
     // Mollie call, so this can take longer than the default 5s.
     await expect(page.getByText('Betalen lukt nu even niet. Probeer opnieuw.')).toBeVisible({
-      timeout: 15_000,
+      timeout: 60_000, // ~10 sequential DB round trips plus a cold dev compile; 15 s was too tight on a slow link
     })
     // No redirect — still on the details page, order failed before any
     // Mollie hop happened.
