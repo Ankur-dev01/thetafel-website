@@ -13,7 +13,7 @@
     },
     "hero": {
       "title": "Your guests. Your data. One flat fee",
-      "sub": "Reservations, QR ordering and takeaway without commission.",
+      "sub": "Reservations, QR ordering and takeaway. No commission on reservations, 5% on online orders.",
       "ctaPrimary": "Stay free",
       "ctaSecondary": "See pricing",
       "phoneAlt": "Hand holding a phone showing today's reservations"
@@ -112,9 +112,9 @@
       "chip": "Got Questions",
       "title": "FAQ",
       "q1": "Is it really free to start?",
-      "a1": "Yes. Starter costs €0 per month and includes up to {limit} bookings per month. Paid plans start with a {days}-day free trial. No credit card, no contract.",
+      "a1": "Yes. Starter costs €0 per month and includes up to {limit} bookings per month. Paid plans start with a {days}-day free trial. No credit card, cancel any month.",
       "q2": "Do you take commission on bookings or orders?",
-      "a2": "Never. You pay a flat monthly fee, or nothing at all on Starter. Every guest and every euro stays with your restaurant.",
+      "a2": "Not on reservations — those are always commission-free. On online orders (takeaway and QR orders that guests pay online straight away) we charge a 5% transaction fee. You can see every transaction in your dashboard.",
       "q3": "Who owns our guest data?",
       "a3": "You do. Names, preferences and allergies are stored in the EU under GDPR, and you can export them whenever you want.",
       "q4": "How quickly can we start taking bookings?",
@@ -182,13 +182,13 @@
     "line1": "Your restaurant.",
     "line2": "Your guests.",
     "line3": "Your money.",
-    "sub": "The free booking system that pays you before your guests arrive. No commission. Full guest data. Yours forever.",
+    "sub": "The free booking system that pays you before your guests arrive. No commission on reservations. Full guest data. Yours forever.",
     "ctaPrimary": "Start for free",
     "ctaSecondary": "See how it works",
     "stat1Value": "500",
     "stat1Label": "Founding spots",
     "stat2Value": "0%",
-    "stat2Label": "Commission",
+    "stat2Label": "Commission on reservations",
     "stat3Value": "Free",
     "stat3Label": "Trial period",
     "scrollHint": "Scroll to explore"
@@ -213,7 +213,7 @@
   },
   "solution": {
     "eyebrow": "What you get",
-    "heading": "Free booking system. Real discounts for guests. Zero commission for you.",
+    "heading": "Free booking system. Real discounts for guests. Zero commission on reservations.",
     "sub": "Everything you need to welcome guests and get paid — without anyone in between.",
     "card1Number": "01",
     "card1Title": "Your own booking page",
@@ -228,7 +228,7 @@
   "howItWorks": {
     "eyebrow": "How it works",
     "heading": "Live in three steps.",
-    "sub": "No technical knowledge needed. No installation. No contract.",
+    "sub": "No technical knowledge needed. No installation. Cancel any month.",
     "step1Title": "List your restaurant",
     "step1Body": "Add your restaurant photo, set your opening hours and available time slots. Takes 5 minutes. No technical knowledge needed at all.",
     "step2Title": "Share your booking link",
@@ -242,7 +242,7 @@
     "sub": "No assumptions. No marketing numbers. Our own research into Dutch restaurants.",
     "sourceLabel": "Own research",
     "foundingTitle": "Founding Restaurant Program",
-    "foundingBody": "The first 500 restaurants that join The Tafel get the first months completely free. No credit card. No contract. After the trial period, a flat monthly fee applies — no commission ever.",
+    "foundingBody": "The first 500 restaurants that join The Tafel get the first months completely free. No credit card. Cancel any month. After the trial period, a flat monthly fee applies — no commission on reservations, 5% on online orders.",
     "foundingProgress": "founding spots taken",
     "foundingCta": "Claim your founding spot",
     "stat1Label": "restaurants analysed",
@@ -257,16 +257,16 @@
     "card1Title": "Prepaid discount bookings",
     "card1Body": "Diners pay upfront and get an instant discount. You get guaranteed cash before they arrive. Zero no-shows — structurally impossible.",
     "card2Title": "Takeaway and collection",
-    "card2Body": "Accept prepaid takeaway orders directly. No delivery platform commission. Your customer, your margin, your relationship.",
+    "card2Body": "Accept prepaid takeaway orders directly. 5% on online orders, no delivery platform in between. Your customer, your margin, your relationship.",
     "card3Title": "Restaurant marketplace",
-    "card3Body": "Diners discover and book your restaurant through The Tafel's own marketplace. More visibility. Still zero commission.",
+    "card3Body": "Diners discover and book your restaurant through The Tafel's own marketplace. More visibility. Still zero commission on reservations.",
     "card4Title": "AI booking assistant",
     "card4Body": "An AI agent that handles incoming booking calls in Dutch — 24 hours a day. Never miss a reservation again."
   },
   "finalCta": {
     "heading1": "Your table",
     "heading2": "is ready.",
-    "sub": "Join restaurants already using The Tafel. Free during your trial period. No credit card. No contract.",
+    "sub": "Join restaurants already using The Tafel. Free during your trial period. No credit card. Cancel any month.",
     "ctaPrimary": "Start for free",
     "ctaSecondary": "Book a demo",
     "whatsapp": "Questions? WhatsApp us directly — we respond within 4 hours."
@@ -1263,7 +1263,7 @@
   "modal": {
     "eyebrow": "Start for free",
     "heading": "Your restaurant on The Tafel.",
-    "sub": "No credit card. No contract. You will receive an activation link by email instantly.",
+    "sub": "No credit card. Cancel any month. You will receive an activation link by email instantly.",
     "labelNaam": "Name",
     "labelEmail": "Email",
     "labelTelefoon": "Phone",
@@ -1282,7 +1282,7 @@
     "errorEmailExists": "This email address is already registered.",
     "errorRateLimit": "Too many attempts. Please try again in 1 hour.",
     "errorGeneral": "Something went wrong. Please try again.",
-    "disclaimer": "No commission. No hidden costs. Free during the trial period."
+    "disclaimer": "No commission on reservations. 5% on online orders. No hidden costs. Free during the trial period."
   },
   "booking": {
     "errors": {

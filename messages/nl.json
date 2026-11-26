@@ -13,7 +13,7 @@
     },
     "hero": {
       "title": "Jouw gasten. Jouw data. Eén vast tarief",
-      "sub": "Reserveringen, QR-bestellen en afhalen zonder commissie.",
+      "sub": "Reserveringen, QR-bestellen en afhalen. Geen commissie op reserveringen, 5% op online bestellingen.",
       "ctaPrimary": "Blijf gratis",
       "ctaSecondary": "Bekijk prijzen",
       "phoneAlt": "Hand met een telefoon met de reserveringen van vandaag"
@@ -112,9 +112,9 @@
       "chip": "Vragen?",
       "title": "FAQ",
       "q1": "Is starten echt gratis?",
-      "a1": "Ja. Starter kost €0 per maand en bevat tot {limit} reserveringen per maand. Betaalde plannen starten met een gratis proefperiode van {days} dagen. Geen creditcard, geen contract.",
+      "a1": "Ja. Starter kost €0 per maand en bevat tot {limit} reserveringen per maand. Betaalde plannen starten met een gratis proefperiode van {days} dagen. Geen creditcard, maandelijks opzegbaar.",
       "q2": "Nemen jullie commissie op reserveringen of bestellingen?",
-      "a2": "Nooit. Je betaalt een vast maandbedrag, of helemaal niets met Starter. Elke gast en elke euro blijft bij jouw restaurant.",
+      "a2": "Niet op reserveringen: die zijn altijd commissievrij. Op online bestellingen (afhalen en QR-bestellingen die gasten direct online betalen) rekenen we 5% transactiekosten. Je ziet elke transactie terug in je dashboard.",
       "q3": "Van wie zijn onze gastgegevens?",
       "a3": "Van jou. Namen, voorkeuren en allergieën worden in de EU opgeslagen onder de AVG, en je kunt ze altijd exporteren.",
       "q4": "Hoe snel kunnen we reserveringen ontvangen?",
@@ -182,13 +182,13 @@
     "line1": "Jouw restaurant.",
     "line2": "Jouw gasten.",
     "line3": "Jouw geld.",
-    "sub": "Het gratis boekingssysteem dat jou betaalt voordat je gasten arriveren. Geen commissie. Alle gastgegevens. Voor altijd van jou.",
+    "sub": "Het gratis boekingssysteem dat jou betaalt voordat je gasten arriveren. Geen commissie op reserveringen. Alle gastgegevens. Voor altijd van jou.",
     "ctaPrimary": "Gratis starten",
     "ctaSecondary": "Bekijk hoe het werkt",
     "stat1Value": "500",
     "stat1Label": "Founding plekken",
     "stat2Value": "0%",
-    "stat2Label": "Commissie",
+    "stat2Label": "Commissie op reserveringen",
     "stat3Value": "Gratis",
     "stat3Label": "Probeerperiode",
     "scrollHint": "Scroll om te ontdekken"
@@ -213,7 +213,7 @@
   },
   "solution": {
     "eyebrow": "Wat je krijgt",
-    "heading": "Gratis boekingssysteem. Echte kortingen voor gasten. Nul commissie voor jou.",
+    "heading": "Gratis boekingssysteem. Echte kortingen voor gasten. Nul commissie op reserveringen.",
     "sub": "Alles wat je nodig hebt om gasten te verwelkomen en betaald te worden — zonder tussenpersoon.",
     "card1Number": "01",
     "card1Title": "Je eigen boekingspagina",
@@ -228,7 +228,7 @@
   "howItWorks": {
     "eyebrow": "Hoe het werkt",
     "heading": "In drie stappen live.",
-    "sub": "Geen technische kennis nodig. Geen installatie. Geen contract.",
+    "sub": "Geen technische kennis nodig. Geen installatie. Maandelijks opzegbaar.",
     "step1Title": "Registreer je restaurant",
     "step1Body": "Voeg je restaurantfoto toe, stel je openingstijden en beschikbare tijdsloten in. Duurt 5 minuten. Geen technische kennis nodig.",
     "step2Title": "Deel je boekingslink",
@@ -242,7 +242,7 @@
     "sub": "Geen aannames. Geen marketingcijfers. Eigen onderzoek onder Nederlandse restaurants.",
     "sourceLabel": "Eigen onderzoek",
     "foundingTitle": "Founding Restaurant Programma",
-    "foundingBody": "De eerste 500 restaurants die zich aansluiten bij The Tafel krijgen de eerste maanden volledig gratis. Geen creditcard. Geen contract. Na de probeerperiode geldt een vast maandelijks bedrag — nooit commissie.",
+    "foundingBody": "De eerste 500 restaurants die zich aansluiten bij The Tafel krijgen de eerste maanden volledig gratis. Geen creditcard. Maandelijks opzegbaar. Na de probeerperiode geldt een vast maandelijks bedrag — geen commissie op reserveringen, 5% op online bestellingen.",
     "foundingProgress": "founding spots ingenomen",
     "foundingCta": "Claim je founding spot",
     "stat1Label": "restaurants geanalyseerd",
@@ -257,16 +257,16 @@
     "card1Title": "Prepaid kortingsboekingen",
     "card1Body": "Gasten betalen vooraf en krijgen direct korting. Jij krijgt gegarandeerd geld voor ze arriveren. Nul no-shows — structureel onmogelijk.",
     "card2Title": "Afhalen en afhaalbestellingen",
-    "card2Body": "Accepteer prepaid afhaalbestellingen rechtstreeks. Geen bezorgplatform commissie. Jouw klant, jouw marge, jouw relatie.",
+    "card2Body": "Accepteer prepaid afhaalbestellingen rechtstreeks. 5% op online bestellingen, geen bezorgplatform ertussen. Jouw klant, jouw marge, jouw relatie.",
     "card3Title": "Restaurant Marktplaats",
-    "card3Body": "Gasten ontdekken en boeken jouw restaurant via The Tafel's eigen marktplaats. Meer zichtbaarheid. Nog steeds nul commissie.",
+    "card3Body": "Gasten ontdekken en boeken jouw restaurant via The Tafel's eigen marktplaats. Meer zichtbaarheid. Nog steeds nul commissie op reserveringen.",
     "card4Title": "AI Boekingsassistent",
     "card4Body": "Een AI-agent die inkomende boekingsgesprekken in het Nederlands afhandelt — 24 uur per dag. Mis nooit meer een reservering."
   },
   "finalCta": {
     "heading1": "Jouw tafel",
     "heading2": "is klaar.",
-    "sub": "Sluit je aan bij restaurants die al gebruikmaken van The Tafel. Gratis tijdens je probeerperiode. Geen creditcard. Geen contract.",
+    "sub": "Sluit je aan bij restaurants die al gebruikmaken van The Tafel. Gratis tijdens je probeerperiode. Geen creditcard. Maandelijks opzegbaar.",
     "ctaPrimary": "Gratis starten",
     "ctaSecondary": "Demo boeken",
     "whatsapp": "Vragen? App ons direct via WhatsApp — we reageren binnen 4 uur."
@@ -1263,7 +1263,7 @@
   "modal": {
     "eyebrow": "Gratis starten",
     "heading": "Jouw restaurant op The Tafel.",
-    "sub": "Geen creditcard. Geen contract. Je ontvangt direct een activatielink per e-mail.",
+    "sub": "Geen creditcard. Maandelijks opzegbaar. Je ontvangt direct een activatielink per e-mail.",
     "labelNaam": "Naam",
     "labelEmail": "E-mail",
     "labelTelefoon": "Telefoon",
@@ -1282,7 +1282,7 @@
     "errorEmailExists": "Dit e-mailadres is al aangemeld.",
     "errorRateLimit": "Te veel pogingen. Probeer het over 1 uur opnieuw.",
     "errorGeneral": "Er is een fout opgetreden. Probeer het opnieuw.",
-    "disclaimer": "Geen commissie. Geen verborgen kosten. Gratis tijdens de probeerperiode."
+    "disclaimer": "Geen commissie op reserveringen. 5% op online bestellingen. Geen verborgen kosten. Gratis tijdens de probeerperiode."
   },
   "booking": {
     "errors": {
