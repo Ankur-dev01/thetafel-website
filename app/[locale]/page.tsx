@@ -9,6 +9,12 @@ import FinalCta from '@/components/home/FinalCta'
 import Faq from '@/components/home/Faq'
 import Footer from '@/components/layout/Footer'
 import styles from '@/components/home/home.module.css'
+import { marketingAlternates } from '@/lib/seo/alternates'
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  return { alternates: marketingAlternates(locale, '') }
+}
 
 export default function Home() {
   return (

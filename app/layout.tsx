@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { Raleway, Jost } from 'next/font/google'
 import PlausibleLoader from '@/components/consent/PlausibleLoader'
 import { PRODUCTION_ORIGIN } from '@/lib/url/publicOrigin'
+import nl from '@/messages/nl.json'
 import './globals.css'
 
 const raleway = Raleway({
@@ -18,51 +20,28 @@ const jost = Jost({
   display: 'swap',
 })
 
+// Fallback for the few routes outside app/[locale] (/admin, /q/…). Every localized page gets its
+// title, description, Open Graph and Twitter tags from app/[locale]/layout.tsx (messages `meta.*`).
 export const metadata: Metadata = {
-  title: 'The Tafel — Gratis boekingssysteem voor restaurants | thetafel.nl',
-  description:
-    'Gratis boekingssysteem voor Nederlandse restaurants. Gasten betalen vooraf, jij krijgt je geld voor de service. Geen commissie. Alle gastgegevens van jou. Probeer het gratis.',
+  title: nl.meta.title,
+  description: nl.meta.description,
   metadataBase: new URL(PRODUCTION_ORIGIN),
-  openGraph: {
-    title: 'The Tafel — Gratis boekingssysteem voor restaurants',
-    description:
-      'Gratis boekingssysteem voor Nederlandse restaurants. Geen commissie. Alle gastgegevens van jou.',
-    url: PRODUCTION_ORIGIN,
-    siteName: 'The Tafel',
-    locale: 'nl_NL',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'The Tafel — You deserve better.',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'The Tafel — Gratis boekingssysteem voor restaurants',
-    description:
-      'Gratis boekingssysteem voor Nederlandse restaurants. Geen commissie. Alle gastgegevens van jou.',
-    images: ['/og-image.png'],
-  },
-  alternates: {
-    canonical: PRODUCTION_ORIGIN,
-    languages: {
-      'nl': PRODUCTION_ORIGIN,
-      'en': `${PRODUCTION_ORIGIN}/en`,
-    },
-  },
 }
 
-export default function RootLayout({
+// The next-intl middleware (proxy.ts) stores the locale it resolved for this request in this request
+// header (it is how next-intl's own getLocale() finds it). Routes it does not handle (/admin) have no
+// header and stay Dutch. Read directly instead of via getLocale(), because i18n.ts calls notFound()
+// when no locale is set, which would 404 those routes.
+const LOCALE_HEADER = 'X-NEXT-INTL-LOCALE'
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const lang = (await headers()).get(LOCALE_HEADER) === 'en' ? 'en' : 'nl'
   return (
-    <html lang="nl" className={`${raleway.variable} ${jost.variable}`} data-scroll-behavior="smooth">
+    <html lang={lang} className={`${raleway.variable} ${jost.variable}`} data-scroll-behavior="smooth">
       <body>{children}</body>
       <PlausibleLoader />
     </html>

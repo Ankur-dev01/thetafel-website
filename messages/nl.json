@@ -3477,5 +3477,15 @@
         "body": "Deze uitnodiging is ingetrokken. Vraag om een nieuwe uitnodiging."
       }
     }
+  },
+  "meta": {
+    "title": "The Tafel — Gratis boekingssysteem voor restaurants | thetafel.nl",
+    "description": "Gratis boekingssysteem voor Nederlandse restaurants. Gasten betalen vooraf, jij krijgt je geld voor de service. Geen commissie op reserveringen. Alle gastgegevens van jou. Probeer het gratis.",
+    "ogTitle": "The Tafel — Gratis boekingssysteem voor restaurants",
+    "ogDescription": "Gratis boekingssysteem voor Nederlandse restaurants. Geen commissie op reserveringen. Alle gastgegevens van jou.",
+    "ogImageAlt": "The Tafel — You deserve better.",
+    "privacyTitle": "Privacybeleid — The Tafel",
+    "termsTitle": "Algemene voorwaarden — The Tafel",
+    "dpaTitle": "Verwerkersovereenkomst — The Tafel"
   }
 }

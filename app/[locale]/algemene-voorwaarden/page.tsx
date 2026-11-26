@@ -4,6 +4,8 @@ import Nav from '@/components/layout/Nav'
 import Footer from '@/components/layout/Footer'
 import LegalDocument from '@/components/legal/LegalDocument'
 import { CURRENT_TERMS_VERSION } from '@/lib/legal/versions'
+import { getTranslations } from 'next-intl/server'
+import { marketingAlternates } from '@/lib/seo/alternates'
 
 
 type Props = {
@@ -12,8 +14,10 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'meta' })
   return {
-    title: locale === 'en' ? 'General Terms and Conditions — The Tafel' : 'Algemene voorwaarden — The Tafel',
+    title: t('termsTitle'),
+    alternates: marketingAlternates(locale, '/algemene-voorwaarden'),
   }
 }
 

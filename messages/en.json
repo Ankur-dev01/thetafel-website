@@ -3477,5 +3477,15 @@
         "body": "This invitation was revoked. Ask for a new invitation."
       }
     }
+  },
+  "meta": {
+    "title": "The Tafel — Free booking system for restaurants | thetafel.nl",
+    "description": "Free booking system for restaurants in the Netherlands. Guests pay upfront, so you get your money before the service. No commission on reservations. All guest data is yours. Try it for free.",
+    "ogTitle": "The Tafel — Free booking system for restaurants",
+    "ogDescription": "Free booking system for restaurants in the Netherlands. No commission on reservations. All guest data is yours.",
+    "ogImageAlt": "The Tafel — You deserve better.",
+    "privacyTitle": "Privacy Policy — The Tafel",
+    "termsTitle": "General Terms and Conditions — The Tafel",
+    "dpaTitle": "Data Processing Agreement — The Tafel"
   }
 }

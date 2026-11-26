@@ -4,6 +4,8 @@ import Nav from '@/components/layout/Nav'
 import Footer from '@/components/layout/Footer'
 import LegalDocument from '@/components/legal/LegalDocument'
 import { CURRENT_DPA_VERSION } from '@/lib/legal/versions'
+import { getTranslations } from 'next-intl/server'
+import { marketingAlternates } from '@/lib/seo/alternates'
 
 
 type Props = {
@@ -12,8 +14,10 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'meta' })
   return {
-    title: locale === 'en' ? 'Data Processing Agreement — The Tafel' : 'Verwerkersovereenkomst — The Tafel',
+    title: t('dpaTitle'),
+    alternates: marketingAlternates(locale, '/verwerkersovereenkomst'),
   }
 }
 

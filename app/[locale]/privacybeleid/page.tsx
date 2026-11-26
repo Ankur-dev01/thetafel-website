@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import Nav from '@/components/layout/Nav'
 import Footer from '@/components/layout/Footer'
+import { getTranslations } from 'next-intl/server'
+import { marketingAlternates } from '@/lib/seo/alternates'
 
 const headingStyle = {
   fontFamily: 'var(--font-raleway), sans-serif',
@@ -51,6 +53,16 @@ const subHeadingStyle = {
 
 type Props = {
   params: Promise<{ locale: string }>
+}
+
+// Page metadata only (LAUNCH-2 U3); the policy text below is unchanged.
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'meta' })
+  return {
+    title: t('privacyTitle'),
+    alternates: marketingAlternates(locale, '/privacybeleid'),
+  }
 }
 
 export default async function PrivacybeleidPage({ params }: Props) {
