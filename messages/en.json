@@ -3487,5 +3487,18 @@
     "privacyTitle": "Privacy Policy — The Tafel",
     "termsTitle": "General Terms and Conditions — The Tafel",
     "dpaTitle": "Data Processing Agreement — The Tafel"
+  },
+  "sitePages": {
+    "notFound": {
+      "headline": "This table doesn't exist",
+      "body": "The page you're looking for has moved or no longer exists.",
+      "home": "Back to the homepage"
+    },
+    "error": {
+      "headline": "Something went wrong",
+      "body": "We've logged the problem. Please try again.",
+      "retry": "Try again",
+      "home": "Back to the homepage"
+    }
   }
 }

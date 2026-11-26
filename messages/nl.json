@@ -3487,5 +3487,18 @@
     "privacyTitle": "Privacybeleid — The Tafel",
     "termsTitle": "Algemene voorwaarden — The Tafel",
     "dpaTitle": "Verwerkersovereenkomst — The Tafel"
+  },
+  "sitePages": {
+    "notFound": {
+      "headline": "Deze tafel bestaat niet",
+      "body": "De pagina die je zoekt is verplaatst of bestaat niet meer.",
+      "home": "Naar de homepage"
+    },
+    "error": {
+      "headline": "Er ging iets mis",
+      "body": "We hebben het probleem genoteerd. Probeer het opnieuw.",
+      "retry": "Opnieuw proberen",
+      "home": "Naar de homepage"
+    }
   }
 }

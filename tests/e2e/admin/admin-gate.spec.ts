@@ -1,5 +1,5 @@
 // ADMIN-1 U1: who can open /admin.
-//   not signed in / normal owner → the same default 404 as any unknown URL (nothing reveals /admin)
+//   not signed in / normal owner → the same branded 404 as any unknown URL (nothing reveals /admin)
 //   admin without aal2           → /admin/mfa (enrol with a QR code, or verify)
 //   admin with aal2              → the panel
 import { test, expect } from '../fixtures/base'
@@ -20,13 +20,13 @@ test.describe('admin gate: strangers get a plain 404', () => {
     const unknown = await request.get('/definitely-not-a-page-xyz', { maxRedirects: 0 })
     expect(unknown.status()).toBe(404)
     const unknownBody = await unknown.text()
-    expect(unknownBody).toContain('This page could not be found')
+    expect(unknownBody).toContain('Deze tafel bestaat niet')
 
     for (const path of ADMIN_PATHS) {
       const res = await request.get(path, { maxRedirects: 0 })
       expect(res.status(), path).toBe(404)
       const body = await res.text()
-      expect(body, path).toContain('This page could not be found')
+      expect(body, path).toContain('Deze tafel bestaat niet')
       // same title and same robots tags as any other 404: nothing admin-specific in the head
       expect(title(body), path).toBe(title(unknownBody))
       expect(robots(body), path).toEqual(robots(unknownBody))
@@ -42,7 +42,7 @@ test.describe('admin gate: strangers get a plain 404', () => {
       const res = await page.request.get(path, { maxRedirects: 0 })
       expect(res.status(), path).toBe(404)
       const body = await res.text()
-      expect(body, path).toContain('This page could not be found')
+      expect(body, path).toContain('Deze tafel bestaat niet')
       expect(title(body), path).toBe(title(unknownBody))
       expect(robots(body), path).toEqual(robots(unknownBody))
       expect(body, path).not.toMatch(CHROME)
