@@ -84,7 +84,7 @@ test('approve: status live, readable slug, go-live email (nl), review task done,
   const emails = await stubEmails(t.id, 'restaurant.go_live')
   expect(emails).toHaveLength(1)
   expect(emails[0].stub).toBe(true)
-  expect(emails[0].replyTo).toBe('hallo@thetafel.nl')
+  expect(emails[0].replyTo).toBe('hello@thetafel.nl')
   expect(emails[0].subject).toBe('Je restaurant staat live op The Tafel')
   expect(emails[0].text).toContain('https://www.thetafel.nl/r/e2e-approve-temp-testdam')
   expect(emails[0].text).toContain('https://www.thetafel.nl/dashboard')

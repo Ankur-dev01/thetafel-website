@@ -166,6 +166,7 @@ export async function POST(request: NextRequest) {
 
       const { data: magicEmailData, error: magicEmailError } = await resend.emails.send({
         from: 'The Tafel <hallo@thetafel.nl>',
+        replyTo: 'hello@thetafel.nl',
         to: email.toLowerCase(),
         subject: 'Activeer je Tafel account — link geldig voor 1 uur',
         html: `<!DOCTYPE html>
@@ -192,7 +193,7 @@ export async function POST(request: NextRequest) {
           <p style="margin:0;font-size:11px;color:#d4820a;word-break:break-all;">${magicLink}</p>
         </td></tr>
         <tr><td align="center" style="padding:32px 0 0 0;">
-          <p style="margin:0;font-size:12px;color:#9c8b6a;">The Tafel &mdash; KVK: 42027611 &mdash; hallo@thetafel.nl</p>
+          <p style="margin:0;font-size:12px;color:#9c8b6a;">The Tafel &mdash; KVK: 42027611 &mdash; hello@thetafel.nl</p>
         </td></tr>
       </table>
     </td></tr>
@@ -205,7 +206,8 @@ export async function POST(request: NextRequest) {
 
     const { data: teamEmailData, error: teamEmailError } = await resend.emails.send({
       from: 'The Tafel <hallo@thetafel.nl>',
-      to: 'hallo@thetafel.nl',
+      replyTo: 'hello@thetafel.nl',
+      to: 'hello@thetafel.nl',
       subject: `Nieuwe aanmelding: ${restaurant} — ${stad}`,
       html: `
         <h2>Nieuwe restaurant aanmelding</h2>

@@ -2,7 +2,7 @@ import { Resend } from 'resend'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY
 const FROM_ADDRESS = 'The Tafel <hallo@thetafel.nl>'
-const ADMIN_INBOX = 'hallo@thetafel.nl'
+const ADMIN_INBOX = 'hello@thetafel.nl'
 
 type Args = {
   legalName: string
@@ -95,6 +95,7 @@ export async function sendRestaurantSubmittedEmail(args: Args): Promise<void> {
 
   const { error } = await resend.emails.send({
     from: FROM_ADDRESS,
+    replyTo: 'hello@thetafel.nl',
     to: ADMIN_INBOX,
     subject,
     html,

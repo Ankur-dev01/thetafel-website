@@ -31,11 +31,11 @@ const COPY = {
           : 'Je betaling voor The Tafel is mislukt',
     failedHeading: 'Je betaling is mislukt',
     failedBody: (date: string) =>
-      `De maandelijkse betaling voor je The Tafel-abonnement is niet gelukt. We proberen het opnieuw. Wil je je betaalmethode aanpassen? Mail dan naar hallo@thetafel.nl. Als de betaling niet lukt, gaat je restaurant op ${date} offline voor gasten.`,
+      `De maandelijkse betaling voor je The Tafel-abonnement is niet gelukt. We proberen het opnieuw. Wil je je betaalmethode aanpassen? Mail dan naar hello@thetafel.nl. Als de betaling niet lukt, gaat je restaurant op ${date} offline voor gasten.`,
     suspendedSubject: 'Je restaurant is offline voor gasten',
     suspendedHeading: 'Je restaurant staat offline',
     suspendedBody: (date: string) =>
-      `Omdat de betaling voor je abonnement sinds 14 dagen mislukt, staat je restaurant sinds ${date} offline voor gasten. Zodra de betaling lukt, gaat je restaurant automatisch weer online. Wil je je betaalmethode aanpassen? Mail dan naar hallo@thetafel.nl.`,
+      `Omdat de betaling voor je abonnement sinds 14 dagen mislukt, staat je restaurant sinds ${date} offline voor gasten. Zodra de betaling lukt, gaat je restaurant automatisch weer online. Wil je je betaalmethode aanpassen? Mail dan naar hello@thetafel.nl.`,
     cta: 'Naar facturatie',
     preview: 'Actie nodig voor je abonnement',
   },
@@ -48,11 +48,11 @@ const COPY = {
           : 'Your payment for The Tafel failed',
     failedHeading: 'Your payment failed',
     failedBody: (date: string) =>
-      `The monthly payment for your The Tafel subscription didn't go through. We'll retry it. To update your payment method, email hallo@thetafel.nl. If it still fails, your restaurant goes offline for guests on ${date}.`,
+      `The monthly payment for your The Tafel subscription didn't go through. We'll retry it. To update your payment method, email hello@thetafel.nl. If it still fails, your restaurant goes offline for guests on ${date}.`,
     suspendedSubject: 'Your restaurant is offline for guests',
     suspendedHeading: 'Your restaurant is offline',
     suspendedBody: (date: string) =>
-      `Because the payment for your subscription has been failing for 14 days, your restaurant has been offline for guests since ${date}. As soon as a payment goes through it comes back online automatically. To update your payment method, email hallo@thetafel.nl.`,
+      `Because the payment for your subscription has been failing for 14 days, your restaurant has been offline for guests since ${date}. As soon as a payment goes through it comes back online automatically. To update your payment method, email hello@thetafel.nl.`,
     cta: 'Go to billing',
     preview: 'Action needed for your subscription',
   },

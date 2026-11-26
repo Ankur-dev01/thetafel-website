@@ -282,7 +282,7 @@
     "link3": "Prijzen",
     "link4": "Demo boeken",
     "col3Title": "Contact",
-    "email": "hallo@thetafel.nl",
+    "email": "hello@thetafel.nl",
     "whatsapp": "WhatsApp",
     "privacy": "Privacybeleid",
     "terms": "Algemene voorwaarden",
@@ -1760,7 +1760,7 @@
         "sbiCodeLabel": "SBI-code",
         "legalAddressLabel": "Vestigingsadres",
         "readOnlyNote": "Deze gegevens komen rechtstreeks uit het KVK-register en zijn niet zelf te wijzigen. Wil je iets aanpassen? Mail",
-        "supportEmail": "hallo@thetafel.nl",
+        "supportEmail": "hello@thetafel.nl",
         "displayNameLabel": "Weergavenaam",
         "tradeNameLabel": "Handelsnaam",
         "btwLabel": "BTW-nummer",
@@ -2301,7 +2301,7 @@
           "none": "Geen betaalmethode gekoppeld.",
           "card": "Kaart",
           "other": "Betaalmethode gekoppeld",
-          "change": "Wijzigen? Mail hallo@thetafel.nl"
+          "change": "Wijzigen? Mail hello@thetafel.nl"
         },
         "invoices": {
           "title": "Betalingen",
@@ -2363,7 +2363,7 @@
           "working": "Bezig…",
           "keep": "Niet opzeggen",
           "errorGeneric": "Opzeggen is niet gelukt. Er is niets gewijzigd. Probeer het later opnieuw.",
-          "errorMollie": "We konden je abonnement niet stopzetten bij Mollie. Er is niets gewijzigd. Probeer het later opnieuw of mail hallo@thetafel.nl.",
+          "errorMollie": "We konden je abonnement niet stopzetten bij Mollie. Er is niets gewijzigd. Probeer het later opnieuw of mail hello@thetafel.nl.",
           "errorAlready": "Dit abonnement is al opgezegd."
         }
       },

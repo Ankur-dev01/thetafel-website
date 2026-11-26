@@ -81,7 +81,10 @@ export type SendConsumerEmailInput = {
    * nothing to skip. Kept so existing callers still type-check.
    */
   skipAdminBcc?: boolean
-  /** Reply-To override — used for internal notifications the guest should be able to reply to directly. */
+  /**
+   * Reply-To override — e.g. the restaurant's contact address, so a guest's reply reaches the restaurant.
+   * Defaults to DEFAULT_REPLY_TO: the "from" address is a sending address, not a monitored inbox.
+   */
   replyTo?: string
   /** Resend attachments — CID images, ICS, etc. */
   attachments?: Array<{
@@ -95,6 +98,9 @@ export type SendConsumerEmailResult =
   | { ok: true; resendId: string }
   | { ok: false; reason: 'misconfigured' | 'send_failed'; error?: string }
 
+/** The team inbox. Used as Reply-To whenever a caller sets none (LAUNCH-2b). */
+export const DEFAULT_REPLY_TO = 'hello@thetafel.nl'
+
 /**
  * Send a single consumer email. Logs to console and writes an audit row
  * on both success and failure.
@@ -102,6 +108,8 @@ export type SendConsumerEmailResult =
 export async function sendConsumerEmail(
   input: SendConsumerEmailInput
 ): Promise<SendConsumerEmailResult> {
+  const replyTo = input.replyTo || DEFAULT_REPLY_TO
+
   // Non-production test hatch (lib/email/e2eStub.ts): recipients @e2e.thetafel.invalid never reach
   // Resend; what would have been sent is recorded in the audit row instead.
   if (isE2EStubbedRecipient(input.to)) {
@@ -114,7 +122,7 @@ export async function sendConsumerEmail(
         stub: true,
         subject: input.subject,
         text: input.text,
-        replyTo: input.replyTo ?? null,
+        replyTo,
       },
       actorType: 'system',
       bookingId: input.bookingId ?? null,
@@ -155,7 +163,7 @@ export async function sendConsumerEmail(
         html: input.html,
         text: input.text,
         attachments: input.attachments,
-        ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+        replyTo,
       })
 
       if (error || !data) {

@@ -4,7 +4,7 @@
 // every surface that shows support (dashboard shell links, GET /api/dashboard/me)
 // picks it up.
 
-export const SUPPORT_EMAIL = 'hallo@thetafel.nl'
+export const SUPPORT_EMAIL = 'hello@thetafel.nl'
 
 /** No support phone number exists today. */
 export const SUPPORT_PHONE: string | null = null
