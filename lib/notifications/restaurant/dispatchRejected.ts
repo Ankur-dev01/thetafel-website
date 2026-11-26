@@ -1,7 +1,7 @@
 // lib/notifications/restaurant/dispatchRejected.ts
 //
 // Emails the owner why their application was sent back to onboarding (restaurant.rejected). Owner's
-// LOGIN email (fallback: contact email), owner's language, reply-to hello@thetafel.nl. Never throws.
+// LOGIN email (fallback: contact email), owner's language, reply-to hallo@thetafel.nl. Never throws.
 
 import 'server-only'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
@@ -58,7 +58,7 @@ export async function sendRestaurantRejectedEmail(restaurantId: string, reason: 
       text: rendered.text,
       templateKey: REJECTED_TEMPLATE_KEY,
       restaurantId,
-      replyTo: 'hello@thetafel.nl',
+      replyTo: 'hallo@thetafel.nl',
     })
     return send.ok ? { ok: true, sentTo: to } : { ok: false, reason: 'send_failed', error: send.error ?? send.reason }
   } catch (err) {

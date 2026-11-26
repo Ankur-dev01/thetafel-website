@@ -31,7 +31,7 @@ const PROVIDER = {
   kvk: '42027611',
   btw: 'NL005440779B20',
   city: 'Eindhoven',
-  email: 'hello@thetafel.nl',
+  email: 'hallo@thetafel.nl',
 }
 
 type Locale = 'nl' | 'en'

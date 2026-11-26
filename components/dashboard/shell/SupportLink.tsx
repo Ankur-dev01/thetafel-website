@@ -1,7 +1,7 @@
 import { SUPPORT_EMAIL, SUPPORT_PHONE, supportHelpText } from '@/lib/support/contact';
 
 /**
- * Quiet "Hulp nodig? hello@thetafel.nl" mailto link, shown on every dashboard
+ * Quiet "Hulp nodig? hallo@thetafel.nl" mailto link, shown on every dashboard
  * surface: sidebar footer (full text ≥1100px, a small "?" on the icon rail),
  * the phone "Meer" sheet, and the kitchen shell. One component, one constants
  * file (lib/support/contact.ts).

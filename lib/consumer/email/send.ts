@@ -6,8 +6,9 @@ import { isE2EStubbedRecipient } from '@/lib/email/e2eStub'
 /**
  * Single entry point for every consumer-facing email send.
  *
- * Wraps the Resend client, BCCs hello@thetafel.nl so the team can see all
- * outgoing consumer mail for support / debugging, audits the result.
+ * Wraps the Resend client and audits the result. The team inbox is NOT BCC'd by default
+ * (data minimisation, LAUNCH-2 U2): every send is already recorded in the audit trail. A caller
+ * that genuinely needs a copy passes it explicitly in `extraBcc`.
  *
  * Never throws — a failed email never blocks the user-visible action that
  * triggered it. A booking still confirms in the DB even if its confirmation
@@ -73,9 +74,12 @@ export type SendConsumerEmailInput = {
   restaurantId: string
   bookingId?: string | null
   orderId?: string | null
-  /** Extra recipients for the BCC list. hello@thetafel.nl is always BCC'd unless skipAdminBcc is set. */
+  /** BCC recipients. Empty by default: nobody, not even the team inbox, gets a copy unless listed here. */
   extraBcc?: string[]
-  /** Skip the default hello@thetafel.nl BCC — for sends where an admin copy isn't wanted (e.g. cancellations). */
+  /**
+   * @deprecated No effect since LAUNCH-2 U2 — the team inbox is no longer BCC'd by default, so there is
+   * nothing to skip. Kept so existing callers still type-check.
+   */
   skipAdminBcc?: boolean
   /** Reply-To override — used for internal notifications the guest should be able to reply to directly. */
   replyTo?: string
@@ -135,9 +139,7 @@ export async function sendConsumerEmail(
     return { ok: false, reason: 'misconfigured', error: 'RESEND_API_KEY missing' }
   }
 
-  const bcc = input.skipAdminBcc
-    ? (input.extraBcc ?? [])
-    : ['hello@thetafel.nl', ...(input.extraBcc ?? [])]
+  const bcc = input.extraBcc?.length ? input.extraBcc : undefined
 
   let lastFailure: { reason: 'resend_error' | 'exception'; message: string | undefined } | null = null
 
@@ -148,7 +150,7 @@ export async function sendConsumerEmail(
       const { data, error } = await resend.emails.send({
         from: 'The Tafel <hallo@thetafel.nl>',
         to: [input.to],
-        bcc,
+        ...(bcc ? { bcc } : {}),
         subject: input.subject,
         html: input.html,
         text: input.text,

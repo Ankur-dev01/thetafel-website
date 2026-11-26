@@ -2,7 +2,7 @@
 //
 // Sends the owner the "your restaurant is live" email (restaurant.go_live) when an admin approves a
 // restaurant. Goes to the owner's LOGIN email (falling back to the restaurant contact email), in the
-// owner's language (restaurant_staff.language, then profiles.locale, then nl). reply-to hello@thetafel.nl.
+// owner's language (restaurant_staff.language, then profiles.locale, then nl). reply-to hallo@thetafel.nl.
 // Never throws.
 
 import 'server-only'
@@ -95,7 +95,7 @@ export async function sendRestaurantGoLiveEmail(restaurantId: string): Promise<D
       text: rendered.text,
       templateKey: GO_LIVE_TEMPLATE_KEY,
       restaurantId,
-      replyTo: 'hello@thetafel.nl',
+      replyTo: 'hallo@thetafel.nl',
     })
     return send.ok ? { ok: true, sentTo: to } : { ok: false, reason: 'send_failed', error: send.error ?? send.reason }
   } catch (err) {

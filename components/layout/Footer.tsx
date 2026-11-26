@@ -11,7 +11,7 @@ import { InstagramIcon, LinkedInIcon, XIcon } from '@/components/home/svgs'
 import { useInView } from '@/components/home/motion'
 import s from './Footer.module.css'
 
-const EMAIL = 'hello@thetafel.nl'
+const EMAIL = 'hallo@thetafel.nl'
 const WHATSAPP_HREF = 'https://wa.me/31634339839'
 
 const pos = (x: number, y: number) => ({ '--x': x, '--y': y }) as CSSProperties

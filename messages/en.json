@@ -282,7 +282,7 @@
     "link3": "Pricing",
     "link4": "Book a demo",
     "col3Title": "Contact",
-    "email": "hello@thetafel.nl",
+    "email": "hallo@thetafel.nl",
     "whatsapp": "WhatsApp",
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
@@ -1760,7 +1760,7 @@
         "sbiCodeLabel": "SBI code",
         "legalAddressLabel": "Registered address",
         "readOnlyNote": "These fields come directly from the KVK register and can't be edited here. To change them, email",
-        "supportEmail": "hello@thetafel.nl",
+        "supportEmail": "hallo@thetafel.nl",
         "displayNameLabel": "Display name",
         "tradeNameLabel": "Trade name",
         "btwLabel": "BTW number",
@@ -2301,7 +2301,7 @@
           "none": "No payment method on file.",
           "card": "Card",
           "other": "Payment method on file",
-          "change": "Need to change it? Email hello@thetafel.nl"
+          "change": "Need to change it? Email hallo@thetafel.nl"
         },
         "invoices": {
           "title": "Payments",
@@ -2363,7 +2363,7 @@
           "working": "Working…",
           "keep": "Keep subscription",
           "errorGeneric": "Couldn't cancel. Nothing was changed. Please try again later.",
-          "errorMollie": "We couldn't stop your subscription at Mollie. Nothing was changed. Please try again later or email hello@thetafel.nl.",
+          "errorMollie": "We couldn't stop your subscription at Mollie. Nothing was changed. Please try again later or email hallo@thetafel.nl.",
           "errorAlready": "This subscription is already cancelled."
         }
       },

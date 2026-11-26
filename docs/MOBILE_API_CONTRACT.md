@@ -75,7 +75,7 @@ copy of the permission map** (and must not infer anything from the role name).
     "pause_reason": null,                    // manual | billing_suspended | subscription_cancelled | null
     "billing_status": "none",                // trialing | active | past_due | suspended | cancelled | none
     "public_origin": "https://www.thetafel.nl",
-    "support_email": "hello@thetafel.nl",
+    "support_email": "hallo@thetafel.nl",
     "support_phone": null                    // there is no support phone number today
   },
   "role": "manager",                         // owner | manager | service | kitchen
