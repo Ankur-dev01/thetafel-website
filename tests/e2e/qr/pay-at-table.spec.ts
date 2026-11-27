@@ -49,11 +49,10 @@ test.describe('QR pay-at-table happy path', () => {
     await expect(page.getByText('Totaal € 44,50')).toBeVisible()
     await page.getByRole('button', { name: 'Doorgaan naar afrekenen' }).click()
 
-    await expect(page).toHaveURL(/\/checkout$/)
-    await page.getByRole('button', { name: /^Betalen aan tafel/ }).click()
-    await page.getByRole('button', { name: 'Doorgaan' }).click()
-
-    await expect(page).toHaveURL(/\/pay\?mode=pay_at_table$/)
+    // LAUNCH-4 U1: the fixture restaurant has no working Mollie connection, so "pay now" is not offered.
+    // Pay-at-table is then the only mode and the checkout skips the chooser straight to it.
+    await expect(page).toHaveURL(/\/pay\?mode=pay_at_table$/, { timeout: 60_000 })
+    await expect(page.getByRole('button', { name: /^Nu betalen/ })).toHaveCount(0)
     await page.getByRole('button', { name: 'Bestelling plaatsen' }).click()
 
     await page.waitForURL(/\/qr\/order\//)
@@ -108,5 +107,9 @@ test.describe('QR pay-at-table happy path', () => {
     const eventTypes = (auditRows ?? []).map((r) => r.event_type)
     expect(eventTypes).toContain('qr.order_submitted')
     expect(eventTypes).toContain('tab.joined')
+
+    // LAUNCH-4 U1: a hand-typed "pay now" URL is sent back to the checkout and on to pay-at-table.
+    await page.goto(`/r/${TEST_RESTAURANT_SLUG}/qr/${TEST_RESTAURANT_TABLE_QR_TOKEN}/pay?mode=pay_now`)
+    await expect(page).toHaveURL(/\/pay\?mode=pay_at_table$/, { timeout: 60_000 })
   })
 })

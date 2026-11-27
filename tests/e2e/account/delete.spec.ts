@@ -44,6 +44,8 @@ async function createThrowaway(): Promise<Throwaway> {
       contact_phone: '+31600000001',
       director_name: 'E2E Director',
       current_onboarding_step: 15,
+      // A restaurant with no service on 404s anyway; with reservations on, /r/<slug> redirects to /book.
+      service_reservations_enabled: true,
       mollie_status: 'verified',
       mollie_access_token: 'e2e_stub_token',
       mollie_organization_id: 'org_e2estub',
@@ -89,6 +91,7 @@ async function addBlockingPaidOrder(t: Throwaway) {
       magic_link_token_hash: randomBytes(16).toString('hex'),
       status: 'confirmed',
       payment_status: 'paid',
+      pickup_time: new Date(Date.now() + 3600_000).toISOString(), // orders_takeaway_has_pickup
     })
     .select('id')
     .single()
@@ -124,8 +127,10 @@ test.describe('account deletion (throwaway restaurant)', () => {
     await loginAs(ownerPage, t.owner.email, t.owner.password)
     await ownerPage.goto('/dashboard/settings/account')
     await expect(ownerPage.getByTestId('account-danger-zone')).toBeVisible({ timeout: 60_000 })
-    await ownerPage.getByTestId('account-delete-link').click()
-    await expect(ownerPage).toHaveURL(/\/dashboard\/settings\/account\/delete$/)
+    // The link points at the delete page (the URL the mobile app opens); open it directly — a click
+    // can land before hydration on a slow dev server.
+    await expect(ownerPage.getByTestId('account-delete-link')).toHaveAttribute('href', /\/dashboard\/settings\/account\/delete$/)
+    await ownerPage.goto('/dashboard/settings/account/delete')
     await expect(ownerPage.getByRole('heading', { name: 'Account verwijderen' })).toBeVisible()
     await expect(ownerPage.getByTestId('account-delete-warning')).toContainText('Dit kan niet ongedaan worden gemaakt.')
     await ownerPage.goto('/en/dashboard/settings/account/delete')
@@ -172,8 +177,9 @@ test.describe('account deletion (throwaway restaurant)', () => {
   })
 
   test('happy path: offline + 404, logins gone, Mollie and owner data cleared, invoice kept, audited', async ({ page }) => {
+    // Live: the restaurant root redirects to its booking page. After deletion it must be a 404.
     const before = await page.request.get(`/r/${t.slug}`, { maxRedirects: 0 })
-    expect(before.status()).toBe(200)
+    expect([307, 308]).toContain(before.status())
 
     await loginAs(page, t.owner.email, t.owner.password)
     await page.goto('/dashboard/settings/account/delete')
