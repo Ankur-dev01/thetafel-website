@@ -2244,7 +2244,10 @@
         "saving": "Working…",
         "saved": "Saved.",
         "genericError": "Something went wrong. Please try again.",
-        "rateLimited": "Too many attempts. Please try again in a few minutes."
+        "rateLimited": "Too many attempts. Please try again in a few minutes.",
+        "dangerZoneTitle": "Danger zone",
+        "dangerZoneBody": "Permanently delete your restaurant account and all logins.",
+        "dangerZoneLink": "Delete account"
       },
       "privacy": {
         "title": "Privacy requests",
@@ -2414,6 +2417,30 @@
           "already_deactivated": "This member is already deactivated.",
           "already_active": "This member is already active.",
           "not_pending": "This invitation is no longer pending.",
+          "generic": "Something went wrong. Please try again."
+        }
+      },
+      "accountDelete": {
+        "title": "Delete account",
+        "warning": "This can't be undone. Your restaurant page goes offline, your subscription stops and your Mollie connection is removed. We keep invoices for 7 years because the law requires it.",
+        "confirmLabel": "Type your restaurant name to confirm: {name}",
+        "passwordLabel": "Your password",
+        "submit": "Permanently delete account",
+        "submitting": "Deleting…",
+        "back": "Back to account",
+        "ownerOnly": "Only the owner can delete the restaurant account.",
+        "blockedTitle": "Resolve these in the dashboard first:",
+        "blocked": {
+          "upcoming_paid_deposit": "There are upcoming bookings with a paid deposit. Cancel them (the deposit is refunded) or wait until they have passed.",
+          "open_tab": "There is still an open tab. Settle or cancel it.",
+          "paid_order_open": "There are paid orders that are not completed or refunded yet. Complete or refund them."
+        },
+        "errors": {
+          "name_mismatch": "That name doesn't match your restaurant.",
+          "wrong_password": "That password is incorrect.",
+          "rate_limited": "Too many attempts. Please try again in a few minutes.",
+          "forbidden": "Only the owner can delete the restaurant account.",
+          "incomplete": "Your restaurant is offline, but not everything could be finished. Please try again, or email hello@thetafel.nl.",
           "generic": "Something went wrong. Please try again."
         }
       }
@@ -3505,5 +3532,13 @@
       "retry": "Try again",
       "home": "Back to the homepage"
     }
+  },
+  "accountDeleted": {
+    "title": "Your account has been deleted",
+    "body": "Your restaurant page is offline, your subscription has stopped and your Mollie connection has been removed. You have been signed out.",
+    "keptTitle": "What we keep, and why",
+    "kept": "We keep invoices, payment records and transaction fees for 7 years because Dutch tax law requires it. Guests' booking and order history stays linked to the restaurant. Your personal details and your login have been deleted.",
+    "questions": "Questions? Email hello@thetafel.nl.",
+    "home": "Back to the homepage"
   }
 }

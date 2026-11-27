@@ -129,6 +129,34 @@ export async function refreshAccessToken(refreshToken: string): Promise<MollieTo
 }
 
 /**
+ * Revoke a token at Mollie (DELETE /oauth2/tokens, HTTP Basic with the app credentials). Revoking the
+ * refresh token ends the whole grant: The Tafel can no longer act on the restaurant's Mollie account.
+ * Used by account deletion (LAUNCH-4 U2). Throws on a non-2xx response; never includes the token in
+ * the error.
+ */
+export async function revokeMollieToken(
+  token: string,
+  tokenTypeHint: 'refresh_token' | 'access_token',
+): Promise<void> {
+  const { clientId, clientSecret } = getMollieOAuthConfig()
+  const basic = Buffer.from(`${clientId}:${clientSecret}`).toString('base64')
+
+  const res = await fetch(TOKEN_ENDPOINT, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Basic ${basic}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+    },
+    body: new URLSearchParams({ token, token_type_hint: tokenTypeHint }).toString(),
+  })
+
+  if (!res.ok) {
+    throw new Error(`mollie_token_revoke_failed:${res.status}`)
+  }
+}
+
+/**
  * Fetch the Mollie organization id for the org that was just
  * connected. Uses the freshly-issued access token via the SDK's
  * organizations.getCurrent() endpoint.

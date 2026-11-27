@@ -2244,7 +2244,10 @@
         "saving": "Bezig…",
         "saved": "Opgeslagen.",
         "genericError": "Er ging iets mis. Probeer het opnieuw.",
-        "rateLimited": "Te veel pogingen. Probeer het over een paar minuten opnieuw."
+        "rateLimited": "Te veel pogingen. Probeer het over een paar minuten opnieuw.",
+        "dangerZoneTitle": "Gevarenzone",
+        "dangerZoneBody": "Verwijder je restaurantaccount en alle logins permanent.",
+        "dangerZoneLink": "Account verwijderen"
       },
       "privacy": {
         "title": "Privacyverzoeken",
@@ -2414,6 +2417,30 @@
           "already_deactivated": "Dit teamlid is al gedeactiveerd.",
           "already_active": "Dit teamlid is al actief.",
           "not_pending": "Deze uitnodiging is niet meer openstaand.",
+          "generic": "Er ging iets mis. Probeer het opnieuw."
+        }
+      },
+      "accountDelete": {
+        "title": "Account verwijderen",
+        "warning": "Dit kan niet ongedaan worden gemaakt. Je restaurantpagina gaat offline, je abonnement stopt en je Mollie-koppeling wordt verbroken. Facturen bewaren we 7 jaar, omdat de wet dat verplicht.",
+        "confirmLabel": "Typ de naam van je restaurant om te bevestigen: {name}",
+        "passwordLabel": "Je wachtwoord",
+        "submit": "Account definitief verwijderen",
+        "submitting": "Bezig met verwijderen…",
+        "back": "Terug naar account",
+        "ownerOnly": "Alleen de eigenaar kan het restaurantaccount verwijderen.",
+        "blockedTitle": "Rond eerst dit af in het dashboard:",
+        "blocked": {
+          "upcoming_paid_deposit": "Er zijn komende reserveringen met een betaalde aanbetaling. Annuleer ze (de aanbetaling wordt terugbetaald) of wacht tot ze voorbij zijn.",
+          "open_tab": "Er staat nog een open rekening. Reken die af of annuleer hem.",
+          "paid_order_open": "Er zijn betaalde bestellingen die nog niet zijn afgerond of terugbetaald. Rond ze af of betaal ze terug."
+        },
+        "errors": {
+          "name_mismatch": "De naam komt niet overeen met je restaurant.",
+          "wrong_password": "Dit wachtwoord klopt niet.",
+          "rate_limited": "Te veel pogingen. Probeer het over een paar minuten opnieuw.",
+          "forbidden": "Alleen de eigenaar kan het restaurantaccount verwijderen.",
+          "incomplete": "Je restaurant staat offline, maar niet alles kon worden afgerond. Probeer het opnieuw, of mail hello@thetafel.nl.",
           "generic": "Er ging iets mis. Probeer het opnieuw."
         }
       }
@@ -3505,5 +3532,13 @@
       "retry": "Opnieuw proberen",
       "home": "Naar de homepage"
     }
+  },
+  "accountDeleted": {
+    "title": "Je account is verwijderd",
+    "body": "Je restaurantpagina staat offline, je abonnement is gestopt en je Mollie-koppeling is verbroken. Je bent uitgelogd.",
+    "keptTitle": "Wat we bewaren, en waarom",
+    "kept": "Facturen, betaalgegevens en transactiekosten bewaren we 7 jaar, omdat de Nederlandse belastingwet dat verplicht. De reserverings- en bestelgeschiedenis van gasten blijft gekoppeld aan het restaurant. Je persoonlijke gegevens en je login zijn verwijderd.",
+    "questions": "Vragen? Mail hello@thetafel.nl.",
+    "home": "Naar de homepage"
   }
 }

@@ -74,6 +74,7 @@ export type DashboardAction =
   | 'restaurant.pause'
   | 'restaurant.resume'
   | 'account.self_edit'
+  | 'account.delete'
 
 const O: StaffRole[] = ['owner']
 const OM: StaffRole[] = ['owner', 'manager']
@@ -145,6 +146,8 @@ export const PERMISSIONS: Record<DashboardAction, readonly StaffRole[]> = {
   'restaurant.resume': OM,
 
   'account.self_edit': ALL,
+  // Deleting the whole restaurant account: owner only (LAUNCH-4 U2).
+  'account.delete': O,
 }
 
 export function can(role: StaffRole, action: DashboardAction): boolean {

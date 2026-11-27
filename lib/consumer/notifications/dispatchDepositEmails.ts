@@ -100,6 +100,34 @@ export async function sendDepositRefundedEmail(
   })
 }
 
+/**
+ * The normal guest cancellation email for a booking the restaurant cancelled with no deposit involved
+ * — used when the restaurant deletes its account (LAUNCH-4 U2). Same dispatcher as every other
+ * cancellation; always sent (the guest must know their table is gone).
+ */
+export async function sendBookingCancelledByRestaurantEmail(bookingId: string): Promise<void> {
+  const ctx = await loadContext(bookingId)
+  if (!ctx) return
+  await sendBookingCancellationNotification({
+    locale: ctx.locale,
+    guestFullName: ctx.guestFullName,
+    guestEmail: ctx.guestEmail,
+    guestPhone: ctx.guestPhone,
+    restaurantId: ctx.restaurantId,
+    restaurantName: ctx.restaurantName,
+    restaurantSlug: ctx.restaurantSlug,
+    bookingId: ctx.bookingId,
+    bookingRef: ctx.bookingRef,
+    slotTime: ctx.slotTime,
+    partySize: ctx.partySize,
+    refundStatus: 'not_applicable',
+    refundCents: 0,
+    refundCurrency: 'EUR',
+    restaurantNotifyBookingCancelled: true,
+    restaurantContactEmail: ctx.contactEmail,
+  })
+}
+
 export async function sendNoShowDepositKeptEmail(
   bookingId: string,
   kept: { amountCents: number; currency: string },
