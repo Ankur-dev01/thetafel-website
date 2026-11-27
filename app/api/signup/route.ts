@@ -154,8 +154,13 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    console.log('LINK DATA:', JSON.stringify(linkData, null, 2))
-    console.log('LINK ERROR:', linkError)
+    // Never log linkData: it holds the one-time login token and action link (LAUNCH-3 U1).
+    if (linkError || !linkData?.properties?.hashed_token) {
+      console.error('[signup] magic link generation failed', {
+        ok: false,
+        code: linkError?.code ?? linkError?.status ?? 'no_hashed_token',
+      })
+    }
 
     if (!linkError && linkData?.properties?.hashed_token) {
       const tokenHash = linkData.properties.hashed_token
