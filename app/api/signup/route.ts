@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { authUserExists } from '@/lib/auth/authUserExists'
 import { Resend } from 'resend'
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
@@ -97,13 +98,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check email uniqueness against Supabase Auth in prod project
-    const { data: existingAuthUser } = await supabaseProd.auth.admin.listUsers()
-    const userExists = existingAuthUser?.users?.some(
-      (u) => u.email?.toLowerCase() === email.toLowerCase()
-    )
+    // Check email uniqueness against Supabase Auth in the prod project: exact lookup, no page limit
+    // (LAUNCH-3 U2). If the lookup itself fails we carry on, as before; createUser below still
+    // refuses a second account for the same email.
+    const existing = await authUserExists(supabaseProd, email)
+    if (!existing.ok) {
+      console.error('[signup] auth_user_exists lookup failed', { code: existing.code })
+    }
 
-    if (userExists) {
+    if (existing.ok && existing.exists) {
       return NextResponse.json(
         {
           error: 'EMAIL_ALREADY_REGISTERED',
