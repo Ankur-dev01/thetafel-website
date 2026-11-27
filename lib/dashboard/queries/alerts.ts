@@ -3,6 +3,7 @@ import 'server-only'
 import { after } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { isMollieBrokenRow } from '@/lib/dashboard/payments/connectionStatus'
+import { onlinePaymentMisconfigured } from '@/lib/payments/onlinePayments'
 import { notifyMollieBrokenOnce } from '@/lib/dashboard/payments/notifyMollieBrokenOnce'
 import type { StaffRole } from '@/lib/dashboard/nav'
 import type { DashboardAlert } from '@/lib/dashboard/alerts/types'
@@ -48,7 +49,9 @@ async function checkMollieBroken(
     const supabase = await createSupabaseServerClient()
     const { data: restaurant, error } = await supabase
       .from('restaurants')
-      .select('mollie_status, mollie_access_token, mollie_token_expires_at, paused_at, pause_reason')
+      .select(
+        'mollie_status, mollie_access_token, mollie_token_expires_at, mollie_organization_id, paused_at, pause_reason, service_takeaway_enabled, service_qr_enabled, qr_pay_now_enabled, noshow_prepaid_enabled',
+      )
       .eq('id', restaurantId)
       .maybeSingle()
 
@@ -59,11 +62,14 @@ async function checkMollieBroken(
     }
 
     const broken = isMollieBrokenRow(restaurant, now)
+    // Also alert when guests are offered online payment that cannot work — e.g. takeaway or QR
+    // "pay now" switched on but Mollie never connected (LAUNCH-4 U1).
+    const misconfigured = onlinePaymentMisconfigured(restaurant)
 
-    if (!broken) return null
+    if (!broken && !misconfigured) return null
 
-    // Owner email, max 1 per 24h (deduped inside). Off the render path.
-    after(() => notifyMollieBrokenOnce(restaurantId))
+    // Owner email (max 1 per 24h, deduped inside) only for a connection that existed and broke.
+    if (broken) after(() => notifyMollieBrokenOnce(restaurantId))
 
     return {
       id: 'mollie_broken',

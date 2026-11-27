@@ -7,6 +7,7 @@ import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { resolveSlugAlias } from '@/lib/restaurants/slugAlias';
 import type { BookingConfig, BookingConfigResult, OccupancyDurationMap } from './types';
 import { formatRestaurantAddressLine } from './confirmationTemplate';
+import { canTakeOnlinePayments } from '@/lib/payments/onlinePayments';
 
 /**
  * Columns we select from `restaurants`. Keep this list explicit so a schema
@@ -217,10 +218,8 @@ export async function loadBookingConfig(slug: string): Promise<BookingConfigResu
     noShowPrepaidAmountCents: data.noshow_prepaid_amount_cents,
     noShowPrepaidCurrency: data.noshow_prepaid_currency || 'EUR',
     noShowPrepaidThreshold: data.noshow_prepaid_threshold,
-    mollieConnected:
-      data.mollie_status === 'verified' &&
-      !!data.mollie_access_token &&
-      !!data.mollie_organization_id,
+    // Deposits are offered only when online payment can work (LAUNCH-4 U1, shared rule).
+    mollieConnected: canTakeOnlinePayments(data),
     noShowPrepaidWindow:
       data.noshow_prepaid_window && typeof data.noshow_prepaid_window === 'object'
         ? (data.noshow_prepaid_window as Record<string, unknown>)

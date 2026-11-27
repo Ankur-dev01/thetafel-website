@@ -11,6 +11,8 @@ import { notFound } from 'next/navigation'
 import { resolveRestaurantBySlug } from '@/lib/consumer/resolveRestaurant'
 import { PickupTimePicker } from '@/components/consumer/takeaway/PickupTimePicker'
 import { buildRestaurantMetadata } from '@/lib/consumer/metadata'
+import { onlinePaymentsAvailable } from '@/lib/payments/onlinePaymentsServer'
+import { OnlineOrderingUnavailable } from '@/components/consumer/OnlineOrderingUnavailable'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,6 +37,14 @@ export default async function TakeawayPickupPage({ params }: PageProps) {
 
   const restaurant = await resolveRestaurantBySlug(slug)
   if (!restaurant) notFound()
+
+  if (!(await onlinePaymentsAvailable(restaurant.id))) {
+    return (
+      <main style={{ backgroundColor: 'var(--cream, #fdfaf5)', minHeight: '100vh' }}>
+        <OnlineOrderingUnavailable />
+      </main>
+    )
+  }
 
   return (
     <main style={{ backgroundColor: 'var(--cream, #fdfaf5)', minHeight: '100vh' }}>

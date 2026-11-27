@@ -12,6 +12,8 @@ import { getTranslations } from 'next-intl/server'
 import { resolveRestaurantBySlug } from '@/lib/consumer/resolveRestaurant'
 import { DetailsAndPay } from '@/components/consumer/takeaway/DetailsAndPay'
 import { buildRestaurantMetadata } from '@/lib/consumer/metadata'
+import { onlinePaymentsAvailable } from '@/lib/payments/onlinePaymentsServer'
+import { OnlineOrderingUnavailable } from '@/components/consumer/OnlineOrderingUnavailable'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,6 +44,14 @@ export default async function TakeawayDetailsPage({ params, searchParams }: Page
 
   const restaurant = await resolveRestaurantBySlug(slug)
   if (!restaurant) notFound()
+
+  if (!(await onlinePaymentsAvailable(restaurant.id))) {
+    return (
+      <main style={{ backgroundColor: 'var(--cream, #fdfaf5)', minHeight: '100vh' }}>
+        <OnlineOrderingUnavailable />
+      </main>
+    )
+  }
 
   const restaurantName = restaurant.display_name ?? restaurant.legal_name ?? 'Restaurant'
   const t = await getTranslations({ locale, namespace: 'consumer.takeaway.details' })

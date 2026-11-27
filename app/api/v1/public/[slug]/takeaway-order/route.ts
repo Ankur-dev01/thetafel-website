@@ -20,6 +20,7 @@ import { normalizePhone } from '@/lib/consumer/sanitize'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { createTakeawayOrder } from '@/lib/orders/createTakeawayOrder'
 import { createOrderPayment } from '@/lib/fees/createOrderPayment'
+import { canTakeOnlinePayments } from '@/lib/payments/onlinePayments'
 import { computeTakeawayOpeningWindow } from '@/lib/takeaway/openingWindow'
 import { publicOrigin, redirectOrigin } from '@/lib/url/publicOrigin'
 
@@ -103,7 +104,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   const findRestaurant = (slug: string) =>
     admin
       .from('restaurants')
-      .select('id, slug, display_name, legal_name, service_takeaway_enabled, takeaway_accepting_orders')
+      .select(
+        'id, slug, display_name, legal_name, service_takeaway_enabled, takeaway_accepting_orders, mollie_status, mollie_access_token, mollie_organization_id',
+      )
       .eq('slug', slug)
       .maybeSingle()
   let { data: restaurant } = await findRestaurant(input.slug)
@@ -143,6 +146,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   }
   if (!restaurant.takeaway_accepting_orders) {
     return NextResponse.json({ ok: false, error: 'not_accepting_orders' }, { status: 409 })
+  }
+  // Takeaway is always paid online: refuse it without a working Mollie connection, before any order
+  // or payment row is written (LAUNCH-4 U1). Never trust the client.
+  if (!canTakeOnlinePayments(restaurant)) {
+    return NextResponse.json({ ok: false, error: 'online_payment_unavailable' }, { status: 409 })
   }
 
   // Validate pickup time — must fall within the current opening window AND

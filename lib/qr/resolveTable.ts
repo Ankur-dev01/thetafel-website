@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { createSupabasePublicClient } from '@/lib/consumer/supabasePublic'
+import { onlinePaymentsAvailable } from '@/lib/payments/onlinePaymentsServer'
 import {
   resolveRestaurantBySlug,
   type PublicRestaurant,
@@ -62,6 +63,11 @@ export const resolveTable = cache(
       qr_token: data.qr_token as string,
     }
 
-    return { status: 'ok', restaurant, table }
+    // "Pay now" is offered only when online payment can work (LAUNCH-4 U1). Masking the flag here
+    // covers the pay-mode chooser, the checkout redirect and the pay page in one place.
+    const online = await onlinePaymentsAvailable(restaurant.id)
+    const effective: PublicRestaurant = online ? restaurant : { ...restaurant, qr_pay_now_enabled: false }
+
+    return { status: 'ok', restaurant: effective, table }
   }
 )

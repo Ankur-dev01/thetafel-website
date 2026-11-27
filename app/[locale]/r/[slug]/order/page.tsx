@@ -19,6 +19,8 @@ import { PausedBanner } from '@/components/consumer/PausedBanner'
 import { PlatformPausedBanner } from '@/components/consumer/PlatformPausedBanner'
 import { getPlatformFlag } from '@/lib/platform/flags'
 import { buildRestaurantMetadata } from '@/lib/consumer/metadata'
+import { onlinePaymentsAvailable } from '@/lib/payments/onlinePaymentsServer'
+import { OnlineOrderingUnavailable } from '@/components/consumer/OnlineOrderingUnavailable'
 
 export const revalidate = 60
 
@@ -58,6 +60,17 @@ export default async function TakeawayLandingPage({ params }: PageProps) {
       <main style={{ backgroundColor: 'var(--cream, #fdfaf5)', minHeight: '100vh' }}>
         <RestaurantHeader restaurant={restaurant} />
         <PlatformPausedBanner kind="ordering" />
+      </main>
+    )
+  }
+
+  // Takeaway is always paid online: without a working Mollie connection there is no checkout
+  // (LAUNCH-4 U1). The menu checkout is replaced by a short notice.
+  if (!(await onlinePaymentsAvailable(restaurant.id))) {
+    return (
+      <main style={{ backgroundColor: 'var(--cream, #fdfaf5)', minHeight: '100vh' }}>
+        <RestaurantHeader restaurant={restaurant} />
+        <OnlineOrderingUnavailable />
       </main>
     )
   }

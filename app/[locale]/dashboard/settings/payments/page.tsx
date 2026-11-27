@@ -11,6 +11,11 @@ import {
   type MollieConnectionState,
 } from '@/lib/dashboard/payments/connectionStatus'
 import { notifyMollieBrokenOnce } from '@/lib/dashboard/payments/notifyMollieBrokenOnce'
+import {
+  onlinePaymentMisconfigured,
+  type MollieConnectionFields,
+  type OnlinePaymentSwitches,
+} from '@/lib/payments/onlinePayments'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import ReconnectButton from './ReconnectButton'
 
@@ -56,6 +61,7 @@ export default async function PaymentsSettingsPage({
   }
 
   const row = context.restaurant as unknown as MollieConnectionRow
+  const onlineSwitches = context.restaurant as unknown as OnlinePaymentSwitches & MollieConnectionFields
   const admin = await createSupabaseServerClientAdmin()
   const info = await resolveMollieConnection(admin, context.restaurant.id, row)
 
@@ -117,6 +123,19 @@ export default async function PaymentsSettingsPage({
           style={bodyStyle}
         >
           {t('flash.error')}
+        </p>
+      )}
+
+      {/* Same "Mollie broken" alert as the Today strip, also when online payment is switched on but
+          Mollie was never connected (LAUNCH-4 U1). */}
+      {(info.state === 'expired' || (info.state !== 'connected' && onlinePaymentMisconfigured(onlineSwitches))) && (
+        <p
+          role="alert"
+          data-testid="payments-mollie-broken-alert"
+          className="mt-4 rounded-card bg-[#fbeeee] p-3 text-[13px] text-[#9b3030]"
+          style={bodyStyle}
+        >
+          {t('onlinePaymentAlert')}
         </p>
       )}
 

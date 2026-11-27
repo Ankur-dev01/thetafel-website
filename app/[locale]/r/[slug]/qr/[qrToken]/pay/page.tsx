@@ -76,6 +76,12 @@ export default async function QrPayPage({
       const mode: PayMode = VALID_MODES.includes(rawMode as PayMode)
         ? (rawMode as PayMode)
         : 'pay_now'
+      // A mode the restaurant can't offer right now (e.g. "pay now" without a working Mollie
+      // connection — resolveTable masks it, LAUNCH-4 U1) goes back to the chooser.
+      const modeAvailable =
+        mode === 'pay_now' ? !!restaurant.qr_pay_now_enabled : !!restaurant.qr_pay_at_table_enabled
+      if (!modeAvailable) redirect(`/r/${slug}/qr/${qrToken}/checkout`)
+
       const paymentMethod: 'ideal' | 'card' | undefined =
         rawMethod === 'card' ? 'card' : rawMethod === 'ideal' ? 'ideal' : undefined
 

@@ -30,6 +30,7 @@ import { assertConsumerWriteAllowed, rejectionPayload } from '@/lib/consumer/gua
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { createPayNowOrder, createPayAtTableOrder } from '@/lib/orders/transactionalInsert'
 import { createOrderPayment } from '@/lib/fees/createOrderPayment'
+import { canTakeOnlinePayments } from '@/lib/payments/onlinePayments'
 import { publicOrigin, redirectOrigin } from '@/lib/url/publicOrigin'
 
 export const runtime = 'nodejs'
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
     admin
       .from('restaurants')
       .select(
-        'id, slug, display_name, legal_name, status, service_qr_enabled, qr_pay_now_enabled, qr_pay_at_table_enabled',
+        'id, slug, display_name, legal_name, status, service_qr_enabled, qr_pay_now_enabled, qr_pay_at_table_enabled, mollie_status, mollie_access_token, mollie_organization_id',
       )
       .eq('slug', slug)
       .maybeSingle()
@@ -152,6 +153,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   }
   if (input.payMode === 'pay_at_table' && !restaurant.qr_pay_at_table_enabled) {
     return NextResponse.json({ ok: false, error: 'pay_mode_disabled' }, { status: 409 })
+  }
+  // Never trust the client: "pay now" only with a working Mollie connection (LAUNCH-4 U1).
+  if (input.payMode === 'pay_now' && !canTakeOnlinePayments(restaurant)) {
+    return NextResponse.json({ ok: false, error: 'online_payment_unavailable' }, { status: 409 })
   }
 
   const displayName = restaurant.display_name ?? restaurant.legal_name ?? 'Restaurant'

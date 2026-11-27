@@ -114,6 +114,7 @@ export function OrderSubmit({
             setError(t.tabBusy)
             break
           case 'pay_mode_disabled':
+          case 'online_payment_unavailable':
             setError(t.payModeDisabled)
             break
           case 'table_not_found':

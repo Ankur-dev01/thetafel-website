@@ -127,6 +127,9 @@ export function DetailsAndPay({ slug, locale, pickupInstant, restaurantName }: P
           case 'not_accepting_orders':
             setError(errs('notAccepting'))
             break
+          case 'online_payment_unavailable':
+            setError(errs('onlineUnavailable'))
+            break
           default:
             setError(code.startsWith('mollie_') ? errs('mollieError') : errs('generic'))
         }

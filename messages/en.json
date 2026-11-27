@@ -1180,7 +1180,8 @@
           "noItems": "Your basket is empty.",
           "pickupOutOfWindow": "The selected pickup time is no longer available. Please choose again.",
           "notAccepting": "Takeaway is paused right now. Please check back soon.",
-          "mollieError": "Payment isn't working right now. Please try again."
+          "mollieError": "Payment isn't working right now. Please try again.",
+          "onlineUnavailable": "Online ordering is temporarily unavailable."
         }
       },
       "confirmed": {
@@ -1258,6 +1259,9 @@
       "ordering": "Online ordering is temporarily unavailable. Please order with staff.",
       "bookings": "Online booking is temporarily unavailable. Please call the restaurant.",
       "callPrefix": "Call:"
+    },
+    "onlinePayments": {
+      "takeawayUnavailable": "Online ordering is temporarily unavailable."
     }
   },
   "modal": {
@@ -1946,7 +1950,8 @@
             "label": "Not connected",
             "guests": "Guests can't pay upfront for takeaway and QR orders yet. Connect Mollie to receive payments."
           }
-        }
+        },
+        "onlinePaymentAlert": "Mollie connection is broken — payments are not working."
       },
       "floor": {
         "title": "Floor plan",
