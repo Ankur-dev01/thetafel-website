@@ -32,8 +32,10 @@ export function WriteOffTabSheet({
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
 
+  // Reset draft fields on the open edge.
   useEffect(() => {
     if (visible) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setReason('');
       setTouched(false);
     }

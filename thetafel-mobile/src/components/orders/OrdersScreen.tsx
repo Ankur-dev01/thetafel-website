@@ -50,6 +50,9 @@ export function OrdersScreen() {
   const [filter, setFilter] = useState<OrderFilterKey>('all');
   const [showCompleted, setShowCompleted] = useState(false);
 
+  // Re-stamp `now` whenever a fresh fetch lands so relative-time labels
+  // stay in sync. The dep is a sentinel, not a value the body reads.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const now = useMemo(() => new Date(), [orders.fetchedAt]);
 
   const filteredActive = useMemo(() => {

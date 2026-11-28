@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -38,10 +38,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     (message: string, tone: ToastTone = 'info') => {
       const id = ++idRef.current;
       setToast({ id, message, tone });
-      t.value = withTiming(1, { duration: motion.base });
+      // Reanimated 4: `.set()` accepts an animation (withTiming) and
+      // avoids the `react-hooks/immutability` false positive triggered
+      // by assigning to the shared value's `.value` property directly.
+      t.set(withTiming(1, { duration: motion.base }));
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
-        t.value = withTiming(0, { duration: motion.base });
+        t.set(withTiming(0, { duration: motion.base }));
         setTimeout(() => setToast((cur) => (cur?.id === id ? null : cur)), motion.base);
       }, 3000);
     },

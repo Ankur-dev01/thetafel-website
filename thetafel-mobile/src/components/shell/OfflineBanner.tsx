@@ -32,13 +32,17 @@ export function OfflineBanner() {
   const [mounted, setMounted] = useState(offline);
   const t = useSharedValue(offline ? 1 : 0);
 
+  // Drives the mount/unmount animation off the offline edge. `.set()`
+  // avoids a `react-hooks/immutability` false positive on reanimated's
+  // shared-value `.value` setter.
   useEffect(() => {
     const duration = reducedMotion ? 0 : motion.base;
     if (offline) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMounted(true);
-      t.value = withTiming(1, { duration });
+      t.set(withTiming(1, { duration }));
     } else {
-      t.value = withTiming(0, { duration });
+      t.set(withTiming(0, { duration }));
       const timeout = setTimeout(() => setMounted(false), duration);
       return () => clearTimeout(timeout);
     }

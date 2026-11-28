@@ -614,5 +614,26 @@
     "cancelOrderTitle": "Cancel order",
     "cancelOrderSubtitle": "This can't be undone. No Mollie call is made here — money movement is reconciled separately.",
     "actionsTitle": "Actions"
+  },
+  "push_permission": {
+    "title": "Stay on top of new orders",
+    "body": "Get notified of every new order or booking, even when your phone is locked.",
+    "allow": "Allow notifications",
+    "not_now": "Not now"
+  },
+  "push_settings": {
+    "section": "PUSH NOTIFICATIONS",
+    "state_granted": "Allowed",
+    "state_denied": "Denied",
+    "state_undetermined": "Not requested yet",
+    "state_unsupported": "Not supported on this device",
+    "description": "We send a notification for every new order and booking — even when your phone is locked.",
+    "open_settings": "Open system settings",
+    "allow": "Allow notifications",
+    "send_test": "Send test notification",
+    "test_title": "Test notification",
+    "test_body": "If you heard this, the orders channel is set up correctly.",
+    "test_sent": "Test notification sent.",
+    "test_failed": "Couldn't send a test notification. Check permissions in system settings."
   }
 }

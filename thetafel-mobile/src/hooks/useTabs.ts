@@ -81,6 +81,7 @@ export function useTabs(): TabsState {
   const refresh = useCallback(() => load(true), [load]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(false);
 
     function startPoll() {

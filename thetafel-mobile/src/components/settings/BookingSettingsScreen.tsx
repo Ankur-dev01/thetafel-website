@@ -107,8 +107,10 @@ export function BookingSettingsScreen() {
   const [payload, setPayload] = useState<BookingRulesPayload | null>(null);
   const [prepaidAmountInput, setPrepaidAmountInput] = useState('');
 
+  // Hydrate form state when server data arrives.
   useEffect(() => {
     if (initial) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPayload(initial);
       setPrepaidAmountInput(euroFromCents(initial.noshow_prepaid_amount_cents));
     }

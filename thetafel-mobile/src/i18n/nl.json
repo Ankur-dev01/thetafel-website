@@ -614,5 +614,26 @@
     "cancelOrderTitle": "Bestelling annuleren",
     "cancelOrderSubtitle": "Dit kan niet ongedaan worden gemaakt. Er wordt geen Mollie-call gedaan — geldbewegingen worden apart afgehandeld.",
     "actionsTitle": "Acties"
+  },
+  "push_permission": {
+    "title": "Mis geen enkele bestelling",
+    "body": "Ontvang een melding bij elke nieuwe bestelling of reservering, ook als je telefoon op slot staat.",
+    "allow": "Meldingen toestaan",
+    "not_now": "Niet nu"
+  },
+  "push_settings": {
+    "section": "PUSHMELDINGEN",
+    "state_granted": "Toegestaan",
+    "state_denied": "Geweigerd",
+    "state_undetermined": "Nog niet gevraagd",
+    "state_unsupported": "Niet ondersteund op dit toestel",
+    "description": "We sturen een melding bij elke nieuwe bestelling of reservering — ook als je telefoon op slot staat.",
+    "open_settings": "Open systeeminstellingen",
+    "allow": "Meldingen toestaan",
+    "send_test": "Testmelding versturen",
+    "test_title": "Testmelding",
+    "test_body": "Als je dit hoort, is het bestellingen-kanaal correct ingesteld.",
+    "test_sent": "Testmelding verstuurd.",
+    "test_failed": "Kon geen testmelding versturen. Controleer rechten in systeeminstellingen."
   }
 }

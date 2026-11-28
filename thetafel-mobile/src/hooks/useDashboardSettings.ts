@@ -84,7 +84,9 @@ function useSettingsHook<Data, Payload, Result>(
   const [saveErrorCode, setSaveErrorCode] = useState<string | null>(null);
 
   const dataRef = useRef<Data | null>(null);
-  dataRef.current = data;
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   const load = useCallback(
     async (isRefresh: boolean) => {
@@ -111,7 +113,9 @@ function useSettingsHook<Data, Payload, Result>(
     [fetchFn],
   );
 
+  // Fire the initial fetch on mount.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(false);
   }, [load]);
 

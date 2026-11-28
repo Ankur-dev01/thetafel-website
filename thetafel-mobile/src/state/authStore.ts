@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
+import { unregisterCurrentToken } from '@/lib/push';
 import { supabase, wipeAuthStorage } from '@/lib/supabase';
 
 export type AuthStatus =
@@ -110,6 +111,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signOut: async () => {
+    // Contract §5.1: unregister the device's push token BEFORE the Bearer
+    // token is torn down. If it fails (offline, expired session), press
+    // on with sign-out anyway — the server cleans up stale tokens itself.
+    try {
+      await unregisterCurrentToken();
+    } catch {
+      // never block logout on this
+    }
     try {
       await supabase.auth.signOut();
     } catch {

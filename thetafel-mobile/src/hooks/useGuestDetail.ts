@@ -74,7 +74,9 @@ export function useGuestDetail(id: string | undefined): GuestDetailState {
     [id],
   );
 
+  // Fire the initial fetch on mount.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(false);
   }, [load]);
 
