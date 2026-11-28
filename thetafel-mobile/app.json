@@ -13,7 +13,8 @@
       "supportsTablet": false,
       "icon": "./assets/brand/tafel-icon-orange-bleed.png",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -26,11 +27,18 @@
         "monochromeImage": "./assets/brand/tafel-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": []
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "output": "static",
       "favicon": "./assets/brand/tafel-favicon.png"
+    },
+    "locales": {
+      "nl": "./locales/nl.json",
+      "en": "./locales/en.json"
     },
     "plugins": [
       [
@@ -52,7 +60,12 @@
           "imageWidth": 160
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-sharing",
       [
         "expo-image-picker",
@@ -63,7 +76,6 @@
         }
       ],
       "expo-localization",
-      "expo-audio",
       [
         "expo-notifications",
         {

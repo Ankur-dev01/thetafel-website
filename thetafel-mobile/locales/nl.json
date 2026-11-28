@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Geef Tafel toegang tot je camera, zodat je foto's van gerechten aan de menukaart kunt toevoegen.",
+    "NSPhotoLibraryUsageDescription": "Geef Tafel toegang tot je foto's, zodat je bestaande afbeeldingen aan menu-items kunt toevoegen."
+  }
+}
