@@ -63,12 +63,14 @@ type Props = {
   initial: EditableFields;
   readOnly: ReadOnlyFields;
   labels: Labels;
+  /** LAUNCH-5: shown under the email field while the saved address is on the suppression list. */
+  suppressedEmailWarning?: string | null;
 };
 
 const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
 const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
 
-export default function BusinessForm({ initial, readOnly, labels }: Props) {
+export default function BusinessForm({ initial, readOnly, labels, suppressedEmailWarning }: Props) {
   const { pending, saveBusiness } = useBusinessActions();
 
   const [baseline, setBaseline] = useState<EditableFields>(initial);
@@ -219,6 +221,17 @@ export default function BusinessForm({ initial, readOnly, labels }: Props) {
             onChange={(v) => update('contact_email', v)}
             error={emailFieldError}
           />
+          {/* Only while the field still holds the address the page loaded with (the suppressed one). */}
+          {suppressedEmailWarning && values.contact_email.trim().toLowerCase() === initial.contact_email.trim().toLowerCase() && (
+            <p
+              role="alert"
+              data-testid="business-email-suppressed"
+              className="-mt-2 rounded-card bg-[#fcf0d8] px-3 py-2 text-[13px] text-[#8a5208]"
+              style={bodyStyle}
+            >
+              {suppressedEmailWarning}
+            </p>
+          )}
           <FieldInput
             testId="business-website"
             label={labels.websiteLabel}

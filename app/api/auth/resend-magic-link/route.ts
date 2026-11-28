@@ -1,3 +1,4 @@
+import { shouldSkipSuppressed } from '@/lib/email/suppressionStore'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
@@ -59,6 +60,13 @@ export async function POST(request: NextRequest) {
     const magicLink = `${SITE_URL}${localePrefix}/auth/confirm?token_hash=${encodeURIComponent(
       tokenHash
     )}&type=magiclink&locale=${locale}`
+
+    // LAUNCH-5: never mail a hard-bounced / complained address. Same response either way (no account
+    // enumeration).
+    if (await shouldSkipSuppressed(email, 'resend-magic-link')) {
+      console.warn('[resend-magic-link] skipped: address is on the suppression list')
+      return NextResponse.json({ success: true }, { status: 200 })
+    }
 
     await resend.emails.send({
       from: 'The Tafel <hallo@thetafel.nl>',

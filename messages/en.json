@@ -1783,7 +1783,8 @@
         "saving": "Saving…",
         "saved": "Saved",
         "saveError": "Save failed — please try again",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "emailSuppressed": "Emails to this address aren't arriving. Please check it."
       },
       "notifications": {
         "title": "Notifications",

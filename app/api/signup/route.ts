@@ -1,3 +1,4 @@
+import { shouldSkipSuppressed } from '@/lib/email/suppressionStore'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { authUserExists } from '@/lib/auth/authUserExists'
@@ -165,7 +166,11 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    if (!linkError && linkData?.properties?.hashed_token) {
+    // LAUNCH-5: never mail a hard-bounced / complained address (the signup itself still succeeds).
+    const ownerSuppressed = await shouldSkipSuppressed(email, 'signup')
+    if (ownerSuppressed) console.warn('[signup] activation email skipped: address is on the suppression list')
+
+    if (!linkError && linkData?.properties?.hashed_token && !ownerSuppressed) {
       const tokenHash = linkData.properties.hashed_token
       const localePrefix = locale === 'en' ? '/en' : ''
       const magicLink = `${SITE_URL}${localePrefix}/auth/confirm?token_hash=${encodeURIComponent(
@@ -212,7 +217,10 @@ export async function POST(request: NextRequest) {
       console.log('MAGIC EMAIL RESULT:', { data: magicEmailData, error: magicEmailError })
     }
 
-    const { data: teamEmailData, error: teamEmailError } = await resend.emails.send({
+    const teamSuppressed = await shouldSkipSuppressed('hello@thetafel.nl', 'signup-team')
+    const { data: teamEmailData, error: teamEmailError } = teamSuppressed
+      ? { data: null, error: { message: 'suppressed' } }
+      : await resend.emails.send({
       from: 'The Tafel <hallo@thetafel.nl>',
       replyTo: 'hello@thetafel.nl',
       to: 'hello@thetafel.nl',

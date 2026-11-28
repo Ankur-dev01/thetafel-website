@@ -4,6 +4,7 @@ import { Link } from '@/i18n/routing'
 import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import BusinessForm from './BusinessForm'
+import { lookupSuppression } from '@/lib/email/suppressionStore'
 import SlugCard from './SlugCard'
 import { SLUG_CHANGE_COOLDOWN_DAYS } from '@/lib/restaurants/slug'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
@@ -31,6 +32,10 @@ export default async function BusinessSettingsPage({ params }: { params: Promise
   const r = context.restaurant
   const t = await getTranslations({ locale, namespace: 'dashboard.settings.business' })
   const cooldownEnds = await ownerSlugCooldownEnds(await createSupabaseServerClientAdmin(), r.id)
+  // LAUNCH-5: warn when restaurant emails to the contact address are being skipped (hard bounce or
+  // spam complaint). A failed lookup simply shows no warning.
+  const suppression = r.contact_email ? await lookupSuppression(r.contact_email) : null
+  const contactSuppressed = !!suppression && suppression.ok && suppression.suppressed
 
   const legalAddress =
     [
@@ -85,6 +90,7 @@ export default async function BusinessSettingsPage({ params }: { params: Promise
       />
 
       <BusinessForm
+        suppressedEmailWarning={contactSuppressed ? t('emailSuppressed') : null}
         initial={{
           display_name: r.display_name ?? '',
           trade_name: r.trade_name ?? '',

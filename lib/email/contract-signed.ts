@@ -1,3 +1,4 @@
+import { shouldSkipSuppressed } from '@/lib/email/suppressionStore'
 import { Resend } from 'resend'
 
 const resend = new Resend(process.env.RESEND_API_KEY!)
@@ -224,6 +225,13 @@ export async function sendContractSignedEmail(args: {
 </td></tr>
 </table>
 </body></html>`
+
+  // LAUNCH-5: never mail a hard-bounced / complained address. The signed contract stays in the
+  // dashboard and in the team's records either way.
+  if (await shouldSkipSuppressed(to, 'contract-signed')) {
+    console.warn('[contract-signed] skipped: address is on the suppression list')
+    return
+  }
 
   await resend.emails.send({
     from: 'The Tafel <hallo@thetafel.nl>',

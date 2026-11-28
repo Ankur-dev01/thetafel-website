@@ -2,6 +2,7 @@ import 'server-only'
 import { Resend } from 'resend'
 import { auditLog } from '../audit'
 import { isE2EStubbedRecipient } from '@/lib/email/e2eStub'
+import { shouldSkipSuppressed } from '@/lib/email/suppressionStore'
 
 /**
  * Single entry point for every consumer-facing email send.
@@ -96,7 +97,7 @@ export type SendConsumerEmailInput = {
 
 export type SendConsumerEmailResult =
   | { ok: true; resendId: string }
-  | { ok: false; reason: 'misconfigured' | 'send_failed'; error?: string }
+  | { ok: false; reason: 'misconfigured' | 'send_failed' | 'suppressed'; error?: string }
 
 /** The team inbox. Used as Reply-To whenever a caller sets none (LAUNCH-2b). */
 export const DEFAULT_REPLY_TO = 'hello@thetafel.nl'
@@ -109,6 +110,20 @@ export async function sendConsumerEmail(
   input: SendConsumerEmailInput
 ): Promise<SendConsumerEmailResult> {
   const replyTo = input.replyTo || DEFAULT_REPLY_TO
+
+  // LAUNCH-5: never mail an address that hard-bounced or complained (email_suppressions, filled by the
+  // Resend webhook). Skipped quietly with an audit row; a failed lookup sends anyway.
+  if (await shouldSkipSuppressed(input.to, 'sendConsumerEmail')) {
+    await auditLog({
+      restaurantId: input.restaurantId,
+      eventType: 'email.skipped',
+      eventData: { templateKey: input.templateKey, reason: 'suppressed' },
+      actorType: 'system',
+      bookingId: input.bookingId ?? null,
+      orderId: input.orderId ?? null,
+    }).catch(() => {})
+    return { ok: false, reason: 'suppressed' }
+  }
 
   // Non-production test hatch (lib/email/e2eStub.ts): recipients @e2e.thetafel.invalid never reach
   // Resend; what would have been sent is recorded in the audit row instead.

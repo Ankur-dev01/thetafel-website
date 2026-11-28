@@ -1783,7 +1783,8 @@
         "saving": "Bezig…",
         "saved": "Opgeslagen",
         "saveError": "Opslaan mislukt — probeer het opnieuw",
-        "cancel": "Annuleren"
+        "cancel": "Annuleren",
+        "emailSuppressed": "E-mails naar dit adres komen niet aan. Controleer het adres."
       },
       "notifications": {
         "title": "Meldingen",

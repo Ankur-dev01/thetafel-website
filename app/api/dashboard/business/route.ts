@@ -14,6 +14,8 @@
 // contact_email, website, cuisine_type) that were only ever set once,
 // during onboarding, and never resurfaced.
 
+import { suppressionToClearOnSave } from '@/lib/email/resendWebhook';
+import { removeSuppression } from '@/lib/email/suppressionStore';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
@@ -146,6 +148,10 @@ export async function POST(req: NextRequest) {
     console.error('[dashboard/business] update failed', updateError);
     return NextResponse.json({ ok: false, code: 'db_error' }, { status: 500, headers: NO_STORE });
   }
+
+  // LAUNCH-5: a changed contact address is a deliberate choice — clear its suppression (if any).
+  const toClear = suppressionToClearOnSave(current.contact_email as string | null, payload.contact_email as string | null);
+  if (toClear) await removeSuppression(toClear);
 
   await dashboardAudit({
     restaurantId: restaurant.id,

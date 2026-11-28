@@ -1,3 +1,4 @@
+import { shouldSkipSuppressed } from '@/lib/email/suppressionStore'
 import { Resend } from 'resend'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY
@@ -92,6 +93,11 @@ export async function sendRestaurantSubmittedEmail(args: Args): Promise<void> {
   const resend = new Resend(RESEND_API_KEY)
   const subject = `New restaurant submitted for review — ${args.legalName}`
   const html = buildHtml(args)
+
+  if (await shouldSkipSuppressed(ADMIN_INBOX, 'restaurant-submitted')) {
+    console.warn('[restaurant-submitted] skipped: team inbox is on the suppression list — check Resend')
+    return
+  }
 
   const { error } = await resend.emails.send({
     from: FROM_ADDRESS,
