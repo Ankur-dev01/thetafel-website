@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { resolveDestination } from '@/lib/auth/resolveDestination'
 import { homePathFor } from '@/lib/dashboard/permissions'
+import { chooseSignInDestination } from '@/lib/auth/safeNext'
 
 /**
  * GET /api/auth/me/destination
@@ -19,6 +20,8 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url)
   const localeRaw = url.searchParams.get('locale')
   const locale: 'nl' | 'en' = localeRaw === 'en' ? 'en' : 'nl'
+  // Optional return path from /login?next=…; validated by chooseSignInDestination / safeNextPath.
+  const next = url.searchParams.get('next')
 
   const supabase = await createSupabaseServerClient()
   const {
@@ -49,7 +52,9 @@ export async function GET(request: NextRequest) {
       .eq('id', activeStaff.restaurant_id)
       .maybeSingle()
     if (staffRestaurant?.status === 'live') {
-      return NextResponse.json({ destination: `${prefix}${homePathFor(activeStaff.role)}` }, { status: 200 })
+      // Default destination: a safe ?next= may replace it (LAUNCH-6).
+      const destination = chooseSignInDestination({ destination: `${prefix}${homePathFor(activeStaff.role)}`, isDefault: true, next })
+      return NextResponse.json({ destination }, { status: 200 })
     }
     return NextResponse.json({ destination: `${prefix}/login?error=account_unavailable` }, { status: 200 })
   }
@@ -67,6 +72,9 @@ export async function GET(request: NextRequest) {
     .eq('user_id', user.id)
     .maybeSingle()
 
-  const destination = resolveDestination(restaurant ?? null, locale)
+  // Only a LIVE restaurant's dashboard is a default destination; onboarding, pending review,
+  // suspended/cancelled and "no restaurant yet" (set password) are must-go and ignore ?next=.
+  const resolved = resolveDestination(restaurant ?? null, locale)
+  const destination = chooseSignInDestination({ destination: resolved, isDefault: restaurant?.status === 'live', next })
   return NextResponse.json({ destination }, { status: 200 })
 }

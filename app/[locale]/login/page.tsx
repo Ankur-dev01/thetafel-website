@@ -38,8 +38,11 @@ export default function LoginPage() {
       if (res.ok) {
         // Resolve where this user belongs (status-based) before pushing.
         try {
+          // ?next= (set by the dashboard / mobile app links) goes to the server, which only honours it
+          // for a default destination and only when it is a safe same-site path (LAUNCH-6).
+          const next = searchParams.get('next')
           const destRes = await fetch(
-            `/api/auth/me/destination?locale=${locale}`,
+            `/api/auth/me/destination?locale=${locale}${next ? `&next=${encodeURIComponent(next)}` : ''}`,
             { cache: 'no-store' }
           )
           if (destRes.ok) {
