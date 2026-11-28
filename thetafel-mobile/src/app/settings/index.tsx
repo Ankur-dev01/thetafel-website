@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { MeSettingsRow, MeTier } from '@/api/me';
@@ -13,20 +13,20 @@ import { fontFamily, palette, spacing } from '@/design-system';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { openWebsite, WEB_PATHS } from '@/lib/web';
 import { useAuthStore } from '@/state/authStore';
 import { useMeStore } from '@/state/meStore';
 
 // Static registry: every row the server can send via `me.settings_rows`,
 // mapped to its localisation prefix + a navigation action. Rows the mobile
-// app doesn't yet have a native screen for (team / privacy / branding /
-// business / payments / billing) are handled by P1-4's web-browser deeplink
-// and surface a disabled chevron here until that wires up.
+// app has no native screen for in v1 (account / team / privacy / branding /
+// business / billing) open the matching website page in the in-app browser.
 type RowSpec =
   | { kind: 'route'; i18nKey: string; href: Parameters<typeof router.push>[0] }
   | { kind: 'web'; i18nKey: string; webPath: string };
 
 const REGISTRY: Record<MeSettingsRow, RowSpec> = {
-  account: { kind: 'route', i18nKey: 'settings.account', href: '/settings' },
+  account: { kind: 'web', i18nKey: 'settings.sections.account', webPath: WEB_PATHS.account },
   // Native settings screens:
   booking: { kind: 'route', i18nKey: 'settings.sections.booking', href: '/settings/booking' },
   floor: { kind: 'route', i18nKey: 'settings.sections.floor', href: '/settings/floor' },
@@ -42,12 +42,12 @@ const REGISTRY: Record<MeSettingsRow, RowSpec> = {
   guests: { kind: 'route', i18nKey: 'settings.sections.guests', href: '/settings/guests' },
   analytics: { kind: 'route', i18nKey: 'settings.sections.analytics', href: '/settings/analytics' },
   payments: { kind: 'route', i18nKey: 'settings.sections.payments', href: '/settings/payments' },
-  // Web-only rows (P1-4 handles the deeplink; shown as a web row for now).
-  team: { kind: 'web', i18nKey: 'settings.sections.booking', webPath: '/dashboard/settings/team' },
-  privacy: { kind: 'web', i18nKey: 'settings.sections.booking', webPath: '/dashboard/settings/privacy' },
-  branding: { kind: 'web', i18nKey: 'settings.sections.booking', webPath: '/dashboard/settings/branding' },
-  business: { kind: 'web', i18nKey: 'settings.sections.booking', webPath: '/dashboard/business' },
-  billing: { kind: 'web', i18nKey: 'settings.sections.booking', webPath: '/dashboard/settings/billing' },
+  // Web-only rows: open the website settings page in the in-app browser.
+  team: { kind: 'web', i18nKey: 'settings.sections.team', webPath: WEB_PATHS.staff },
+  privacy: { kind: 'web', i18nKey: 'settings.sections.privacy', webPath: WEB_PATHS.privacy },
+  branding: { kind: 'web', i18nKey: 'settings.sections.branding', webPath: WEB_PATHS.branding },
+  business: { kind: 'web', i18nKey: 'settings.sections.business', webPath: WEB_PATHS.business },
+  billing: { kind: 'web', i18nKey: 'settings.sections.billing', webPath: WEB_PATHS.billing },
 };
 
 function upgradeLabel(tier: MeTier, t: (k: string) => string): string {
@@ -64,8 +64,10 @@ export default function SettingsHome() {
   const toast = useToast();
   const bottomInset = useBottomContentInset();
   const { semantic } = useTheme();
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const language = i18n.language;
   const me = useMeStore((s) => s.data);
+  const isOwner = me?.role === 'owner';
   const rows = me?.settings_rows ?? [];
   const locked = useMemo(() => new Set(me?.locked_by_tier ?? []), [me]);
   const tier = me?.restaurant.tier ?? 'starter';
@@ -75,9 +77,16 @@ export default function SettingsHome() {
     toast.show(t('common.signedOut'), 'info');
   }
 
-  // "account" is the account block at the bottom; filter it out of the
-  // scrollable list so it doesn't duplicate.
+  // "account" lives in the account block at the bottom; filter it out of
+  // the scrollable list so it doesn't duplicate.
   const listRows = rows.filter((r) => r !== 'account');
+  const hasAccountRow = rows.includes('account');
+
+  const chevron = (
+    <Text tone="muted" style={styles.chev}>
+      {t('common.chevron')}
+    </Text>
+  );
 
   return (
     <View style={[styles.root, { backgroundColor: semantic.bg.default }]}>
@@ -109,15 +118,11 @@ export default function SettingsHome() {
                 <ListRow
                   title={title}
                   subtitle={subtitle}
-                  trailing={
-                    <Text tone="muted" style={styles.chev}>
-                      {t('common.chevron')}
-                    </Text>
-                  }
+                  trailing={chevron}
                   onPress={() => {
                     if (isLocked) return;
                     if (spec.kind === 'route') router.push(spec.href);
-                    // 'web' routes land in P1-4; silently no-op here.
+                    else openWebsite(spec.webPath, language);
                   }}
                 />
                 {i < listRows.length - 1 ? (
@@ -130,6 +135,23 @@ export default function SettingsHome() {
 
         <ThemeSettingsRow />
         <LanguageSettingsRow />
+
+        <Card padding="none" style={{ marginTop: spacing.lg }}>
+          <Text variant="overline" tone="muted" style={styles.cardOverline}>
+            {t('settings.legal.overline')}
+          </Text>
+          <ListRow
+            title={t('settings.legal.privacyPolicy')}
+            trailing={chevron}
+            onPress={() => openWebsite(WEB_PATHS.privacyPolicy, language)}
+          />
+          <View style={[styles.divider, { backgroundColor: semantic.border.default }]} />
+          <ListRow
+            title={t('settings.legal.terms')}
+            trailing={chevron}
+            onPress={() => openWebsite(WEB_PATHS.terms, language)}
+          />
+        </Card>
 
         <Card style={{ marginTop: spacing.lg }}>
           <Text variant="overline" tone="muted">
@@ -147,6 +169,15 @@ export default function SettingsHome() {
             style={{ marginTop: spacing.xs, color: semantic.text.secondary }}>
             {t('settings.account.sessionNote')}
           </Text>
+          {hasAccountRow ? (
+            <ListRow
+              title={t('settings.sections.account.title')}
+              subtitle={t('settings.sections.account.subtitle')}
+              trailing={chevron}
+              onPress={() => openWebsite(WEB_PATHS.account, language)}
+              style={styles.accountRow}
+            />
+          ) : null}
           <View style={{ height: spacing.base }} />
           <Button
             label={t('settings.account.signOut')}
@@ -154,6 +185,18 @@ export default function SettingsHome() {
             onPress={handleSignOut}
             fullWidth
           />
+          {isOwner ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t('settings.account.delete')}
+              onPress={() => openWebsite(WEB_PATHS.accountDelete, language)}
+              hitSlop={8}
+              style={styles.deleteLink}>
+              <Text variant="bodyStrong" style={{ color: semantic.status.danger }}>
+                {t('settings.account.delete')}
+              </Text>
+            </Pressable>
+          ) : null}
         </Card>
       </ScrollView>
     </View>
@@ -171,6 +214,19 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     marginHorizontal: spacing.base,
+  },
+  cardOverline: {
+    paddingHorizontal: spacing.base,
+    paddingTop: spacing.base,
+  },
+  accountRow: {
+    marginTop: spacing.sm,
+    paddingHorizontal: 0,
+  },
+  deleteLink: {
+    marginTop: spacing.base,
+    alignSelf: 'center',
+    paddingVertical: spacing.xs,
   },
   chev: {
     fontSize: 22,

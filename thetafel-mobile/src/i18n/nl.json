@@ -378,7 +378,7 @@
     "eyebrow": "THE TAFEL · MOBILE",
     "login": {
       "title": "Inloggen",
-      "subtitle": "Gebruik je account om je dienst overal op de vloer te draaien.",
+      "intro": "Tafel is het reserverings- en bestelsysteem voor restaurants. Log in met het account van je restaurant.",
       "emailLabel": "E-mail",
       "emailPlaceholder": "jij@restaurant.nl",
       "emailRequired": "Vul je e-mail in.",
@@ -529,12 +529,42 @@
       "qr": {
         "title": "QR",
         "subtitle": "Stijl en downloadbaar pakket"
+      },
+      "account": {
+        "title": "Account",
+        "subtitle": "Persoonlijke gegevens en inloggen · op de website"
+      },
+      "team": {
+        "title": "Team",
+        "subtitle": "Wie heeft toegang, en met welke rol · op de website"
+      },
+      "privacy": {
+        "title": "Privacyverzoeken",
+        "subtitle": "Verzoeken van gasten over hun gegevens · op de website"
+      },
+      "branding": {
+        "title": "Branding",
+        "subtitle": "Logo, huisstijlkleur en omslagfoto · op de website"
+      },
+      "business": {
+        "title": "Bedrijfsgegevens",
+        "subtitle": "Wettelijke en zakelijke gegevens · op de website"
+      },
+      "billing": {
+        "title": "Abonnement & facturen",
+        "subtitle": "Abonnement, betaalmethode en betaalbewijzen · op de website"
       }
+    },
+    "legal": {
+      "overline": "JURIDISCH",
+      "privacyPolicy": "Privacybeleid",
+      "terms": "Algemene voorwaarden"
     },
     "account": {
       "overline": "ACCOUNT",
       "sessionNote": "Sessie wordt opgeslagen in de systeemkluis. Log uit om de lokale gegevens van dit apparaat te wissen.",
-      "signOut": "Uitloggen"
+      "signOut": "Uitloggen",
+      "delete": "Account verwijderen"
     },
     "lockedByTier": {
       "plus": "Beschikbaar vanaf Plus",

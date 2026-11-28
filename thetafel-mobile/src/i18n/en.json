@@ -378,7 +378,7 @@
     "eyebrow": "THE TAFEL · MOBILE",
     "login": {
       "title": "Sign in",
-      "subtitle": "Use your account to run the shift from anywhere on the floor.",
+      "intro": "Tafel is the booking and ordering system for restaurants. Log in with your restaurant's account.",
       "emailLabel": "Email",
       "emailPlaceholder": "you@restaurant.nl",
       "emailRequired": "Enter your email.",
@@ -529,12 +529,42 @@
       "qr": {
         "title": "QR",
         "subtitle": "Style and downloadable pack"
+      },
+      "account": {
+        "title": "Account",
+        "subtitle": "Personal details and sign-in · on the website"
+      },
+      "team": {
+        "title": "Team",
+        "subtitle": "Who has access, and with which role · on the website"
+      },
+      "privacy": {
+        "title": "Privacy requests",
+        "subtitle": "Guest data requests · on the website"
+      },
+      "branding": {
+        "title": "Branding",
+        "subtitle": "Logo, brand colour and cover photo · on the website"
+      },
+      "business": {
+        "title": "Business details",
+        "subtitle": "Legal and company details · on the website"
+      },
+      "billing": {
+        "title": "Subscription & invoices",
+        "subtitle": "Plan, payment method and receipts · on the website"
       }
+    },
+    "legal": {
+      "overline": "LEGAL",
+      "privacyPolicy": "Privacy policy",
+      "terms": "Terms and conditions"
     },
     "account": {
       "overline": "ACCOUNT",
       "sessionNote": "Session persisted in the OS keychain. Sign out to wipe local credentials from this device.",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "delete": "Delete account"
     },
     "lockedByTier": {
       "plus": "Available from Plus",

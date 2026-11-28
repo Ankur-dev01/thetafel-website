@@ -83,13 +83,13 @@ export function LoginScreen({ onForgotPassword }: Props) {
               style={{ marginTop: spacing.lg }}>
               {t('auth.eyebrow')}
             </Text>
-            <Text variant="displayL" tone="inverse" style={{ marginTop: spacing.sm }}>
+            {/* The login backdrop is always dark, so header text is always
+                cream — `tone="inverse"` flips to dark grey in dark mode. */}
+            <Text variant="displayL" style={{ marginTop: spacing.sm, color: palette.cream }}>
               {t('auth.login.title')}
             </Text>
-            <Text
-              tone="inverse"
-              style={{ opacity: 0.8, marginTop: spacing.sm }}>
-              {t('auth.login.subtitle')}
+            <Text style={{ opacity: 0.8, marginTop: spacing.sm, color: palette.cream }}>
+              {t('auth.login.intro')}
             </Text>
           </View>
 
