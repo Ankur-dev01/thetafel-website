@@ -373,7 +373,8 @@
       "attend": "Attended",
       "edit": "Edit",
       "walkIn": "Walk-in"
-    }
+    },
+    "subtitle": "Reservations, walk-ins and deposits."
   },
   "auth": {
     "eyebrow": "THE TAFEL · MOBILE",
@@ -436,7 +437,8 @@
       "failed": "Payment failed",
       "retryRefund": "Retry refund"
     },
-    "detailTitle": "Order"
+    "detailTitle": "Order",
+    "subtitle": "New, in progress, ready and completed today."
   },
   "bookings_dialog": {
     "cancelTitle": "Cancel booking",
@@ -472,7 +474,8 @@
   "menu": {
     "title": "Menu",
     "notConnected": "Menu data is not connected yet",
-    "categoryTitle": "Category"
+    "categoryTitle": "Category",
+    "subtitle": "Categories, items, availability and photos."
   },
   "settings": {
     "title": "Settings",

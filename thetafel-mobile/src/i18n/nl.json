@@ -373,7 +373,8 @@
       "attend": "Aangekomen",
       "edit": "Bewerken",
       "walkIn": "Walk-in"
-    }
+    },
+    "subtitle": "Reserveringen, walk-ins en aanbetalingen."
   },
   "auth": {
     "eyebrow": "THE TAFEL · MOBILE",
@@ -436,7 +437,8 @@
       "failed": "Betaling mislukt",
       "retryRefund": "Terugbetaling opnieuw proberen"
     },
-    "detailTitle": "Bestelling"
+    "detailTitle": "Bestelling",
+    "subtitle": "Nieuw, in bereiding, klaar en afgerond vandaag."
   },
   "bookings_dialog": {
     "cancelTitle": "Reservering annuleren",
@@ -472,7 +474,8 @@
   "menu": {
     "title": "Menu",
     "notConnected": "Menu-data is nog niet gekoppeld",
-    "categoryTitle": "Categorie"
+    "categoryTitle": "Categorie",
+    "subtitle": "Categorieën, gerechten, beschikbaarheid en foto's."
   },
   "settings": {
     "title": "Instellingen",

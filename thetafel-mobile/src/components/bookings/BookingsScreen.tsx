@@ -17,7 +17,7 @@ import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useBookings } from '@/hooks/useBookings';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
-import { useT } from '@/i18n';
+import { formatTime, useT } from '@/i18n';
 import {
   countByFilter,
   groupBookings,
@@ -90,11 +90,10 @@ export function BookingsScreen() {
           title={t('bookings.title')}
           subtitle={
             bookings.fetchedAt
-              ? `Updated ${bookings.fetchedAt.toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}${bookings.source === 'fixture' ? ' · dev fixture' : ''}`
-              : 'Reservations, walk-ins and deposits.'
+              ? `${t('today.subtitle.updated', { time: formatTime(bookings.fetchedAt) })}${
+                  bookings.source === 'fixture' ? t('today.subtitle.devFixture') : ''
+                }`
+              : t('bookings.subtitle')
           }
           trailing={
             <View style={styles.headerRight}>

@@ -15,7 +15,7 @@ import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { useT } from '@/i18n';
+import { formatTime, useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useKitchenMode } from '@/hooks/useKitchenMode';
 import { useOrders } from '@/hooks/useOrders';
@@ -98,11 +98,10 @@ export function OrdersScreen() {
           title={t('orders.title')}
           subtitle={
             orders.fetchedAt
-              ? `Updated ${orders.fetchedAt.toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}${orders.source === 'fixture' ? ' · dev fixture' : ' · polling every 30s'}`
-              : 'New, in progress, ready and completed today.'
+              ? `${t('today.subtitle.updated', { time: formatTime(orders.fetchedAt) })}${
+                  orders.source === 'fixture' ? t('today.subtitle.devFixture') : ''
+                }`
+              : t('orders.subtitle')
           }
         />
         {orders.data ? (
