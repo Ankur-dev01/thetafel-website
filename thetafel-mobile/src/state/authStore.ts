@@ -1,7 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
-import { unregisterCurrentToken } from '@/lib/push';
 import { supabase, wipeAuthStorage } from '@/lib/supabase';
 
 export type AuthStatus =
@@ -115,6 +114,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // token is torn down. If it fails (offline, expired session), press
     // on with sign-out anyway — the server cleans up stale tokens itself.
     try {
+      // Loaded lazily (APP-4): a top-level import closed the require cycle
+      // meStore -> api/me -> api/client -> authStore -> lib/push -> meStore.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { unregisterCurrentToken } = require('@/lib/push') as typeof import('@/lib/push');
       await unregisterCurrentToken();
     } catch {
       // never block logout on this
