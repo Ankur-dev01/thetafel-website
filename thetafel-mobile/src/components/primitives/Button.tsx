@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -127,7 +128,9 @@ function variantStyle(
     case 'primary':
       return {
         backgroundColor: pressed ? palette.amberDark : palette.amber,
-        ...(pressed ? shadow.none : shadow.amberGlow),
+        // APP-4: no glow on Android — its elevation shadow drew a pale rectangle behind the rounded pill.
+        // iOS keeps the soft amber glow (shadow* props follow the rounded shape there).
+        ...(pressed || Platform.OS === 'android' ? shadow.none : shadow.amberGlow),
       };
     case 'secondary':
       return {
