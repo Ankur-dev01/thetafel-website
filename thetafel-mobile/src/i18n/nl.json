@@ -17,7 +17,8 @@
     "noData": "Geen gegevens.",
     "allClear": "Alles rustig",
     "needsAttention": "Vraagt aandacht",
-    "chevron": "›"
+    "chevron": "›",
+    "more": "Meer"
   },
   "inline_text": {
     "takeawayNotEnabled": "Afhalen is niet ingeschakeld",
@@ -434,7 +435,8 @@
       "refundFailed": "Terugbetaling mislukt",
       "failed": "Betaling mislukt",
       "retryRefund": "Terugbetaling opnieuw proberen"
-    }
+    },
+    "detailTitle": "Bestelling"
   },
   "bookings_dialog": {
     "cancelTitle": "Reservering annuleren",
@@ -464,11 +466,13 @@
     "errorTitle": "Analytics konden niet worden geladen"
   },
   "guests": {
-    "title": "Gasten"
+    "title": "Gasten",
+    "detailTitle": "Gast"
   },
   "menu": {
     "title": "Menu",
-    "notConnected": "Menu-data is nog niet gekoppeld"
+    "notConnected": "Menu-data is nog niet gekoppeld",
+    "categoryTitle": "Categorie"
   },
   "settings": {
     "title": "Instellingen",

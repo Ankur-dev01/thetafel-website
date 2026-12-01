@@ -17,7 +17,8 @@
     "noData": "No data.",
     "allClear": "All clear",
     "needsAttention": "Needs attention",
-    "chevron": "›"
+    "chevron": "›",
+    "more": "More"
   },
   "inline_text": {
     "takeawayNotEnabled": "Takeaway is not enabled",
@@ -434,7 +435,8 @@
       "refundFailed": "Refund failed",
       "failed": "Payment failed",
       "retryRefund": "Retry refund"
-    }
+    },
+    "detailTitle": "Order"
   },
   "bookings_dialog": {
     "cancelTitle": "Cancel booking",
@@ -464,11 +466,13 @@
     "errorTitle": "Could not load analytics"
   },
   "guests": {
-    "title": "Guests"
+    "title": "Guests",
+    "detailTitle": "Guest"
   },
   "menu": {
     "title": "Menu",
-    "notConnected": "Menu data is not connected yet"
+    "notConnected": "Menu data is not connected yet",
+    "categoryTitle": "Category"
   },
   "settings": {
     "title": "Settings",
