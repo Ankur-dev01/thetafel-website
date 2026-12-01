@@ -109,13 +109,13 @@ function variantStyle(
   disabled: boolean,
 ): ViewStyle {
   if (disabled) {
-    return {
-      backgroundColor:
-        variant === 'ghost' ? 'transparent' : semantic.bg.subtle,
-      borderWidth: variant === 'ghost' ? 1 : 0,
-      borderColor: semantic.border.default,
-      opacity: 0.6,
-    };
+    // APP-4: a solid neutral grey with a dark label instead of a 60%-faded near-black pill with a grey
+    // label (≈1:1 contrast on the cream login card). Label #292929 on #a5a5a5 = 5.9:1 (WCAG AA), and the
+    // pill stays visible on cream (2.3:1) and on dark screens (8:1). No opacity: it washed the label out.
+    if (variant === 'ghost') {
+      return { backgroundColor: 'transparent', borderWidth: 1, borderColor: semantic.border.default };
+    }
+    return { backgroundColor: palette.neutralGrey300, borderWidth: 0 };
   }
   switch (variant) {
     case 'primary':
@@ -141,7 +141,7 @@ function variantStyle(
 }
 
 function labelColor(variant: ButtonVariant, disabled: boolean): string {
-  if (disabled) return semantic.text.muted;
+  if (disabled) return variant === 'ghost' ? semantic.text.muted : palette.neutralGrey800;
   switch (variant) {
     case 'primary':
     case 'destructive':
