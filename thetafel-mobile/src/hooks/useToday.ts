@@ -37,7 +37,9 @@ export function useToday(): TodayState {
   // adding `data` to `load`'s dependency array (which would recreate the
   // callback on every fetch and re-fire the mount effect).
   const dataRef = useRef<TodayPayload | null>(null);
-  dataRef.current = data;
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   const load = useCallback(async (isRefresh: boolean) => {
     if (isRefresh) setRefreshing(true);
@@ -76,7 +78,9 @@ export function useToday(): TodayState {
     }
   }, []);
 
+  // Fire the initial fetch on mount.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(false);
   }, [load]);
 

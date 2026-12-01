@@ -1,78 +1,98 @@
-// Local, in-app notification plumbing — explicitly NOT push.
+// Local-notification plumbing and the typed native-module shim shared with
+// the push layer (`src/lib/push.ts`). Contract §5.5 declares two Android
+// channels — `orders` (importance MAX) and `bookings` (importance HIGH) —
+// both of which the app must create at start-up, before anything else.
 //
-// What this covers (Phase 13, all client-only, zero backend/Supabase touch):
-//   - requesting/reading the OS notification permission
-//   - firing an immediate local notification (trigger: null) so a new
-//     order/booking makes a sound + shows a banner even while the app is
-//     foregrounded, using the OS's own default notification sound — no
-//     bundled audio asset exists in this repo yet, so this is the only
-//     "chime" that's honestly implementable right now (PRD §23 originally
-//     specified a custom expo-av sound; that needs a real audio asset,
-//     which nobody has supplied).
-//
-// What this does NOT cover, on purpose: real push (server → device,
-// needed for delivery while the app is backgrounded/killed per PRD §23,
-// §50.5). That requires a device-token registration endpoint, a table to
-// store tokens, and a send-side webhook or Supabase edge function — none
-// of which exist and none of which this phase is allowed to create (see
-// PRD §51 Q4, flagged as a Phase 13+ backend dependency).
-//
-// Expo Go on Android (SDK 53+) removed remote-push support from
-// expo-notifications; touching its APIs there throws with
-// "Android Push notifications ... removed from Expo Go". We treat that
-// runtime as unsupported and lazy-load the native module only when the
-// runtime is known-good, so importing this file never evaluates the
-// native module on Expo Go Android. Full local-notification behavior is
-// restored automatically in a dev client / EAS build / iOS Expo Go.
+// Expo Go on Android (SDK 53+) dropped remote push from expo-notifications;
+// touching its APIs there throws, so we lazy-require the module and keep
+// the surface area narrow. Non-push callers (the in-app chime) continue to
+// work on Expo Go iOS; push itself falls back to a no-op on unsupported
+// runtimes.
 
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 export const ORDERS_CHANNEL_ID = 'orders';
+export const BOOKINGS_CHANNEL_ID = 'bookings';
 
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';
 
-// Narrow surface of expo-notifications we actually use — kept local so we
-// never leak the concrete module type into callers, and so a lazy require
-// stays type-safe.
-type NotificationsModule = {
+type NotificationChannelConfig = {
+  name: string;
+  importance: number;
+  sound?: string;
+  vibrationPattern?: number[];
+};
+
+type NotificationSubscription = { remove: () => void };
+
+type NotificationBehavior = {
+  shouldShowBanner: boolean;
+  shouldShowList: boolean;
+  shouldPlaySound: boolean;
+  shouldSetBadge: boolean;
+};
+
+type ExpoNotification = {
+  request: {
+    content: {
+      title?: string | null;
+      body?: string | null;
+      data?: Record<string, unknown> | null;
+    };
+  };
+};
+
+type ExpoNotificationResponse = {
+  notification: ExpoNotification;
+  actionIdentifier: string;
+};
+
+type ExpoPushTokenInfo = { data: string; type: 'expo' };
+
+export type NotificationsModule = {
   setNotificationHandler: (config: {
-    handleNotification: () => Promise<{
-      shouldShowBanner: boolean;
-      shouldShowList: boolean;
-      shouldPlaySound: boolean;
-      shouldSetBadge: boolean;
-    }>;
+    handleNotification: (n: ExpoNotification) => Promise<NotificationBehavior>;
   }) => void;
   setNotificationChannelAsync: (
     id: string,
-    channel: {
-      name: string;
-      importance: number;
-      sound?: string;
-      vibrationPattern?: number[];
-    },
+    channel: NotificationChannelConfig,
   ) => Promise<unknown>;
-  AndroidImportance: { HIGH: number };
+  AndroidImportance: { HIGH: number; MAX: number };
   getPermissionsAsync: () => Promise<{ status: NotificationPermission }>;
   requestPermissionsAsync: () => Promise<{ status: NotificationPermission }>;
   scheduleNotificationAsync: (input: {
-    content: { title: string; body?: string; sound?: string };
+    content: { title: string; body?: string; sound?: string; data?: Record<string, unknown> };
     trigger: { channelId: string } | null;
   }) => Promise<unknown>;
+  getExpoPushTokenAsync: (opts?: { projectId?: string }) => Promise<ExpoPushTokenInfo>;
+  addPushTokenListener: (
+    cb: (info: ExpoPushTokenInfo) => void,
+  ) => NotificationSubscription;
+  addNotificationResponseReceivedListener: (
+    cb: (res: ExpoNotificationResponse) => void,
+  ) => NotificationSubscription;
+  getLastNotificationResponseAsync: () => Promise<ExpoNotificationResponse | null>;
 };
+
+export type { ExpoNotification, ExpoNotificationResponse };
 
 const isExpoGoAndroid =
   Platform.OS === 'android' && Constants.executionEnvironment === 'storeClient';
 const notificationsUnsupported = Platform.OS === 'web' || isExpoGoAndroid;
 
-// Lazy holder. We only require('expo-notifications') on runtimes where
-// its APIs are known to work, so Expo Go on Android never triggers the
-// native-module init that throws the remote-push-removed error.
 let cachedModule: NotificationsModule | null = null;
 let handlerInitialized = false;
+// `foregroundSilent` is flipped on by the kitchen role so the OS banner we
+// post for a new order stays mute — the in-app chime (useOrderNotifier) is
+// already playing a sound, and we must not double up.
+let foregroundSilent = false;
 
-function loadNotificationsModule(): NotificationsModule | null {
+export function setForegroundSilent(value: boolean): void {
+  foregroundSilent = value;
+}
+
+export function loadNotificationsModule(): NotificationsModule | null {
   if (notificationsUnsupported) return null;
   if (cachedModule) return cachedModule;
   try {
@@ -85,13 +105,13 @@ function loadNotificationsModule(): NotificationsModule | null {
           handleNotification: async () => ({
             shouldShowBanner: true,
             shouldShowList: true,
-            shouldPlaySound: true,
+            shouldPlaySound: !foregroundSilent,
             shouldSetBadge: false,
           }),
         });
       } catch {
-        // Some runtimes can still refuse this; the callers below already
-        // treat that as "unsupported" and no-op — never rethrow.
+        // Some runtimes refuse this; downstream callers treat the module
+        // as unsupported and no-op, so swallowing is correct.
       }
       handlerInitialized = true;
     }
@@ -101,16 +121,26 @@ function loadNotificationsModule(): NotificationsModule | null {
   }
 }
 
-let androidChannelReady = false;
-async function ensureAndroidChannel(mod: NotificationsModule): Promise<void> {
-  if (Platform.OS !== 'android' || androidChannelReady) return;
+let channelsReady = false;
+export async function ensureAndroidChannels(): Promise<void> {
+  if (Platform.OS !== 'android' || channelsReady) return;
+  const mod = loadNotificationsModule();
+  if (!mod) return;
+  // Contract §5.5: orders = importance MAX (sound + vibration), bookings =
+  // importance HIGH (sound). The channel ids are what the server attaches
+  // to each push, so they must match exactly.
   await mod.setNotificationChannelAsync(ORDERS_CHANNEL_ID, {
     name: 'Orders',
-    importance: mod.AndroidImportance.HIGH,
+    importance: mod.AndroidImportance.MAX,
     sound: 'default',
     vibrationPattern: [0, 250, 250, 250],
   });
-  androidChannelReady = true;
+  await mod.setNotificationChannelAsync(BOOKINGS_CHANNEL_ID, {
+    name: 'Bookings',
+    importance: mod.AndroidImportance.HIGH,
+    sound: 'default',
+  });
+  channelsReady = true;
 }
 
 export async function getNotificationPermission(): Promise<NotificationPermission> {
@@ -135,29 +165,42 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   }
 }
 
-// Fires a local notification right now. Silently no-ops without permission
-// or on unsupported runtimes, so callers (e.g. the order notifier) don't
-// need to gate every call on permission state themselves.
+// Fires a local notification immediately. Silently no-ops without
+// permission or on unsupported runtimes.
 export async function playChime(title: string, body?: string): Promise<void> {
   const mod = loadNotificationsModule();
   if (!mod) return;
   try {
     const { status } = await mod.getPermissionsAsync();
     if (status !== 'granted') return;
-    await ensureAndroidChannel(mod);
+    await ensureAndroidChannels();
     await mod.scheduleNotificationAsync({
-      content: {
-        title,
-        body,
-        sound: 'default',
-      },
-      // `{ channelId }` alone fires immediately (like `trigger: null`) while
-      // also routing the notification through the Android channel that has
-      // sound configured — `content.channelId` isn't a valid field, the
-      // channel has to be selected via the trigger. iOS ignores channelId.
+      content: { title, body, sound: 'default' },
       trigger: Platform.OS === 'android' ? { channelId: ORDERS_CHANNEL_ID } : null,
     });
   } catch {
     // Never let a chime failure break order handling.
+  }
+}
+
+// Settings-screen helper: lets staff verify the orders channel's sound
+// without placing a real order.
+export async function sendTestOrderNotification(
+  title: string,
+  body: string,
+): Promise<boolean> {
+  const mod = loadNotificationsModule();
+  if (!mod) return false;
+  try {
+    const { status } = await mod.getPermissionsAsync();
+    if (status !== 'granted') return false;
+    await ensureAndroidChannels();
+    await mod.scheduleNotificationAsync({
+      content: { title, body, sound: 'default', data: { type: 'test' } },
+      trigger: Platform.OS === 'android' ? { channelId: ORDERS_CHANNEL_ID } : null,
+    });
+    return true;
+  } catch {
+    return false;
   }
 }

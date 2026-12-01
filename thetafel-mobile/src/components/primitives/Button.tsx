@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -9,15 +10,18 @@ import {
 } from 'react-native';
 
 import {
+  fontFamily,
   minTapTarget,
   palette,
   radius,
-  semantic,
   shadow,
   spacing,
   typography,
 } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from './Text';
+
+type Semantic = ReturnType<typeof useTheme>['semantic'];
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -39,7 +43,9 @@ const sizeMap: Record<
   ButtonSize,
   { height: number; paddingH: number; fontSize: number }
 > = {
-  sm: { height: 36, paddingH: spacing.base, fontSize: 13 },
+  // sm: tighter padding so a row of three sm toggles (e.g. Brunch / Lunch / Diner) still fits on a
+  // 360dp phone now that sm labels are 19px bold (APP-4).
+  sm: { height: 36, paddingH: spacing.sm, fontSize: 13 },
   md: { height: minTapTarget, paddingH: spacing.lg, fontSize: 15 },
   lg: { height: 52, paddingH: spacing.xl, fontSize: 16 },
 };
@@ -57,6 +63,9 @@ export function Button({
   style,
   ...rest
 }: Props) {
+  // APP-4: colours come from the active theme (they used the static dark set, so ghost/secondary labels
+  // were near-white on cream in light mode).
+  const { semantic } = useTheme();
   const dims = sizeMap[size];
   const isDisabled = disabled || loading;
 
@@ -77,7 +86,7 @@ export function Button({
           paddingHorizontal: dims.paddingH,
           borderRadius: shape === 'pill' ? radius.pill : radius.button,
         },
-        variantStyle(variant, pressed, !!isDisabled),
+        variantStyle(semantic, variant, pressed, !!isDisabled),
         fullWidth && styles.fullWidth,
         style,
       ]}
@@ -92,7 +101,10 @@ export function Button({
           <Text
             style={[
               typography.button,
-              { fontSize: dims.fontSize, color: labelColor(variant, !!isDisabled) },
+              { fontSize: dims.fontSize, color: labelColor(semantic, variant, !!isDisabled) },
+              // Primary labels are large text everywhere; sm buttons use the same label in every variant
+              // so a toggle (primary ⇄ ghost) never changes size when tapped.
+              (variant === 'primary' || size === 'sm') && styles.primaryLabel,
             ]}>
             {label}
           </Text>
@@ -104,24 +116,27 @@ export function Button({
 }
 
 function variantStyle(
+  semantic: Semantic,
   variant: ButtonVariant,
   pressed: boolean,
   disabled: boolean,
 ): ViewStyle {
   if (disabled) {
-    return {
-      backgroundColor:
-        variant === 'ghost' ? 'transparent' : semantic.bg.subtle,
-      borderWidth: variant === 'ghost' ? 1 : 0,
-      borderColor: semantic.border.default,
-      opacity: 0.6,
-    };
+    // APP-4: a solid neutral grey with a dark label instead of a 60%-faded near-black pill with a grey
+    // label (≈1:1 contrast on the cream login card). Label #292929 on #a5a5a5 = 5.9:1 (WCAG AA), and the
+    // pill stays visible on cream (2.3:1) and on dark screens (8:1). No opacity: it washed the label out.
+    if (variant === 'ghost') {
+      return { backgroundColor: 'transparent', borderWidth: 1, borderColor: semantic.border.default };
+    }
+    return { backgroundColor: palette.neutralGrey300, borderWidth: 0 };
   }
   switch (variant) {
     case 'primary':
       return {
         backgroundColor: pressed ? palette.amberDark : palette.amber,
-        ...(pressed ? shadow.none : shadow.amberGlow),
+        // APP-4: no glow on Android — its elevation shadow drew a pale rectangle behind the rounded pill.
+        // iOS keeps the soft amber glow (shadow* props follow the rounded shape there).
+        ...(pressed || Platform.OS === 'android' ? shadow.none : shadow.amberGlow),
       };
     case 'secondary':
       return {
@@ -140,8 +155,8 @@ function variantStyle(
   }
 }
 
-function labelColor(variant: ButtonVariant, disabled: boolean): string {
-  if (disabled) return semantic.text.muted;
+function labelColor(semantic: Semantic, variant: ButtonVariant, disabled: boolean): string {
+  if (disabled) return variant === 'ghost' ? semantic.text.muted : palette.neutralGrey800;
   switch (variant) {
     case 'primary':
     case 'destructive':
@@ -164,5 +179,12 @@ const styles = StyleSheet.create({
   },
   fullWidth: {
     alignSelf: 'stretch',
+  },
+  // APP-4: brand orange stays (cream on #e84f03 = 3.54:1), so the primary label must be WCAG "large
+  // text", where 3:1 passes: bold at ≥ 14pt = 18.66px. 19px bold, every size.
+  primaryLabel: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 19,
+    lineHeight: 24,
   },
 });

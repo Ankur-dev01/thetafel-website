@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Allow Tafel to access your camera so you can add photos of dishes to the menu.",
+    "NSPhotoLibraryUsageDescription": "Allow Tafel to access your photos so you can attach existing images to menu items."
+  }
+}

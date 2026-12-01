@@ -15,7 +15,7 @@ import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { useT } from '@/i18n';
+import { formatTime, useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useMenu } from '@/hooks/useMenu';
 import type { CategoryPatch, MenuCategory } from '@/lib/menu/types';
@@ -117,11 +117,10 @@ export function MenuCategoriesScreen() {
           title={t('menu.title')}
           subtitle={
             menu.fetchedAt
-              ? `Updated ${menu.fetchedAt.toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}${menu.source === 'fixture' ? ' · dev fixture' : ''}`
-              : 'Categories, items, availability and photos.'
+              ? `${t('today.subtitle.updated', { time: formatTime(menu.fetchedAt) })}${
+                  menu.source === 'fixture' ? t('today.subtitle.devFixture') : ''
+                }`
+              : t('menu.subtitle')
           }
         />
       </SafeAreaView>

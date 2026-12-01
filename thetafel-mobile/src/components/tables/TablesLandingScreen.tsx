@@ -27,6 +27,9 @@ export function TablesLandingScreen() {
   const [segment, setSegment] = useState<Segment>('tables');
   const bottomInset = useBottomContentInset();
 
+  // Re-stamp `now` whenever a fresh fetch lands so relative-time labels
+  // stay in sync. The dep is a sentinel, not a value the body reads.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const now = useMemo(() => new Date(), [tabs.fetchedAt]);
   const activeFetchedAt = segment === 'tables' ? tablesHook.fetchedAt : tabs.fetchedAt;
   const activeRefreshing = segment === 'tables' ? tablesHook.refreshing : tabs.refreshing;

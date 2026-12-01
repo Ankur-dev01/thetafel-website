@@ -1,17 +1,12 @@
 import { Stack } from 'expo-router';
 
-import { fontFamily, palette } from '@/design-system';
+import { useStackScreenOptions } from '@/design-system';
 
 export default function TablesLayout() {
+  const stackOptions = useStackScreenOptions();
   return (
     <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: palette.cream },
-        headerTitleStyle: { fontFamily: fontFamily.bodySemibold, color: palette.earth },
-        headerTintColor: palette.amber,
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: palette.cream },
-      }}>
+      screenOptions={stackOptions}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
     </Stack>
   );

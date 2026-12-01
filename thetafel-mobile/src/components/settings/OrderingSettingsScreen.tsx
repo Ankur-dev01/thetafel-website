@@ -53,8 +53,10 @@ export function OrderingSettingsScreen() {
   const [payload, setPayload] = useState<OrderingPayload | null>(null);
   const [minOrderInput, setMinOrderInput] = useState('0.00');
 
+  // Hydrate form state when server data arrives.
   useEffect(() => {
     if (initial) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPayload(initial);
       setMinOrderInput(euroFromCents(initial.takeaway_min_order_cents));
     }

@@ -15,7 +15,7 @@ import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { useT } from '@/i18n';
+import { formatTime, useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useKitchenMode } from '@/hooks/useKitchenMode';
 import { useOrders } from '@/hooks/useOrders';
@@ -28,17 +28,14 @@ import { OrderCard } from './OrderCard';
 import { OrderFilterChips } from './OrderFilterChips';
 import { OrdersSkeleton } from './OrdersSkeleton';
 
-const SECTIONS: readonly { key: OrderBucket; title: string }[] = [
-  { key: 'new', title: 'New' },
-  { key: 'inProgress', title: 'In progress' },
-  { key: 'ready', title: 'Ready' },
-  { key: 'served', title: 'Served' },
-];
+// APP-4: section titles come from i18n (orders.sections.*); they were hard-coded English.
+const SECTIONS: readonly OrderBucket[] = ['new', 'inProgress', 'ready', 'served'];
 
 export function OrdersScreen() {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const locale: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
   const orders = useOrders();
   useOrderNotifier(orders.data, { source: orders.source });
   // Side-effect hook: keeps the screen awake while kitchen staff watch
@@ -50,6 +47,9 @@ export function OrdersScreen() {
   const [filter, setFilter] = useState<OrderFilterKey>('all');
   const [showCompleted, setShowCompleted] = useState(false);
 
+  // Re-stamp `now` whenever a fresh fetch lands so relative-time labels
+  // stay in sync. The dep is a sentinel, not a value the body reads.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const now = useMemo(() => new Date(), [orders.fetchedAt]);
 
   const filteredActive = useMemo(() => {
@@ -95,15 +95,14 @@ export function OrdersScreen() {
           title={t('orders.title')}
           subtitle={
             orders.fetchedAt
-              ? `Updated ${orders.fetchedAt.toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}${orders.source === 'fixture' ? ' · dev fixture' : ' · polling every 30s'}`
-              : 'New, in progress, ready and completed today.'
+              ? `${t('today.subtitle.updated', { time: formatTime(orders.fetchedAt) })}${
+                  orders.source === 'fixture' ? t('today.subtitle.devFixture') : ''
+                }`
+              : t('orders.subtitle')
           }
         />
         {orders.data ? (
-          <OrderFilterChips value={filter} onChange={setFilter} counts={counts} />
+          <OrderFilterChips value={filter} onChange={setFilter} counts={counts} locale={locale} />
         ) : null}
       </SafeAreaView>
 
@@ -134,17 +133,17 @@ export function OrdersScreen() {
           <>
             {filteredActive.length === 0 ? (
               <EmptyOrders
-                title={filter === 'all' ? 'No active orders' : `No ${filter} orders`}
-                description="When new orders come in, they'll appear here immediately."
+                title={filter === 'all' ? t('empty.noActiveOrders') : t('empty.noOrders')}
+                description={t('orders.emptyDescription')}
               />
             ) : (
               SECTIONS.map((section) => {
-                const rows = bucketed[section.key];
+                const rows = bucketed[section];
                 if (rows.length === 0) return null;
                 return (
-                  <View key={section.key} style={{ gap: spacing.md }}>
+                  <View key={section} style={{ gap: spacing.md }}>
                     <Text variant="overline" tone="muted" style={styles.groupTitle}>
-                      {section.title} · {rows.length}
+                      {t(`orders.sections.${section}`)} · {rows.length}
                     </Text>
                     {(isKitchen
                       ? [...rows].sort((a, b) =>

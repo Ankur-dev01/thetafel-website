@@ -110,6 +110,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signOut: async () => {
+    // Contract §5.1: unregister the device's push token BEFORE the Bearer
+    // token is torn down. If it fails (offline, expired session), press
+    // on with sign-out anyway — the server cleans up stale tokens itself.
+    try {
+      // Loaded lazily (APP-4): a top-level import closed the require cycle
+      // meStore -> api/me -> api/client -> authStore -> lib/push -> meStore.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { unregisterCurrentToken } = require('@/lib/push') as typeof import('@/lib/push');
+      await unregisterCurrentToken();
+    } catch {
+      // never block logout on this
+    }
     try {
       await supabase.auth.signOut();
     } catch {

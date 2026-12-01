@@ -35,7 +35,10 @@ export function CancelReasonSheet({
   const { t } = useT();
   const [reason, setReason] = useState('');
 
+  // Reset the draft on the open edge so a prior reason doesn't leak into
+  // a new cancellation.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (visible) setReason('');
   }, [visible]);
 

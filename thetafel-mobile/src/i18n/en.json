@@ -17,7 +17,8 @@
     "noData": "No data.",
     "allClear": "All clear",
     "needsAttention": "Needs attention",
-    "chevron": "›"
+    "chevron": "›",
+    "more": "More"
   },
   "inline_text": {
     "takeawayNotEnabled": "Takeaway is not enabled",
@@ -372,13 +373,14 @@
       "attend": "Attended",
       "edit": "Edit",
       "walkIn": "Walk-in"
-    }
+    },
+    "subtitle": "Reservations, walk-ins and deposits."
   },
   "auth": {
     "eyebrow": "THE TAFEL · MOBILE",
     "login": {
       "title": "Sign in",
-      "subtitle": "Use your account to run the shift from anywhere on the floor.",
+      "intro": "Tafel is the booking and ordering system for restaurants. Log in with your restaurant's account.",
       "emailLabel": "Email",
       "emailPlaceholder": "you@restaurant.nl",
       "emailRequired": "Enter your email.",
@@ -434,7 +436,16 @@
       "refundFailed": "Refund failed",
       "failed": "Payment failed",
       "retryRefund": "Retry refund"
-    }
+    },
+    "detailTitle": "Order",
+    "subtitle": "New, in progress, ready and completed today.",
+    "sections": {
+      "new": "New",
+      "inProgress": "In progress",
+      "ready": "Ready",
+      "served": "Served"
+    },
+    "emptyDescription": "When new orders come in, they'll appear here immediately."
   },
   "bookings_dialog": {
     "cancelTitle": "Cancel booking",
@@ -464,11 +475,14 @@
     "errorTitle": "Could not load analytics"
   },
   "guests": {
-    "title": "Guests"
+    "title": "Guests",
+    "detailTitle": "Guest"
   },
   "menu": {
     "title": "Menu",
-    "notConnected": "Menu data is not connected yet"
+    "notConnected": "Menu data is not connected yet",
+    "categoryTitle": "Category",
+    "subtitle": "Categories, items, availability and photos."
   },
   "settings": {
     "title": "Settings",
@@ -529,12 +543,42 @@
       "qr": {
         "title": "QR",
         "subtitle": "Style and downloadable pack"
+      },
+      "account": {
+        "title": "Account",
+        "subtitle": "Personal details and sign-in · on the website"
+      },
+      "team": {
+        "title": "Team",
+        "subtitle": "Who has access, and with which role · on the website"
+      },
+      "privacy": {
+        "title": "Privacy requests",
+        "subtitle": "Guest data requests · on the website"
+      },
+      "branding": {
+        "title": "Branding",
+        "subtitle": "Logo, brand colour and cover photo · on the website"
+      },
+      "business": {
+        "title": "Business details",
+        "subtitle": "Legal and company details · on the website"
+      },
+      "billing": {
+        "title": "Subscription & invoices",
+        "subtitle": "Plan, payment method and receipts · on the website"
       }
+    },
+    "legal": {
+      "overline": "LEGAL",
+      "privacyPolicy": "Privacy policy",
+      "terms": "Terms and conditions"
     },
     "account": {
       "overline": "ACCOUNT",
       "sessionNote": "Session persisted in the OS keychain. Sign out to wipe local credentials from this device.",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "delete": "Delete account"
     },
     "lockedByTier": {
       "plus": "Available from Plus",
@@ -614,5 +658,26 @@
     "cancelOrderTitle": "Cancel order",
     "cancelOrderSubtitle": "This can't be undone. No Mollie call is made here — money movement is reconciled separately.",
     "actionsTitle": "Actions"
+  },
+  "push_permission": {
+    "title": "Stay on top of new orders",
+    "body": "Get notified of every new order or booking, even when your phone is locked.",
+    "allow": "Allow notifications",
+    "not_now": "Not now"
+  },
+  "push_settings": {
+    "section": "PUSH NOTIFICATIONS",
+    "state_granted": "Allowed",
+    "state_denied": "Denied",
+    "state_undetermined": "Not requested yet",
+    "state_unsupported": "Not supported on this device",
+    "description": "We send a notification for every new order and booking — even when your phone is locked.",
+    "open_settings": "Open system settings",
+    "allow": "Allow notifications",
+    "send_test": "Send test notification",
+    "test_title": "Test notification",
+    "test_body": "If you heard this, the orders channel is set up correctly.",
+    "test_sent": "Test notification sent.",
+    "test_failed": "Couldn't send a test notification. Check permissions in system settings."
   }
 }

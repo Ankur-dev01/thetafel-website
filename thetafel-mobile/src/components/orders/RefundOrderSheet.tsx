@@ -40,7 +40,9 @@ export function RefundOrderSheet({
   const { t } = useT();
   const [reason, setReason] = useState('');
 
+  // Reset the draft reason on the open edge.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (visible) setReason('');
   }, [visible]);
 

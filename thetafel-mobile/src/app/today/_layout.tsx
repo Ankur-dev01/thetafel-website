@@ -1,14 +1,12 @@
 import { Stack } from 'expo-router';
 
-import { palette } from '@/design-system';
+import { useStackScreenOptions } from '@/design-system';
 
 export default function TodayLayout() {
+  const stackOptions = useStackScreenOptions();
   return (
     <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: palette.cream },
-      }}
+      screenOptions={{ ...stackOptions, headerShown: false }}
     />
   );
 }

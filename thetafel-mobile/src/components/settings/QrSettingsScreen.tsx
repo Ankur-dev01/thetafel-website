@@ -42,7 +42,9 @@ export function QrSettingsScreen() {
   const initial = state.data?.config ?? null;
   const [payload, setPayload] = useState<QrSettingsPayload | null>(null);
 
+  // Hydrate form state when server data arrives.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (initial) setPayload(initial);
   }, [initial]);
 

@@ -17,7 +17,8 @@
     "noData": "Geen gegevens.",
     "allClear": "Alles rustig",
     "needsAttention": "Vraagt aandacht",
-    "chevron": "›"
+    "chevron": "›",
+    "more": "Meer"
   },
   "inline_text": {
     "takeawayNotEnabled": "Afhalen is niet ingeschakeld",
@@ -372,13 +373,14 @@
       "attend": "Aangekomen",
       "edit": "Bewerken",
       "walkIn": "Walk-in"
-    }
+    },
+    "subtitle": "Reserveringen, walk-ins en aanbetalingen."
   },
   "auth": {
     "eyebrow": "THE TAFEL · MOBILE",
     "login": {
       "title": "Inloggen",
-      "subtitle": "Gebruik je account om je dienst overal op de vloer te draaien.",
+      "intro": "Tafel is het reserverings- en bestelsysteem voor restaurants. Log in met het account van je restaurant.",
       "emailLabel": "E-mail",
       "emailPlaceholder": "jij@restaurant.nl",
       "emailRequired": "Vul je e-mail in.",
@@ -434,7 +436,16 @@
       "refundFailed": "Terugbetaling mislukt",
       "failed": "Betaling mislukt",
       "retryRefund": "Terugbetaling opnieuw proberen"
-    }
+    },
+    "detailTitle": "Bestelling",
+    "subtitle": "Nieuw, in bereiding, klaar en afgerond vandaag.",
+    "sections": {
+      "new": "Nieuw",
+      "inProgress": "In bereiding",
+      "ready": "Klaar",
+      "served": "Geserveerd"
+    },
+    "emptyDescription": "Nieuwe bestellingen verschijnen hier meteen."
   },
   "bookings_dialog": {
     "cancelTitle": "Reservering annuleren",
@@ -464,11 +475,14 @@
     "errorTitle": "Analytics konden niet worden geladen"
   },
   "guests": {
-    "title": "Gasten"
+    "title": "Gasten",
+    "detailTitle": "Gast"
   },
   "menu": {
     "title": "Menu",
-    "notConnected": "Menu-data is nog niet gekoppeld"
+    "notConnected": "Menu-data is nog niet gekoppeld",
+    "categoryTitle": "Categorie",
+    "subtitle": "Categorieën, gerechten, beschikbaarheid en foto's."
   },
   "settings": {
     "title": "Instellingen",
@@ -529,12 +543,42 @@
       "qr": {
         "title": "QR",
         "subtitle": "Stijl en downloadbaar pakket"
+      },
+      "account": {
+        "title": "Account",
+        "subtitle": "Persoonlijke gegevens en inloggen · op de website"
+      },
+      "team": {
+        "title": "Team",
+        "subtitle": "Wie heeft toegang, en met welke rol · op de website"
+      },
+      "privacy": {
+        "title": "Privacyverzoeken",
+        "subtitle": "Verzoeken van gasten over hun gegevens · op de website"
+      },
+      "branding": {
+        "title": "Branding",
+        "subtitle": "Logo, huisstijlkleur en omslagfoto · op de website"
+      },
+      "business": {
+        "title": "Bedrijfsgegevens",
+        "subtitle": "Wettelijke en zakelijke gegevens · op de website"
+      },
+      "billing": {
+        "title": "Abonnement & facturen",
+        "subtitle": "Abonnement, betaalmethode en betaalbewijzen · op de website"
       }
+    },
+    "legal": {
+      "overline": "JURIDISCH",
+      "privacyPolicy": "Privacybeleid",
+      "terms": "Algemene voorwaarden"
     },
     "account": {
       "overline": "ACCOUNT",
       "sessionNote": "Sessie wordt opgeslagen in de systeemkluis. Log uit om de lokale gegevens van dit apparaat te wissen.",
-      "signOut": "Uitloggen"
+      "signOut": "Uitloggen",
+      "delete": "Account verwijderen"
     },
     "lockedByTier": {
       "plus": "Beschikbaar vanaf Plus",
@@ -614,5 +658,26 @@
     "cancelOrderTitle": "Bestelling annuleren",
     "cancelOrderSubtitle": "Dit kan niet ongedaan worden gemaakt. Er wordt geen Mollie-call gedaan — geldbewegingen worden apart afgehandeld.",
     "actionsTitle": "Acties"
+  },
+  "push_permission": {
+    "title": "Mis geen enkele bestelling",
+    "body": "Ontvang een melding bij elke nieuwe bestelling of reservering, ook als je telefoon op slot staat.",
+    "allow": "Meldingen toestaan",
+    "not_now": "Niet nu"
+  },
+  "push_settings": {
+    "section": "PUSHMELDINGEN",
+    "state_granted": "Toegestaan",
+    "state_denied": "Geweigerd",
+    "state_undetermined": "Nog niet gevraagd",
+    "state_unsupported": "Niet ondersteund op dit toestel",
+    "description": "We sturen een melding bij elke nieuwe bestelling of reservering — ook als je telefoon op slot staat.",
+    "open_settings": "Open systeeminstellingen",
+    "allow": "Meldingen toestaan",
+    "send_test": "Testmelding versturen",
+    "test_title": "Testmelding",
+    "test_body": "Als je dit hoort, is het bestellingen-kanaal correct ingesteld.",
+    "test_sent": "Testmelding verstuurd.",
+    "test_failed": "Kon geen testmelding versturen. Controleer rechten in systeeminstellingen."
   }
 }
