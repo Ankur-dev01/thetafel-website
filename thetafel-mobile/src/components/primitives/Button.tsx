@@ -14,12 +14,14 @@ import {
   minTapTarget,
   palette,
   radius,
-  semantic,
   shadow,
   spacing,
   typography,
 } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { Text } from './Text';
+
+type Semantic = ReturnType<typeof useTheme>['semantic'];
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -61,6 +63,9 @@ export function Button({
   style,
   ...rest
 }: Props) {
+  // APP-4: colours come from the active theme (they used the static dark set, so ghost/secondary labels
+  // were near-white on cream in light mode).
+  const { semantic } = useTheme();
   const dims = sizeMap[size];
   const isDisabled = disabled || loading;
 
@@ -81,7 +86,7 @@ export function Button({
           paddingHorizontal: dims.paddingH,
           borderRadius: shape === 'pill' ? radius.pill : radius.button,
         },
-        variantStyle(variant, pressed, !!isDisabled),
+        variantStyle(semantic, variant, pressed, !!isDisabled),
         fullWidth && styles.fullWidth,
         style,
       ]}
@@ -96,7 +101,7 @@ export function Button({
           <Text
             style={[
               typography.button,
-              { fontSize: dims.fontSize, color: labelColor(variant, !!isDisabled) },
+              { fontSize: dims.fontSize, color: labelColor(semantic, variant, !!isDisabled) },
               // Primary labels are large text everywhere; sm buttons use the same label in every variant
               // so a toggle (primary ⇄ ghost) never changes size when tapped.
               (variant === 'primary' || size === 'sm') && styles.primaryLabel,
@@ -111,6 +116,7 @@ export function Button({
 }
 
 function variantStyle(
+  semantic: Semantic,
   variant: ButtonVariant,
   pressed: boolean,
   disabled: boolean,
@@ -149,7 +155,7 @@ function variantStyle(
   }
 }
 
-function labelColor(variant: ButtonVariant, disabled: boolean): string {
+function labelColor(semantic: Semantic, variant: ButtonVariant, disabled: boolean): string {
   if (disabled) return variant === 'ghost' ? semantic.text.muted : palette.neutralGrey800;
   switch (variant) {
     case 'primary':
