@@ -438,7 +438,14 @@
       "retryRefund": "Terugbetaling opnieuw proberen"
     },
     "detailTitle": "Bestelling",
-    "subtitle": "Nieuw, in bereiding, klaar en afgerond vandaag."
+    "subtitle": "Nieuw, in bereiding, klaar en afgerond vandaag.",
+    "sections": {
+      "new": "Nieuw",
+      "inProgress": "In bereiding",
+      "ready": "Klaar",
+      "served": "Geserveerd"
+    },
+    "emptyDescription": "Nieuwe bestellingen verschijnen hier meteen."
   },
   "bookings_dialog": {
     "cancelTitle": "Reservering annuleren",

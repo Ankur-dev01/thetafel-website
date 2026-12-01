@@ -438,7 +438,14 @@
       "retryRefund": "Retry refund"
     },
     "detailTitle": "Order",
-    "subtitle": "New, in progress, ready and completed today."
+    "subtitle": "New, in progress, ready and completed today.",
+    "sections": {
+      "new": "New",
+      "inProgress": "In progress",
+      "ready": "Ready",
+      "served": "Served"
+    },
+    "emptyDescription": "When new orders come in, they'll appear here immediately."
   },
   "bookings_dialog": {
     "cancelTitle": "Cancel booking",
