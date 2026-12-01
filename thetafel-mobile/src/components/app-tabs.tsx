@@ -1,6 +1,7 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 
 import { palette } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useMeStore } from '@/state/meStore';
 
@@ -28,16 +29,33 @@ export default function AppTabs() {
   const meTabs = useMeStore((s) => s.data?.tabs);
   // Respect server order (fallback to the canonical order if /me isn't ready yet).
   const activeKeys = meTabs ?? FULL_ORDER;
+  // APP-4: the tab bar follows the theme (it was always cream). Dark: elevated dark surface, light-grey
+  // icons/labels (#a5a5a5 on #1a1a1a = 7.1:1), brighter orange for the selected tab (#ff6e0d = 6.2:1).
+  // Light: unchanged cream bar with the brand orange.
+  const { isDark, semantic } = useTheme();
+  const bar = isDark
+    ? {
+        background: semantic.bg.elevated,
+        indicator: semantic.accent.primaryTint,
+        icon: semantic.text.secondary,
+        selected: semantic.text.accent,
+      }
+    : {
+        background: palette.cream,
+        indicator: palette.amberLight,
+        icon: palette.stone,
+        selected: palette.amber,
+      };
 
   return (
     <NativeTabs
-      backgroundColor={palette.cream}
-      indicatorColor={palette.amberLight}
-      iconColor={palette.stone}
-      tintColor={palette.amber}
+      backgroundColor={bar.background}
+      indicatorColor={bar.indicator}
+      iconColor={bar.icon}
+      tintColor={bar.selected}
       labelStyle={{
-        color: palette.stone,
-        selected: { color: palette.amber },
+        color: bar.icon,
+        selected: { color: bar.selected },
       }}>
       {activeKeys.includes('today') ? (
         <NativeTabs.Trigger name="today">
@@ -45,7 +63,7 @@ export default function AppTabs() {
           <NativeTabs.Trigger.Icon
             sf={{ default: 'sun.max', selected: 'sun.max.fill' }}
             md="today"
-            selectedColor={palette.amber}
+            selectedColor={bar.selected}
           />
         </NativeTabs.Trigger>
       ) : null}
@@ -56,7 +74,7 @@ export default function AppTabs() {
           <NativeTabs.Trigger.Icon
             sf={{ default: 'calendar', selected: 'calendar' }}
             md="event"
-            selectedColor={palette.amber}
+            selectedColor={bar.selected}
           />
         </NativeTabs.Trigger>
       ) : null}
@@ -67,7 +85,7 @@ export default function AppTabs() {
           <NativeTabs.Trigger.Icon
             sf={{ default: 'tray.full', selected: 'tray.full.fill' }}
             md="inventory_2"
-            selectedColor={palette.amber}
+            selectedColor={bar.selected}
           />
         </NativeTabs.Trigger>
       ) : null}
@@ -78,7 +96,7 @@ export default function AppTabs() {
           <NativeTabs.Trigger.Icon
             sf={{ default: 'rectangle.grid.2x2', selected: 'rectangle.grid.2x2.fill' }}
             md="table_restaurant"
-            selectedColor={palette.amber}
+            selectedColor={bar.selected}
           />
         </NativeTabs.Trigger>
       ) : null}
@@ -89,7 +107,7 @@ export default function AppTabs() {
           <NativeTabs.Trigger.Icon
             sf={{ default: 'fork.knife', selected: 'fork.knife' }}
             md="restaurant_menu"
-            selectedColor={palette.amber}
+            selectedColor={bar.selected}
           />
         </NativeTabs.Trigger>
       ) : null}
@@ -100,7 +118,7 @@ export default function AppTabs() {
           <NativeTabs.Trigger.Icon
             sf={{ default: 'gearshape', selected: 'gearshape.fill' }}
             md="settings"
-            selectedColor={palette.amber}
+            selectedColor={bar.selected}
           />
         </NativeTabs.Trigger>
       ) : null}
