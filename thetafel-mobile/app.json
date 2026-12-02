@@ -19,6 +19,7 @@
     },
     "android": {
       "package": "nl.thetafel.mobile",
+      "googleServicesFile": "./google-services.json",
       "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#e84f03",
