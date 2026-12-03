@@ -34,6 +34,11 @@ export type OrderListRow = {
   table_label: string | null;
   guest_name: string | null;
   item_count: number;
+  /** Server-computed next status for the advance endpoint (APP-9); null = no
+   *  advance button. Absent on rows from an older server (fallback map used). */
+  next_status?: OrderStatus | null;
+  /** Served on a still-open tab: finished by closing the tab. */
+  awaits_tab_close?: boolean;
 };
 
 export type OrdersPayload = {

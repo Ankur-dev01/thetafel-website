@@ -3,7 +3,8 @@
 // advance route's `legalNextStatuses`. Server remains authoritative; these
 // helpers only decide what the mobile UI shows.
 
-import type { OrderListRow, OrderStatus, OrderType } from './types';
+import { fallbackAwaitsTabClose, fallbackNextStatus } from './nextStatusFallback';
+import type { OrderListRow, OrderStatus } from './types';
 
 export const ACTIVE_ORDER_STATUSES: readonly OrderStatus[] = [
   'pending',
@@ -27,64 +28,42 @@ export function isTerminal(status: OrderStatus): boolean {
   return (TERMINAL_ORDER_STATUSES as readonly string[]).includes(status);
 }
 
-// Mirrors the website's advance-endpoint state machine (order-type-aware).
-export function legalAdvanceTarget(
-  status: OrderStatus,
-  orderType: OrderType,
-): OrderStatus | null {
-  switch (status) {
-    case 'pending':
-      return 'confirmed';
-    case 'confirmed':
-      return 'preparing';
-    case 'preparing':
-      return 'ready';
-    case 'ready':
-      return orderType === 'takeaway' ? 'completed' : 'served';
-    case 'served':
-      return 'completed';
-    default:
-      return null;
-  }
+type AdvanceInput = Pick<OrderListRow, 'status' | 'order_type' | 'tab_id'> &
+  Partial<Pick<OrderListRow, 'next_status' | 'awaits_tab_close'>>;
+
+// Before APP-9 the app kept its own map with `served → completed`, which the
+// server refuses for pay-at-table orders ("illegal transition"). The server
+// now sends `next_status` with every order; the fallback (same map, kept in
+// sync by a unit test) only covers rows from an older server, and treats any
+// tab as open — the safe side: no button rather than a refused one.
+function fallbackCtx(order: AdvanceInput) {
+  return { orderType: order.order_type, onOpenTab: order.tab_id != null };
 }
 
-/** Legacy English label (kept for callers that haven't moved to the i18n
- *  key yet). Prefer `advanceButtonLabelKey` + `t(...)`. */
-export function advanceButtonLabel(
-  status: OrderStatus,
-  orderType: OrderType,
-): string | null {
-  switch (status) {
-    case 'pending':
-      return 'Accept';
-    case 'confirmed':
-      return 'Start preparing';
-    case 'preparing':
-      return 'Mark ready';
-    case 'ready':
-      return orderType === 'takeaway' ? 'Complete' : 'Serve';
-    case 'served':
-      return 'Complete';
-    default:
-      return null;
-  }
+/** The status the advance button moves to, or null for no button. */
+export function legalAdvanceTarget(order: AdvanceInput): OrderStatus | null {
+  if (order.next_status !== undefined) return order.next_status;
+  return fallbackNextStatus(order.status, fallbackCtx(order));
 }
 
-/** i18n key under `orders_advance.*`, or null when there's no next step. */
-export function advanceButtonLabelKey(
-  status: OrderStatus,
-  orderType: OrderType,
-): string | null {
-  switch (status) {
-    case 'pending':
+/** Served on an open tab: show "completed when the tab is closed" + a link to the tab. */
+export function awaitsTabClose(order: AdvanceInput): boolean {
+  if (order.awaits_tab_close !== undefined) return order.awaits_tab_close;
+  return fallbackAwaitsTabClose(order.status, fallbackCtx(order));
+}
+
+/** i18n key under `orders_advance.*` for the advance button, or null when there's no next step. */
+export function advanceButtonLabelKey(order: AdvanceInput): string | null {
+  switch (legalAdvanceTarget(order)) {
+    case 'confirmed':
       return 'orders_advance.accept';
-    case 'confirmed':
-      return 'orders_advance.startPreparing';
     case 'preparing':
-      return 'orders_advance.markReady';
+      return 'orders_advance.startPreparing';
     case 'ready':
-      return orderType === 'takeaway' ? 'orders_advance.complete' : 'orders_advance.serve';
+      return 'orders_advance.markReady';
     case 'served':
+      return 'orders_advance.serve';
+    case 'completed':
       return 'orders_advance.complete';
     default:
       return null;

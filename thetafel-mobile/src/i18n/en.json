@@ -703,5 +703,26 @@
     "covers": "{{count}} covers",
     "table": "table {{tables}}",
     "guest": "Guest"
+  },
+  "orders_errors": {
+    "illegal_transition": "This step isn't available now. The list has been refreshed.",
+    "already_advanced": "This order has already moved on. The list has been refreshed.",
+    "already_closed": "This tab is already closed.",
+    "already_terminal": "This order is already finished.",
+    "use_cancel_endpoint": "Use cancel or refund for this order.",
+    "not_found": "This order no longer exists.",
+    "rate_limited": "Too many actions in a row. Try again in a moment.",
+    "forbidden": "Your role can't do this.",
+    "not_staff": "You no longer have access to this restaurant.",
+    "db_error": "Something went wrong. Please try again.",
+    "network": "No connection. Please try again.",
+    "not_authenticated": "You've been signed out. Please sign in again.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "orders_tab": {
+    "awaitsClose": "Completed when the tab is closed",
+    "viewTab": "Go to the tab",
+    "advanced": "Updated.",
+    "noActions": "No further actions are available for this order."
   }
 }
