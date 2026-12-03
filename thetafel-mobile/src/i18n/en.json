@@ -382,6 +382,29 @@
       "backToToday": "← Back to today",
       "previous": "Previous day",
       "next": "Next day"
+    },
+    "mode": {
+      "day": "By day",
+      "all": "All"
+    },
+    "all": {
+      "searchPlaceholder": "Search name, phone or email",
+      "upcoming": "Upcoming",
+      "past": "Earlier",
+      "status": {
+        "all": "All statuses",
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "attended": "Attended",
+        "cancelled": "Cancelled",
+        "no_show": "No-show"
+      },
+      "emptyUpcomingTitle": "No upcoming bookings",
+      "emptyPastTitle": "No earlier bookings",
+      "emptyBody": "New bookings and walk-ins will show up here.",
+      "emptyFilteredTitle": "Nothing found",
+      "emptyFilteredBody": "Try a different search or status.",
+      "errorBody": "Check your connection and try again."
     }
   },
   "auth": {

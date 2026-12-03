@@ -10,11 +10,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, ErrorState, useToast } from '@/components/composite';
-import { Button, Text } from '@/components/primitives';
+import { Button, Tabs, Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useAllBookings } from '@/hooks/useAllBookings';
 import { useBookings } from '@/hooks/useBookings';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
@@ -26,6 +27,7 @@ import {
 } from '@/lib/bookings/filter';
 import type { BookingFilterKey, DayBooking, ServiceGroupKey } from '@/lib/bookings/types';
 
+import { AllBookingsView } from './AllBookingsView';
 import { BookingCard } from './BookingCard';
 import { BookingFilterChips } from './BookingFilterChips';
 import { BookingFilterSheet, EMPTY_FILTERS, applySheetFilters, type BookingFilterState } from './BookingFilterSheet';
@@ -48,11 +50,19 @@ export function BookingsScreen() {
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t } = useT();
   const bookings = useBookings();
+  // "Per dag" (the day view) or "Alle" (every booking, APP-9).
+  const [mode, setMode] = useState<'day' | 'all'>('day');
+  const all = useAllBookings(mode === 'all');
   // `?date=YYYY-MM-DD` (e.g. Today's "View tomorrow") opens that day.
   const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
   const { setDate } = bookings;
   useEffect(() => {
-    if (typeof dateParam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) setDate(dateParam);
+    if (typeof dateParam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+      setDate(dateParam);
+      // A link to a specific day opens the day view.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMode('day');
+    }
   }, [dateParam, setDate]);
   const { timeZone } = useRestaurantTime();
   const toast = useToast();
@@ -97,13 +107,18 @@ export function BookingsScreen() {
           eyebrow={t('shell.eyebrow')}
           title={t('bookings.title')}
           subtitle={
-            bookings.fetchedAt
+            mode === 'all'
+              ? all.fetchedAt
+                ? t('today.subtitle.updated', { time: formatTime(all.fetchedAt) })
+                : t('bookings.subtitle')
+              : bookings.fetchedAt
               ? `${t('today.subtitle.updated', { time: formatTime(bookings.fetchedAt) })}${
                   bookings.source === 'fixture' ? t('today.subtitle.devFixture') : ''
                 }`
               : t('bookings.subtitle')
           }
           trailing={
+            mode === 'all' ? undefined : (
             <View style={styles.headerRight}>
               <Button
                 label={
@@ -116,10 +131,23 @@ export function BookingsScreen() {
                 onPress={() => setFilterSheet(true)}
               />
             </View>
+            )
           }
         />
-        <DayNavigator civilDate={bookings.civilDate} onChange={bookings.setDate} />
-        {bookings.data ? (
+        <View style={styles.modeTabs}>
+          <Tabs
+            items={[
+              { value: 'day', label: t('bookings.mode.day') },
+              { value: 'all', label: t('bookings.mode.all') },
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
+        </View>
+        {mode === 'day' ? (
+          <DayNavigator civilDate={bookings.civilDate} onChange={bookings.setDate} />
+        ) : null}
+        {mode === 'day' && bookings.data ? (
           <BookingFilterChips
             value={chipFilter}
             onChange={setChipFilter}
@@ -128,6 +156,9 @@ export function BookingsScreen() {
         ) : null}
       </SafeAreaView>
 
+      {mode === 'all' ? (
+        <AllBookingsView list={all} />
+      ) : (
       <ScrollView
         contentContainerStyle={[
           styles.body,
@@ -186,6 +217,7 @@ export function BookingsScreen() {
           </>
         ) : null}
       </ScrollView>
+      )}
 
       <Pressable
         accessibilityRole="button"
@@ -233,6 +265,10 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: semantic.bg.default,
+  },
+  modeTabs: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
   },
   headerRight: {
     flexDirection: 'row',

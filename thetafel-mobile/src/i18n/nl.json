@@ -382,6 +382,29 @@
       "backToToday": "← Terug naar vandaag",
       "previous": "Vorige dag",
       "next": "Volgende dag"
+    },
+    "mode": {
+      "day": "Per dag",
+      "all": "Alle"
+    },
+    "all": {
+      "searchPlaceholder": "Zoek op naam, telefoon of e-mail",
+      "upcoming": "Komend",
+      "past": "Eerder",
+      "status": {
+        "all": "Alle statussen",
+        "pending": "In afwachting",
+        "confirmed": "Bevestigd",
+        "attended": "Aangekomen",
+        "cancelled": "Geannuleerd",
+        "no_show": "No-show"
+      },
+      "emptyUpcomingTitle": "Geen komende reserveringen",
+      "emptyPastTitle": "Geen eerdere reserveringen",
+      "emptyBody": "Nieuwe reserveringen en walk-ins verschijnen hier vanzelf.",
+      "emptyFilteredTitle": "Niets gevonden",
+      "emptyFilteredBody": "Probeer een andere zoekterm of status.",
+      "errorBody": "Controleer je verbinding en probeer het opnieuw."
     }
   },
   "auth": {
