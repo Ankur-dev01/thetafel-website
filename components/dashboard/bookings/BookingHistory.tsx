@@ -26,6 +26,8 @@ const KNOWN_EVENT_TYPES = new Set([
   'email.send_failed',
   'whatsapp.sent',
   'whatsapp.send_failed',
+  'push.sent',
+  'push.failed',
 ]);
 
 function humanizeEventType(eventType: string): string {
