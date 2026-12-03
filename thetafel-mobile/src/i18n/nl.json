@@ -686,7 +686,8 @@
     "test_title": "Testmelding",
     "test_body": "Als je dit hoort, is het bestellingen-kanaal correct ingesteld.",
     "test_sent": "Testmelding verstuurd.",
-    "test_failed": "Kon geen testmelding versturen. Controleer rechten in systeeminstellingen."
+    "test_failed": "Kon geen testmelding versturen. Controleer rechten in systeeminstellingen.",
+    "denied_notice": "Meldingen staan uit, dus nieuwe bestellingen en reserveringen bereiken je niet als de app dicht is. Zet ze aan in de systeeminstellingen."
   },
   "today_upcoming": {
     "title": "Komende reserveringen",

@@ -3,13 +3,15 @@
 // not restaurant data, so it never touches the dashboard API or Supabase.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import {
   getNotificationPermission,
   requestNotificationPermission,
   type NotificationPermission,
 } from '@/lib/notifications';
+import { registerCurrentToken } from '@/lib/push';
 
 const CHIME_KEY = 'tafel.prefs.chimeEnabled';
 const HAPTICS_KEY = 'tafel.prefs.hapticsEnabled';
@@ -29,6 +31,10 @@ export function useNotificationPrefs(): NotificationPrefsState {
   const [hapticsEnabled, setHapticsEnabledState] = useState(true);
   const [permission, setPermission] = useState<NotificationPermission>('undetermined');
   const [loading, setLoading] = useState(true);
+  const permissionRef = useRef<NotificationPermission>('undetermined');
+  useEffect(() => {
+    permissionRef.current = permission;
+  }, [permission]);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +55,21 @@ export function useNotificationPrefs(): NotificationPrefsState {
     };
   }, []);
 
+  // Coming back from system settings: re-read the permission, and register
+  // the push token if it was just turned on (APP-8).
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') return;
+      void getNotificationPermission().then((perm) => {
+        if (perm === 'granted' && permissionRef.current !== 'granted') {
+          void registerCurrentToken();
+        }
+        setPermission(perm);
+      });
+    });
+    return () => sub.remove();
+  }, []);
+
   const setChimeEnabled = useCallback((value: boolean) => {
     setChimeEnabledState(value);
     AsyncStorage.setItem(CHIME_KEY, value ? '1' : '0').catch(() => {});
@@ -60,8 +81,13 @@ export function useNotificationPrefs(): NotificationPrefsState {
   }, []);
 
   const requestPermission = useCallback(async () => {
-    const status = await requestNotificationPermission();
+    // Asks the OS directly (this is an explicit tap), then registers the
+    // token so push works right away — before APP-8 a grant here left the
+    // device without a server-side token until the next app start.
+    await requestNotificationPermission();
+    const status = await getNotificationPermission();
     setPermission(status);
+    if (status === 'granted') await registerCurrentToken();
   }, []);
 
   return {

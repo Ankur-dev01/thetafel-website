@@ -59,8 +59,8 @@ export type NotificationsModule = {
     channel: NotificationChannelConfig,
   ) => Promise<unknown>;
   AndroidImportance: { HIGH: number; MAX: number };
-  getPermissionsAsync: () => Promise<{ status: NotificationPermission }>;
-  requestPermissionsAsync: () => Promise<{ status: NotificationPermission }>;
+  getPermissionsAsync: () => Promise<{ status: NotificationPermission; canAskAgain?: boolean }>;
+  requestPermissionsAsync: () => Promise<{ status: NotificationPermission; canAskAgain?: boolean }>;
   scheduleNotificationAsync: (input: {
     content: { title: string; body?: string; sound?: string; data?: Record<string, unknown> };
     trigger: { channelId: string } | null;
@@ -143,11 +143,18 @@ export async function ensureAndroidChannels(): Promise<void> {
   channelsReady = true;
 }
 
+// On Android 13+ the OS reports POST_NOTIFICATIONS as "denied" until the app
+// has asked for it, with canAskAgain = true. Before APP-8 that made every
+// fresh install look like a final denial, so the permission gate never showed
+// and the system prompt never appeared (no prompt → no token → no push).
+// "denied" here means a real, final denial: the user must go to system
+// settings. Anything we may still ask for is "undetermined".
 export async function getNotificationPermission(): Promise<NotificationPermission> {
   const mod = loadNotificationsModule();
   if (!mod) return 'denied';
   try {
-    const { status } = await mod.getPermissionsAsync();
+    const { status, canAskAgain } = await mod.getPermissionsAsync();
+    if (status === 'denied' && canAskAgain === true) return 'undetermined';
     return status;
   } catch {
     return 'denied';

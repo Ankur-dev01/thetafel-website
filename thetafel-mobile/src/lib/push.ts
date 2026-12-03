@@ -105,6 +105,13 @@ export async function registerCurrentToken(): Promise<void> {
   currentToken = token;
   try {
     await registerPushToken(token, platform);
+    // Ids only — never the token itself (APP-8).
+    const me = useMeStore.getState().data;
+    console.log('[push] token registered', {
+      user: me?.user.id ?? null,
+      restaurant: me?.restaurant.id ?? null,
+      platform,
+    });
   } catch (err) {
     logPushError('register', err);
   }

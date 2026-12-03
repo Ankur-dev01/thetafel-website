@@ -686,7 +686,8 @@
     "test_title": "Test notification",
     "test_body": "If you heard this, the orders channel is set up correctly.",
     "test_sent": "Test notification sent.",
-    "test_failed": "Couldn't send a test notification. Check permissions in system settings."
+    "test_failed": "Couldn't send a test notification. Check permissions in system settings.",
+    "denied_notice": "Notifications are off, so new orders and bookings won't reach you when the app is closed. Turn them on in system settings."
   },
   "today_upcoming": {
     "title": "Upcoming bookings",
