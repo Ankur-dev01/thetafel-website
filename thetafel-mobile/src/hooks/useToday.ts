@@ -16,6 +16,11 @@ import { getBookings } from '@/api/bookings';
 import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
 import { addDays, restaurantToday } from '@/lib/time/restaurantTime';
 
+import { usePolling } from './usePolling';
+
+/** Same cadence as the website's Today page. */
+const POLL_INTERVAL_MS = 60_000;
+
 export type TodaySource = 'live' | 'fixture';
 
 export type TodayState = {
@@ -61,10 +66,18 @@ export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
     dataRef.current = data;
   }, [data]);
 
-  const load = useCallback(async (isRefresh: boolean) => {
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
+  const inFlight = useRef(false);
+
+  // silent = background poll (APP-8): no spinner, skipped while another load
+  // runs, and a failure keeps the data already on screen.
+  const load = useCallback(async (isRefresh: boolean, silent = false) => {
+    if (silent && inFlight.current) return;
+    inFlight.current = true;
+    if (!silent) {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+    }
     try {
       const [payload, tomorrow] = await Promise.all([
         getToday(),
@@ -93,10 +106,13 @@ export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
         // and stay silent. The global offline banner already tells the
         // operator why the data isn't refreshing; a duplicate error card
         // would only contradict it.
+      } else if (silent && dataRef.current) {
+        // Keep what is on screen; the next poll or a pull-to-refresh retries.
       } else {
         setError(apiErr);
       }
     } finally {
+      inFlight.current = false;
       setLoading(false);
       setRefreshing(false);
     }
@@ -111,6 +127,10 @@ export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
   const refresh = useCallback(async () => {
     await load(true);
   }, [load]);
+
+  // Keep the data and "Updated HH:MM" fresh while Today is open (APP-8).
+  const poll = useCallback(() => void load(true, true), [load]);
+  usePolling(poll, POLL_INTERVAL_MS);
 
   return { data, loading, refreshing, error, source, fetchedAt, tomorrowBookingCount, refresh };
 }

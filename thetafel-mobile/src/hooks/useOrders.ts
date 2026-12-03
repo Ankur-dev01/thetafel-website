@@ -1,11 +1,11 @@
 // Orders data hook with 10s polling and typed mutation helpers.
 //
 // Poll behavior:
-//   - Every 10 s while the app is foregrounded (AppState 'active').
-//   - The website polls on this cadence too (contract §5 Orders).
+//   - Every 10 s while the screen is focused and the app is foregrounded,
+//     plus once immediately on returning to the foreground (usePolling).
 //   - Kitchen mode uses the same interval; new-order chime is handled
 //     by the kitchen screen, not here.
-//   - Pauses when the app goes to background; resumes on foreground.
+//   - Polls are silent (APP-8): no pull-to-refresh spinner every 10 s.
 //   - Manual pull-to-refresh coexists with polling.
 //
 // Fixture behavior:
@@ -15,7 +15,6 @@
 //     "Not connected to production yet." — the fixture is not mutated.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, type AppStateStatus } from 'react-native';
 
 import { TafelApiError } from '@/api';
 import {
@@ -26,6 +25,8 @@ import {
 } from '@/api/orders';
 
 import type { OrderStatus, OrdersPayload } from '@/lib/orders/types';
+
+import { usePolling } from './usePolling';
 
 export type OrdersSource = 'live' | 'fixture';
 
@@ -57,14 +58,23 @@ export function useOrders(): OrdersState {
   const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
 
   const activeReq = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  const inFlight = useRef(false);
+  const dataRef = useRef<OrdersPayload | null>(null);
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
-  const load = useCallback(async (isRefresh: boolean) => {
+  // silent = background poll: no spinner, skipped while another load runs,
+  // and a failure keeps the data already on screen.
+  const load = useCallback(async (isRefresh: boolean, silent = false) => {
+    if (silent && inFlight.current) return;
     const reqId = ++activeReq.current;
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
+    inFlight.current = true;
+    if (!silent) {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+    }
     try {
       const payload = await getOrders();
       if (reqId !== activeReq.current) return;
@@ -84,11 +94,14 @@ export function useOrders(): OrdersState {
         setSource('fixture');
         setError(null);
         setFetchedAt(new Date());
+      } else if (silent && dataRef.current) {
+        // Keep what is on screen; the next poll or a pull-to-refresh retries.
       } else {
         setError(apiErr);
       }
     } finally {
       if (reqId === activeReq.current) {
+        inFlight.current = false;
         setLoading(false);
         setRefreshing(false);
       }
@@ -97,42 +110,13 @@ export function useOrders(): OrdersState {
 
   const refresh = useCallback(() => load(true), [load]);
 
-  // Initial load + polling lifecycle.
+  // Initial load; then silent polls while the screen is open.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load(false);
-
-    function startPoll() {
-      stopPoll();
-      timerRef.current = setInterval(() => {
-        void load(true);
-      }, POLL_INTERVAL_MS);
-    }
-    function stopPoll() {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-    }
-
-    if (appStateRef.current === 'active') startPoll();
-
-    const sub = AppState.addEventListener('change', (next) => {
-      const prev = appStateRef.current;
-      appStateRef.current = next;
-      if (next === 'active') {
-        if (prev !== 'active') void load(true); // refresh once on foreground
-        startPoll();
-      } else {
-        stopPoll();
-      }
-    });
-
-    return () => {
-      stopPoll();
-      sub.remove();
-    };
   }, [load]);
+  const poll = useCallback(() => void load(true, true), [load]);
+  usePolling(poll, POLL_INTERVAL_MS);
 
   // ─── Mutations ─────────────────────────────────────────────────────────
   const wrap = useCallback(
