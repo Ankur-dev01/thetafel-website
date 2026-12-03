@@ -1,5 +1,5 @@
 // Phase 6 · Booking detail.
-// Uses the day payload from useBookings() and finds the booking client-side —
-// there is no GET /api/dashboard/bookings/[id] endpoint yet.
+// Loads the booking by id (GET /api/dashboard/bookings/[id]) via
+// useBookingDetail, so it opens from any day, from Today and from a push tap.
 
 export { BookingDetailScreen as default } from '@/components/bookings/BookingDetailScreen';

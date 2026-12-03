@@ -22,10 +22,9 @@ import {
   Text,
   type Status,
 } from '@/components/primitives';
-import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { fontFamily, palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { useBookings } from '@/hooks/useBookings';
+import { useBookingDetail } from '@/hooks/useBookingDetail';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { formatEuros, formatTime } from '@/lib/format';
 import { formatDateIn } from '@/lib/time/restaurantTime';
@@ -60,14 +59,10 @@ export function BookingDetailScreen() {
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
-  const bookings = useBookings();
+  const bookings = useBookingDetail(id);
   const toast = useToast();
   const { t } = useT();
-
-  const booking: DayBooking | null = useMemo(() => {
-    if (!bookings.data) return null;
-    return bookings.data.bookings.find((b) => b.id === id) ?? null;
-  }, [bookings.data, id]);
+  const booking: DayBooking | null = bookings.booking;
 
   const [actions, setActions] = useState(false);
   const [cancelSheet, setCancelSheet] = useState(false);
@@ -161,11 +156,9 @@ export function BookingDetailScreen() {
             colors={[palette.amber]}
           />
         }>
-        {bookings.source === 'fixture' ? <DevFixtureBanner /> : null}
-
-        {bookings.loading && !bookings.data ? (
+        {bookings.loading && !booking ? (
           <BookingsSkeleton />
-        ) : bookings.error ? (
+        ) : bookings.error && !booking ? (
           <Card>
             <ErrorState
               title={t("errors_detail.bookingLoad")}
