@@ -6,8 +6,9 @@
 // `poll` is called:
 //   - every `intervalMs` while the screen is focused AND the app is active;
 //   - once, immediately, when the app comes back to the foreground;
-//   - once, immediately, when the screen regains focus (not on first mount:
-//     the owning hook already does its initial load).
+//   - once, immediately, when the screen gains focus — except right after
+//     mount, where the owning hook's initial load is still fresh. (Tabs can
+//     be mounted long before they are first shown.)
 // Polling stops while the app is backgrounded or the screen is blurred.
 //
 // Callers should make `poll` a silent refresh (no spinner) — pull-to-refresh
@@ -17,12 +18,19 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
+/** A first focus this soon after mount skips the refresh: the initial load just ran. */
+const FRESH_MS = 5_000;
+
 export function usePolling(poll: () => void, intervalMs: number, enabled = true): void {
   const pollRef = useRef(poll);
   useEffect(() => {
     pollRef.current = poll;
   }, [poll]);
   const focusedBefore = useRef(false);
+  const mountedAt = useRef(0);
+  useEffect(() => {
+    mountedAt.current = Date.now();
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -41,7 +49,8 @@ export function usePolling(poll: () => void, intervalMs: number, enabled = true)
         timer = setInterval(() => pollRef.current(), intervalMs);
       };
 
-      if (focusedBefore.current) pollRef.current();
+      const justMounted = !focusedBefore.current && Date.now() - mountedAt.current < FRESH_MS;
+      if (!justMounted) pollRef.current();
       focusedBefore.current = true;
       if (appState === 'active') start();
 
