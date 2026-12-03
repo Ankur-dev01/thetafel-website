@@ -475,8 +475,10 @@
     "title": "Tables"
   },
   "share": {
-    "title": "Share your menu",
-    "subtitle": "Guests scan the QR or open the link to see your live menu."
+    "title": "Share your booking page",
+    "subtitle": "Guests scan the QR or open the link to book a table with you.",
+    "qrHelper": "Guests scan this to book a table with you.",
+    "dialogTitle": "Share your booking QR"
   },
   "analytics": {
     "title": "Analytics",

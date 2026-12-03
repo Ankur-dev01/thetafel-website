@@ -475,8 +475,10 @@
     "title": "Tafels"
   },
   "share": {
-    "title": "Deel je menu",
-    "subtitle": "Gasten scannen de QR of openen de link om jouw actuele menu te zien."
+    "title": "Deel je reserveringspagina",
+    "subtitle": "Gasten scannen de QR of openen de link om bij je te reserveren.",
+    "qrHelper": "Gasten scannen deze code om bij je te reserveren.",
+    "dialogTitle": "Deel je reserverings-QR"
   },
   "analytics": {
     "title": "Analytics",

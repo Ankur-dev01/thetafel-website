@@ -103,7 +103,7 @@ export function ShareScreen() {
       });
       await Sharing.shareAsync(path, {
         mimeType: 'image/png',
-        dialogTitle: 'Share your menu QR',
+        dialogTitle: t('share.dialogTitle'),
         UTI: 'public.png',
       });
       toast.show(t('share_toasts.qrReady'), 'success');

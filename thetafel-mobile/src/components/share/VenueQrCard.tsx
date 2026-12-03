@@ -5,6 +5,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { Card } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { palette, spacing } from '@/design-system';
+import { useT } from '@/i18n';
 
 // Tafel brand tone: near-black modules on a warm cream background per the
 // Brandbook neutral system. No blue, no teal, no neon.
@@ -31,6 +32,7 @@ export const VenueQrCard = forwardRef<VenueQrHandle, Props>(function VenueQrCard
   { url, size = 240 },
   ref,
 ) {
+  const { t } = useT();
   // The library types `getRef` as returning "any"; we narrow at call time.
   const svgRef = useRef<{ toDataURL: (cb: (data: string) => void) => void } | null>(null);
 
@@ -72,7 +74,8 @@ export const VenueQrCard = forwardRef<VenueQrHandle, Props>(function VenueQrCard
         </View>
       </View>
       <Text tone="secondary" variant="caption" style={styles.helper}>
-        Guests scan this to open your live menu.
+        {/* /r/<slug> opens the booking page (or ordering); there is no view-only menu (APP-8). */}
+        {t('share.qrHelper')}
       </Text>
     </Card>
   );
