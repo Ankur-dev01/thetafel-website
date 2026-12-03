@@ -374,7 +374,15 @@
       "edit": "Edit",
       "walkIn": "Walk-in"
     },
-    "subtitle": "Reservations, walk-ins and deposits."
+    "subtitle": "Reservations, walk-ins and deposits.",
+    "day": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday",
+      "backToToday": "← Back to today",
+      "previous": "Previous day",
+      "next": "Next day"
+    }
   },
   "auth": {
     "eyebrow": "THE TAFEL · MOBILE",
@@ -467,8 +475,10 @@
     "title": "Tables"
   },
   "share": {
-    "title": "Share your menu",
-    "subtitle": "Guests scan the QR or open the link to see your live menu."
+    "title": "Share your booking page",
+    "subtitle": "Guests scan the QR or open the link to book a table with you.",
+    "qrHelper": "Guests scan this to book a table with you.",
+    "dialogTitle": "Share your booking QR"
   },
   "analytics": {
     "title": "Analytics",
@@ -505,7 +515,7 @@
     },
     "sections": {
       "shareMenu": {
-        "title": "Share your menu",
+        "title": "Share your booking page",
         "subtitle": "Venue QR + public link for guests"
       },
       "guests": {
@@ -678,6 +688,20 @@
     "test_title": "Test notification",
     "test_body": "If you heard this, the orders channel is set up correctly.",
     "test_sent": "Test notification sent.",
-    "test_failed": "Couldn't send a test notification. Check permissions in system settings."
+    "test_failed": "Couldn't send a test notification. Check permissions in system settings.",
+    "denied_notice": "Notifications are off, so new orders and bookings won't reach you when the app is closed. Turn them on in system settings."
+  },
+  "today_upcoming": {
+    "title": "Upcoming bookings",
+    "total": "{{count}} today",
+    "nothingMoreToday": "Nothing more today",
+    "tomorrowOne": "1 booking tomorrow",
+    "tomorrowOther": "{{count}} bookings tomorrow",
+    "tomorrowNone": "no bookings tomorrow yet",
+    "viewTomorrow": "View tomorrow",
+    "viewBookings": "View bookings",
+    "covers": "{{count}} covers",
+    "table": "table {{tables}}",
+    "guest": "Guest"
   }
 }

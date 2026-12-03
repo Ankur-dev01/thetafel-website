@@ -2,12 +2,24 @@
 // Contract mirrors thetafel-website-main routes. No new endpoints.
 
 import { api } from './client';
-import type { BookingsDayPayload } from '@/lib/bookings/types';
+import type { BookingsDayPayload, DayBooking } from '@/lib/bookings/types';
 
 export function getBookings(civilDate: string): Promise<BookingsDayPayload> {
   return api.get<BookingsDayPayload>('/api/dashboard/bookings', {
     query: { date: civilDate },
   });
+}
+
+/** `GET /api/dashboard/bookings/{id}`: one booking by id, any day. The
+ *  server scopes it to the caller's restaurant (404 `not_found` otherwise).
+ *  The payload also carries guest summary / history / delivery; the app
+ *  only reads `booking`, which has the same shape as a day-list row. */
+export type BookingDetailResponse = {
+  booking: DayBooking;
+};
+
+export function getBooking(id: string): Promise<BookingDetailResponse> {
+  return api.get<BookingDetailResponse>(`/api/dashboard/bookings/${encodeURIComponent(id)}`);
 }
 
 // ─── Mutations ─────────────────────────────────────────────────────────────

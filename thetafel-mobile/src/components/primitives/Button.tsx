@@ -99,6 +99,10 @@ export function Button({
         <View style={styles.row}>
           {leadingIcon}
           <Text
+            // A button label is one line. Without this, Android could wrap the last word of a
+            // 19px bold label onto a second line that the fixed-height pill clips
+            // ("View tomorrow" rendered as "View", APP-8).
+            numberOfLines={1}
             style={[
               typography.button,
               { fontSize: dims.fontSize, color: labelColor(semantic, variant, !!isDisabled) },

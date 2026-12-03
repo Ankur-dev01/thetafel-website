@@ -2603,6 +2603,10 @@
             "refunded": "Deposit refunded",
             "kept_no_show": "Deposit kept (no-show)",
             "refund_failed": "Deposit refund failed"
+          },
+          "push": {
+            "sent": "Push notification sent",
+            "failed": "Push notification failed"
           }
         },
         "delivery": {

@@ -15,7 +15,14 @@ import {
   type WalkInBody,
   type WalkInResult,
 } from '@/api/bookings';
+import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
 import type { BookingsDayPayload } from '@/lib/bookings/types';
+import { restaurantToday } from '@/lib/time/restaurantTime';
+
+import { usePolling } from './usePolling';
+
+/** Same cadence as the website's Bookings page. */
+const POLL_INTERVAL_MS = 30_000;
 
 export type BookingsSource = 'live' | 'fixture';
 
@@ -39,9 +46,9 @@ export type BookingsState = {
 
 export type MutationResult<T = void> = { ok: true; data: T } | { ok: false; error: TafelApiError };
 
+/** Today's civil date in the RESTAURANT's timezone (never the phone's). */
 export function todayCivilDate(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return restaurantToday(currentRestaurantTimeZone());
 }
 
 export function useBookings(initialDate: string = todayCivilDate()): BookingsState {
@@ -53,6 +60,7 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
   const [error, setError] = useState<TafelApiError | null>(null);
   const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
   const activeReq = useRef(0);
+  const inFlight = useRef(false);
   // See useToday: track the latest payload outside render so a NETWORK
   // failure can be swallowed silently when usable data is already visible.
   const dataRef = useRef<BookingsDayPayload | null>(null);
@@ -61,11 +69,17 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
   }, [data]);
 
   const load = useCallback(
-    async (target: string, isRefresh: boolean) => {
+    // silent = background poll (APP-8): no spinner, skipped while another
+    // load runs, and a failure keeps the data already on screen.
+    async (target: string, isRefresh: boolean, silent = false) => {
+      if (silent && inFlight.current) return;
       const reqId = ++activeReq.current;
-      if (isRefresh) setRefreshing(true);
-      else setLoading(true);
-      setError(null);
+      inFlight.current = true;
+      if (!silent) {
+        if (isRefresh) setRefreshing(true);
+        else setLoading(true);
+        setError(null);
+      }
       try {
         const payload = await getBookings(target);
         if (reqId !== activeReq.current) return;
@@ -89,11 +103,14 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
           // Offline / network hiccup with data already on screen — keep
           // it and stay silent so the global offline banner isn't
           // contradicted by a duplicate error card underneath.
+        } else if (silent && dataRef.current) {
+          // Keep what is on screen; the next poll or a pull-to-refresh retries.
         } else {
           setError(apiErr);
         }
       } finally {
         if (reqId === activeReq.current) {
+          inFlight.current = false;
           setLoading(false);
           setRefreshing(false);
         }
@@ -113,6 +130,10 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
   }, [civilDate, load]);
 
   const setDate = useCallback((next: string) => setCivilDate(next), []);
+
+  // Keep the day and "Updated HH:MM" fresh while Bookings is open (APP-8).
+  const poll = useCallback(() => void load(civilDate, true, true), [civilDate, load]);
+  usePolling(poll, POLL_INTERVAL_MS);
 
   // ─── Mutation helpers ────────────────────────────────────────────────────
   // Each hits the real endpoint. On success we re-fetch the day so the

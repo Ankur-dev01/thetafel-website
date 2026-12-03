@@ -12,6 +12,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getToday, TafelApiError, type TodayPayload } from '@/api';
+import { getBookings } from '@/api/bookings';
+import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
+import { addDays, restaurantToday } from '@/lib/time/restaurantTime';
+
+import { usePolling } from './usePolling';
+
+/** Same cadence as the website's Today page. */
+const POLL_INTERVAL_MS = 60_000;
 
 export type TodaySource = 'live' | 'fixture';
 
@@ -22,16 +30,33 @@ export type TodayState = {
   error: TafelApiError | null;
   source: TodaySource | null;
   fetchedAt: Date | null;
+  /** Expected (pending/confirmed) bookings on the restaurant's tomorrow, for
+   *  "Nothing more today · 1 booking tomorrow". Null when unknown (role
+   *  cannot read bookings, or the request failed). */
+  tomorrowBookingCount: number | null;
   refresh: () => Promise<void>;
 };
 
-export function useToday(): TodayState {
+/** Best-effort: never throws, never blocks Today. */
+async function loadTomorrowCount(): Promise<number | null> {
+  try {
+    const tomorrow = addDays(restaurantToday(currentRestaurantTimeZone()), 1);
+    const day = await getBookings(tomorrow);
+    return day.bookings.filter((b) => b.status === 'pending' || b.status === 'confirmed').length;
+  } catch {
+    return null;
+  }
+}
+
+export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
+  const withTomorrow = options.withTomorrow === true;
   const [data, setData] = useState<TodayPayload | null>(null);
   const [source, setSource] = useState<TodaySource | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
   const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const [tomorrowBookingCount, setTomorrowBookingCount] = useState<number | null>(null);
   // Track the latest data outside render so the catch below can decide
   // whether a NETWORK failure has usable prior data to preserve, without
   // adding `data` to `load`'s dependency array (which would recreate the
@@ -41,13 +66,25 @@ export function useToday(): TodayState {
     dataRef.current = data;
   }, [data]);
 
-  const load = useCallback(async (isRefresh: boolean) => {
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
+  const inFlight = useRef(false);
+
+  // silent = background poll (APP-8): no spinner, skipped while another load
+  // runs, and a failure keeps the data already on screen.
+  const load = useCallback(async (isRefresh: boolean, silent = false) => {
+    if (silent && inFlight.current) return;
+    inFlight.current = true;
+    if (!silent) {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+    }
     try {
-      const payload = await getToday();
+      const [payload, tomorrow] = await Promise.all([
+        getToday(),
+        withTomorrow ? loadTomorrowCount() : Promise.resolve(null),
+      ]);
       setData(payload);
+      setTomorrowBookingCount(tomorrow);
       setSource('live');
       setFetchedAt(new Date());
     } catch (err) {
@@ -69,14 +106,17 @@ export function useToday(): TodayState {
         // and stay silent. The global offline banner already tells the
         // operator why the data isn't refreshing; a duplicate error card
         // would only contradict it.
+      } else if (silent && dataRef.current) {
+        // Keep what is on screen; the next poll or a pull-to-refresh retries.
       } else {
         setError(apiErr);
       }
     } finally {
+      inFlight.current = false;
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [withTomorrow]);
 
   // Fire the initial fetch on mount.
   useEffect(() => {
@@ -88,5 +128,9 @@ export function useToday(): TodayState {
     await load(true);
   }, [load]);
 
-  return { data, loading, refreshing, error, source, fetchedAt, refresh };
+  // Keep the data and "Updated HH:MM" fresh while Today is open (APP-8).
+  const poll = useCallback(() => void load(true, true), [load]);
+  usePolling(poll, POLL_INTERVAL_MS);
+
+  return { data, loading, refreshing, error, source, fetchedAt, tomorrowBookingCount, refresh };
 }

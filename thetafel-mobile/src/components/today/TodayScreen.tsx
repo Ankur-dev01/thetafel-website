@@ -13,6 +13,7 @@ import { ScreenHeader } from '@/components/shell';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useTheme } from '@/hooks/use-theme';
+import { useCan } from '@/hooks/useMe';
 import { useToday } from '@/hooks/useToday';
 import { formatTime, useT } from '@/i18n';
 import { useAuthStore } from '@/state/authStore';
@@ -29,7 +30,9 @@ import { TodaySkeleton } from './TodaySkeleton';
 
 export function TodayScreen() {
   const email = useAuthStore((s) => s.session?.user.email);
-  const { data, loading, refreshing, error, source, fetchedAt, refresh } = useToday();
+  const canReadBookings = useCan('bookings_read');
+  const { data, loading, refreshing, error, source, fetchedAt, tomorrowBookingCount, refresh } =
+    useToday({ withTomorrow: canReadBookings });
   const bottomInset = useBottomContentInset();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
@@ -92,7 +95,11 @@ export function TodayScreen() {
           <>
             <TileGrid tiles={data.tiles} />
             <AlertsCard alerts={data.alerts} />
-            <BookingsPreview bookings={data.bookings} nowIso={data.now_iso} />
+            <BookingsPreview
+              bookings={data.bookings}
+              nowIso={data.now_iso}
+              tomorrowCount={tomorrowBookingCount}
+            />
             <OrdersPreview orders={data.orders} />
             <QuickActions />
             <FooterNote source={source} />

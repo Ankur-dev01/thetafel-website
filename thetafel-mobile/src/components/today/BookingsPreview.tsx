@@ -8,11 +8,15 @@ import { Button, StatusChip, Text, type Status } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { formatTime, minutesUntil, relativeMinutes } from '@/lib/format';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
+import { addDays } from '@/lib/time/restaurantTime';
 import { useT } from '@/i18n';
 
 type Props = {
   bookings: TodayBooking[];
   nowIso: string;
+  /** Expected bookings on the restaurant's tomorrow; null = unknown. */
+  tomorrowCount: number | null;
 };
 
 const STATUS_MAP: Record<TodayBookingStatus, Status> = {
@@ -21,31 +25,47 @@ const STATUS_MAP: Record<TodayBookingStatus, Status> = {
   attended: 'seated',
 };
 
-export function BookingsPreview({ bookings, nowIso }: Props) {
+/** Still to come today: expected (not yet seated) and not more than 15 min late. */
+function remainingToday(bookings: TodayBooking[], now: Date): TodayBooking[] {
+  return bookings
+    .filter((b) => b.status === 'pending' || b.status === 'confirmed')
+    .filter((b) => new Date(b.slot_time).getTime() >= now.getTime() - 15 * 60_000)
+    .sort((a, b) => new Date(a.slot_time).getTime() - new Date(b.slot_time).getTime());
+}
+
+export function BookingsPreview({ bookings, nowIso, tomorrowCount }: Props) {
   const { t } = useT();
+  const { locale, today } = useRestaurantTime();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const now = new Date(nowIso);
-  const upcoming = bookings
-    .filter((b) => {
-      const t = new Date(b.slot_time).getTime();
-      return t >= now.getTime() - 15 * 60_000; // include just-missed
-    })
-    .slice(0, 4);
+  const remaining = remainingToday(bookings, now);
+  const upcoming = remaining.slice(0, 4);
+  const openDay = (date?: string) =>
+    router.push(date ? { pathname: '/bookings', params: { date } } : '/bookings');
 
   if (upcoming.length === 0) {
+    const tomorrowText =
+      tomorrowCount === null
+        ? null
+        : tomorrowCount === 0
+          ? t('today_upcoming.tomorrowNone')
+          : tomorrowCount === 1
+            ? t('today_upcoming.tomorrowOne')
+            : t('today_upcoming.tomorrowOther', { count: tomorrowCount });
+    const hasTomorrow = (tomorrowCount ?? 0) > 0;
     return (
       <Card>
         <SectionHeader
-          title={t("empty.upcomingBookings")}
-          count={0}
-          onSeeAll={() => router.push('/bookings')}
+          title={t('today_upcoming.title')}
+          countLabel={null}
+          onSeeAll={() => openDay()}
         />
         <EmptyState
-          title={t("empty.noBookingsAhead")}
-          description="Nothing on the timeline until the next service."
-          actionLabel="View bookings"
-          onAction={() => router.push('/bookings')}
+          title={t('today_upcoming.nothingMoreToday')}
+          description={tomorrowText ?? undefined}
+          actionLabel={hasTomorrow ? t('today_upcoming.viewTomorrow') : t('today_upcoming.viewBookings')}
+          onAction={() => openDay(hasTomorrow ? addDays(today, 1) : undefined)}
         />
       </Card>
     );
@@ -55,20 +75,20 @@ export function BookingsPreview({ bookings, nowIso }: Props) {
     <Card padding="none">
       <View style={styles.header}>
         <SectionHeader
-          title="Upcoming bookings"
-          count={bookings.length}
-          onSeeAll={() => router.push('/bookings')}
+          title={t('today_upcoming.title')}
+          countLabel={t('today_upcoming.total', { count: remaining.length })}
+          onSeeAll={() => openDay()}
         />
       </View>
       {upcoming.map((b, i) => (
         <View key={b.id}>
           <ListRow
             leading={<Avatar name={b.guest_name || '·'} tone="amber" />}
-            title={b.guest_name || 'Guest'}
-            subtitle={`${formatTime(b.slot_time)} · ${b.party_size} covers${
-              b.table_labels.length ? ` · table ${b.table_labels.join(', ')}` : ''
+            title={b.guest_name || t('today_upcoming.guest')}
+            subtitle={`${formatTime(b.slot_time)} · ${t('today_upcoming.covers', { count: b.party_size })}${
+              b.table_labels.length ? ` · ${t('today_upcoming.table', { tables: b.table_labels.join(', ') })}` : ''
             }`}
-            meta={relativeMinutes(minutesUntil(b.slot_time, now))}
+            meta={relativeMinutes(minutesUntil(b.slot_time, now), locale)}
             trailing={<StatusChip status={STATUS_MAP[b.status]} />}
             onPress={() => router.push(`/bookings/${b.id}`)}
           />
@@ -79,7 +99,7 @@ export function BookingsPreview({ bookings, nowIso }: Props) {
         <Button
           label={t("today_labels.seeAllBookings")}
           variant="ghost"
-          onPress={() => router.push('/bookings')}
+          onPress={() => openDay()}
           fullWidth
         />
       </View>
@@ -89,11 +109,11 @@ export function BookingsPreview({ bookings, nowIso }: Props) {
 
 function SectionHeader({
   title,
-  count,
+  countLabel,
   onSeeAll,
 }: {
   title: string;
-  count: number;
+  countLabel: string | null;
   onSeeAll: () => void;
 }) {
   const { semantic } = useTheme();
@@ -101,9 +121,9 @@ function SectionHeader({
   return (
     <View style={styles.sectionHeader}>
       <Text variant="h3">{title}</Text>
-      {count > 0 ? (
+      {countLabel ? (
         <Text tone="muted" variant="caption" onPress={onSeeAll}>
-          {count} total
+          {countLabel}
         </Text>
       ) : null}
     </View>

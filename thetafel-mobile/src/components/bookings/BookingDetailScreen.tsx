@@ -22,11 +22,12 @@ import {
   Text,
   type Status,
 } from '@/components/primitives';
-import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { fontFamily, palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { useBookings } from '@/hooks/useBookings';
+import { useBookingDetail } from '@/hooks/useBookingDetail';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { formatEuros, formatTime } from '@/lib/format';
+import { formatDateIn } from '@/lib/time/restaurantTime';
 import {
   canCancel,
   canMarkNoShow,
@@ -58,14 +59,10 @@ export function BookingDetailScreen() {
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
-  const bookings = useBookings();
+  const bookings = useBookingDetail(id);
   const toast = useToast();
   const { t } = useT();
-
-  const booking: DayBooking | null = useMemo(() => {
-    if (!bookings.data) return null;
-    return bookings.data.bookings.find((b) => b.id === id) ?? null;
-  }, [bookings.data, id]);
+  const booking: DayBooking | null = bookings.booking;
 
   const [actions, setActions] = useState(false);
   const [cancelSheet, setCancelSheet] = useState(false);
@@ -159,11 +156,9 @@ export function BookingDetailScreen() {
             colors={[palette.amber]}
           />
         }>
-        {bookings.source === 'fixture' ? <DevFixtureBanner /> : null}
-
-        {bookings.loading && !bookings.data ? (
+        {bookings.loading && !booking ? (
           <BookingsSkeleton />
-        ) : bookings.error ? (
+        ) : bookings.error && !booking ? (
           <Card>
             <ErrorState
               title={t("errors_detail.bookingLoad")}
@@ -263,8 +258,12 @@ function BookingDetailBody({
     ? booking.table_labels.join(', ')
     : '—';
   const zone = booking.zone_name ?? '—';
-  const durationEnd = new Date(booking.slot_time);
-  durationEnd.setMinutes(durationEnd.getMinutes() + booking.duration_minutes);
+  const { timeZone, locale } = useRestaurantTime();
+  // Instant arithmetic (not local-clock setMinutes) so a DST change on the
+  // phone can never shift the end time.
+  const durationEnd = new Date(
+    new Date(booking.slot_time).getTime() + booking.duration_minutes * 60_000,
+  );
 
   return (
     <>
@@ -315,11 +314,7 @@ function BookingDetailBody({
           {formatTime(booking.slot_time)} → {formatTime(durationEnd.toISOString())}
         </Text>
         <Text tone="secondary" variant="caption">
-          {new Date(booking.slot_time).toLocaleDateString(undefined, {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          })}{' '}
+          {formatDateIn(booking.slot_time, timeZone, locale, 'long')}{' '}
           · {booking.duration_minutes} min
         </Text>
       </Card>

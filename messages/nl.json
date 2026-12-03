@@ -2603,6 +2603,10 @@
             "refunded": "Aanbetaling teruggestort",
             "kept_no_show": "Aanbetaling ingehouden (no-show)",
             "refund_failed": "Terugbetaling aanbetaling mislukt"
+          },
+          "push": {
+            "sent": "Pushmelding verzonden",
+            "failed": "Pushmelding mislukt"
           }
         },
         "delivery": {

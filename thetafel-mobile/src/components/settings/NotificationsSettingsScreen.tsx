@@ -82,7 +82,9 @@ export function NotificationsSettingsScreen() {
           {permissionText}
         </Text>
         <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-          {t('push_settings.description')}
+          {permission === 'denied' && Device.isDevice
+            ? t('push_settings.denied_notice')
+            : t('push_settings.description')}
         </Text>
         {permission !== 'granted' && Platform.OS !== 'web' ? (
           <Button

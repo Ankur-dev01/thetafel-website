@@ -374,7 +374,15 @@
       "edit": "Bewerken",
       "walkIn": "Walk-in"
     },
-    "subtitle": "Reserveringen, walk-ins en aanbetalingen."
+    "subtitle": "Reserveringen, walk-ins en aanbetalingen.",
+    "day": {
+      "today": "Vandaag",
+      "tomorrow": "Morgen",
+      "yesterday": "Gisteren",
+      "backToToday": "← Terug naar vandaag",
+      "previous": "Vorige dag",
+      "next": "Volgende dag"
+    }
   },
   "auth": {
     "eyebrow": "THE TAFEL · MOBILE",
@@ -467,8 +475,10 @@
     "title": "Tafels"
   },
   "share": {
-    "title": "Deel je menu",
-    "subtitle": "Gasten scannen de QR of openen de link om jouw actuele menu te zien."
+    "title": "Deel je reserveringspagina",
+    "subtitle": "Gasten scannen de QR of openen de link om bij je te reserveren.",
+    "qrHelper": "Gasten scannen deze code om bij je te reserveren.",
+    "dialogTitle": "Deel je reserverings-QR"
   },
   "analytics": {
     "title": "Analytics",
@@ -505,7 +515,7 @@
     },
     "sections": {
       "shareMenu": {
-        "title": "Deel je menu",
+        "title": "Deel je reserveringspagina",
         "subtitle": "QR en openbare link voor gasten"
       },
       "guests": {
@@ -678,6 +688,20 @@
     "test_title": "Testmelding",
     "test_body": "Als je dit hoort, is het bestellingen-kanaal correct ingesteld.",
     "test_sent": "Testmelding verstuurd.",
-    "test_failed": "Kon geen testmelding versturen. Controleer rechten in systeeminstellingen."
+    "test_failed": "Kon geen testmelding versturen. Controleer rechten in systeeminstellingen.",
+    "denied_notice": "Meldingen staan uit, dus nieuwe bestellingen en reserveringen bereiken je niet als de app dicht is. Zet ze aan in de systeeminstellingen."
+  },
+  "today_upcoming": {
+    "title": "Komende reserveringen",
+    "total": "{{count}} vandaag",
+    "nothingMoreToday": "Niets meer vandaag",
+    "tomorrowOne": "1 reservering morgen",
+    "tomorrowOther": "{{count}} reserveringen morgen",
+    "tomorrowNone": "nog geen reserveringen morgen",
+    "viewTomorrow": "Bekijk morgen",
+    "viewBookings": "Bekijk reserveringen",
+    "covers": "{{count}} personen",
+    "table": "tafel {{tables}}",
+    "guest": "Gast"
   }
 }

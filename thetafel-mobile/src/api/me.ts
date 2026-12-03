@@ -38,6 +38,10 @@ export type MeRestaurant = {
   public_origin: string;
   support_email: string | null;
   support_phone: string | null;
+  /** IANA timezone. Not sent by the server yet (the platform is
+   *  Amsterdam-only); read it through `restaurantTimeZone(me)`, which falls
+   *  back to Europe/Amsterdam. */
+  timezone?: string | null;
 };
 
 export type MeCanKey =
