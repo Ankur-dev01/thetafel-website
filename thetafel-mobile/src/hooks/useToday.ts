@@ -10,6 +10,7 @@
 // ErrorState instead of silently masking a real problem.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { onDataChanged } from '@/lib/dataChanges';
 
 import { getToday, TafelApiError, type TodayPayload } from '@/api';
 import { getBookings } from '@/api/bookings';
@@ -131,6 +132,9 @@ export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
   // Keep the data and "Updated HH:MM" fresh while Today is open (APP-8).
   const poll = useCallback(() => void load(true, true), [load]);
   usePolling(poll, POLL_INTERVAL_MS);
+  // Any order/tab/booking change made elsewhere in the app: refresh now
+  // instead of waiting for the next 60 s poll (APP-9).
+  useEffect(() => onDataChanged(() => poll()), [poll]);
 
   return { data, loading, refreshing, error, source, fetchedAt, tomorrowBookingCount, refresh };
 }

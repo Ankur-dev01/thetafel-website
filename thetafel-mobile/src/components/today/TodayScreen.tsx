@@ -100,7 +100,7 @@ export function TodayScreen() {
               nowIso={data.now_iso}
               tomorrowCount={tomorrowBookingCount}
             />
-            <OrdersPreview orders={data.orders} />
+            <OrdersPreview orders={data.orders} openTabs={data.tiles.open_tabs} />
             <QuickActions />
             <FooterNote source={source} />
           </>

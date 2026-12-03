@@ -5,6 +5,7 @@
 // and refresh only after real server-side confirmation.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { notifyDataChanged } from '@/lib/dataChanges';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { TafelApiError } from '@/api';
@@ -128,6 +129,7 @@ export function useTabs(): TabsState {
         return { ok: false, error: apiErr };
       }
       await load(true);
+      notifyDataChanged('tabs'); // Today + Orders follow (APP-9)
       return { ok: true };
     },
     [load],

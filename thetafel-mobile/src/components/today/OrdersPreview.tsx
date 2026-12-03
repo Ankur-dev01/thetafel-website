@@ -2,16 +2,18 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
-import type { TodayOrder, TodayOrderStatus } from '@/api';
+import type { TodayOrder, TodayOrderStatus, TodayPayload } from '@/api';
 import { Card, EmptyState, ListRow } from '@/components/composite';
 import { Button, StatusChip, Text, type Status } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { formatEuros, formatTime } from '@/lib/format';
 import { useT } from '@/i18n';
 
 type Props = {
   orders: TodayOrder[];
+  openTabs: TodayPayload['tiles']['open_tabs'];
 };
 
 const STATUS_MAP: Record<TodayOrderStatus, Status> = {
@@ -25,29 +27,59 @@ const STATUS_MAP: Record<TodayOrderStatus, Status> = {
   refunded: 'cancelled',
 };
 
-const ACTIVE_STATUSES: TodayOrderStatus[] = [
+const KITCHEN_STATUSES: TodayOrderStatus[] = [
   'pending',
   'confirmed',
   'preparing',
   'ready',
 ];
 
-export function OrdersPreview({ orders }: Props) {
+/** Still needs staff: in the kitchen, or served but not on a tab (needs "Complete"). */
+function needsAction(o: TodayOrder): boolean {
+  return KITCHEN_STATUSES.includes(o.status) || (o.status === 'served' && o.tab_id == null);
+}
+
+export function OrdersPreview({ orders, openTabs }: Props) {
   const { t } = useT();
+  const { locale } = useRestaurantTime();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const active = orders.filter((o) => ACTIVE_STATUSES.includes(o.status)).slice(0, 4);
+  const active = orders.filter(needsAction).slice(0, 4);
 
   if (active.length === 0) {
+    // Before APP-9 a served order on an open tab made this card say "no active
+    // orders" while €42 was still open. Open tabs now show here until closed.
+    if (openTabs.count > 0) {
+      const tabs = openTabs.tabs ?? [];
+      const amount = formatEuros(openTabs.total_cents, locale);
+      const single = openTabs.count === 1 && tabs.length === 1 ? tabs[0] : null;
+      return (
+        <Card>
+          <View style={styles.sectionHeader}>
+            <Text variant="h3">{t('inline_text.activeOrders')}</Text>
+          </View>
+          <EmptyState
+            title={
+              openTabs.count === 1
+                ? t('today_orders.openTabsOne', { amount })
+                : t('today_orders.openTabsOther', { count: openTabs.count, amount })
+            }
+            description={t('today_orders.openTabsHint')}
+            actionLabel={single ? t('today_orders.openTabOne') : t('today_orders.openTabOther')}
+            onAction={() => router.push(single ? `/tables/${single.id}` : { pathname: '/tables', params: { segment: 'tabs' } })}
+          />
+        </Card>
+      );
+    }
     return (
       <Card>
         <View style={styles.sectionHeader}>
-          <Text variant="h3">{t("inline_text.activeOrders")}</Text>
+          <Text variant="h3">{t('inline_text.activeOrders')}</Text>
         </View>
         <EmptyState
-          title={t("empty.noActiveOrders")}
-          description="Everything is served or closed. New orders will appear here."
-          actionLabel="View all orders"
+          title={t('empty.noActiveOrders')}
+          description={t('today_orders.emptyDescription')}
+          actionLabel={t('today_orders.viewAll')}
           onAction={() => router.push('/orders')}
         />
       </Card>

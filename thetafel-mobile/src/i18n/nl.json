@@ -724,5 +724,15 @@
     "viewTab": "Naar de rekening",
     "advanced": "Bijgewerkt.",
     "noActions": "Er zijn geen acties meer voor deze bestelling."
+  },
+  "today_orders": {
+    "openTabsOne": "1 open rekening — {{amount}} nog te betalen",
+    "openTabsOther": "{{count}} open rekeningen — {{amount}} nog te betalen",
+    "openTabsHint": "Alles is geserveerd. De rekening wordt afgerond als je hem sluit.",
+    "openTabOne": "Naar de rekening",
+    "openTabOther": "Naar de rekeningen",
+    "emptyDescription": "Alles is geserveerd en afgerekend. Nieuwe bestellingen verschijnen hier.",
+    "viewAll": "Alle bestellingen",
+    "total": "{{count}} totaal"
   }
 }

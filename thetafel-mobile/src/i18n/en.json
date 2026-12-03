@@ -724,5 +724,15 @@
     "viewTab": "Go to the tab",
     "advanced": "Updated.",
     "noActions": "No further actions are available for this order."
+  },
+  "today_orders": {
+    "openTabsOne": "1 open tab — {{amount}} still to pay",
+    "openTabsOther": "{{count}} open tabs — {{amount}} still to pay",
+    "openTabsHint": "Everything is served. The tab is completed when you close it.",
+    "openTabOne": "Go to the tab",
+    "openTabOther": "Go to the tabs",
+    "emptyDescription": "Everything is served and paid. New orders will appear here.",
+    "viewAll": "View all orders",
+    "total": "{{count}} total"
   }
 }

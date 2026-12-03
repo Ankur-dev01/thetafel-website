@@ -80,12 +80,17 @@ export type TodayOrder = {
   ready_notified_at: string | null
 }
 
+/** One open tab, for the app's "1 open rekening — €42 nog te betalen" link (APP-9). */
+export type OpenTabSummary = { id: string; table_label: string | null; total_cents: number }
+
+export type OpenTabsTile = { count: number; total_cents: number; tabs: OpenTabSummary[] }
+
 export type TodayPayload = {
   alerts: DashboardAlert[]
   tiles: {
     bookings: { count: number; covers: number }
     orders: { count: number; revenue_cents: number }
-    open_tabs: { count: number; total_cents: number }
+    open_tabs: OpenTabsTile
     expected_guests: { covers: number }
   }
   bookings: TodayBooking[]
@@ -249,22 +254,26 @@ export async function getTodayOrders(
   }))
 }
 
-export async function getOpenTabs(
-  restaurantId: string
-): Promise<{ count: number; total_cents: number }> {
+export async function getOpenTabs(restaurantId: string): Promise<OpenTabsTile> {
   const supabase = await createSupabaseServerClient()
   const { data, error } = await supabase
     .from('tabs')
-    .select('id, total_cents')
+    .select('id, total_cents, opened_at, table:restaurant_tables(label)')
     .eq('restaurant_id', restaurantId)
     .eq('status', 'open')
+    .order('opened_at', { ascending: true })
 
   if (error) throw error
 
-  const rows = data ?? []
+  const rows = (data ?? []) as unknown as {
+    id: string
+    total_cents: number
+    table: { label: string | null } | null
+  }[]
   return {
     count: rows.length,
     total_cents: rows.reduce((sum, r) => sum + r.total_cents, 0),
+    tabs: rows.map((r) => ({ id: r.id, table_label: r.table?.label ?? null, total_cents: r.total_cents })),
   }
 }
 

@@ -15,6 +15,7 @@
 //     "Not connected to production yet." — the fixture is not mutated.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { notifyDataChanged, onDataChanged } from '@/lib/dataChanges';
 
 import { TafelApiError } from '@/api';
 import {
@@ -117,6 +118,10 @@ export function useOrders(): OrdersState {
   }, [load]);
   const poll = useCallback(() => void load(true, true), [load]);
   usePolling(poll, POLL_INTERVAL_MS);
+  // A tab closed elsewhere completes its orders: refresh silently (APP-9).
+  useEffect(() => onDataChanged((kind) => {
+    if (kind === 'tabs') poll();
+  }), [poll]);
 
   // ─── Mutations ─────────────────────────────────────────────────────────
   const wrap = useCallback(
@@ -131,6 +136,7 @@ export function useOrders(): OrdersState {
         return { ok: false, error: apiErr };
       }
       await load(true); // refresh only after real success
+      notifyDataChanged('orders'); // Today's counts follow (APP-9)
       return { ok: true };
     },
     [load],
