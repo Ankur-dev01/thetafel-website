@@ -73,10 +73,10 @@ appId: nl.thetafel.mobile
     commands:
       - tapOn: "Share"
       - extendedWaitUntil:
-          visible: "Share your menu"
+          visible: "Share your booking page"
           timeout: 10000
       - takeScreenshot: before-share
-      - assertVisible: "Share your menu"
+      - assertVisible: "Share your booking page"
       - back
 
 # --- Guests ---------------------------------------------------------------
