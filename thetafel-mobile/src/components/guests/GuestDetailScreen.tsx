@@ -17,6 +17,8 @@ import { GUEST_NOTE_MAX, type GuestDetail, type GuestHistoryItem } from '@/api/g
 import { useGuestDetail } from '@/hooks/useGuestDetail';
 import { formatEuros } from '@/lib/format';
 import { useT } from '@/i18n';
+import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
+import { civilDateIn } from '@/lib/time/restaurantTime';
 
 export function GuestDetailScreen() {
   const { semantic } = useTheme();
@@ -353,7 +355,8 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function formatCivil(iso: string): string {
-  const day = iso.slice(0, 10);
+  // A timestamp is shown on the RESTAURANT's calendar; a bare date as-is.
+  const day = iso.length > 10 ? civilDateIn(iso, currentRestaurantTimeZone()) : iso.slice(0, 10);
   const [y, m, d] = day.split('-');
   if (!y || !m || !d) return iso;
   return `${d}/${m}/${y}`;

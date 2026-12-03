@@ -51,21 +51,7 @@ export function formatCount(n: number, singular: string, plural: string): string
   return `${n} ${n === 1 ? singular : plural}`;
 }
 
-export function minutesUntil(iso: string, now: Date = new Date()): number {
-  const t = new Date(iso).getTime();
-  if (Number.isNaN(t)) return NaN;
-  return Math.round((t - now.getTime()) / 60000);
-}
-
-export function relativeMinutes(mins: number, locale: 'nl' | 'en' = 'nl'): string {
-  if (Number.isNaN(mins)) return '—';
-  if (mins <= -60) {
-    const h = Math.round(-mins / 60);
-    return locale === 'en' ? `${h}h ago` : `${h} u geleden`;
-  }
-  if (mins <= -1) return locale === 'en' ? `${-mins}m ago` : `${-mins} min geleden`;
-  if (mins === 0) return locale === 'en' ? 'now' : 'nu';
-  if (mins < 60) return locale === 'en' ? `in ${mins}m` : `over ${mins} min`;
-  const h = Math.round(mins / 60);
-  return locale === 'en' ? `in ${h}h` : `over ${h} u`;
-}
+// Relative times live in lib/time/restaurantTime.ts. `relativeMinutes` takes
+// the APP language and has no default on purpose: a silent 'nl' default is
+// what showed "over 48 u" in the English app (APP-8).
+export { minutesUntil, relativeMinutes } from '@/lib/time/restaurantTime';

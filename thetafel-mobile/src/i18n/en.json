@@ -374,7 +374,15 @@
       "edit": "Edit",
       "walkIn": "Walk-in"
     },
-    "subtitle": "Reservations, walk-ins and deposits."
+    "subtitle": "Reservations, walk-ins and deposits.",
+    "day": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday",
+      "backToToday": "← Back to today",
+      "previous": "Previous day",
+      "next": "Next day"
+    }
   },
   "auth": {
     "eyebrow": "THE TAFEL · MOBILE",

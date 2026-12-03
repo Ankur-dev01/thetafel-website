@@ -26,7 +26,9 @@ import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { fontFamily, palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useBookings } from '@/hooks/useBookings';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { formatEuros, formatTime } from '@/lib/format';
+import { formatDateIn } from '@/lib/time/restaurantTime';
 import {
   canCancel,
   canMarkNoShow,
@@ -263,8 +265,12 @@ function BookingDetailBody({
     ? booking.table_labels.join(', ')
     : '—';
   const zone = booking.zone_name ?? '—';
-  const durationEnd = new Date(booking.slot_time);
-  durationEnd.setMinutes(durationEnd.getMinutes() + booking.duration_minutes);
+  const { timeZone, locale } = useRestaurantTime();
+  // Instant arithmetic (not local-clock setMinutes) so a DST change on the
+  // phone can never shift the end time.
+  const durationEnd = new Date(
+    new Date(booking.slot_time).getTime() + booking.duration_minutes * 60_000,
+  );
 
   return (
     <>
@@ -315,11 +321,7 @@ function BookingDetailBody({
           {formatTime(booking.slot_time)} → {formatTime(durationEnd.toISOString())}
         </Text>
         <Text tone="secondary" variant="caption">
-          {new Date(booking.slot_time).toLocaleDateString(undefined, {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          })}{' '}
+          {formatDateIn(booking.slot_time, timeZone, locale, 'long')}{' '}
           · {booking.duration_minutes} min
         </Text>
       </Card>

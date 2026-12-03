@@ -5,6 +5,7 @@ import { Card } from '@/components/composite';
 import { Badge, StatusChip, Text, type Status } from '@/components/primitives';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { useT } from '@/i18n';
 import { formatEuros, formatTime, relativeMinutes, minutesUntil } from '@/lib/format';
 import { BOOKING_SOURCE_LABELS, type BookingStatus, type DayBooking } from '@/lib/bookings/types';
@@ -23,13 +24,13 @@ type Props = {
   booking: DayBooking;
   now: Date;
   onPress: () => void;
-  locale?: 'nl' | 'en';
 };
 
-export function BookingCard({ booking, now, onPress, locale = 'en' }: Props) {
+export function BookingCard({ booking, now, onPress }: Props) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t } = useT();
+  const { locale } = useRestaurantTime();
   const mins = minutesUntil(booking.slot_time, now);
   const guestLabel = booking.guest_anonymised
     ? 'Anonymous guest'
@@ -51,7 +52,7 @@ export function BookingCard({ booking, now, onPress, locale = 'en' }: Props) {
               <Text variant="h2">{formatTime(booking.slot_time)}</Text>
               {showRelative ? (
                 <Text variant="caption" tone="muted">
-                  {relativeMinutes(mins)}
+                  {relativeMinutes(mins, locale)}
                 </Text>
               ) : null}
             </View>

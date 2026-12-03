@@ -10,6 +10,9 @@ import {
   type ServiceGroupKey,
   type ServiceWindow,
 } from './types';
+import { DEFAULT_RESTAURANT_TZ, wallTimeIn } from '@/lib/time/restaurantTime';
+
+import { resolveServiceGroupAt } from './serviceGroup';
 
 export function parseFilterParam(raw: string | undefined | null): BookingFilterKey | null {
   if (!raw) return null;
@@ -74,40 +77,23 @@ export function countByFilter(
   return out;
 }
 
-// Service-window grouping. Multi-tagged windows (a common Tafel pattern) are
-// split at the conventional dinner-start hour so a booking lands in one
-// group deterministically.
-const DINNER_START_HOUR = 17;
-
+// Service-window grouping, in the RESTAURANT's timezone (see serviceGroup.ts).
 export function resolveServiceGroup(
   booking: DayBooking,
   windows: ServiceWindow[],
+  timeZone: string = DEFAULT_RESTAURANT_TZ,
 ): ServiceGroupKey {
-  const slot = new Date(booking.slot_time);
-  const hour = slot.getUTCHours() + Math.floor(slot.getUTCMinutes() / 60);
-  const window = windows.find(
-    (w) =>
-      new Date(w.open_utc).getTime() <= slot.getTime() &&
-      slot.getTime() < new Date(w.close_utc).getTime(),
+  return resolveServiceGroupAt(
+    booking.slot_time,
+    windows,
+    wallTimeIn(booking.slot_time, timeZone).hour,
   );
-  if (!window) return 'other';
-  const localHour = new Date(booking.slot_time).getHours();
-  if (window.tag_brunch && !window.tag_lunch && !window.tag_dinner) return 'brunch';
-  if (window.tag_lunch && window.tag_dinner) {
-    return localHour < DINNER_START_HOUR ? 'lunch' : 'dinner';
-  }
-  if (window.tag_lunch) return 'lunch';
-  if (window.tag_dinner) return 'dinner';
-  if (window.tag_brunch) return 'brunch';
-  // Fallback: guess from local hour so we still land somewhere sensible.
-  if (hour < 12) return 'brunch';
-  if (hour < DINNER_START_HOUR) return 'lunch';
-  return 'dinner';
 }
 
 export function groupBookings(
   bookings: DayBooking[],
   windows: ServiceWindow[],
+  timeZone: string = DEFAULT_RESTAURANT_TZ,
 ): Record<ServiceGroupKey, DayBooking[]> {
   const groups: Record<ServiceGroupKey, DayBooking[]> = {
     brunch: [],
@@ -116,7 +102,7 @@ export function groupBookings(
     other: [],
   };
   for (const b of bookings) {
-    groups[resolveServiceGroup(b, windows)].push(b);
+    groups[resolveServiceGroup(b, windows, timeZone)].push(b);
   }
   const sorter = (a: DayBooking, b: DayBooking) =>
     new Date(a.slot_time).getTime() - new Date(b.slot_time).getTime();

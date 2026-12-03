@@ -17,6 +17,7 @@ import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useBookings } from '@/hooks/useBookings';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { formatTime, useT } from '@/i18n';
 import {
   countByFilter,
@@ -47,6 +48,7 @@ export function BookingsScreen() {
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t } = useT();
   const bookings = useBookings();
+  const { timeZone } = useRestaurantTime();
   const toast = useToast();
   const bottomInset = useBottomContentInset();
   // Re-stamp `now` whenever a fresh fetch lands so relative-time labels
@@ -74,8 +76,8 @@ export function BookingsScreen() {
 
   const grouped = useMemo(() => {
     if (!bookings.data) return null;
-    return groupBookings(visibleBookings, bookings.data.windows);
-  }, [visibleBookings, bookings.data]);
+    return groupBookings(visibleBookings, bookings.data.windows, timeZone);
+  }, [visibleBookings, bookings.data, timeZone]);
 
   const activeSheetFilterCount =
     sheetFilters.statuses.length +

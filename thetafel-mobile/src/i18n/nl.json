@@ -374,7 +374,15 @@
       "edit": "Bewerken",
       "walkIn": "Walk-in"
     },
-    "subtitle": "Reserveringen, walk-ins en aanbetalingen."
+    "subtitle": "Reserveringen, walk-ins en aanbetalingen.",
+    "day": {
+      "today": "Vandaag",
+      "tomorrow": "Morgen",
+      "yesterday": "Gisteren",
+      "backToToday": "← Terug naar vandaag",
+      "previous": "Vorige dag",
+      "next": "Volgende dag"
+    }
   },
   "auth": {
     "eyebrow": "THE TAFEL · MOBILE",

@@ -19,7 +19,9 @@ import { spacing, type Semantic } from '@/design-system';
 import { useCan } from '@/hooks/useMe';
 import { useTheme } from '@/hooks/use-theme';
 import { useMollieStatus } from '@/hooks/useMollieStatus';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { useT } from '@/i18n';
+import { formatDateIn } from '@/lib/time/restaurantTime';
 
 const WEB_PAYMENTS_SETTINGS_URL = 'https://www.thetafel.nl/dashboard/settings/payments';
 
@@ -38,6 +40,7 @@ function statusLabel(status: string): string {
 
 export function PaymentsSettingsScreen() {
   const { t } = useT();
+  const { timeZone, locale } = useRestaurantTime();
   const canManage = useCan('payments_manage');
   const { data, loading, error, refresh } = useMollieStatus();
   const { semantic } = useTheme();
@@ -75,7 +78,7 @@ export function PaymentsSettingsScreen() {
             <Text variant="h2">{statusLabel(data.mollie_status)}</Text>
             {data.mollie_verified_at ? (
               <Text tone="secondary" variant="caption">
-                Verified {new Date(data.mollie_verified_at).toLocaleDateString()}
+                Verified {formatDateIn(data.mollie_verified_at, timeZone, locale, 'short')}
               </Text>
             ) : null}
           </View>

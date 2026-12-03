@@ -4,89 +4,67 @@ import { useMemo } from 'react';
 import { Text } from '@/components/primitives';
 import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
+import { useT } from '@/i18n';
+import { addDays, formatCivilDate, relativeDay } from '@/lib/time/restaurantTime';
 
 type Props = {
   civilDate: string; // YYYY-MM-DD
   onChange: (nextCivilDate: string) => void;
 };
 
-function parse(civilDate: string): Date {
-  const [y, m, d] = civilDate.split('-').map((s) => parseInt(s, 10));
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
-}
-
-function format(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-function shift(civilDate: string, days: number): string {
-  const d = parse(civilDate);
-  d.setDate(d.getDate() + days);
-  return format(d);
-}
-
-function today(): string {
-  return format(new Date());
-}
-
-function labelFor(civilDate: string): string {
-  const d = parse(civilDate);
-  const t = new Date();
-  const same = d.toDateString() === t.toDateString();
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  if (same) return 'Today';
-  if (d.toDateString() === tomorrow.toDateString()) return 'Tomorrow';
-  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-}
-
+// All day maths happen on the RESTAURANT's calendar (APP-8): "Today" is the
+// restaurant's today, not the phone's, and labels use the app language.
 export function DayNavigator({ civilDate, onChange }: Props) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const isToday = civilDate === today();
+  const { t } = useT();
+  const { today, locale } = useRestaurantTime();
+  const isToday = civilDate === today;
+  const rel = relativeDay(civilDate, today);
+  const label = rel ? t(`bookings.day.${rel}`) : formatCivilDate(civilDate, locale, 'short');
   return (
     <View style={styles.wrap}>
-      <Arrow direction="prev" onPress={() => onChange(shift(civilDate, -1))} />
+      <Arrow
+        direction="prev"
+        label={t('bookings.day.previous')}
+        onPress={() => onChange(addDays(civilDate, -1))}
+      />
       <View style={styles.center}>
         <Text variant="h2" numberOfLines={1}>
-          {labelFor(civilDate)}
+          {label}
         </Text>
         <Text variant="caption" tone="muted">
-          {parse(civilDate).toLocaleDateString(undefined, {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          })}
+          {formatCivilDate(civilDate, locale, 'long')}
         </Text>
         {!isToday ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => onChange(today())}
+            onPress={() => onChange(today)}
             hitSlop={8}
             style={styles.todayBtn}>
             <Text tone="accent" variant="caption">
-              ← Back to today
+              {t('bookings.day.backToToday')}
             </Text>
           </Pressable>
         ) : null}
       </View>
-      <Arrow direction="next" onPress={() => onChange(shift(civilDate, 1))} />
+      <Arrow
+        direction="next"
+        label={t('bookings.day.next')}
+        onPress={() => onChange(addDays(civilDate, 1))}
+      />
     </View>
   );
 }
 
 function Arrow({
   direction,
+  label,
   onPress,
 }: {
   direction: 'prev' | 'next';
+  label: string;
   onPress: () => void;
 }) {
   const { semantic } = useTheme();
@@ -94,7 +72,7 @@ function Arrow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={direction === 'prev' ? 'Previous day' : 'Next day'}
+      accessibilityLabel={label}
       onPress={onPress}
       hitSlop={12}
       style={({ pressed }) => [

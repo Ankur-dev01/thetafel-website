@@ -8,6 +8,7 @@ import { Button, StatusChip, Text, type Status } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { formatTime, minutesUntil, relativeMinutes } from '@/lib/format';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { useT } from '@/i18n';
 
 type Props = {
@@ -23,6 +24,7 @@ const STATUS_MAP: Record<TodayBookingStatus, Status> = {
 
 export function BookingsPreview({ bookings, nowIso }: Props) {
   const { t } = useT();
+  const { locale } = useRestaurantTime();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const now = new Date(nowIso);
@@ -68,7 +70,7 @@ export function BookingsPreview({ bookings, nowIso }: Props) {
             subtitle={`${formatTime(b.slot_time)} · ${b.party_size} covers${
               b.table_labels.length ? ` · table ${b.table_labels.join(', ')}` : ''
             }`}
-            meta={relativeMinutes(minutesUntil(b.slot_time, now))}
+            meta={relativeMinutes(minutesUntil(b.slot_time, now), locale)}
             trailing={<StatusChip status={STATUS_MAP[b.status]} />}
             onPress={() => router.push(`/bookings/${b.id}`)}
           />

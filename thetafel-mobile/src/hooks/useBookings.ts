@@ -15,7 +15,9 @@ import {
   type WalkInBody,
   type WalkInResult,
 } from '@/api/bookings';
+import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
 import type { BookingsDayPayload } from '@/lib/bookings/types';
+import { restaurantToday } from '@/lib/time/restaurantTime';
 
 export type BookingsSource = 'live' | 'fixture';
 
@@ -39,9 +41,9 @@ export type BookingsState = {
 
 export type MutationResult<T = void> = { ok: true; data: T } | { ok: false; error: TafelApiError };
 
+/** Today's civil date in the RESTAURANT's timezone (never the phone's). */
 export function todayCivilDate(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return restaurantToday(currentRestaurantTimeZone());
 }
 
 export function useBookings(initialDate: string = todayCivilDate()): BookingsState {
