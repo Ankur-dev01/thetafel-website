@@ -162,7 +162,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
     }
   })
 
-  test('write-off preserves order statuses and payment_status', async ({ page }) => {
+  test('write-off completes served orders and preserves payment_status', async ({ page }) => {
     test.setTimeout(180_000)
     await wipeTestRestaurant()
 
@@ -201,9 +201,11 @@ test.describe('Tabs page + close flow (D3.4)', () => {
       expect(tab?.write_off_reason).toBe('Guest walked out without paying.')
       expect(tab?.closed_by).toBeTruthy()
 
+      // APP-9: served orders on a written-off tab end 'completed' (they would
+      // otherwise stay "active" forever); payment_status is never touched.
       for (const orderId of seeded.orderIds) {
         const order = await getOrder(orderId)
-        expect(order?.status).toBe('served')
+        expect(order?.status).toBe('completed')
         expect(order?.payment_status).toBe('open_tab')
       }
 
@@ -211,7 +213,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
       expect(auditRows.length).toBe(1)
       expect(auditRows[0].event_data.settlement).toBe('written_off')
       expect(auditRows[0].event_data.reason).toBe('Guest walked out without paying.')
-      expect(auditRows[0].event_data.cascade_order_ids).toEqual([])
+      expect([...auditRows[0].event_data.cascade_order_ids].sort()).toEqual([...seeded.orderIds].sort())
     } finally {
       await wipeTestRestaurant()
       await cleanupSeededTabGuests(seeded.guestIds)

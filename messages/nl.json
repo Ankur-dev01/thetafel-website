@@ -2798,6 +2798,7 @@
         "markReady": "Klaar",
         "markPickedUp": "Opgehaald",
         "markServed": "Serveer",
+        "complete": "Afronden",
         "cancel": "Annuleer bestelling",
         "refund": "Terugbetalen",
         "error": {

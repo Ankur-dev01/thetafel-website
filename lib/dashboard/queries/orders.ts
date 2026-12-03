@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { amsterdamDayBoundsUtc, amsterdamCivilDate } from '@/lib/dashboard/date/amsterdamDay'
 import { ACTIVE_ORDER_STATUSES, TERMINAL_ORDER_STATUSES } from '@/lib/dashboard/format/orderStatus'
 import type { OrderStatus } from '@/lib/orders/transitionOrderStatus'
+import { awaitsTabClose, nextOrderStatus } from '@/lib/orders/nextStatus'
 
 /**
  * Order-queue query helpers (D3.1). Session client throughout — RLS scopes
@@ -30,6 +31,10 @@ export type OrderListRow = {
   /** GDPR-anonymised guest: render "Verwijderde gast", never the placeholder name. */
   guest_anonymised: boolean
   item_count: number
+  /** Status the advance endpoint accepts next (lib/orders/nextStatus.ts), or null: no advance button. */
+  next_status: OrderStatus | null
+  /** Served on a still-open tab: finished by closing the tab, not per order. */
+  awaits_tab_close: boolean
 }
 
 export type ActiveOrder = OrderListRow
@@ -74,15 +79,18 @@ type OrderListJoinRow = {
   table: { label: string | null } | null
   guest: { full_name: string | null; anonymised_at?: string | null } | null
   order_items: { count: number }[] | null
+  tab: { status: string | null } | null
 }
 
 const ORDER_LIST_SELECT = `id, order_ref, order_type, status, payment_status, total_cents, subtotal_cents, vat_cents,
        created_at, pickup_time, table_id, tab_id, guest_id,
        table:restaurant_tables(label),
        guest:guests(full_name, anonymised_at),
-       order_items(count)`
+       order_items(count),
+       tab:tabs(status)`
 
 function toOrderListRow(row: OrderListJoinRow): OrderListRow {
+  const ctx = { orderType: row.order_type, onOpenTab: row.tab?.status === 'open' }
   return {
     id: row.id,
     order_ref: row.order_ref,
@@ -101,6 +109,8 @@ function toOrderListRow(row: OrderListJoinRow): OrderListRow {
     guest_name: row.guest?.anonymised_at ? null : row.guest?.full_name ?? null,
     guest_anonymised: Boolean(row.guest?.anonymised_at),
     item_count: row.order_items?.[0]?.count ?? 0,
+    next_status: nextOrderStatus(row.status, ctx),
+    awaits_tab_close: awaitsTabClose(row.status, ctx),
   }
 }
 
@@ -145,7 +155,8 @@ export async function getOrderById(restaurantId: string, orderId: string): Promi
        created_at, pickup_time, table_id, tab_id, guest_id, guest_note,
        table:restaurant_tables(label),
        guest:guests(full_name, phone, anonymised_at),
-       order_items(count)`,
+       order_items(count),
+       tab:tabs(status)`,
     )
     .eq('restaurant_id', restaurantId)
     .eq('id', orderId)

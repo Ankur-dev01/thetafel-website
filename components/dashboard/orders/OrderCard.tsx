@@ -36,7 +36,7 @@ export default function OrderCard({ order, now, locale }: OrderCardProps) {
   const href = `${pathname}?${params.toString()}`;
 
   const statusMapping = getOrderStatusMapping(order.status);
-  const action = nextAction(order.status, order.order_type);
+  const action = nextAction(order);
   const showUnpaid = order.payment_status === 'pending';
   const { advance, pending, error } = useOrderActions(order.id);
 

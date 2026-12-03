@@ -6,8 +6,9 @@
 // Advances an order one legal step along its lifecycle. Cancel/refund are
 // NOT progression — those live in D3.3's own endpoint; this route rejects
 // them with `use_cancel_endpoint`. The state machine is server-computed and
-// order-type-aware (ready branches to 'completed' for takeaway vs 'served'
-// for qr) — the client sends `to`, never trusted as legal on its own.
+// lives in lib/orders/nextStatus.ts (shared with the order queries, which hand
+// `next_status` to the website and the app) — the client sends `to`, never
+// trusted as legal on its own.
 //
 // `ready_notified_at` is deliberately NOT set here. It's owned exclusively by
 // dispatchTakeawayReady.ts as an idempotent "did the ready notification
@@ -26,6 +27,7 @@ import { dashboardMutationRateLimit } from '@/lib/dashboard/rateLimit';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
 import { transitionOrderStatus, type OrderStatus } from '@/lib/orders/transitionOrderStatus';
+import { nextOrderStatus } from '@/lib/orders/nextStatus';
 import { sendTakeawayReadyEmail } from '@/lib/consumer/notifications/dispatchTakeawayReady';
 
 export const runtime = 'nodejs';
@@ -41,28 +43,6 @@ const ALL_STATUSES: OrderStatus[] = [
   'cancelled',
   'refunded',
 ];
-
-/**
- * The advance-endpoint's own state machine — a stricter, order-type-aware
- * subset of the general order_status graph (lib/orders/transitionOrderStatus.ts's
- * `canTransitionOrderStatus`, which also allows cancel from any active state).
- * No skipping (kitchen must accept before starting), no going back, and
- * cancel/refund are out of scope here entirely.
- */
-function legalNextStatuses(from: OrderStatus, orderType: 'qr' | 'takeaway'): OrderStatus[] {
-  switch (from) {
-    case 'pending':
-      return ['confirmed'];
-    case 'confirmed':
-      return ['preparing'];
-    case 'preparing':
-      return ['ready'];
-    case 'ready':
-      return orderType === 'takeaway' ? ['completed'] : ['served'];
-    default:
-      return [];
-  }
-}
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id: orderId } = await ctx.params;
@@ -112,7 +92,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
   const { data: order } = await supabase
     .from('orders')
-    .select('id, status, order_type, guest_id, table_id, restaurant_id')
+    .select('id, status, order_type, guest_id, table_id, restaurant_id, tab:tabs(status)')
     .eq('id', orderId)
     .eq('restaurant_id', restaurant.id)
     .maybeSingle();
@@ -121,7 +101,14 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   }
 
   const fromStatus = order.status as OrderStatus;
-  if (!legalNextStatuses(fromStatus, order.order_type).includes(targetStatus)) {
+  // A served order on an OPEN tab is finished by closing the tab (APP-9);
+  // once the tab is closed (or the order was never on one) it can complete.
+  const tabStatus = (order.tab as { status?: string } | null)?.status ?? null;
+  const legalNext = nextOrderStatus(fromStatus, {
+    orderType: order.order_type,
+    onOpenTab: tabStatus === 'open',
+  });
+  if (legalNext !== targetStatus) {
     return NextResponse.json({ error: 'illegal_transition' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
   }
 
