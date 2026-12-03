@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   RefreshControl,
@@ -48,6 +48,12 @@ export function BookingsScreen() {
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t } = useT();
   const bookings = useBookings();
+  // `?date=YYYY-MM-DD` (e.g. Today's "View tomorrow") opens that day.
+  const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
+  const { setDate } = bookings;
+  useEffect(() => {
+    if (typeof dateParam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) setDate(dateParam);
+  }, [dateParam, setDate]);
   const { timeZone } = useRestaurantTime();
   const toast = useToast();
   const bottomInset = useBottomContentInset();

@@ -687,5 +687,18 @@
     "test_body": "Als je dit hoort, is het bestellingen-kanaal correct ingesteld.",
     "test_sent": "Testmelding verstuurd.",
     "test_failed": "Kon geen testmelding versturen. Controleer rechten in systeeminstellingen."
+  },
+  "today_upcoming": {
+    "title": "Komende reserveringen",
+    "total": "{{count}} vandaag",
+    "nothingMoreToday": "Niets meer vandaag",
+    "tomorrowOne": "1 reservering morgen",
+    "tomorrowOther": "{{count}} reserveringen morgen",
+    "tomorrowNone": "nog geen reserveringen morgen",
+    "viewTomorrow": "Bekijk morgen",
+    "viewBookings": "Bekijk reserveringen",
+    "covers": "{{count}} personen",
+    "table": "tafel {{tables}}",
+    "guest": "Gast"
   }
 }

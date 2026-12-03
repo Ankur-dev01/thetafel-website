@@ -687,5 +687,18 @@
     "test_body": "If you heard this, the orders channel is set up correctly.",
     "test_sent": "Test notification sent.",
     "test_failed": "Couldn't send a test notification. Check permissions in system settings."
+  },
+  "today_upcoming": {
+    "title": "Upcoming bookings",
+    "total": "{{count}} today",
+    "nothingMoreToday": "Nothing more today",
+    "tomorrowOne": "1 booking tomorrow",
+    "tomorrowOther": "{{count}} bookings tomorrow",
+    "tomorrowNone": "no bookings tomorrow yet",
+    "viewTomorrow": "View tomorrow",
+    "viewBookings": "View bookings",
+    "covers": "{{count}} covers",
+    "table": "table {{tables}}",
+    "guest": "Guest"
   }
 }

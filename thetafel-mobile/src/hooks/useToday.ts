@@ -12,6 +12,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getToday, TafelApiError, type TodayPayload } from '@/api';
+import { getBookings } from '@/api/bookings';
+import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
+import { addDays, restaurantToday } from '@/lib/time/restaurantTime';
 
 export type TodaySource = 'live' | 'fixture';
 
@@ -22,16 +25,33 @@ export type TodayState = {
   error: TafelApiError | null;
   source: TodaySource | null;
   fetchedAt: Date | null;
+  /** Expected (pending/confirmed) bookings on the restaurant's tomorrow, for
+   *  "Nothing more today · 1 booking tomorrow". Null when unknown (role
+   *  cannot read bookings, or the request failed). */
+  tomorrowBookingCount: number | null;
   refresh: () => Promise<void>;
 };
 
-export function useToday(): TodayState {
+/** Best-effort: never throws, never blocks Today. */
+async function loadTomorrowCount(): Promise<number | null> {
+  try {
+    const tomorrow = addDays(restaurantToday(currentRestaurantTimeZone()), 1);
+    const day = await getBookings(tomorrow);
+    return day.bookings.filter((b) => b.status === 'pending' || b.status === 'confirmed').length;
+  } catch {
+    return null;
+  }
+}
+
+export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
+  const withTomorrow = options.withTomorrow === true;
   const [data, setData] = useState<TodayPayload | null>(null);
   const [source, setSource] = useState<TodaySource | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
   const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const [tomorrowBookingCount, setTomorrowBookingCount] = useState<number | null>(null);
   // Track the latest data outside render so the catch below can decide
   // whether a NETWORK failure has usable prior data to preserve, without
   // adding `data` to `load`'s dependency array (which would recreate the
@@ -46,8 +66,12 @@ export function useToday(): TodayState {
     else setLoading(true);
     setError(null);
     try {
-      const payload = await getToday();
+      const [payload, tomorrow] = await Promise.all([
+        getToday(),
+        withTomorrow ? loadTomorrowCount() : Promise.resolve(null),
+      ]);
       setData(payload);
+      setTomorrowBookingCount(tomorrow);
       setSource('live');
       setFetchedAt(new Date());
     } catch (err) {
@@ -76,7 +100,7 @@ export function useToday(): TodayState {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [withTomorrow]);
 
   // Fire the initial fetch on mount.
   useEffect(() => {
@@ -88,5 +112,5 @@ export function useToday(): TodayState {
     await load(true);
   }, [load]);
 
-  return { data, loading, refreshing, error, source, fetchedAt, refresh };
+  return { data, loading, refreshing, error, source, fetchedAt, tomorrowBookingCount, refresh };
 }
