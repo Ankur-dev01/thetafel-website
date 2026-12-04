@@ -616,6 +616,10 @@
     "lockedByTier": {
       "plus": "Available from Plus",
       "premium": "Available from Premium"
+    },
+    "appVersion": {
+      "line": "Version {{version}} · {{build}}",
+      "embedded": "embedded"
     }
   },
   "a11y_labels": {

@@ -10,6 +10,7 @@ import { ToastProvider } from '@/components/composite';
 import { OfflineBanner, RootErrorBoundary } from '@/components/shell';
 import { palette, ThemeProvider, useTafelFonts } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useOtaUpdates } from '@/hooks/useOtaUpdates';
 import { initI18n } from '@/i18n';
 
 initI18n();
@@ -34,6 +35,7 @@ export { RootErrorBoundary as ErrorBoundary };
 function AppShell() {
   const { isDark } = useTheme();
   const [fontsLoaded, fontError] = useTafelFonts();
+  useOtaUpdates();
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

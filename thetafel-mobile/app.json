@@ -95,6 +95,12 @@
         "projectId": "85eb7d60-9d6e-4ffe-87e0-d1217a5d7c83"
       }
     },
-    "owner": "thetafel"
+    "owner": "thetafel",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/85eb7d60-9d6e-4ffe-87e0-d1217a5d7c83"
+    }
   }
 }

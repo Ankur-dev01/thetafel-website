@@ -1,0 +1,59 @@
+# APP-10: ship JS/TS-only changes to the installed preview APK as an
+# over-the-air update. Android only.
+#
+# On every push to main that touches thetafel-mobile/:
+#   1. compute the project's Android fingerprint (the native "shape" of the app);
+#   2. look for an existing PREVIEW Android build with that same fingerprint;
+#   3. found     -> publish an EAS Update to channel "preview" (Android only);
+#      not found -> the native side changed, so an update would not run on the
+#                   installed APK. Nothing is built; the run fails with
+#                   "native change — new build needed".
+#
+# The update uses the EAS "production" environment because the preview build
+# profile in eas.json builds with "environment": "production". Its
+# EXPO_PUBLIC_* values therefore match the installed APK.
+
+name: Deploy preview update (Android)
+
+on:
+  push:
+    branches: ['main']
+    paths:
+      - thetafel-mobile/**
+
+jobs:
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    environment: production
+
+  get_android_build:
+    name: Find preview Android build with this fingerprint
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: android
+      profile: preview
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+
+  update_android:
+    name: Publish Android update to preview
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: production
+    params:
+      channel: preview
+      platform: android
+
+  native_change:
+    name: Native change — new build needed
+    needs: [fingerprint, get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
+    steps:
+      - name: Stop
+        run: |
+          echo "native change — new build needed"
+          echo "No preview Android build matches fingerprint ${{ needs.fingerprint.outputs.android_fingerprint_hash }}."
+          echo "Run a new preview build (eas build -p android --profile preview) and install it."
+          exit 1
