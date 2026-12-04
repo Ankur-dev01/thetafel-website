@@ -1,4 +1,6 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import * as Updates from 'expo-updates';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -198,6 +200,16 @@ export default function SettingsHome() {
             </Pressable>
           ) : null}
         </Card>
+
+        <Text variant="caption" tone="muted" style={styles.versionLine}>
+          {t('settings.appVersion.line', {
+            version: Constants.expoConfig?.version ?? '—',
+            build:
+              Updates.isEnabled && !Updates.isEmbeddedLaunch && Updates.updateId
+                ? Updates.updateId.slice(0, 8)
+                : t('settings.appVersion.embedded'),
+          })}
+        </Text>
       </ScrollView>
     </View>
   );
@@ -227,6 +239,10 @@ const styles = StyleSheet.create({
     marginTop: spacing.base,
     alignSelf: 'center',
     paddingVertical: spacing.xs,
+  },
+  versionLine: {
+    marginTop: spacing.lg,
+    textAlign: 'center',
   },
   chev: {
     fontSize: 22,
