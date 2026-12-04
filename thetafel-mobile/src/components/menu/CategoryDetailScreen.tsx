@@ -21,6 +21,7 @@ import { useT } from '@/i18n';
 import { EmptyMenu } from './EmptyMenu';
 import { ItemsList } from './ItemsList';
 import { MenuSkeleton } from './MenuSkeleton';
+import { errorMessage } from '@/lib/apiErrors';
 
 export function CategoryDetailScreen() {
   const { semantic } = useTheme();
@@ -61,7 +62,7 @@ export function CategoryDetailScreen() {
       toast.show(t('common_toasts.rateLimited'), 'error');
       return;
     }
-    toast.show(err.message || `Failed to ${verb}.`, 'error');
+    toast.show(errorMessage(err, t), 'error');
   }
 
   async function handleToggleAvailable(item: MenuItem, next: boolean) {
@@ -105,7 +106,7 @@ export function CategoryDetailScreen() {
           <Card>
             <ErrorState
               title={t("empty.menuNotConnected")}
-              message={menu.error.message}
+              message={errorMessage(menu.error, t)}
               onRetry={menu.refresh}
             />
           </Card>

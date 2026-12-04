@@ -27,6 +27,7 @@ import { RestaurantStatusBanner } from './RestaurantStatusBanner';
 import { TileGrid } from './TileGrid';
 import { TodayHero } from './TodayHero';
 import { TodaySkeleton } from './TodaySkeleton';
+import { errorMessage } from '@/lib/apiErrors';
 
 export function TodayScreen() {
   const email = useAuthStore((s) => s.session?.user.email);
@@ -87,7 +88,7 @@ export function TodayScreen() {
           <Card>
             <ErrorState
               title={t('today.errorTitle')}
-              message={error.message}
+              message={errorMessage(error, t)}
               onRetry={refresh}
             />
           </Card>

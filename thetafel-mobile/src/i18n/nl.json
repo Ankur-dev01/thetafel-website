@@ -293,7 +293,8 @@
     "photoDeleteFailed": "Foto verwijderen is mislukt. Probeer het opnieuw.",
     "photoPreparing": "Foto wordt voorbereid…",
     "cameraPermission": "Geef de app toegang tot je camera in de telefooninstellingen.",
-    "libraryPermission": "Geef de app toegang tot je foto's in de telefooninstellingen."
+    "libraryPermission": "Geef de app toegang tot je foto's in de telefooninstellingen.",
+    "categoryNotEmpty": "Deze categorie heeft nog gerechten. Verplaats of verwijder die eerst."
   },
   "orders_toasts": {
     "orderCancelled": "Bestelling geannuleerd."
@@ -321,7 +322,8 @@
     "photo_too_small": "Deze foto is te klein. De kortste kant moet minstens 400 pixels zijn.",
     "photo_bad_aspect": "Deze foto is te smal of te breed.",
     "photo_corrupt": "Deze foto kan niet worden gelezen. Probeer een andere foto.",
-    "upload_failed": "Uploaden is mislukt. Probeer het opnieuw."
+    "upload_failed": "Uploaden is mislukt. Probeer het opnieuw.",
+    "invalid": "Niet alle invoer is geaccepteerd. Controleer de velden en probeer het opnieuw."
   },
   "shell": {
     "eyebrow": "THE TAFEL",

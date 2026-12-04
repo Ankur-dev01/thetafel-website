@@ -28,6 +28,7 @@ import { EmptyOrders } from './EmptyOrders';
 import { OrderCard } from './OrderCard';
 import { OrderFilterChips } from './OrderFilterChips';
 import { OrdersSkeleton } from './OrdersSkeleton';
+import { errorMessage } from '@/lib/apiErrors';
 
 // APP-4: section titles come from i18n (orders.sections.*); they were hard-coded English.
 const SECTIONS: readonly OrderBucket[] = ['new', 'inProgress', 'ready', 'served'];
@@ -127,7 +128,7 @@ export function OrdersScreen() {
           <Card>
             <ErrorState
               title={t('orders.errorTitle')}
-              message={orders.error.message}
+              message={errorMessage(orders.error, t)}
               onRetry={orders.refresh}
             />
           </Card>

@@ -45,6 +45,7 @@ import { BookingQrCard } from './BookingQrCard';
 import { BookingsSkeleton } from './BookingsSkeleton';
 import { CancelReasonSheet } from './CancelReasonSheet';
 import { NoShowConfirmSheet } from './NoShowConfirmSheet';
+import { errorMessage } from '@/lib/apiErrors';
 
 const STATUS_CHIP: Record<BookingStatus, Status> = {
   pending: 'pending',
@@ -87,7 +88,7 @@ export function BookingDetailScreen() {
         } else if (err.status === 502 || err.code === 'refund_failed') {
           toast.show(t('orders.refund.failed'), 'error');
         } else {
-          toast.show(err.message, 'error');
+          toast.show(errorMessage(err, t), 'error');
         }
       }
     } finally {
@@ -100,10 +101,7 @@ export function BookingDetailScreen() {
   }, [navigation]);
 
   function surfaceError(err: { kind: string; message: string }, verb: string) {
-    const msg =
-      err.kind === 'UNAUTHENTICATED'
-        ? 'Not connected to production yet.'
-        : err.message || `Failed to ${verb}.`;
+    const msg = errorMessage(err, t);
     toast.show(msg, 'error');
   }
 
@@ -162,7 +160,7 @@ export function BookingDetailScreen() {
           <Card>
             <ErrorState
               title={t("errors_detail.bookingLoad")}
-              message={bookings.error.message}
+              message={errorMessage(bookings.error, t)}
               onRetry={bookings.refresh}
             />
           </Card>

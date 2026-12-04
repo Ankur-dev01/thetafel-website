@@ -41,3 +41,10 @@ test('every mapped key exists in both languages', async () => {
     assert.ok(en[ns]?.[k], `en missing ${key}`);
   }
 });
+
+test('validation statuses read as "check your input"', () => {
+  assert.equal(errorKey({ kind: 'UNKNOWN', status: 400, code: 'invalid_hours' }), 'errors.invalid');
+  assert.equal(errorKey({ kind: 'UNKNOWN', status: 422, code: null }), 'errors.invalid');
+  // a known code still wins
+  assert.equal(errorKey({ kind: 'UNKNOWN', status: 400, code: 'too_small' }), 'errors.photo_too_small');
+});

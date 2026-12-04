@@ -193,7 +193,7 @@ export function ItemEditorScreen() {
         <Card>
           <ErrorState
             title={t("empty.menuNotConnected")}
-            message={menu.error.message}
+            message={errorMessage(menu.error, t)}
             onRetry={menu.refresh}
           />
         </Card>

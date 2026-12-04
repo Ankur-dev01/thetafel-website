@@ -293,7 +293,8 @@
     "photoDeleteFailed": "Removing the photo failed. Please try again.",
     "photoPreparing": "Preparing photo…",
     "cameraPermission": "Allow the app to use your camera in your phone settings.",
-    "libraryPermission": "Allow the app to access your photos in your phone settings."
+    "libraryPermission": "Allow the app to access your photos in your phone settings.",
+    "categoryNotEmpty": "This category still has items. Move or delete them first."
   },
   "orders_toasts": {
     "orderCancelled": "Order cancelled."
@@ -321,7 +322,8 @@
     "photo_too_small": "This photo is too small. The shortest side must be at least 400 pixels.",
     "photo_bad_aspect": "This photo is too narrow or too wide.",
     "photo_corrupt": "This photo can't be read. Try another photo.",
-    "upload_failed": "Upload failed. Please try again."
+    "upload_failed": "Upload failed. Please try again.",
+    "invalid": "Some input was not accepted. Check the fields and try again."
   },
   "shell": {
     "eyebrow": "THE TAFEL",

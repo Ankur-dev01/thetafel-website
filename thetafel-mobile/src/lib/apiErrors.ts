@@ -73,7 +73,10 @@ export function errorKey(err: unknown, fallbackKey = 'errors.generic'): string {
   if (e.code && CODE_KEYS[e.code]) return CODE_KEYS[e.code];
   if (typeof e.status === 'number' && STATUS_KEYS[e.status]) return STATUS_KEYS[e.status];
   const byKind = e.kind ? KIND_KEYS[e.kind as TafelApiErrorKind] : undefined;
-  return byKind ?? fallbackKey;
+  if (byKind) return byKind;
+  // A rejected input with no screen-specific fallback: say so, not "something went wrong".
+  if (fallbackKey === 'errors.generic' && (e.status === 400 || e.status === 422)) return 'errors.invalid';
+  return fallbackKey;
 }
 
 export function errorMessage(err: unknown, t: Translate, fallbackKey = 'errors.generic'): string {

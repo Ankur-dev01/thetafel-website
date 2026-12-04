@@ -36,6 +36,7 @@ import { OrderActionsSheet } from './OrderActionsSheet';
 import { OrderStatusChip } from './OrderStatusChip';
 import { OrdersSkeleton } from './OrdersSkeleton';
 import { RefundOrderSheet } from './RefundOrderSheet';
+import { errorMessage } from '@/lib/apiErrors';
 
 export function OrderDetailScreen() {
   const { semantic } = useTheme();
@@ -146,7 +147,7 @@ export function OrderDetailScreen() {
           <Card>
             <ErrorState
               title={t("empty.orderLoadError")}
-              message={orders.error.message}
+              message={errorMessage(orders.error, t)}
               onRetry={orders.refresh}
             />
           </Card>

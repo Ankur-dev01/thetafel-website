@@ -22,6 +22,7 @@ import { useMollieStatus } from '@/hooks/useMollieStatus';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { useT } from '@/i18n';
 import { formatDateIn } from '@/lib/time/restaurantTime';
+import { errorMessage } from '@/lib/apiErrors';
 
 const WEB_PAYMENTS_SETTINGS_URL = 'https://www.thetafel.nl/dashboard/settings/payments';
 
@@ -67,7 +68,7 @@ export function PaymentsSettingsScreen() {
         ) : error ? (
           <ErrorState
             title={t("errors_detail.paymentStatus")}
-            message={error.message}
+            message={errorMessage(error, t)}
             onRetry={refresh}
           />
         ) : data ? (

@@ -25,6 +25,7 @@ import { useShare } from '@/hooks/useShare';
 import { ShareSkeleton } from './ShareSkeleton';
 import { TableQrListSection } from './TableQrListSection';
 import { VenueQrCard, type VenueQrHandle } from './VenueQrCard';
+import { errorMessage } from '@/lib/apiErrors';
 
 // Filesystem prefix for the temp QR PNG we hand to expo-sharing. Using the
 // cache directory keeps the app's document store clean.
@@ -144,10 +145,7 @@ export function ShareScreen() {
           <Card>
             <ErrorState
               title={t("empty.shareNotConnected")}
-              message={
-                share.error?.message ||
-                "Your restaurant's public link is not available right now. Try again shortly."
-              }
+              message={errorMessage(share.error, t)}
               onRetry={share.refresh}
             />
           </Card>
