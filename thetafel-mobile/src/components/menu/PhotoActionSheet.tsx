@@ -87,7 +87,7 @@ export function PhotoActionSheet({
       dismissible={!submitting}>
       <View style={{ gap: spacing.md }}>
         <Button
-          label={submitting ? t('menu_photo.working') : t('menu_photo.takePhoto')}
+          label={submitting ? t('common.working') : t('menu_photo.takePhoto')}
           onPress={pickFromCamera}
           disabled={submitting}
           fullWidth

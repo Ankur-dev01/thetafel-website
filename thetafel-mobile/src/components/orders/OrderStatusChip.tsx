@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StatusChip, type Status } from '@/components/primitives';
 import { ORDER_STATUS_LABELS, type OrderStatus } from '@/lib/orders/types';
 
@@ -17,6 +18,9 @@ type Props = {
   locale?: 'nl' | 'en';
 };
 
-export function OrderStatusChip({ status, locale = 'en' }: Props) {
-  return <StatusChip status={MAP[status]} label={ORDER_STATUS_LABELS[status][locale]} />;
+export function OrderStatusChip({ status, locale }: Props) {
+  const { i18n } = useTranslation();
+  // APP-12: default to the app language (was hard 'en' -> "CONFIRMED" in Dutch mode).
+  const lang: 'nl' | 'en' = locale ?? (i18n.language?.startsWith('en') ? 'en' : 'nl');
+  return <StatusChip status={MAP[status]} label={ORDER_STATUS_LABELS[status][lang]} />;
 }

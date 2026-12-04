@@ -15,6 +15,8 @@
 //   deposit_refund     booking.refund_deposit
 //   orders_read        order.read
 //   orders_manage      order.status.advance   (advance only; cancel is order.cancel = owner/manager/service)
+//   orders_accept      order.accept           (pending → confirmed; kitchen can't, APP-12)
+//   orders_cancel      order.cancel
 //   order_refund       order.refund
 //   tabs_manage        tab.close
 //   menu_read          menu.read
@@ -41,6 +43,8 @@ export type MeCanKey =
   | 'deposit_refund'
   | 'orders_read'
   | 'orders_manage'
+  | 'orders_accept'
+  | 'orders_cancel'
   | 'order_refund'
   | 'tabs_manage'
   | 'menu_read'
@@ -64,6 +68,8 @@ const ACTIONS: Record<MeCanKey, readonly DashboardAction[]> = {
   deposit_refund: ['booking.refund_deposit'],
   orders_read: ['order.read'],
   orders_manage: ['order.status.advance'],
+  orders_accept: ['order.accept'],
+  orders_cancel: ['order.cancel'],
   order_refund: ['order.refund'],
   tabs_manage: ['tab.close'],
   menu_read: ['menu.read'],

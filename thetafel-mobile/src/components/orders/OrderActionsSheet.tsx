@@ -13,6 +13,7 @@ import {
   legalAdvanceTarget,
 } from '@/lib/orders/state';
 import type { OrderListRow } from '@/lib/orders/types';
+import { useCanAcceptOrders, useCanCancelOrders } from '@/hooks/useMe';
 import { useT } from '@/i18n';
 
 type Props = {
@@ -39,12 +40,17 @@ export function OrderActionsSheet({
   const { t } = useT();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  // APP-12: hide what this role's server permissions would refuse (kitchen:
+  // no accepting unpaid pending orders, no cancelling) instead of a 403.
+  const mayAccept = useCanAcceptOrders();
+  const mayCancel = useCanCancelOrders();
   if (!order) return null;
 
-  const nextStatus = legalAdvanceTarget(order);
-  const advanceKey = advanceButtonLabelKey(order);
+  const target = legalAdvanceTarget(order);
+  const nextStatus = target === 'confirmed' && !mayAccept ? null : target;
+  const advanceKey = nextStatus ? advanceButtonLabelKey(order) : null;
   const advanceLabel = advanceKey ? t(advanceKey) : null;
-  const showCancel = canCancel(order);
+  const showCancel = mayCancel && canCancel(order);
   const showRefund = isOwner && canRefund(order);
 
   const hasAnyAction = !!(nextStatus && advanceLabel) || showCancel || showRefund;
@@ -54,7 +60,7 @@ export function OrderActionsSheet({
       <View style={{ gap: spacing.md }}>
         {nextStatus && advanceLabel ? (
           <Button
-            label={submitting === 'advance' ? 'Working…' : advanceLabel}
+            label={submitting === 'advance' ? t('common.working') : advanceLabel}
             onPress={onAdvance}
             loading={submitting === 'advance'}
             fullWidth
@@ -90,7 +96,7 @@ export function OrderActionsSheet({
         {!isOwner && canRefund(order) ? (
           <View style={styles.notice}>
             <Text tone="muted" variant="caption" style={{ textAlign: 'center' }}>
-              Refund is available for owners only.
+              {t('orders_tab.refundNotAllowed')}
             </Text>
           </View>
         ) : null}

@@ -18,7 +18,8 @@
     "allClear": "All clear",
     "needsAttention": "Needs attention",
     "chevron": "›",
-    "more": "More"
+    "more": "More",
+    "working": "Working…"
   },
   "inline_text": {
     "takeawayNotEnabled": "Takeaway is not enabled",
@@ -779,7 +780,8 @@
     "awaitsClose": "Completed when the tab is closed",
     "viewTab": "Go to the tab",
     "advanced": "Updated.",
-    "noActions": "No further actions are available for this order."
+    "noActions": "No further actions are available for this order.",
+    "refundNotAllowed": "Only an owner or manager can refund."
   },
   "today_orders": {
     "openTabsOne": "1 open tab — {{amount}} still to pay",
@@ -794,7 +796,6 @@
   "menu_photo": {
     "subtitleReplace": "Replace or delete the current photo.",
     "subtitleAdd": "Take a photo or pick one from your library.",
-    "working": "Working…",
     "takePhoto": "Take photo",
     "hint": "Every photo is resized before upload. Shortest side at least {{minPx}} px.",
     "none": "No photo",
@@ -802,5 +803,38 @@
     "add": "Add photo",
     "hintShort": "Resized automatically. Min 400 px.",
     "section": "PHOTO"
+  },
+  "order_labels": {
+    "table": "Table {{label}}",
+    "onTab": "On tab",
+    "takeaway": "Takeaway",
+    "noTable": "No table",
+    "elapsed": "ELAPSED",
+    "pickup": "PICKUP",
+    "placed": "PLACED",
+    "total": "TOTAL",
+    "itemOne": "{{count}} item",
+    "itemsMany": "{{count}} items",
+    "nextStep": "Next step: {{step}}",
+    "when": "WHEN",
+    "placedAt": "{{time}} · placed",
+    "pickupAt": "Pickup {{time}}",
+    "requestedByGuest": "Requested by the guest",
+    "where": "WHERE",
+    "guest": "Guest: {{name}}",
+    "totals": "TOTALS",
+    "subtotal": "Subtotal",
+    "vat": "VAT",
+    "totalLabel": "Total",
+    "paymentStatus": "Payment status: {{status}}",
+    "payment": {
+      "paid": "paid",
+      "pending": "pending",
+      "failed": "failed",
+      "refunded": "refunded",
+      "unpaid": "unpaid"
+    },
+    "lineItems": "LINE ITEMS",
+    "lineItemsDeferred": "Line items, modifiers and allergens are not yet available in the app. Only the real totals above are shown."
   }
 }

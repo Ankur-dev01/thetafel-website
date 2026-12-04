@@ -93,15 +93,14 @@ export function elapsedMinutes(iso: string, now: Date = new Date()): number {
   return Math.max(0, Math.round((now.getTime() - t) / 60_000));
 }
 
-export function elapsedLabel(iso: string, now: Date = new Date()): string {
+export function elapsedLabel(iso: string, now: Date = new Date(), locale: 'nl' | 'en' = 'en'): string {
   const mins = elapsedMinutes(iso, now);
   if (Number.isNaN(mins)) return '—';
-  if (mins < 1) return 'just now';
-  if (mins === 1) return '1 min ago';
-  if (mins < 60) return `${mins} min ago`;
+  const nl = locale === 'nl';
+  if (mins < 1) return nl ? 'zojuist' : 'just now';
+  if (mins < 60) return nl ? `${mins} min geleden` : `${mins} min ago`;
   const hours = Math.floor(mins / 60);
-  if (hours === 1) return '1 h ago';
-  return `${hours} h ago`;
+  return nl ? `${hours} u geleden` : `${hours} h ago`;
 }
 
 // Bucket for the New / In progress / Ready / Served sections on the list.

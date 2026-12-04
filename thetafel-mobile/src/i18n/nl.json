@@ -18,7 +18,8 @@
     "allClear": "Alles rustig",
     "needsAttention": "Vraagt aandacht",
     "chevron": "›",
-    "more": "Meer"
+    "more": "Meer",
+    "working": "Bezig…"
   },
   "inline_text": {
     "takeawayNotEnabled": "Afhalen is niet ingeschakeld",
@@ -779,7 +780,8 @@
     "awaitsClose": "Wordt afgerond bij het sluiten van de rekening",
     "viewTab": "Naar de rekening",
     "advanced": "Bijgewerkt.",
-    "noActions": "Er zijn geen acties meer voor deze bestelling."
+    "noActions": "Er zijn geen acties meer voor deze bestelling.",
+    "refundNotAllowed": "Terugbetalen kan alleen de eigenaar of een manager."
   },
   "today_orders": {
     "openTabsOne": "1 open rekening — {{amount}} nog te betalen",
@@ -794,7 +796,6 @@
   "menu_photo": {
     "subtitleReplace": "Vervang of verwijder de huidige foto.",
     "subtitleAdd": "Maak een foto of kies er een uit je bibliotheek.",
-    "working": "Bezig…",
     "takePhoto": "Foto maken",
     "hint": "Elke foto wordt verkleind voor het uploaden. Kortste kant minimaal {{minPx}} px.",
     "none": "Geen foto",
@@ -802,5 +803,38 @@
     "add": "Foto toevoegen",
     "hintShort": "Wordt automatisch verkleind. Min. 400 px.",
     "section": "FOTO"
+  },
+  "order_labels": {
+    "table": "Tafel {{label}}",
+    "onTab": "Op rekening",
+    "takeaway": "Afhalen",
+    "noTable": "Geen tafel",
+    "elapsed": "VERSTREKEN",
+    "pickup": "AFHALEN",
+    "placed": "GEPLAATST",
+    "total": "TOTAAL",
+    "itemOne": "{{count}} item",
+    "itemsMany": "{{count}} items",
+    "nextStep": "Volgende stap: {{step}}",
+    "when": "WANNEER",
+    "placedAt": "{{time}} · geplaatst",
+    "pickupAt": "Afhalen {{time}}",
+    "requestedByGuest": "Gevraagd door de gast",
+    "where": "WAAR",
+    "guest": "Gast: {{name}}",
+    "totals": "TOTALEN",
+    "subtotal": "Subtotaal",
+    "vat": "Btw",
+    "totalLabel": "Totaal",
+    "paymentStatus": "Betaalstatus: {{status}}",
+    "payment": {
+      "paid": "betaald",
+      "pending": "in afwachting",
+      "failed": "mislukt",
+      "refunded": "terugbetaald",
+      "unpaid": "onbetaald"
+    },
+    "lineItems": "REGELS",
+    "lineItemsDeferred": "Regels, opties en allergenen zijn nog niet beschikbaar in de app. Alleen de echte totalen hierboven worden getoond."
   }
 }
