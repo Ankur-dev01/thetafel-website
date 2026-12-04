@@ -464,6 +464,10 @@
       "resend": "Resend email",
       "resent": "Email resent.",
       "signOut": "Sign out"
+    },
+    "errors": {
+      "invalid_credentials": "Invalid email or password.",
+      "email_not_confirmed": "Please verify your email before signing in."
     }
   },
   "orders": {

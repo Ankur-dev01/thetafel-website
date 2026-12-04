@@ -1,4 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
+import NetInfo from '@react-native-community/netinfo';
 import { create } from 'zustand';
 
 import { supabase, wipeAuthStorage } from '@/lib/supabase';
@@ -31,18 +32,28 @@ function statusFromSession(session: Session | null): AuthStatus {
   return emailConfirmed ? 'authenticated' : 'awaiting_verification';
 }
 
-function friendlyError(message: string | undefined): string {
-  if (!message) return 'Something went wrong. Please try again.';
-  const lower = message.toLowerCase();
-  if (lower.includes('invalid login credentials'))
-    return 'Invalid email or password.';
-  if (lower.includes('email not confirmed'))
-    return 'Please verify your email before signing in.';
-  if (lower.includes('rate') || lower.includes('too many'))
-    return 'Too many attempts. Please wait a moment and try again.';
-  if (lower.includes('network') || lower.includes('failed to fetch'))
-    return 'Network error. Check your connection and try again.';
-  return message;
+// APP-12: returns an i18n key (the login screen translates it) — this used to
+// return English text, and every fetch failure read "Network error".
+async function friendlyError(err: { message?: string; name?: string; status?: number } | null | undefined): Promise<string> {
+  const message = err?.message;
+  if (!message && !err?.name) return 'errors.generic';
+  const lower = (message ?? '').toLowerCase();
+  if (lower.includes('invalid login credentials')) return 'auth.errors.invalid_credentials';
+  if (lower.includes('email not confirmed')) return 'auth.errors.email_not_confirmed';
+  if (lower.includes('rate') || lower.includes('too many') || err?.status === 429) return 'errors.rate_limited';
+  if (err?.name === 'AuthRetryableFetchError' || lower.includes('network') || lower.includes('failed to fetch')) {
+    return (await isDeviceOffline()) ? 'errors.offline' : 'errors.unreachable';
+  }
+  return 'errors.generic';
+}
+
+async function isDeviceOffline(): Promise<boolean> {
+  try {
+    const state = await NetInfo.fetch();
+    return state.isConnected === false;
+  } catch {
+    return false;
+  }
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -66,12 +77,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signIn: async (email, password) => {
     set({ error: null });
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+    let result: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>;
+    try {
+      result = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+    } catch (thrown) {
+      const msg = await friendlyError(thrown as { message?: string; name?: string });
+      set({ error: msg });
+      return { ok: false, error: msg };
+    }
+    const { data, error } = result;
     if (error) {
-      const msg = friendlyError(error.message);
+      const msg = await friendlyError(error);
       set({ error: msg });
       return { ok: false, error: msg };
     }
@@ -104,9 +123,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   refresh: async () => {
-    const { data } = await supabase.auth.getSession();
-    const session = data.session ?? null;
-    set({ session, status: statusFromSession(session) });
+    // APP-12: a storage read failure keeps the current state instead of
+    // rejecting into the caller's onPress.
+    try {
+      const { data } = await supabase.auth.getSession();
+      const session = data.session ?? null;
+      set({ session, status: statusFromSession(session) });
+    } catch {
+      // keep current state
+    }
   },
 
   signOut: async () => {

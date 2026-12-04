@@ -35,33 +35,45 @@ export function PhotoActionSheet({
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   async function pickFromLibrary() {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      toast.show(t('menu_toasts.libraryPermission'), 'error');
-      return;
+    // APP-12: a native picker/camera failure (no camera, OS error) used to be
+    // an unhandled rejection; show a toast instead.
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        toast.show(t('menu_toasts.libraryPermission'), 'error');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.9,
+        exif: false,
+      });
+      handleResult(result);
+    } catch {
+      toast.show(t('errors.generic'), 'error');
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      quality: 0.9,
-      exif: false,
-    });
-    handleResult(result);
   }
 
   async function pickFromCamera() {
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) {
-      toast.show(t('menu_toasts.cameraPermission'), 'error');
-      return;
+    // APP-12: a native picker/camera failure (no camera, OS error) used to be
+    // an unhandled rejection; show a toast instead.
+    try {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) {
+        toast.show(t('menu_toasts.cameraPermission'), 'error');
+        return;
+      }
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.9,
+        exif: false,
+      });
+      handleResult(result);
+    } catch {
+      toast.show(t('errors.generic'), 'error');
     }
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      quality: 0.9,
-      exif: false,
-    });
-    handleResult(result);
   }
 
   function handleResult(result: ImagePicker.ImagePickerResult) {
