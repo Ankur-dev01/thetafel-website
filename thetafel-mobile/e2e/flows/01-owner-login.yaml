@@ -1,0 +1,19 @@
+# Owner signs in, lands on Today with all six tabs, signs out.
+appId: nl.thetafel.mobile
+name: Owner login
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: common/login.yaml
+    env:
+      EMAIL: ${MAESTRO_OWNER_EMAIL}
+      PASSWORD: ${MAESTRO_OWNER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Vandaag|Today"
+    timeout: 30000
+- assertVisible: "Reserveringen|Bookings"
+- assertVisible: "Tafels|Tables"
+- assertVisible: "Menu"
+- runFlow: common/logout.yaml

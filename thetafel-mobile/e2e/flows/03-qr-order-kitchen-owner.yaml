@@ -1,0 +1,59 @@
+# A pay-at-table QR order (seeded by run.mjs on the E2E test restaurant's
+# fixture table, as a guest's QR order arrives: confirmed, on an open tab).
+# Kitchen walks it to "served"; the owner then closes the tab as paid at table.
+appId: nl.thetafel.mobile
+name: QR order → kitchen advances → owner closes the tab
+tags: [orders]
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: common/login.yaml
+    env:
+      EMAIL: ${MAESTRO_KITCHEN_EMAIL}
+      PASSWORD: ${MAESTRO_KITCHEN_PASSWORD}
+- extendedWaitUntil:
+    visible: ${MAESTRO_ORDER_REF}
+    timeout: 30000
+# Kitchen cards carry the next step as a full-width button.
+- tapOn: "Beginnen met bereiden|Start preparing"
+- extendedWaitUntil:
+    visible: "Markeer gereed|Mark ready"
+    timeout: 15000
+- tapOn: "Markeer gereed|Mark ready"
+- extendedWaitUntil:
+    visible: "Serveren|Serve"
+    timeout: 15000
+- tapOn: "Serveren|Serve"
+# Served on an open tab: kitchen sees the "finished when the tab is closed" hint, no button.
+- extendedWaitUntil:
+    notVisible: "Serveren|Serve"
+    timeout: 15000
+- runFlow: common/logout.yaml
+
+- runFlow:
+    file: common/login.yaml
+    env:
+      EMAIL: ${MAESTRO_OWNER_EMAIL}
+      PASSWORD: ${MAESTRO_OWNER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Vandaag|Today"
+    timeout: 30000
+- tapOn: "Tafels|Tables"
+- extendedWaitUntil:
+    visible: ".*${MAESTRO_TABLE_LABEL}.*"
+    timeout: 20000
+- tapOn: ".*${MAESTRO_TABLE_LABEL}.*"
+- extendedWaitUntil:
+    visible: "Rekening sluiten|Close tab"
+    timeout: 20000
+- tapOn: "Rekening sluiten|Close tab"
+- tapOn: "Afrekenen · aan tafel betaald|Settle · paid at table"
+# The settle sheet repeats the title; its confirm button is the last match.
+- tapOn:
+    text: "Afrekenen · aan tafel betaald|Settle · paid at table"
+    index: -1
+- extendedWaitUntil:
+    visible: "Rekening afgerond.|Tab settled."
+    timeout: 15000
+- runFlow: common/logout.yaml

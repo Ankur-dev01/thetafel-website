@@ -1,0 +1,16 @@
+# Subflow: sign in with ${EMAIL} / ${PASSWORD} from the login screen.
+# Labels are matched in Dutch and English (the app defaults to Dutch).
+appId: nl.thetafel.mobile
+---
+- extendedWaitUntil:
+    visible: "Inloggen|Sign in"
+    timeout: 30000
+- tapOn: "jij@restaurant.nl|you@restaurant.nl"
+- inputText: ${EMAIL}
+- tapOn:
+    text: "••••••••"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Inloggen|Sign in"
+    index: 1 # the button; index 0 is the screen title

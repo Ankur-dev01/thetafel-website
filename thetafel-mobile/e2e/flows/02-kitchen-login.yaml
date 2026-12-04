@@ -1,0 +1,19 @@
+# Kitchen signs in and lands on Orders. No Today/Bookings/Tables/Menu tabs.
+appId: nl.thetafel.mobile
+name: Kitchen login
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: common/login.yaml
+    env:
+      EMAIL: ${MAESTRO_KITCHEN_EMAIL}
+      PASSWORD: ${MAESTRO_KITCHEN_PASSWORD}
+- extendedWaitUntil:
+    visible: "Bestellingen|Orders"
+    timeout: 30000
+- assertNotVisible: "Vandaag|Today"
+- assertNotVisible: "Tafels|Tables"
+- assertNotVisible: "Reserveringen|Bookings"
+- runFlow: common/logout.yaml

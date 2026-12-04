@@ -1,0 +1,12 @@
+# Subflow: sign out from Settings (every role has the Settings tab).
+appId: nl.thetafel.mobile
+---
+- tapOn: "Instellingen|Settings"
+- scrollUntilVisible:
+    element: "Uitloggen|Sign out"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Uitloggen|Sign out"
+- extendedWaitUntil:
+    visible: "jij@restaurant.nl|you@restaurant.nl"
+    timeout: 20000
