@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { redirect, toAppLocale } from '@/i18n/routing'
 import TrackEvent from '@/components/analytics/TrackEvent'
 import { getTranslations } from 'next-intl/server'
 import { resolveTable } from '@/lib/qr/resolveTable'
@@ -50,7 +51,8 @@ export default async function QrMenuPage({
 }: {
   params: Promise<{ locale: string; slug: string; qrToken: string }>
 }) {
-  const { locale, slug, qrToken } = await params
+  const { locale: rawLocale, slug, qrToken } = await params
+  const locale = toAppLocale(rawLocale)
 
   if (!TOKEN_RE.test(qrToken)) notFound()
 
@@ -60,7 +62,7 @@ export default async function QrMenuPage({
     case 'restaurant_not_found':
       notFound()
     case 'qr_disabled_restaurant':
-      redirect(`/r/${slug}`)
+      redirect({ href: `/r/${slug}`, locale })
     case 'qr_disabled_table':
     case 'unknown_table':
       return <QrWelcome mode="unknown_table" restaurant={null} table={null} />
@@ -69,7 +71,7 @@ export default async function QrMenuPage({
       const menuData = await fetchMenu(
         restaurant.id,
         'qr',
-        locale as 'nl' | 'en'
+        locale
       )
 
       try {

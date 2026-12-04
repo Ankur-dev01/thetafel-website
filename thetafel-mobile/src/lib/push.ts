@@ -1,7 +1,7 @@
 // Push-notification plumbing — contract §5.
 //
 // Responsibilities:
-//   - Create the two Android channels at app start (`orders`, `bookings`).
+//   - Create the two Android channels at app start (`orders_alert_v1`, `bookings`).
 //   - After login, on a real device, ask for the OS notification permission
 //     (once), fetch the Expo push token, and POST it to the server.
 //   - Re-POST on every app start while signed in, and whenever Expo
@@ -10,8 +10,8 @@
 //   - Route taps: data.type → navigate to the right screen; unknown types
 //     are ignored; if the app launched from a notification, hold the
 //     navigation until /me is ready.
-//   - Mute the OS banner's sound in the foreground for the kitchen role so
-//     the in-app chime isn't doubled up.
+//   - (APP-11) Foreground order pushes are silenced by notifications.ts
+//     while the in-app order alert is on, so sounds never double up.
 //
 // All of this is behind runtime checks: push is a no-op in Expo Go on
 // Android, in the iOS simulator, on the web, and whenever the device
@@ -32,7 +32,6 @@ import {
   getNotificationPermission,
   loadNotificationsModule,
   requestNotificationPermission,
-  setForegroundSilent,
   type ExpoNotificationResponse,
   type NotificationPermission,
 } from './notifications';
@@ -210,10 +209,6 @@ export function attachPushTapListener(): void {
 
 export function onAuthOrMeChanged(): void {
   tryFlushPendingTap();
-}
-
-export function setKitchenForegroundSilence(isKitchen: boolean): void {
-  setForegroundSilent(isKitchen);
 }
 
 export async function unregisterCurrentToken(): Promise<void> {

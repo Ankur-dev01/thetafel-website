@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import { notFound, redirect } from 'next/navigation'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
+import { Link, redirect, toAppLocale, type AppLocale } from '@/i18n/routing'
 import { resolveTable } from '@/lib/qr/resolveTable'
 import { payModesForRestaurant } from '@/lib/qr/payModesForRestaurant'
 import { QrHeader } from '@/components/consumer/qr/QrHeader'
@@ -49,7 +50,8 @@ export default async function QrCheckoutPage({
 }: {
   params: Promise<{ locale: string; slug: string; qrToken: string }>
 }) {
-  const { slug, qrToken } = await params
+  const { locale: rawLocale, slug, qrToken } = await params
+  const locale = toAppLocale(rawLocale)
 
   if (!TOKEN_RE.test(qrToken)) notFound()
 
@@ -59,7 +61,7 @@ export default async function QrCheckoutPage({
     case 'restaurant_not_found':
       notFound()
     case 'qr_disabled_restaurant':
-      redirect(`/r/${slug}`)
+      redirect({ href: `/r/${slug}`, locale })
     case 'qr_disabled_table':
     case 'unknown_table':
       return <QrWelcome mode="unknown_table" restaurant={null} table={null} />
@@ -68,7 +70,12 @@ export default async function QrCheckoutPage({
       const payModes = payModesForRestaurant(restaurant)
 
       if (payModes.soleMode) {
-        redirect(`/r/${slug}/qr/${qrToken}/pay?mode=${payModes.soleMode}`)
+        // APP-11: next-intl's redirect keeps the guest's language. The plain next/navigation
+        // redirect sent an English guest to the unprefixed (= Dutch) pay page.
+        redirect({
+          href: { pathname: `/r/${slug}/qr/${qrToken}/pay`, query: { mode: payModes.soleMode } },
+          locale,
+        })
       }
 
       const brand = resolveBrandTokens(restaurant)
@@ -78,7 +85,7 @@ export default async function QrCheckoutPage({
         return (
           <>
             <QrHeader restaurantName={restaurantName} brand={brand} tableLabel={table.label} />
-            <NotAvailableState slug={slug} />
+            <NotAvailableState slug={slug} locale={locale} />
           </>
         )
       }
@@ -98,9 +105,8 @@ export default async function QrCheckoutPage({
   }
 }
 
-async function NotAvailableState({ slug }: { slug: string }) {
-  const t = await getTranslations('consumer.qr.payModeChooser')
-  const locale = await getLocale()
+async function NotAvailableState({ slug, locale }: { slug: string; locale: AppLocale }) {
+  const t = await getTranslations({ locale, namespace: 'consumer.qr.payModeChooser' })
   return (
     <section
       style={{
@@ -134,8 +140,8 @@ async function NotAvailableState({ slug }: { slug: string }) {
       >
         {t('notAvailableBody')}
       </p>
-      <a
-        href={locale === 'en' ? `/en/r/${slug}` : `/r/${slug}`}
+      <Link
+        href={`/r/${slug}`}
         style={{
           display: 'inline-block',
           marginTop: '24px',
@@ -146,7 +152,7 @@ async function NotAvailableState({ slug }: { slug: string }) {
         }}
       >
         {locale === 'en' ? '← Back' : '← Terug'}
-      </a>
+      </Link>
     </section>
   )
 }

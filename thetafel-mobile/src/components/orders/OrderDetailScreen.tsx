@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   RefreshControl,
@@ -13,11 +13,12 @@ import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { palette, spacing, type Semantic } from '@/design-system';
-import { useCan } from '@/hooks/useMe';
+import { useCan, useCanOpenAppTab } from '@/hooks/useMe';
 import { useTheme } from '@/hooks/use-theme';
 import { useOrders } from '@/hooks/useOrders';
 import { useT } from '@/i18n';
 import { formatEuros, formatTime } from '@/lib/format';
+import { orderAlert } from '@/lib/orderAlert';
 import { isStaleOrderError, orderErrorKey } from '@/lib/orders/errors';
 import {
   advanceButtonLabelKey,
@@ -40,6 +41,10 @@ export function OrderDetailScreen() {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
+  // APP-11: opening an order acknowledges it — its new-order chime stops.
+  useEffect(() => {
+    if (id) orderAlert.acknowledge(id);
+  }, [id]);
   const navigation = useNavigation();
   const orders = useOrders();
   const toast = useToast();
@@ -217,6 +222,9 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
   const nextKey = advanceButtonLabelKey(order);
   const nextLabel = nextKey ? t(nextKey) : null;
   const waitsForTab = awaitsTabClose(order) && order.tab_id != null;
+  // APP-11: only roles the route guard lets into Tables get tab links (kitchen
+  // doesn't handle bills; a push there would silently do nothing).
+  const canOpenTab = useCanOpenAppTab('tables');
   const tableOrTab = order.table_label
     ? `Table ${order.table_label}`
     : order.tab_id
@@ -252,13 +260,15 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
         {waitsForTab ? (
           <View style={styles.hintRow}>
             <Text tone="secondary">{t('orders_tab.awaitsClose')}</Text>
-            <Button
-              label={t('orders_tab.viewTab')}
-              variant="secondary"
-              size="sm"
-              onPress={() => router.push(`/tables/${order.tab_id}`)}
-              style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
-            />
+            {canOpenTab ? (
+              <Button
+                label={t('orders_tab.viewTab')}
+                variant="secondary"
+                size="sm"
+                onPress={() => router.push(`/tables/${order.tab_id}`)}
+                style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
+              />
+            ) : null}
           </View>
         ) : null}
       </Card>
@@ -294,7 +304,7 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
         <Text tone="secondary" variant="caption">
           Guest: {order.guest_name ?? '—'}
         </Text>
-        {order.tab_id ? (
+        {order.tab_id && canOpenTab ? (
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={t("a11y_labels.viewTab")}

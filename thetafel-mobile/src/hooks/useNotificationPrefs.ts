@@ -1,25 +1,29 @@
-// Local-only notification preferences (chime + haptics toggles) plus the
-// OS permission state. Persisted with AsyncStorage — a device preference,
-// not restaurant data, so it never touches the dashboard API or Supabase.
+// Notification preferences (new-order sound + haptics toggles, shared via
+// `notificationPrefsStore`) plus the OS permission state and, on Android,
+// whether the orders channel can actually make a sound (APP-11).
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import {
   getNotificationPermission,
+  getOrdersChannelAudible,
   requestNotificationPermission,
   type NotificationPermission,
 } from '@/lib/notifications';
 import { registerCurrentToken } from '@/lib/push';
-
-const CHIME_KEY = 'tafel.prefs.chimeEnabled';
-const HAPTICS_KEY = 'tafel.prefs.hapticsEnabled';
+import { useMeStore } from '@/state/meStore';
+import {
+  effectiveChimeEnabled,
+  useNotificationPrefsStore,
+} from '@/state/notificationPrefsStore';
 
 export type NotificationPrefsState = {
   chimeEnabled: boolean;
   hapticsEnabled: boolean;
   permission: NotificationPermission;
+  /** false when the OS has muted/blocked the orders channel (Android); null = unknown/n.a. */
+  ordersChannelAudible: boolean | null;
   loading: boolean;
   setChimeEnabled: (value: boolean) => void;
   setHapticsEnabled: (value: boolean) => void;
@@ -27,10 +31,15 @@ export type NotificationPrefsState = {
 };
 
 export function useNotificationPrefs(): NotificationPrefsState {
-  const [chimeEnabled, setChimeEnabledState] = useState(true);
-  const [hapticsEnabled, setHapticsEnabledState] = useState(true);
+  const isKitchen = useMeStore((s) => s.data?.kitchen_mode === true);
+  const loaded = useNotificationPrefsStore((s) => s.loaded);
+  const chimeStored = useNotificationPrefsStore((s) => s.chimeStored);
+  const hapticsEnabled = useNotificationPrefsStore((s) => s.hapticsEnabled);
+  const setChimeEnabled = useNotificationPrefsStore((s) => s.setChime);
+  const setHapticsEnabled = useNotificationPrefsStore((s) => s.setHaptics);
   const [permission, setPermission] = useState<NotificationPermission>('undetermined');
-  const [loading, setLoading] = useState(true);
+  const [ordersChannelAudible, setOrdersChannelAudible] = useState<boolean | null>(null);
+  const [permLoaded, setPermLoaded] = useState(false);
   const permissionRef = useRef<NotificationPermission>('undetermined');
   useEffect(() => {
     permissionRef.current = permission;
@@ -38,25 +47,24 @@ export function useNotificationPrefs(): NotificationPrefsState {
 
   useEffect(() => {
     let cancelled = false;
+    void useNotificationPrefsStore.getState().load();
     (async () => {
-      const [chimeRaw, hapticsRaw, perm] = await Promise.all([
-        AsyncStorage.getItem(CHIME_KEY),
-        AsyncStorage.getItem(HAPTICS_KEY),
+      const [perm, audible] = await Promise.all([
         getNotificationPermission(),
+        getOrdersChannelAudible(),
       ]);
       if (cancelled) return;
-      if (chimeRaw != null) setChimeEnabledState(chimeRaw === '1');
-      if (hapticsRaw != null) setHapticsEnabledState(hapticsRaw === '1');
       setPermission(perm);
-      setLoading(false);
+      setOrdersChannelAudible(audible);
+      setPermLoaded(true);
     })();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // Coming back from system settings: re-read the permission, and register
-  // the push token if it was just turned on (APP-8).
+  // Coming back from system settings: re-read the permission and channel
+  // state, and register the push token if it was just turned on (APP-8).
   useEffect(() => {
     const sub = AppState.addEventListener('change', (next) => {
       if (next !== 'active') return;
@@ -66,18 +74,9 @@ export function useNotificationPrefs(): NotificationPrefsState {
         }
         setPermission(perm);
       });
+      void getOrdersChannelAudible().then(setOrdersChannelAudible);
     });
     return () => sub.remove();
-  }, []);
-
-  const setChimeEnabled = useCallback((value: boolean) => {
-    setChimeEnabledState(value);
-    AsyncStorage.setItem(CHIME_KEY, value ? '1' : '0').catch(() => {});
-  }, []);
-
-  const setHapticsEnabled = useCallback((value: boolean) => {
-    setHapticsEnabledState(value);
-    AsyncStorage.setItem(HAPTICS_KEY, value ? '1' : '0').catch(() => {});
   }, []);
 
   const requestPermission = useCallback(async () => {
@@ -87,14 +86,16 @@ export function useNotificationPrefs(): NotificationPrefsState {
     await requestNotificationPermission();
     const status = await getNotificationPermission();
     setPermission(status);
+    setOrdersChannelAudible(await getOrdersChannelAudible());
     if (status === 'granted') await registerCurrentToken();
   }, []);
 
   return {
-    chimeEnabled,
+    chimeEnabled: effectiveChimeEnabled(chimeStored, isKitchen),
     hapticsEnabled,
     permission,
-    loading,
+    ordersChannelAudible,
+    loading: !loaded || !permLoaded,
     setChimeEnabled,
     setHapticsEnabled,
     requestPermission,

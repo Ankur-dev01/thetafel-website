@@ -1,6 +1,8 @@
 // Thin convenience hook around the /me store. Prefer this over importing
 // `useMeStore` directly from screens.
 
+import type { MeTab } from '@/api/me';
+import { canOpenAppTab } from '@/lib/appTabs';
 import { useMeStore } from '@/state/meStore';
 
 export function useMe() {
@@ -21,6 +23,14 @@ export function canFromState(
 ): boolean {
   if (!data) return false;
   return data.can[key] === true;
+}
+
+/** True iff the route guard (the tab bar, `AppTabs`) lets this user open
+ *  `tab` and the screens under it. Use it to hide links into another tab:
+ *  a push to an unregistered tab silently does nothing. */
+export function useCanOpenAppTab(tab: MeTab): boolean {
+  const me = useMeStore((s) => s.data);
+  return canOpenAppTab(me, tab);
 }
 
 /** True iff a given tab key is in `me.tabs`. */

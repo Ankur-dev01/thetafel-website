@@ -716,7 +716,16 @@
     "test_body": "If you heard this, the orders channel is set up correctly.",
     "test_sent": "Test notification sent.",
     "test_failed": "Couldn't send a test notification. Check permissions in system settings.",
-    "denied_notice": "Notifications are off, so new orders and bookings won't reach you when the app is closed. Turn them on in system settings."
+    "denied_notice": "Notifications are off, so new orders and bookings won't reach you when the app is closed. Turn them on in system settings.",
+    "chime_title": "Sound on new order",
+    "chime_body": "Rings a bell while the app is open, every 15 seconds until someone opens or confirms the order.",
+    "haptics_title": "Haptics",
+    "haptics_body": "Vibrate on new orders and destructive confirmations.",
+    "test_sound": "Test sound",
+    "test_sound_failed": "Couldn't play the sound.",
+    "channel_muted": "The orders notification channel is silenced or off on this device. New orders won't make a sound when the app is closed.",
+    "permission_off": "Notifications are off on this device. New orders won't make a sound when the app is closed.",
+    "open_notification_settings": "Open notification settings"
   },
   "today_upcoming": {
     "title": "Upcoming bookings",

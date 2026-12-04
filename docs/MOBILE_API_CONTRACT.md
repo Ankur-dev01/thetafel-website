@@ -199,7 +199,7 @@ Standard Expo push message (the app does not parse the server request, only what
 { "title": "Nieuwe bestelling",            // en: "New order"
   "body":  "QR-AB12 · Tafel 7 · 3 items",  // QR: "<ref> · Tafel <label> · <n> items"; takeaway: "<ref> · Afhalen · <n> items"; en: "Table 7" / "Takeaway"
   "data":  { "type": "order", "id": "<order uuid>" },
-  "sound": "default", "channelId": "orders", "priority": "high" }
+  "sound": "new_order.wav", "channelId": "orders_alert_v1", "priority": "high" }
 
 // new booking
 { "title": "Nieuwe reservering",           // en: "New booking"
@@ -211,18 +211,26 @@ Standard Expo push message (the app does not parse the server request, only what
 `data.type` is `"order"` or `"booking"`; `data.id` is the row id used by the endpoints in §6
 (`GET /api/dashboard/bookings/[id]`, orders list item `id`). Unknown `type` values must be ignored (more may be added).
 
+New-order pushes carry the app's own chime (APP-11): `sound` is the bundled file name `new_order.wav` (the app ships it
+through the `expo-notifications` config plugin `sounds` option, so it is in Android `res/raw` and the iOS bundle).
+Bookings keep the OS default sound.
+
 ### 5.5 Android channels (create both at app start, before the first notification)
 
-| Channel id | Used for | Recommended |
+| Channel id | Used for | Required settings |
 |---|---|---|
-| `orders` | new orders | importance HIGH or MAX, sound `default`, vibration on |
+| `orders_alert_v1` | new orders | importance MAX, sound `new_order.wav`, vibration on |
 | `bookings` | new bookings | importance HIGH, sound `default` |
 
 ```ts
-await Notifications.setNotificationChannelAsync('orders',   { name: 'Bestellingen', importance: Notifications.AndroidImportance.MAX,  sound: 'default' });
-await Notifications.setNotificationChannelAsync('bookings', { name: 'Reserveringen', importance: Notifications.AndroidImportance.HIGH, sound: 'default' });
+await Notifications.setNotificationChannelAsync('orders_alert_v1', { name: 'Bestellingen', importance: Notifications.AndroidImportance.MAX, sound: 'new_order.wav', enableVibrate: true });
+await Notifications.setNotificationChannelAsync('bookings',        { name: 'Reserveringen', importance: Notifications.AndroidImportance.HIGH, sound: 'default' });
+await Notifications.deleteNotificationChannelAsync('orders'); // pre-APP-11 channel (default sound), no longer used
 ```
-A `channelId` that does not exist falls back to Android's default channel, which still makes sound but is easy to mute by accident, so create both.
+Android fixes a channel's sound when the channel is first created, so changing the sound always means a **new channel id**
+(the `_v1` suffix). The old `orders` channel is no longer sent to and the app deletes it.
+A `channelId` that does not exist on the phone (an app build from before APP-11) falls back to Android's default channel,
+which still makes the default sound but is easy to mute by accident, so create both.
 
 ### 5.6 Tapping a notification
 

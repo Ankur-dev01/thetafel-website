@@ -207,8 +207,8 @@ test.describe('message builders', () => {
       title: 'Nieuwe bestelling',
       body: 'QR-AB12 · Tafel 7 · 3 items',
       data: { type: 'order', id: 'o1' },
-      sound: 'default',
-      channelId: 'orders',
+      sound: 'new_order.wav',
+      channelId: 'orders_alert_v1',
       priority: 'high',
     })
     const take = buildOrderPush({ lang: 'nl', orderId: 'o2', orderRef: 'PU-9', orderType: 'takeaway', tableLabel: null, itemCount: 1 })
@@ -291,7 +291,7 @@ test.describe('triggers', () => {
     expect(sent).toHaveLength(1)
     const byToken = Object.fromEntries(sent[0].map((m) => [m.to, m]))
     expect(Object.keys(byToken)).toHaveLength(4)
-    expect(byToken[tok('owner')]).toMatchObject({ title: 'Nieuwe bestelling', body: 'QR-AB12 · Tafel 7 · 3 items', data: { type: 'order', id: 'o1' }, channelId: 'orders' })
+    expect(byToken[tok('owner')]).toMatchObject({ title: 'Nieuwe bestelling', body: 'QR-AB12 · Tafel 7 · 3 items', data: { type: 'order', id: 'o1' }, channelId: 'orders_alert_v1' })
     expect(byToken[tok('manager')]).toMatchObject({ title: 'New order', body: 'QR-AB12 · Table 7 · 3 items' })
   })
 

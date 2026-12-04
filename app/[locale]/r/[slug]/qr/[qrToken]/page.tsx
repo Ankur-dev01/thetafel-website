@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { redirect, toAppLocale } from '@/i18n/routing'
 import { resolveTable } from '@/lib/qr/resolveTable'
 import { QrHeader } from '@/components/consumer/qr/QrHeader'
 import { QrWelcome } from '@/components/consumer/qr/QrWelcome'
@@ -47,7 +48,8 @@ export default async function QrLandingPage({
 }: {
   params: Promise<{ locale: string; slug: string; qrToken: string }>
 }) {
-  const { slug, qrToken } = await params
+  const { locale: rawLocale, slug, qrToken } = await params
+  const locale = toAppLocale(rawLocale)
 
   if (!TOKEN_RE.test(qrToken)) notFound()
 
@@ -57,7 +59,7 @@ export default async function QrLandingPage({
     case 'restaurant_not_found':
       notFound()
     case 'qr_disabled_restaurant':
-      redirect(`/r/${slug}`)
+      redirect({ href: `/r/${slug}`, locale })
     case 'qr_disabled_table':
     case 'unknown_table':
       return <QrWelcome mode="unknown_table" restaurant={null} table={null} />
