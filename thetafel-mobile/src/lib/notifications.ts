@@ -166,10 +166,12 @@ export async function ensureAndroidChannels(): Promise<void> {
   } catch {
     // never created on this install, or already gone
   }
+  // No `sound` key = the OS default notification sound. Passing 'default'
+  // makes expo-notifications (SDK 57) look for a res/raw file named
+  // "default" and log an error, although it falls back to the same sound.
   await mod.setNotificationChannelAsync(BOOKINGS_CHANNEL_ID, {
     name: 'Bookings',
     importance: mod.AndroidImportance.HIGH,
-    sound: 'default',
   });
   channelsReady = true;
 }

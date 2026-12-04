@@ -81,7 +81,12 @@ export default function SettingsHome() {
 
   // "account" lives in the account block at the bottom; filter it out of
   // the scrollable list so it doesn't duplicate.
-  const listRows = rows.filter((r) => r !== 'account');
+  // APP-11: the Notifications screen is a per-device setting (push permission,
+  // new-order sound, haptics), so every role gets it, kitchen included, even
+  // when the server's `settings_rows` (restaurant-level permissions) omit it.
+  const serverRows = rows.filter((r) => r !== 'account');
+  const listRows: MeSettingsRow[] =
+    me && !serverRows.includes('notifications') ? ['notifications', ...serverRows] : serverRows;
   const hasAccountRow = rows.includes('account');
 
   const chevron = (
