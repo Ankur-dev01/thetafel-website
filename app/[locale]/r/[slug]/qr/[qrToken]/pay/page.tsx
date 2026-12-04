@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { Link } from '@/i18n/routing'
+import { Link, redirect, toAppLocale } from '@/i18n/routing'
 import { resolveTable } from '@/lib/qr/resolveTable'
 import { QrHeader } from '@/components/consumer/qr/QrHeader'
 import { QrWelcome } from '@/components/consumer/qr/QrWelcome'
@@ -56,7 +56,7 @@ export default async function QrPayPage({
   searchParams: Promise<{ mode?: string; method?: string }>
 }) {
   const { locale: rawLocale, slug, qrToken } = await params
-  const locale: 'nl' | 'en' = rawLocale === 'en' ? 'en' : 'nl'
+  const locale = toAppLocale(rawLocale)
   const { mode: rawMode, method: rawMethod } = await searchParams
 
   if (!TOKEN_RE.test(qrToken)) notFound()
@@ -67,7 +67,7 @@ export default async function QrPayPage({
     case 'restaurant_not_found':
       notFound()
     case 'qr_disabled_restaurant':
-      redirect(`/r/${slug}`)
+      redirect({ href: `/r/${slug}`, locale })
     case 'qr_disabled_table':
     case 'unknown_table':
       return <QrWelcome mode="unknown_table" restaurant={null} table={null} />
@@ -80,7 +80,7 @@ export default async function QrPayPage({
       // connection — resolveTable masks it, LAUNCH-4 U1) goes back to the chooser.
       const modeAvailable =
         mode === 'pay_now' ? !!restaurant.qr_pay_now_enabled : !!restaurant.qr_pay_at_table_enabled
-      if (!modeAvailable) redirect(`/r/${slug}/qr/${qrToken}/checkout`)
+      if (!modeAvailable) redirect({ href: `/r/${slug}/qr/${qrToken}/checkout`, locale })
 
       const paymentMethod: 'ideal' | 'card' | undefined =
         rawMethod === 'card' ? 'card' : rawMethod === 'ideal' ? 'ideal' : undefined

@@ -7,7 +7,8 @@
 // guest built up on the landing/menu page.
 
 import type { Metadata } from 'next'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { redirect, toAppLocale } from '@/i18n/routing'
 import { getTranslations } from 'next-intl/server'
 import { resolveRestaurantBySlug } from '@/lib/consumer/resolveRestaurant'
 import { DetailsAndPay } from '@/components/consumer/takeaway/DetailsAndPay'
@@ -36,10 +37,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function TakeawayDetailsPage({ params, searchParams }: PageProps) {
   const { locale: rawLocale, slug } = await params
   const { pickup } = await searchParams
-  const locale: 'nl' | 'en' = rawLocale === 'en' ? 'en' : 'nl'
+  const locale = toAppLocale(rawLocale)
 
   if (!pickup || Number.isNaN(new Date(pickup).getTime())) {
-    redirect(`/r/${slug}/order/pickup`)
+    return redirect({ href: `/r/${slug}/order/pickup`, locale })
   }
 
   const restaurant = await resolveRestaurantBySlug(slug)

@@ -8,7 +8,7 @@
 
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { Link } from '@/i18n/routing'
+import { Link, toAppLocale } from '@/i18n/routing'
 import { consumeOrderMagicLink } from '@/lib/consumer/magicLinks'
 import { OrderStatus } from '@/components/consumer/qr/OrderStatus'
 import type { OrderStatus as OrderStatusValue } from '@/lib/orders/statusLabels'
@@ -40,7 +40,7 @@ interface PageProps {
 
 export default async function QrOrderStatusPage({ params }: PageProps) {
   const { locale: rawLocale, slug, orderToken } = await params
-  const locale: 'nl' | 'en' = rawLocale === 'en' ? 'en' : 'nl'
+  const locale = toAppLocale(rawLocale)
 
   if (!TOKEN_RE.test(orderToken)) notFound()
 

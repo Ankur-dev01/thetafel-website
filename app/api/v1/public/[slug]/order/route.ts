@@ -32,6 +32,7 @@ import { createPayNowOrder, createPayAtTableOrder } from '@/lib/orders/transacti
 import { createOrderPayment } from '@/lib/fees/createOrderPayment'
 import { canTakeOnlinePayments } from '@/lib/payments/onlinePayments'
 import { publicOrigin, redirectOrigin } from '@/lib/url/publicOrigin'
+import { getPathname } from '@/i18n/routing'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -192,8 +193,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
     return NextResponse.json({ ok: false, error: 'persistence_failed' }, { status: 500 })
   }
 
-  const localePrefix = input.locale === 'en' ? '/en' : ''
-  const viewOrderUrl = `${localePrefix}/r/${input.slug}/qr/order/${orderResult.magicLinkPlaintext}`
+  // Status page in the guest's language (also the Mollie return URL below): /en/... or unprefixed nl.
+  const viewOrderUrl = getPathname({
+    href: `/r/${input.slug}/qr/order/${orderResult.magicLinkPlaintext}`,
+    locale: input.locale,
+  })
 
   // Idempotent replay: return the existing order without touching Mollie.
   if (orderResult.idempotentReplay) {
@@ -283,7 +287,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
 
   const publicBaseUrl = publicOrigin()
   const redirectBaseUrl = redirectOrigin()
-  const redirectUrl = `${redirectBaseUrl}${localePrefix}/r/${input.slug}/qr/order/${orderResult.magicLinkPlaintext}`
+  const redirectUrl = `${redirectBaseUrl}${viewOrderUrl}`
   const webhookUrl = `${publicBaseUrl}/api/webhooks/mollie/consumer`
   const description =
     input.locale === 'nl'

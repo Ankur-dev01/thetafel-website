@@ -23,6 +23,7 @@ import { createOrderPayment } from '@/lib/fees/createOrderPayment'
 import { canTakeOnlinePayments } from '@/lib/payments/onlinePayments'
 import { computeTakeawayOpeningWindow } from '@/lib/takeaway/openingWindow'
 import { publicOrigin, redirectOrigin } from '@/lib/url/publicOrigin'
+import { getPathname } from '@/i18n/routing'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -207,8 +208,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
     return NextResponse.json({ ok: false, error: 'persistence_failed' }, { status: 500 })
   }
 
-  const localePrefix = input.locale === 'en' ? '/en' : '/nl'
-  const viewOrderUrl = `${localePrefix}/r/${input.slug}/order/confirmed/${orderResult.magicLinkPlaintext}`
+  const viewOrderUrl = getPathname({
+    href: `/r/${input.slug}/order/confirmed/${orderResult.magicLinkPlaintext}`,
+    locale: input.locale,
+  })
 
   if (orderResult.idempotentReplay) {
     return NextResponse.json({
