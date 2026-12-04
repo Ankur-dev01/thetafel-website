@@ -282,7 +282,15 @@
     "photoRemoved": "Foto verwijderd.",
     "variantAdded": "Variant toegevoegd.",
     "variantSaved": "Variant opgeslagen.",
-    "variantDeleted": "Variant verwijderd."
+    "variantDeleted": "Variant verwijderd.",
+    "itemCreated": "Item aangemaakt.",
+    "itemSaved": "Item opgeslagen.",
+    "saveFailed": "Opslaan is mislukt. Probeer het opnieuw.",
+    "deleteFailed": "Verwijderen is mislukt. Probeer het opnieuw.",
+    "photoDeleteFailed": "Foto verwijderen is mislukt. Probeer het opnieuw.",
+    "photoPreparing": "Foto wordt voorbereid…",
+    "cameraPermission": "Geef de app toegang tot je camera in de telefooninstellingen.",
+    "libraryPermission": "Geef de app toegang tot je foto's in de telefooninstellingen."
   },
   "orders_toasts": {
     "orderCancelled": "Bestelling geannuleerd."
@@ -298,7 +306,19 @@
     "forbidden": "Je hebt geen toegang tot dit onderdeel.",
     "deactivated": "Je toegang tot dit restaurant is uitgeschakeld. Neem contact op met de eigenaar.",
     "offline": "Geen internetverbinding.",
-    "unexpected": "Er is een onverwachte fout opgetreden."
+    "unexpected": "Er is een onverwachte fout opgetreden.",
+    "unreachable": "Kan de server niet bereiken. Probeer het zo opnieuw.",
+    "session_expired": "Je sessie is verlopen. Log opnieuw in.",
+    "rate_limited": "Te veel acties achter elkaar. Probeer het zo opnieuw.",
+    "not_found": "Dit bestaat niet meer. Ververs de lijst.",
+    "server": "Er ging iets mis op de server. Probeer het opnieuw.",
+    "upgrade_required": "Dit hoort bij een hoger abonnement.",
+    "photo_too_large": "Deze foto is te groot (max. 5 MB).",
+    "photo_bad_type": "Dit bestandstype wordt niet ondersteund. Gebruik een JPG-, PNG- of WebP-foto.",
+    "photo_too_small": "Deze foto is te klein. De kortste kant moet minstens 400 pixels zijn.",
+    "photo_bad_aspect": "Deze foto is te smal of te breed.",
+    "photo_corrupt": "Deze foto kan niet worden gelezen. Probeer een andere foto.",
+    "upload_failed": "Uploaden is mislukt. Probeer het opnieuw."
   },
   "shell": {
     "eyebrow": "THE TAFEL",
@@ -770,5 +790,17 @@
     "emptyDescription": "Alles is geserveerd en afgerekend. Nieuwe bestellingen verschijnen hier.",
     "viewAll": "Alle bestellingen",
     "total": "{{count}} totaal"
+  },
+  "menu_photo": {
+    "subtitleReplace": "Vervang of verwijder de huidige foto.",
+    "subtitleAdd": "Maak een foto of kies er een uit je bibliotheek.",
+    "working": "Bezig…",
+    "takePhoto": "Foto maken",
+    "hint": "Elke foto wordt verkleind voor het uploaden. Kortste kant minimaal {{minPx}} px.",
+    "none": "Geen foto",
+    "replaceDelete": "Vervangen / verwijderen",
+    "add": "Foto toevoegen",
+    "hintShort": "Wordt automatisch verkleind. Min. 400 px.",
+    "section": "FOTO"
   }
 }

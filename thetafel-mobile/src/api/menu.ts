@@ -6,7 +6,12 @@
 // back to the __DEV__ fixture, and production shows a "read not connected"
 // error state.
 
-import { api } from './client';
+import { fetch as expoFetch } from 'expo/fetch';
+import { File } from 'expo-file-system';
+
+import { api, TafelApiError, transportError } from './client';
+import { storageUploadErrorCode } from '@/lib/menu/storageUploadError';
+import { preparePhoto, type PreparedPhoto } from '@/lib/menu/preparePhoto';
 import type {
   CategoryPatch,
   ItemPatch,
@@ -97,24 +102,60 @@ export type PhotoAsset = {
   fileName?: string;
 };
 
-// Multipart upload — client.ts routes FormData bodies without touching
-// Content-Type so the runtime supplies the multipart boundary.
-export function uploadItemPhoto(id: string, asset: PhotoAsset): Promise<void> {
-  const form = new FormData();
-  // React Native's FormData accepts { uri, type, name } shape for file parts.
-  // The type cast to unknown → Blob keeps TypeScript happy across DOM + RN.
-  form.append(
-    'photo',
-    {
-      uri: asset.uri,
-      type: asset.mime,
-      name: asset.fileName ?? `photo.${extensionFor(asset.mime)}`,
-    } as unknown as Blob,
-  );
-  return api.post<void>(
-    `/api/dashboard/menu/items/${encodeURIComponent(id)}/photo/upload`,
-    form,
-  );
+// Direct upload (APP-12). The bytes never pass through a Vercel function:
+//   1. shrink + re-encode on the phone (≤1600 px JPEG, usually < 1 MB),
+//   2. ask our API for a signed upload URL (auth, role and restaurant scope
+//      are checked there),
+//   3. PUT the JPEG straight to Supabase Storage,
+//   4. tell our API to attach the staged object to the item.
+// Every failure is a TafelApiError with a code that lib/apiErrors.ts maps to
+// a real message (too large / wrong type / no permission / server / offline).
+export async function uploadItemPhoto(id: string, asset: PhotoAsset): Promise<void> {
+  const base = `/api/dashboard/menu/items/${encodeURIComponent(id)}/photo`;
+
+  let prepared: PreparedPhoto;
+  try {
+    prepared = await preparePhoto(asset.uri);
+  } catch {
+    throw new TafelApiError('UNKNOWN', 'Photo could not be read.', 0, undefined, 'corrupt');
+  }
+
+  try {
+    const signed = await api.post<{ upload_url: string; path: string; max_bytes: number }>(
+      `${base}/upload-url`,
+      { content_type: prepared.mime },
+    );
+
+    const file = new File(prepared.uri);
+    if (typeof file.size === 'number' && file.size > signed.max_bytes) {
+      throw new TafelApiError('UNKNOWN', 'Photo too large.', 413, undefined, 'too_large');
+    }
+
+    let res: Response;
+    try {
+      res = (await expoFetch(signed.upload_url, {
+        method: 'PUT',
+        headers: { 'Content-Type': prepared.mime, 'x-upsert': 'false' },
+        body: file,
+      })) as unknown as Response;
+    } catch (err) {
+      throw await transportError(err);
+    }
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      const code = storageUploadErrorCode(res.status, body);
+      throw new TafelApiError(res.status >= 500 ? 'SERVER' : 'UNKNOWN', code, res.status, undefined, code);
+    }
+
+    await api.post<void>(`${base}/attach`, { path: signed.path });
+  } finally {
+    // The re-encoded copy lives in the cache dir; drop it either way.
+    try {
+      new File(prepared.uri).delete();
+    } catch {
+      // already gone
+    }
+  }
 }
 
 export function deleteItemPhoto(id: string): Promise<void> {
@@ -124,12 +165,6 @@ export function deleteItemPhoto(id: string): Promise<void> {
   );
 }
 
-function extensionFor(mime: string): string {
-  if (mime === 'image/jpeg') return 'jpg';
-  if (mime === 'image/png') return 'png';
-  if (mime === 'image/webp') return 'webp';
-  return 'jpg';
-}
 
 // ─── Variants ──────────────────────────────────────────────────────────────
 

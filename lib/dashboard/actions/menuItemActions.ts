@@ -45,16 +45,43 @@ export function useMenuItemActions() {
     }
   }
 
-  // Photo upload can't use `post` — it sends multipart/form-data, so the
-  // Content-Type header must be left off entirely for the browser to set the
-  // boundary itself.
+  // APP-12: the photo bytes go straight from the browser to Supabase Storage
+  // through a signed upload URL, never through a Vercel function body (which
+  // caps at 4.5 MB). Three steps: ask for the URL, PUT the file, attach.
   async function uploadPhoto(itemId: string, file: File): Promise<MenuItemResult> {
     setError(null);
     setSubmitting(true);
+    const fail = (code: string): MenuItemResult => {
+      setError(code);
+      return { ok: false, code };
+    };
     try {
-      const body = new FormData();
-      body.append('photo', file);
-      const res = await fetch(`/api/dashboard/menu/items/${itemId}/photo/upload`, { method: 'POST', body });
+      const base = `/api/dashboard/menu/items/${itemId}/photo`;
+      const urlRes = await fetch(`${base}/upload-url`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content_type: file.type }),
+      });
+      const urlJson = await urlRes.json().catch(() => ({ error: 'unknown_error' }));
+      if (!urlRes.ok) return fail(urlJson.error ?? 'unknown_error');
+
+      let put: Response;
+      try {
+        put = await fetch(urlJson.upload_url as string, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type, 'x-upsert': 'false' },
+          body: file,
+        });
+      } catch {
+        return fail('upload_failed');
+      }
+      if (!put.ok) return fail(put.status === 413 ? 'too_large' : put.status === 415 ? 'bad_mime' : 'upload_failed');
+
+      const res = await fetch(`${base}/attach`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: urlJson.path }),
+      });
       const json = await res.json().catch(() => ({ error: 'unknown_error' }));
       if (res.ok) {
         startTransition(() => {
@@ -62,9 +89,7 @@ export function useMenuItemActions() {
         });
         return { ok: true };
       }
-      const code = json.error ?? 'unknown_error';
-      setError(code);
-      return { ok: false, code };
+      return fail(json.error ?? 'unknown_error');
     } finally {
       setSubmitting(false);
     }

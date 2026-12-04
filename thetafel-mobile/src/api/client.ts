@@ -15,6 +15,7 @@
 // endpoint from nuking a valid session, and matches the rule "don't build
 // a second auth system in this layer" — the store still owns sign-out.
 
+import NetInfo from '@react-native-community/netinfo';
 import Constants from 'expo-constants';
 
 import { supabase } from '@/lib/supabase';
@@ -54,7 +55,12 @@ export type TafelApiErrorKind =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'RATE_LIMITED'
+  // NETWORK = the device is offline (NetInfo says so). UNREACHABLE = the
+  // device is online but the request never got an HTTP answer (server down,
+  // TLS/DNS failure, connection dropped by an edge proxy). APP-12: these used
+  // to be one kind, so every failure read "network error".
   | 'NETWORK'
+  | 'UNREACHABLE'
   | 'PARSE'
   | 'SERVER'
   | 'UNKNOWN';
@@ -152,6 +158,27 @@ async function parseErrorBody(
   return null;
 }
 
+/**
+ * Classifies a fetch that threw (no HTTP response at all). "Offline" only
+ * when the device really has no connection; otherwise the server or the
+ * path to it failed. Shared with the direct Storage upload in api/menu.ts.
+ */
+export async function transportError(err: unknown): Promise<TafelApiError> {
+  if (err instanceof Error && err.name === 'AbortError') {
+    return new TafelApiError('UNKNOWN', 'Request cancelled.', 0, undefined, 'aborted');
+  }
+  let offline = false;
+  try {
+    const state = await NetInfo.fetch();
+    offline = state.isConnected === false || state.isInternetReachable === false;
+  } catch {
+    offline = false;
+  }
+  return offline
+    ? new TafelApiError('NETWORK', 'You are offline.', 0, undefined, 'offline')
+    : new TafelApiError('UNREACHABLE', 'Could not reach the server.', 0, undefined, 'unreachable');
+}
+
 // ── Public request helpers ─────────────────────────────────────────────────
 export async function apiRequest<T = unknown>(
   path: string,
@@ -208,11 +235,7 @@ export async function apiRequest<T = unknown>(
     });
   } catch (err) {
     // Network / DNS / abort. We never surface the token here.
-    const message =
-      err instanceof Error && err.name === 'AbortError'
-        ? 'Request cancelled.'
-        : 'Network error. Check your connection and try again.';
-    throw new TafelApiError('NETWORK', message, 0);
+    throw await transportError(err);
   }
 
   if (response.ok) {

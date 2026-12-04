@@ -282,7 +282,15 @@
     "photoRemoved": "Photo removed.",
     "variantAdded": "Variant added.",
     "variantSaved": "Variant saved.",
-    "variantDeleted": "Variant deleted."
+    "variantDeleted": "Variant deleted.",
+    "itemCreated": "Item created.",
+    "itemSaved": "Item saved.",
+    "saveFailed": "Saving failed. Please try again.",
+    "deleteFailed": "Deleting failed. Please try again.",
+    "photoDeleteFailed": "Removing the photo failed. Please try again.",
+    "photoPreparing": "Preparing photo…",
+    "cameraPermission": "Allow the app to use your camera in your phone settings.",
+    "libraryPermission": "Allow the app to access your photos in your phone settings."
   },
   "orders_toasts": {
     "orderCancelled": "Order cancelled."
@@ -298,7 +306,19 @@
     "forbidden": "You don't have access to this.",
     "deactivated": "Your access to this restaurant has been turned off. Contact the owner.",
     "offline": "You're offline.",
-    "unexpected": "An unexpected error occurred."
+    "unexpected": "An unexpected error occurred.",
+    "unreachable": "Can't reach the server. Try again in a moment.",
+    "session_expired": "Your session has expired. Please sign in again.",
+    "rate_limited": "Too many actions in a row. Try again in a moment.",
+    "not_found": "This no longer exists. Refresh the list.",
+    "server": "Something went wrong on the server. Please try again.",
+    "upgrade_required": "This is part of a higher plan.",
+    "photo_too_large": "This photo is too large (max 5 MB).",
+    "photo_bad_type": "This file type isn't supported. Use a JPG, PNG or WebP photo.",
+    "photo_too_small": "This photo is too small. The shortest side must be at least 400 pixels.",
+    "photo_bad_aspect": "This photo is too narrow or too wide.",
+    "photo_corrupt": "This photo can't be read. Try another photo.",
+    "upload_failed": "Upload failed. Please try again."
   },
   "shell": {
     "eyebrow": "THE TAFEL",
@@ -770,5 +790,17 @@
     "emptyDescription": "Everything is served and paid. New orders will appear here.",
     "viewAll": "View all orders",
     "total": "{{count}} total"
+  },
+  "menu_photo": {
+    "subtitleReplace": "Replace or delete the current photo.",
+    "subtitleAdd": "Take a photo or pick one from your library.",
+    "working": "Working…",
+    "takePhoto": "Take photo",
+    "hint": "Every photo is resized before upload. Shortest side at least {{minPx}} px.",
+    "none": "No photo",
+    "replaceDelete": "Replace / delete",
+    "add": "Add photo",
+    "hintShort": "Resized automatically. Min 400 px.",
+    "section": "PHOTO"
   }
 }

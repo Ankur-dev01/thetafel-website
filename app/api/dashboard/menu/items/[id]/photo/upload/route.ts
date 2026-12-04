@@ -1,6 +1,10 @@
 // app/api/dashboard/menu/items/[id]/photo/upload/route.ts
 //
 // POST /api/dashboard/menu/items/{id}/photo/upload
+//
+// LEGACY (kept for app builds before APP-12 and as a fallback): bytes go
+// through the function body, so anything over Vercel's 4.5 MB body limit is
+// rejected at the edge. New clients use photo/upload-url + photo/attach.
 // Content-Type: multipart/form-data, single field `photo`.
 //
 // Order matters here: the item is loaded and confirmed to belong to this
@@ -15,14 +19,9 @@
 // object that doesn't exist.
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
-import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
-import { invalidateConsumerPage, invalidateMenu } from '@/lib/consumer/cache';
 import { resolveMenuMutationContext } from '@/lib/dashboard/menu/resolveMenuMutationContext';
-import { validatePhoto, MAX_SIZE_BYTES } from '@/lib/dashboard/menu/photoValidation';
-import { processPhoto } from '@/lib/dashboard/menu/photoProcessing';
-import { generatePhotoKeys, uploadPhotoPair, deletePhotoObjects } from '@/lib/dashboard/menu/photoStorage';
-import { safeCleanupPhoto } from '@/lib/dashboard/menu/photoReferenceCount';
+import { MAX_SIZE_BYTES } from '@/lib/dashboard/menu/photoValidation';
+import { attachPhotoBuffer } from '@/lib/dashboard/menu/photoAttach';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -64,77 +63,20 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const validation = await validatePhoto(buffer, file.type);
-  if (!validation.ok) {
-    return NextResponse.json({ error: validation.code }, { status: 400, headers: NO_STORE });
-  }
-
-  let processed;
-  try {
-    processed = await processPhoto(buffer);
-  } catch (err) {
-    console.error('[menu/photo/upload] sharp processing failed', err);
-    return NextResponse.json({ error: 'processing_failed' }, { status: 400, headers: NO_STORE });
-  }
-
-  const keys = generatePhotoKeys(restaurant.id, itemId);
-  try {
-    await uploadPhotoPair(keys, processed.full, processed.thumb);
-  } catch (err) {
-    console.error('[menu/photo/upload] storage upload failed', err);
-    return NextResponse.json({ error: 'upload_failed' }, { status: 500, headers: NO_STORE });
-  }
-
-  const admin = await createSupabaseServerClientAdmin();
-  const { data: updated, error: updateError } = await admin
-    .from('menu_items')
-    .update({ photo_path: keys.fullKey, photo_thumb_path: keys.thumbKey })
-    .eq('id', itemId)
-    .eq('restaurant_id', restaurant.id)
-    .select('id, photo_path, photo_thumb_path')
-    .maybeSingle();
-
-  if (updateError || !updated) {
-    // The row vanished (or the write failed) after we uploaded — drop the new
-    // objects rather than leaving them unreferenced.
-    await deletePhotoObjects([keys.fullKey, keys.thumbKey]);
-    if (updateError) {
-      console.error('[menu/photo/upload] db update failed', updateError);
-      return NextResponse.json({ error: 'db_error' }, { status: 500, headers: NO_STORE });
-    }
-    return NextResponse.json({ error: 'not_found' }, { status: 404, headers: NO_STORE });
-  }
-
-  // Best-effort: the row is already authoritative, so a cleanup failure must
-  // not fail the request.
-  const cleanup = await safeCleanupPhoto(restaurant.id, itemId, item.photo_path, item.photo_thumb_path);
-
-  await dashboardAudit({
-    restaurantId: restaurant.id,
+  const result = await attachPhotoBuffer({
+    restaurant,
     staffId: staff.id,
-    eventType: 'menu.item.photo_uploaded',
-    eventData: {
-      item_id: itemId,
-      new_photo_path: keys.fullKey,
-      new_thumb_path: keys.thumbKey,
-      old_photo_path: item.photo_path,
-      old_thumb_path: item.photo_thumb_path,
-      // Filename is deliberately not logged — it is owner-supplied free text
-      // that can carry personal information.
-      file_size_bytes: file.size,
-      actual_mime: validation.actualMime,
-      width: validation.width,
-      height: validation.height,
-      cleaned_up: cleanup.deleted,
-      kept_shared: cleanup.kept,
-    },
+    item,
+    buffer,
+    declaredMime: file.type,
+    via: 'multipart',
   });
-
-  invalidateConsumerPage(restaurant.slug);
-  invalidateMenu(restaurant.id);
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: result.status, headers: NO_STORE });
+  }
 
   return NextResponse.json(
-    { ok: true, photo_path: keys.fullKey, photo_thumb_path: keys.thumbKey },
+    { ok: true, photo_path: result.photo_path, photo_thumb_path: result.photo_thumb_path },
     { status: 200, headers: NO_STORE },
   );
 }

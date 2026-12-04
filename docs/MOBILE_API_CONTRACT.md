@@ -292,7 +292,7 @@ For no-show with a paid deposit — nl: "De aanbetaling van €X blijft bij het 
 | Method + path | Perm | Notes |
 |---|---|---|
 | `GET /api/dashboard/orders` | order.read (**all roles**, incl. kitchen) | `{ active[], completedToday[], now_iso, server_max_created_at }`. Website polls every 10 s; do the same. |
-| `POST /api/dashboard/orders/{id}/advance` | order.status.advance (all roles) | `{ to: OrderStatus }` |
+| `POST /api/dashboard/orders/{id}/advance` | order.status.advance (all roles); accepting a `pending` order also needs order.accept (owner/manager/service — kitchen gets `403 forbidden`, APP-12) | `{ to: OrderStatus }` |
 | `POST /api/dashboard/orders/{id}/cancel` | order.cancel | `{ reason? }`. Cancelling does **not** refund a paid order; refund it afterwards. |
 | `POST /api/dashboard/orders/{id}/refund` | order.refund (owner/manager) | `{ reason? }` → `200 { ok, order: { id, status: "refunded" } }`. Full refund only, paid QR/takeaway orders in status `completed` or `cancelled`. Errors: `409 already_refunded / refund_in_progress / not_paid / not_completed`, `502 refund_failed` (retryable). Confirm dialog copy: "Terugbetaling duurt 1–3 werkdagen via Mollie." / "Refunds take 1–3 business days via Mollie." |
 
@@ -309,6 +309,23 @@ For no-show with a paid deposit — nl: "De aanbetaling van €X blijft bij het 
 `POST menu/items/create | reorder | {id}/update | {id}/delete | {id}/toggle-86 | {id}/toggle-visibility`,
 `POST menu/items/{id}/photo/upload` (multipart) `| photo/delete`,
 `POST menu/items/{id}/variants/create | {variantId}/update | {variantId}/delete`.
+
+**Menu photos — direct upload (APP-12).** Never send photo bytes to a `/api/*` route: Vercel rejects
+request bodies over 4.5 MB at the edge (`413 FUNCTION_PAYLOAD_TOO_LARGE`, before our code runs), and a
+phone photo is often bigger. Instead:
+
+1. Shrink on the device: longest edge ≤ 1600 px, JPEG quality ~0.8 (the app uses expo-image-manipulator).
+2. `POST menu/items/{id}/photo/upload-url { content_type: "image/jpeg" | "image/png" | "image/webp" }`
+   (menu.item.photo.edit) → `{ ok, upload_url, path, token, max_bytes }`. The URL writes exactly one staging
+   key `{restaurantId}/incoming/{itemId}-{uuid}.{ext}` in `menu-photos`.
+3. `PUT upload_url` with the raw bytes, `Content-Type: <type>`, `x-upsert: false` (Supabase Storage; the bucket's
+   5 MB / jpeg-png-webp limits apply; errors come back as 400/413/415 with `{ statusCode, error, message }`).
+4. `POST menu/items/{id}/photo/attach { path }` → `{ ok, photo_path, photo_thumb_path }`. The server reads the
+   staged object, runs the same validation + WebP processing as `photo/upload`, and always deletes the staged
+   object. Errors: `400 bad_path` (not a key issued for this restaurant + item), `upload_missing`, `too_large`,
+   `bad_mime`, `mime_mismatch`, `too_small`, `bad_aspect_ratio`, `corrupt`, `processing_failed`; `500 upload_failed | db_error`.
+
+`photo/upload` (multipart) stays for older app builds; it fails above 4.5 MB.
 
 ### Guests (Plus+; `locked_by_tier` otherwise → `402 upgrade_required`)
 `GET /api/dashboard/guests?q=&page=` (guests.read) · `GET /api/dashboard/guests/{id}` · `POST guests/{id}/note { note }` (guests.note.edit) ·
