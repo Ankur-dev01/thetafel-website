@@ -75,7 +75,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
   const { order, items } = payload;
 
   const statusMapping = getOrderStatusMapping(order.status);
-  const action = nextAction(order.status, order.order_type);
+  const action = nextAction(order);
   const showUnpaid = order.payment_status === 'pending';
   const { advance, cancel, refund, pending, error } = useOrderActions(order.id);
   const [cancelOpen, setCancelOpen] = useState(false);

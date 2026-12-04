@@ -382,6 +382,29 @@
       "backToToday": "← Terug naar vandaag",
       "previous": "Vorige dag",
       "next": "Volgende dag"
+    },
+    "mode": {
+      "day": "Per dag",
+      "all": "Alle"
+    },
+    "all": {
+      "searchPlaceholder": "Zoek op naam, telefoon of e-mail",
+      "upcoming": "Komend",
+      "past": "Eerder",
+      "status": {
+        "all": "Alle statussen",
+        "pending": "In afwachting",
+        "confirmed": "Bevestigd",
+        "attended": "Aangekomen",
+        "cancelled": "Geannuleerd",
+        "no_show": "No-show"
+      },
+      "emptyUpcomingTitle": "Geen komende reserveringen",
+      "emptyPastTitle": "Geen eerdere reserveringen",
+      "emptyBody": "Nieuwe reserveringen en walk-ins verschijnen hier vanzelf.",
+      "emptyFilteredTitle": "Niets gevonden",
+      "emptyFilteredBody": "Probeer een andere zoekterm of status.",
+      "errorBody": "Controleer je verbinding en probeer het opnieuw."
     }
   },
   "auth": {
@@ -703,5 +726,36 @@
     "covers": "{{count}} personen",
     "table": "tafel {{tables}}",
     "guest": "Gast"
+  },
+  "orders_errors": {
+    "illegal_transition": "Deze stap kan nu niet. De lijst is bijgewerkt.",
+    "already_advanced": "Deze bestelling is al verder gezet. De lijst is bijgewerkt.",
+    "already_closed": "Deze rekening is al gesloten.",
+    "already_terminal": "Deze bestelling is al afgerond.",
+    "use_cancel_endpoint": "Gebruik annuleren of terugbetalen voor deze bestelling.",
+    "not_found": "Deze bestelling bestaat niet meer.",
+    "rate_limited": "Te veel acties achter elkaar. Probeer het zo opnieuw.",
+    "forbidden": "Je rol mag dit niet doen.",
+    "not_staff": "Je hebt geen toegang meer tot dit restaurant.",
+    "db_error": "Er ging iets mis. Probeer het opnieuw.",
+    "network": "Geen verbinding. Probeer het opnieuw.",
+    "not_authenticated": "Je bent uitgelogd. Log opnieuw in.",
+    "unknown": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "orders_tab": {
+    "awaitsClose": "Wordt afgerond bij het sluiten van de rekening",
+    "viewTab": "Naar de rekening",
+    "advanced": "Bijgewerkt.",
+    "noActions": "Er zijn geen acties meer voor deze bestelling."
+  },
+  "today_orders": {
+    "openTabsOne": "1 open rekening — {{amount}} nog te betalen",
+    "openTabsOther": "{{count}} open rekeningen — {{amount}} nog te betalen",
+    "openTabsHint": "Alles is geserveerd. De rekening wordt afgerond als je hem sluit.",
+    "openTabOne": "Naar de rekening",
+    "openTabOther": "Naar de rekeningen",
+    "emptyDescription": "Alles is geserveerd en afgerekend. Nieuwe bestellingen verschijnen hier.",
+    "viewAll": "Alle bestellingen",
+    "total": "{{count}} totaal"
   }
 }

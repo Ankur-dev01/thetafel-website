@@ -11,8 +11,12 @@
 //   written_off   -> status='cancelled' + settlement='written_off' + write_off_reason
 //
 // Paid-at-table cascades every non-terminal order on the tab to 'completed'
-// (guest paid for what was on the tab). Write-off leaves order statuses and
-// payment_status untouched — no money moved, nothing to reconcile yet.
+// (guest paid for what was on the tab). Write-off cascades only SERVED orders
+// to 'completed' (APP-9): the food went out and the tab is closed, so nothing
+// is left to do with them; before APP-9 they stayed 'served' and counted as
+// active orders forever. Orders still in the kitchen keep their flow (and can
+// be completed once served, since the tab is no longer open). Write-off never
+// touches payment_status — no money moved, nothing to reconcile yet.
 //
 // No Mollie call, no payment_status writes on either path — D6 owns money
 // reconciliation. This route is the operational close only.
@@ -31,6 +35,7 @@ export const dynamic = 'force-dynamic';
 
 const MAX_REASON_LENGTH = 500;
 const CASCADE_FROM_STATUSES: OrderStatus[] = ['served', 'ready', 'preparing', 'confirmed', 'pending'];
+const WRITE_OFF_CASCADE_FROM_STATUSES: OrderStatus[] = ['served'];
 
 type Settlement = 'paid_at_table' | 'written_off';
 
@@ -137,15 +142,16 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     return NextResponse.json({ error: 'already_closed' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
   }
 
-  let cascadeOrderIds: string[] = [];
+  const cascadeOrderIds: string[] = [];
   const cascadeSkipped: string[] = [];
 
-  if (settlement === 'paid_at_table') {
+  {
+    const fromStatuses = settlement === 'paid_at_table' ? CASCADE_FROM_STATUSES : WRITE_OFF_CASCADE_FROM_STATUSES;
     const { data: cascadeOrders, error: ordersError } = await supabase
       .from('orders')
       .select('id, status')
       .eq('tab_id', tabId)
-      .in('status', CASCADE_FROM_STATUSES);
+      .in('status', fromStatuses);
 
     if (ordersError) {
       console.error('[tabs/close] cascade order lookup failed', ordersError);

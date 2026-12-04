@@ -47,21 +47,26 @@ export type OrderNextAction = {
 }
 
 /**
- * The single inline next-action per (status, order_type) — same shape the
- * D3.2 advance route's own `legalNextStatuses` enforces server-side; this is
- * UX help only; the server is the real authority. Null when there's no next
- * action to show (served orders, or any terminal status).
+ * The single inline next-action for an order. The target comes from the
+ * server-computed `next_status` (lib/orders/nextStatus.ts — the same map the
+ * advance route enforces), so the button can never offer a step the server
+ * refuses (APP-9). Null when there is no next step: terminal orders, and
+ * served orders on a still-open tab (finished by closing the tab).
  */
-export function nextAction(status: OrderStatus, orderType: 'qr' | 'takeaway'): OrderNextAction | null {
-  switch (status) {
-    case 'pending':
-      return { key: 'accept', to: 'confirmed' }
+export function nextAction(order: { status: OrderStatus; next_status: OrderStatus | null }): OrderNextAction | null {
+  const to = order.next_status
+  if (!to) return null
+  switch (to) {
     case 'confirmed':
-      return { key: 'startPreparing', to: 'preparing' }
+      return { key: 'accept', to }
     case 'preparing':
-      return { key: 'markReady', to: 'ready' }
+      return { key: 'startPreparing', to }
     case 'ready':
-      return orderType === 'takeaway' ? { key: 'markPickedUp', to: 'completed' } : { key: 'markServed', to: 'served' }
+      return { key: 'markReady', to }
+    case 'served':
+      return { key: 'markServed', to }
+    case 'completed':
+      return order.status === 'ready' ? { key: 'markPickedUp', to } : { key: 'complete', to }
     default:
       return null
   }

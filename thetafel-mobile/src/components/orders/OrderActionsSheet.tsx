@@ -6,7 +6,8 @@ import { Button, Text } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import {
-  advanceButtonLabel,
+  advanceButtonLabelKey,
+  awaitsTabClose,
   canCancel,
   canRefund,
   legalAdvanceTarget,
@@ -40,8 +41,9 @@ export function OrderActionsSheet({
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   if (!order) return null;
 
-  const nextStatus = legalAdvanceTarget(order.status, order.order_type);
-  const advanceLabel = advanceButtonLabel(order.status, order.order_type);
+  const nextStatus = legalAdvanceTarget(order);
+  const advanceKey = advanceButtonLabelKey(order);
+  const advanceLabel = advanceKey ? t(advanceKey) : null;
   const showCancel = canCancel(order);
   const showRefund = isOwner && canRefund(order);
 
@@ -81,7 +83,7 @@ export function OrderActionsSheet({
 
         {!hasAnyAction ? (
           <Text tone="secondary" style={{ textAlign: 'center' }}>
-            No further actions are available for this order.
+            {awaitsTabClose(order) ? t('orders_tab.awaitsClose') : t('orders_tab.noActions')}
           </Text>
         ) : null}
 

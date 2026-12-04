@@ -90,7 +90,12 @@ export type TodayPayload = {
   tiles: {
     bookings: { count: number; covers: number };
     orders: { count: number; revenue_cents: number };
-    open_tabs: { count: number; total_cents: number };
+    open_tabs: {
+      count: number;
+      total_cents: number;
+      /** Open tabs, oldest first (APP-9; absent on an older server). */
+      tabs?: { id: string; table_label: string | null; total_cents: number }[];
+    };
     expected_guests: { covers: number };
   };
   bookings: TodayBooking[];

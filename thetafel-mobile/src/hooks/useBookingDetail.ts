@@ -8,6 +8,7 @@
 // screen works from the list, from Today and from a push tap alike.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { notifyDataChanged } from '@/lib/dataChanges';
 
 import { TafelApiError } from '@/api';
 import {
@@ -103,6 +104,7 @@ export function useBookingDetail(id: string | undefined): BookingDetailState {
         return { ok: false, error: toApiError(err) };
       }
       await load(true);
+      notifyDataChanged('bookings'); // Today + Bookings follow (APP-9)
       return { ok: true, data: undefined };
     },
     [load],

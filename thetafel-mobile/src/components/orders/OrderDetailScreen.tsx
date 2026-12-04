@@ -18,8 +18,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { useOrders } from '@/hooks/useOrders';
 import { useT } from '@/i18n';
 import { formatEuros, formatTime } from '@/lib/format';
+import { isStaleOrderError, orderErrorKey } from '@/lib/orders/errors';
 import {
-  advanceButtonLabel,
+  advanceButtonLabelKey,
+  awaitsTabClose,
   elapsedLabel,
   legalAdvanceTarget,
 } from '@/lib/orders/state';
@@ -62,24 +64,23 @@ export function OrderDetailScreen() {
     navigation.setOptions({ title: 'Order' });
   }, [navigation]);
 
-  function surfaceError(err: TafelApiError, verb: string) {
-    const msg =
-      err.kind === 'UNAUTHENTICATED'
-        ? 'Not connected to production yet.'
-        : err.message || `Failed to ${verb}.`;
-    toast.show(msg, 'error');
+  // Friendly NL/EN text, never the raw server code (APP-9). When the order on
+  // screen was out of date, refresh it so the right buttons show.
+  function surfaceError(err: TafelApiError) {
+    toast.show(t(orderErrorKey(err)), 'error');
+    if (isStaleOrderError(err)) void orders.refresh();
   }
 
   async function handleAdvance() {
     if (!order) return;
-    const to = legalAdvanceTarget(order.status, order.order_type);
+    const to = legalAdvanceTarget(order);
     if (!to) return;
     setBusy('advance');
     const result = await orders.advance(order.id, to);
     setBusy(null);
     setActionsOpen(false);
-    if (result.ok) toast.show(`Moved to ${to}.`, 'success');
-    else surfaceError(result.error, 'advance');
+    if (result.ok) toast.show(t('orders_tab.advanced'), 'success');
+    else surfaceError(result.error);
   }
 
   async function handleCancel(reason: string | undefined) {
@@ -90,7 +91,7 @@ export function OrderDetailScreen() {
     setCancelOpen(false);
     setActionsOpen(false);
     if (result.ok) toast.show(t('orders_toasts.orderCancelled'), 'success');
-    else surfaceError(result.error, 'cancel');
+    else surfaceError(result.error);
   }
 
   async function handleRefund(reason: string | undefined) {
@@ -115,7 +116,7 @@ export function OrderDetailScreen() {
       toast.show(t('orders.refund.failed'), 'error');
       return;
     }
-    surfaceError(result.error, 'refund');
+    surfaceError(result.error);
   }
 
   return (
@@ -213,7 +214,9 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t } = useT();
   const type = ORDER_TYPE_LABELS[order.order_type].en;
-  const nextLabel = advanceButtonLabel(order.status, order.order_type);
+  const nextKey = advanceButtonLabelKey(order);
+  const nextLabel = nextKey ? t(nextKey) : null;
+  const waitsForTab = awaitsTabClose(order) && order.tab_id != null;
   const tableOrTab = order.table_label
     ? `Table ${order.table_label}`
     : order.tab_id
@@ -244,6 +247,18 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
             <Text tone="muted" variant="caption">
               Next step: {nextLabel}
             </Text>
+          </View>
+        ) : null}
+        {waitsForTab ? (
+          <View style={styles.hintRow}>
+            <Text tone="secondary">{t('orders_tab.awaitsClose')}</Text>
+            <Button
+              label={t('orders_tab.viewTab')}
+              variant="secondary"
+              size="sm"
+              onPress={() => router.push(`/tables/${order.tab_id}`)}
+              style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
+            />
           </View>
         ) : null}
       </Card>

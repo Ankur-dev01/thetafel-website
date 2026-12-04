@@ -73,3 +73,34 @@ export type WalkInResult = {
 export function createWalkIn(body: WalkInBody): Promise<WalkInResult> {
   return api.post<WalkInResult>('/api/dashboard/bookings/walk-in', body);
 }
+
+// ─── All bookings (APP-9) ──────────────────────────────────────────────────
+
+export type BookingsListScope = 'upcoming' | 'past';
+
+export type BookingsListQuery = {
+  scope: BookingsListScope;
+  status?: string | null;
+  q?: string | null;
+  offset?: number;
+};
+
+export type BookingsListPage = {
+  bookings: DayBooking[];
+  /** Offset for the next page, or null when this was the last one. */
+  next_offset: number | null;
+};
+
+/** `GET /api/dashboard/bookings/list`: bookings across all days, 50 per page.
+ *  upcoming = from today (restaurant time) ascending; past = before today,
+ *  newest first. `q` searches guest name / phone / email on the server. */
+export function getBookingsList(query: BookingsListQuery): Promise<BookingsListPage> {
+  return api.get<BookingsListPage>('/api/dashboard/bookings/list', {
+    query: {
+      scope: query.scope,
+      status: query.status ?? undefined,
+      q: query.q && query.q.trim().length > 0 ? query.q.trim() : undefined,
+      offset: query.offset && query.offset > 0 ? query.offset : undefined,
+    },
+  });
+}

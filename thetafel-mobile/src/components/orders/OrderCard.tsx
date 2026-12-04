@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,6 +10,7 @@ import { useT } from '@/i18n';
 import { formatEuros, formatTime } from '@/lib/format';
 import {
   advanceButtonLabelKey,
+  awaitsTabClose,
   elapsedLabel,
   legalAdvanceTarget,
 } from '@/lib/orders/state';
@@ -54,8 +56,11 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
         : 'No table';
   const guest = order.guest_name ?? '—';
 
-  const next = legalAdvanceTarget(order.status, order.order_type);
-  const advanceKey = advanceButtonLabelKey(order.status, order.order_type);
+  // Buttons follow the server's own map (APP-9): no "Complete" on a served
+  // pay-at-table order; it finishes when its tab is closed.
+  const next = legalAdvanceTarget(order);
+  const advanceKey = advanceButtonLabelKey(order);
+  const waitsForTab = awaitsTabClose(order) && order.tab_id != null;
   const showInlineAdvance = large && !!onAdvance && next != null && advanceKey != null;
   const advanceLabel = advanceKey ? t(advanceKey) : '';
 
@@ -139,6 +144,22 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
               </Text>
             </Pressable>
           ) : null}
+
+          {waitsForTab ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t('orders_tab.viewTab')}
+              onPress={() => router.push(`/tables/${order.tab_id}`)}
+              hitSlop={8}
+              style={styles.tabHint}>
+              <Text tone="secondary" variant="caption" style={{ flex: 1 }}>
+                {t('orders_tab.awaitsClose')}
+              </Text>
+              <Text tone="accent" variant="bodyStrong">
+                {t('orders_tab.viewTab')} ›
+              </Text>
+            </Pressable>
+          ) : null}
         </Card>
       )}
     </Pressable>
@@ -149,6 +170,15 @@ const makeStyles = (semantic: Semantic) =>
   StyleSheet.create({
     pressed: {
       backgroundColor: semantic.bg.muted,
+    },
+    tabHint: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginTop: spacing.md,
+      paddingTop: spacing.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: semantic.border.default,
     },
     headerRow: {
       flexDirection: 'row',

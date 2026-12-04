@@ -2798,6 +2798,7 @@
         "markReady": "Ready",
         "markPickedUp": "Picked up",
         "markServed": "Serve",
+        "complete": "Complete",
         "cancel": "Cancel order",
         "refund": "Refund",
         "error": {

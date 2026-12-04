@@ -4,6 +4,7 @@
 // branch un-deployed). Mutations are NEVER faked — a 401 always surfaces.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { notifyDataChanged } from '@/lib/dataChanges';
 
 import { TafelApiError } from '@/api';
 import {
@@ -146,6 +147,7 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
         const result = await fn();
         // On success, refresh the day so the operator sees the new state.
         await load(civilDate, true);
+        notifyDataChanged('bookings'); // Today follows (APP-9)
         return { ok: true, data: result };
       } catch (err) {
         const apiErr =

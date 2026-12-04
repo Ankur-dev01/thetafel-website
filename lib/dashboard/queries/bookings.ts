@@ -235,6 +235,89 @@ export async function getBookingsForDay(
   return rows.map((row) => toDayBooking(row, intentStatusById))
 }
 
+// ── All-bookings list (APP-9) ────────────────────────────────────────────────
+
+export const BOOKINGS_PAGE_SIZE = 50
+
+export type BookingsListScope = 'upcoming' | 'past'
+
+export const BOOKINGS_LIST_STATUSES: readonly BookingStatus[] = [
+  'pending',
+  'confirmed',
+  'attended',
+  'cancelled',
+  'no_show',
+]
+
+export type BookingsListPage = {
+  bookings: DayBooking[]
+  /** Offset to pass for the next page, or null when this was the last one. */
+  next_offset: number | null
+}
+
+/**
+ * Strips characters that would break a PostgREST `or=(...)` filter or act as
+ * wildcards, and caps the length. Returns null for an empty search.
+ */
+export function normaliseBookingSearch(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const cleaned = raw.replace(/[,()%*\\:"']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)
+  return cleaned.length >= 2 ? cleaned : null
+}
+
+/**
+ * One page of bookings across all days for the app's "Alle" view.
+ * upcoming = slot_time from the start of today (Europe/Amsterdam) onwards,
+ * ascending; past = before today, newest first. Optional status filter and
+ * guest search (name, phone, email). Offset paging, BOOKINGS_PAGE_SIZE rows.
+ */
+export async function getBookingsPage(
+  restaurantId: string,
+  opts: {
+    scope: BookingsListScope
+    status: BookingStatus | null
+    search: string | null
+    offset: number
+    todayCivilDate: string
+  },
+): Promise<BookingsListPage> {
+  const supabase = await createSupabaseServerClient()
+  const { startUtc } = amsterdamDayBoundsUtc(opts.todayCivilDate)
+
+  // With a search the guest join must be INNER so non-matching rows drop out.
+  const select = opts.search
+    ? BOOKING_SELECT.replace('guest:guests(', 'guest:guests!inner(')
+    : BOOKING_SELECT
+
+  let query = supabase.from('bookings').select(select).eq('restaurant_id', restaurantId)
+  query =
+    opts.scope === 'upcoming' ? query.gte('slot_time', startUtc) : query.lt('slot_time', startUtc)
+  if (opts.status) query = query.eq('status', opts.status)
+  if (opts.search) {
+    const like = `%${opts.search}%`
+    query = query.or(`full_name.ilike.${like},phone.ilike.${like},email.ilike.${like}`, {
+      referencedTable: 'guest',
+    })
+  }
+
+  const { data, error } = await query
+    .order('slot_time', { ascending: opts.scope === 'upcoming' })
+    .order('id', { ascending: true })
+    .range(opts.offset, opts.offset + BOOKINGS_PAGE_SIZE) // one extra row = "there is more"
+
+  if (error) throw error
+
+  const all = (data ?? []) as unknown as BookingJoinRow[]
+  const rows = all.slice(0, BOOKINGS_PAGE_SIZE)
+  const intentIds = rows.map((r) => r.deposit_intent_id).filter((id): id is string => id !== null)
+  const intentStatusById = await fetchIntentStatusMap(supabase, intentIds)
+
+  return {
+    bookings: rows.map((row) => toDayBooking(row, intentStatusById)),
+    next_offset: all.length > BOOKINGS_PAGE_SIZE ? opts.offset + BOOKINGS_PAGE_SIZE : null,
+  }
+}
+
 /** One booking, scoped to `restaurantId` explicitly (RLS is the belt, this is the braces). */
 export async function getBookingById(
   restaurantId: string,

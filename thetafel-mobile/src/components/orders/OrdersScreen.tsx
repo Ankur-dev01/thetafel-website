@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Card, ErrorState } from '@/components/composite';
+import { Card, ErrorState, useToast } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
@@ -20,6 +20,7 @@ import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useKitchenMode } from '@/hooks/useKitchenMode';
 import { useOrders } from '@/hooks/useOrders';
 import { useOrderNotifier } from '@/hooks/useOrderNotifier';
+import { isStaleOrderError, orderErrorKey } from '@/lib/orders/errors';
 import { bucketFor, type OrderBucket } from '@/lib/orders/state';
 import type { OrderFilterKey, OrderListRow } from '@/lib/orders/types';
 
@@ -37,6 +38,7 @@ export function OrdersScreen() {
   const { t, i18n } = useT();
   const locale: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
   const orders = useOrders();
+  const toast = useToast();
   useOrderNotifier(orders.data, { source: orders.source });
   // Side-effect hook: keeps the screen awake while kitchen staff watch
   // the queue (no-op otherwise). Visual "large cards + big advance"
@@ -162,13 +164,12 @@ export function OrdersScreen() {
                             ? async (id, to) => {
                                 const r = await orders.advance(id, to);
                                 if (r.ok) return { ok: true };
-                                if (r.error.code === 'already_advanced') {
-                                  // Someone else moved it on. Pull a fresh
-                                  // list so the card re-renders against
-                                  // the new status instead of showing a
-                                  // misleading error.
-                                  void orders.refresh();
-                                }
+                                // Friendly NL/EN text, never the raw code
+                                // (APP-9). If the card was out of date
+                                // (someone else moved it on), pull a fresh
+                                // list so it re-renders with the right step.
+                                toast.show(t(orderErrorKey(r.error)), 'error');
+                                if (isStaleOrderError(r.error)) void orders.refresh();
                                 return { ok: false, code: r.error.code };
                               }
                             : undefined

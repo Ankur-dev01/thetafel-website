@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,6 +25,14 @@ export function TablesLandingScreen() {
   const tabs = useTabs();
   const tablesHook = useTables();
   const [segment, setSegment] = useState<Segment>('tables');
+  // `?segment=tabs` (e.g. Today's open-tabs link, APP-9) opens the tabs list.
+  const { segment: segmentParam } = useLocalSearchParams<{ segment?: string }>();
+  // Adjust during render when the param changes (no effect needed).
+  const [seenParam, setSeenParam] = useState<string | undefined>(undefined);
+  if (segmentParam !== seenParam) {
+    setSeenParam(segmentParam);
+    if (segmentParam === 'tabs' || segmentParam === 'tables') setSegment(segmentParam);
+  }
   const bottomInset = useBottomContentInset();
 
   // Re-stamp `now` whenever a fresh fetch lands so relative-time labels

@@ -18,6 +18,7 @@ import { formatEuros, formatTime } from '@/lib/format';
 import { elapsedTabLabel, isStale } from '@/lib/tabs/state';
 import type { OpenTab } from '@/lib/tabs/types';
 import { useT } from '@/i18n';
+import { orderErrorKey } from '@/lib/orders/errors';
 
 import { SettleTabSheet } from './SettleTabSheet';
 import { TabActionsSheet } from './TabActionsSheet';
@@ -48,7 +49,7 @@ export function TabDetailScreen() {
   const [busy, setBusy] = useState<'settle' | 'writeOff' | null>(null);
   const [serverReasonError, setServerReasonError] = useState(false);
 
-  function surfaceError(err: TafelApiError, verb: string) {
+  function surfaceError(err: TafelApiError, _verb: string) {
     if (err.kind === 'UNAUTHENTICATED') {
       toast.show(t('common_toasts.notConnected'), 'error');
       return;
@@ -78,7 +79,8 @@ export function TabDetailScreen() {
       toast.show("You don't have permission to close this tab.", 'error');
       return;
     }
-    toast.show(err.message || `Failed to ${verb}.`, 'error');
+    // Friendly NL/EN fallback, never the raw server code (APP-9).
+    toast.show(t(orderErrorKey(err)), 'error');
   }
 
   async function handleSettle() {
