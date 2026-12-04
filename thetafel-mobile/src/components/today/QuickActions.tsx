@@ -7,30 +7,39 @@ import { Text } from '@/components/primitives';
 import { palette, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import type { MeTab } from '@/api/me';
+import { canOpenAppTab } from '@/lib/appTabs';
+import { useMeStore } from '@/state/meStore';
 
 type Action = {
   labelKey: string;
   hintKey: string;
-  href: Parameters<typeof router.push>[0];
+  href: `/${MeTab}`;
+  tab: MeTab;
   glyph: string;
 };
 
 const ACTIONS: readonly Action[] = [
-  { labelKey: 'quick_actions.bookings', hintKey: 'quick_actions.bookingsHint', href: '/bookings', glyph: '⌘' },
-  { labelKey: 'quick_actions.orders', hintKey: 'quick_actions.ordersHint', href: '/orders', glyph: '❯' },
-  { labelKey: 'quick_actions.tables', hintKey: 'quick_actions.tablesHint', href: '/tables', glyph: '▦' },
-  { labelKey: 'quick_actions.menu', hintKey: 'quick_actions.menuHint', href: '/menu', glyph: '☰' },
+  { labelKey: 'quick_actions.bookings', hintKey: 'quick_actions.bookingsHint', href: '/bookings', tab: 'bookings', glyph: '⌘' },
+  { labelKey: 'quick_actions.orders', hintKey: 'quick_actions.ordersHint', href: '/orders', tab: 'orders', glyph: '❯' },
+  { labelKey: 'quick_actions.tables', hintKey: 'quick_actions.tablesHint', href: '/tables', tab: 'tables', glyph: '▦' },
+  { labelKey: 'quick_actions.menu', hintKey: 'quick_actions.menuHint', href: '/menu', tab: 'menu', glyph: '☰' },
 ] as const;
 
 export function QuickActions() {
   const { t } = useT();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  // APP-12: only tabs the route guard lets this role open (service has no
+  // Menu tab; the tile used to do nothing).
+  const me = useMeStore((s) => s.data);
+  const actions = ACTIONS.filter((a) => canOpenAppTab(me, a.tab));
+  if (actions.length === 0) return null;
   return (
     <Card>
       <Text variant="h3">{t("inline_text.jumpInto")}</Text>
       <View style={styles.grid}>
-        {ACTIONS.map((a) => (
+        {actions.map((a) => (
           <Pressable
             key={a.labelKey}
             accessibilityRole="button"

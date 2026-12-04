@@ -109,9 +109,7 @@ export default function BrandingForm({ initial, labels }: Props) {
   async function handleLogoUpload(file: File) {
     setLogoStatus('uploading')
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      const res = await fetch('/api/dashboard/branding/logo', { method: 'POST', body: fd })
+      const res = await uploadBrandingFile('logo', file)
       if (!res.ok) {
         setLogoStatus('error')
         return
@@ -145,9 +143,7 @@ export default function BrandingForm({ initial, labels }: Props) {
   async function handleHeroUpload(file: File) {
     setHeroStatus('uploading')
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      const res = await fetch('/api/dashboard/branding/hero', { method: 'POST', body: fd })
+      const res = await uploadBrandingFile('hero', file)
       if (!res.ok) {
         setHeroStatus('error')
         return
@@ -377,4 +373,27 @@ export default function BrandingForm({ initial, labels }: Props) {
       </section>
     </div>
   )
+}
+
+// APP-12: the file goes straight to Supabase Storage via a signed URL (no
+// Vercel function body, which caps at 4.5 MB), then the route finalizes it.
+async function uploadBrandingFile(kind: 'logo' | 'hero', file: File): Promise<Response> {
+  const urlRes = await fetch('/api/dashboard/branding/upload-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind, content_type: file.type }),
+  })
+  if (!urlRes.ok) return urlRes
+  const { upload_url, path } = (await urlRes.json()) as { upload_url: string; path: string }
+  const put = await fetch(upload_url, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type, 'x-upsert': 'false' },
+    body: file,
+  })
+  if (!put.ok) return put
+  return fetch(`/api/dashboard/branding/${kind}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path }),
+  })
 }

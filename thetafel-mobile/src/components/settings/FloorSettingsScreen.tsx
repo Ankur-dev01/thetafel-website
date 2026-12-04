@@ -29,6 +29,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useFloorSettings } from '@/hooks/useDashboardSettings';
+import { errorMessage } from '@/lib/apiErrors';
 
 type LocalZone = { id: string; name: string; displayOrder: number };
 type LocalTable = {
@@ -186,7 +187,7 @@ export function FloorSettingsScreen() {
       );
       return;
     }
-    toast.show(result.error.message, 'error');
+    toast.show(errorMessage(result.error, t), 'error');
   }
 
   if (state.loading && !state.data) {
@@ -202,7 +203,7 @@ export function FloorSettingsScreen() {
       <View style={styles.center}>
         <ErrorState
           title={t("errors_detail.floorPlan")}
-          message={state.error.message}
+          message={errorMessage(state.error, t)}
           onRetry={state.refresh}
         />
       </View>
@@ -285,7 +286,7 @@ export function FloorSettingsScreen() {
         {state.saveError ? (
           <Card padding="md" style={styles.errorCard}>
             <Text tone="danger" style={styles.errorText}>
-              {state.saveError.message}
+              {errorMessage(state.saveError, t)}
               {state.saveErrorCode ? ` (${state.saveErrorCode})` : ''}
             </Text>
           </Card>

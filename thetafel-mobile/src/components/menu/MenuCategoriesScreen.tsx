@@ -25,6 +25,7 @@ import { CategoryDeleteConfirm } from './CategoryDeleteConfirm';
 import { CategoryEditSheet } from './CategoryEditSheet';
 import { EmptyMenu } from './EmptyMenu';
 import { MenuSkeleton } from './MenuSkeleton';
+import { errorMessage } from '@/lib/apiErrors';
 
 export function MenuCategoriesScreen() {
   const { semantic } = useTheme();
@@ -61,12 +62,12 @@ export function MenuCategoriesScreen() {
     }
     if (err.status === 409) {
       toast.show(
-        "Category still has items — move or delete them first before deleting the category.",
+        t('menu_toasts.categoryNotEmpty'),
         'error',
       );
       return;
     }
-    toast.show(err.message || `Failed to ${verb}.`, 'error');
+    toast.show(errorMessage(err, t), 'error');
   }
 
   async function handleSubmit(patch: CategoryPatch) {
@@ -144,10 +145,7 @@ export function MenuCategoriesScreen() {
           <Card>
             <ErrorState
               title={t('menu.notConnected')}
-              message={
-                menu.error.message ||
-                'The dashboard menu read endpoint is not available in this environment.'
-              }
+              message={errorMessage(menu.error, t)}
               onRetry={menu.refresh}
             />
           </Card>

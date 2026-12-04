@@ -7,6 +7,8 @@ import { Card } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useCanOpenAppTab } from '@/hooks/useMe';
+import { appTabForHref } from '@/lib/appTabs';
 import { useT } from '@/i18n';
 
 type Props = {
@@ -20,8 +22,10 @@ const TONE_COLORS: Record<DashboardAlertTone, { bg: string; fg: string; dot: str
   neutral: { bg: palette.warm2, fg: palette.earthMid, dot: palette.stone },
 };
 
-export function AlertsCard({ alerts, locale = 'en' }: Props) {
-  const { t } = useT();
+export function AlertsCard({ alerts, locale: localeProp }: Props) {
+  const { t, i18n } = useT();
+  // APP-12: follow the app language (Today never passed one -> English alerts in Dutch mode).
+  const locale: 'nl' | 'en' = localeProp ?? (i18n.language?.startsWith('en') ? 'en' : 'nl');
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   if (alerts.length === 0) {
@@ -29,7 +33,7 @@ export function AlertsCard({ alerts, locale = 'en' }: Props) {
       <Card>
         <Text variant="h3">{t("common.allClear")}</Text>
         <Text tone="secondary" style={{ marginTop: spacing.xs }}>
-          No attention items right now. Nice one.
+          {t('today_labels.noAlerts')}
         </Text>
       </Card>
     );
@@ -62,12 +66,17 @@ function AlertRow({ alert, locale }: { alert: DashboardAlert; locale: 'nl' | 'en
   const label = locale === 'nl' ? alert.label_nl : alert.label_en;
   const actionLabel =
     locale === 'nl' ? alert.action_label_nl : alert.action_label_en;
+  // APP-12: a link into a tab this role can't open would silently do nothing
+  // (route guard) — show the alert without the link instead.
+  const tab = appTabForHref(alert.action_href);
+  const canOpen = useCanOpenAppTab(tab);
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={canOpen ? 'button' : undefined}
       accessibilityLabel={label}
-      onPress={() => routeForAlert(alert.action_href)}
+      disabled={!canOpen}
+      onPress={() => router.push(`/${tab}`)}
       style={({ pressed }) => [
         styles.row,
         pressed && { backgroundColor: semantic.bg.muted },
@@ -79,30 +88,14 @@ function AlertRow({ alert, locale }: { alert: DashboardAlert; locale: 'nl' | 'en
         <Text variant="bodyStrong" numberOfLines={3}>
           {label}
         </Text>
-        <Text tone="accent" variant="caption" style={{ marginTop: 2 }}>
-          {actionLabel} ›
-        </Text>
+        {canOpen ? (
+          <Text tone="accent" variant="caption" style={{ marginTop: 2 }}>
+            {actionLabel} ›
+          </Text>
+        ) : null}
       </View>
     </Pressable>
   );
-}
-
-// Website alert.action_href values look like `/nl/dashboard/orders`,
-// `/dashboard/bookings`, etc. Strip the locale + `/dashboard` prefix and map
-// to the mobile tab route.
-function routeForAlert(href: string) {
-  const bare = href
-    .replace(/^\/(nl|en)/, '')
-    .replace(/^\/dashboard/, '')
-    .replace(/^\/+/, '/');
-  if (bare.startsWith('/bookings')) router.push('/bookings');
-  else if (bare.startsWith('/orders')) router.push('/orders');
-  else if (bare.startsWith('/tabs')) router.push('/tables');
-  else if (bare.startsWith('/menu')) router.push('/menu');
-  else if (bare.startsWith('/settings')) router.push('/settings');
-  else if (bare.startsWith('/tables') || bare.startsWith('/floor'))
-    router.push('/tables');
-  else router.push('/today');
 }
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({

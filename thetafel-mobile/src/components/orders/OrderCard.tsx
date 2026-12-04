@@ -6,7 +6,7 @@ import { Card } from '@/components/composite';
 import { Badge, Text } from '@/components/primitives';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { useCanOpenAppTab } from '@/hooks/useMe';
+import { useCanAcceptOrders, useCanOpenAppTab } from '@/hooks/useMe';
 import { useT } from '@/i18n';
 import { formatEuros, formatTime } from '@/lib/format';
 import {
@@ -43,24 +43,28 @@ type Props = {
 export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const lang: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
   const [advancing, setAdvancing] = useState(false);
   const refVariant = large ? 'displayL' : 'h3';
   const metaVariant = large ? 'h2' : 'bodyStrong';
-  const type = ORDER_TYPE_LABELS[order.order_type].en;
+  const type = ORDER_TYPE_LABELS[order.order_type][lang];
   const tableOrTab = order.table_label
-    ? `Table ${order.table_label}`
+    ? t('order_labels.table', { label: order.table_label })
     : order.tab_id
-      ? 'On tab'
+      ? t('order_labels.onTab')
       : order.order_type === 'takeaway'
-        ? 'Takeaway'
-        : 'No table';
+        ? t('order_labels.takeaway')
+        : t('order_labels.noTable');
   const guest = order.guest_name ?? '—';
 
   // Buttons follow the server's own map (APP-9): no "Complete" on a served
   // pay-at-table order; it finishes when its tab is closed.
-  const next = legalAdvanceTarget(order);
-  const advanceKey = advanceButtonLabelKey(order);
+  // APP-12: kitchen can't accept an unpaid pending order (order.accept).
+  const mayAccept = useCanAcceptOrders();
+  const target = legalAdvanceTarget(order);
+  const next = target === 'confirmed' && !mayAccept ? null : target;
+  const advanceKey = next ? advanceButtonLabelKey(order) : null;
   const waitsForTab = awaitsTabClose(order) && order.tab_id != null;
   // APP-11: kitchen staff don't handle bills and have no Tables tab, so the
   // link would go nowhere. Same check as the route guard (AppTabs).
@@ -106,25 +110,25 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
           <View style={styles.metaRow}>
             <View style={styles.metaCell}>
               <Text variant="overline" tone="muted">
-                ELAPSED
+                {t('order_labels.elapsed')}
               </Text>
-              <Text variant={metaVariant}>{elapsedLabel(order.created_at, now)}</Text>
+              <Text variant={metaVariant}>{elapsedLabel(order.created_at, now, lang)}</Text>
             </View>
             <View style={styles.metaCell}>
               <Text variant="overline" tone="muted">
-                {order.pickup_time ? 'PICKUP' : 'PLACED'}
+                {order.pickup_time ? t('order_labels.pickup') : t('order_labels.placed')}
               </Text>
               <Text variant={metaVariant}>
-                {formatTime(order.pickup_time ?? order.created_at)}
+                {formatTime(order.pickup_time ?? order.created_at, lang)}
               </Text>
             </View>
             <View style={[styles.metaCell, styles.metaRight]}>
               <Text variant="overline" tone="muted">
-                TOTAL
+                {t('order_labels.total')}
               </Text>
               <Text variant={metaVariant}>{formatEuros(order.total_cents)}</Text>
               <Text tone="muted" variant="caption">
-                {order.item_count} {order.item_count === 1 ? 'item' : 'items'}
+                {t(order.item_count === 1 ? 'order_labels.itemOne' : 'order_labels.itemsMany', { count: order.item_count })}
               </Text>
             </View>
           </View>

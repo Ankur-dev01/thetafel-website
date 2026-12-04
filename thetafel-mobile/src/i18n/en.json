@@ -18,7 +18,8 @@
     "allClear": "All clear",
     "needsAttention": "Needs attention",
     "chevron": "›",
-    "more": "More"
+    "more": "More",
+    "working": "Working…"
   },
   "inline_text": {
     "takeawayNotEnabled": "Takeaway is not enabled",
@@ -162,7 +163,8 @@
     "backToOrders": "Back to orders",
     "backToTables": "Back to tables",
     "chooseFromLibrary": "Choose from library",
-    "deletePhoto": "Delete photo"
+    "deletePhoto": "Delete photo",
+    "goHome": "Back to start"
   },
   "bookings_fields": {
     "cancelBooking": "Cancel booking",
@@ -253,7 +255,8 @@
     "inService": "In service",
     "staleOver4h": "Stale >4h",
     "seeAllBookings": "See all bookings",
-    "seeAllOrders": "See all orders"
+    "seeAllOrders": "See all orders",
+    "noAlerts": "No attention items right now. Nice one."
   },
   "common_toasts": {
     "notConnected": "Not connected to production yet.",
@@ -282,7 +285,16 @@
     "photoRemoved": "Photo removed.",
     "variantAdded": "Variant added.",
     "variantSaved": "Variant saved.",
-    "variantDeleted": "Variant deleted."
+    "variantDeleted": "Variant deleted.",
+    "itemCreated": "Item created.",
+    "itemSaved": "Item saved.",
+    "saveFailed": "Saving failed. Please try again.",
+    "deleteFailed": "Deleting failed. Please try again.",
+    "photoDeleteFailed": "Removing the photo failed. Please try again.",
+    "photoPreparing": "Preparing photo…",
+    "cameraPermission": "Allow the app to use your camera in your phone settings.",
+    "libraryPermission": "Allow the app to access your photos in your phone settings.",
+    "categoryNotEmpty": "This category still has items. Move or delete them first."
   },
   "orders_toasts": {
     "orderCancelled": "Order cancelled."
@@ -298,7 +310,20 @@
     "forbidden": "You don't have access to this.",
     "deactivated": "Your access to this restaurant has been turned off. Contact the owner.",
     "offline": "You're offline.",
-    "unexpected": "An unexpected error occurred."
+    "unexpected": "An unexpected error occurred.",
+    "unreachable": "Can't reach the server. Try again in a moment.",
+    "session_expired": "Your session has expired. Please sign in again.",
+    "rate_limited": "Too many actions in a row. Try again in a moment.",
+    "not_found": "This no longer exists. Refresh the list.",
+    "server": "Something went wrong on the server. Please try again.",
+    "upgrade_required": "This is part of a higher plan.",
+    "photo_too_large": "This photo is too large (max 5 MB).",
+    "photo_bad_type": "This file type isn't supported. Use a JPG, PNG or WebP photo.",
+    "photo_too_small": "This photo is too small. The shortest side must be at least 400 pixels.",
+    "photo_bad_aspect": "This photo is too narrow or too wide.",
+    "photo_corrupt": "This photo can't be read. Try another photo.",
+    "upload_failed": "Upload failed. Please try again.",
+    "invalid": "Some input was not accepted. Check the fields and try again."
   },
   "shell": {
     "eyebrow": "THE TAFEL",
@@ -441,6 +466,10 @@
       "resend": "Resend email",
       "resent": "Email resent.",
       "signOut": "Sign out"
+    },
+    "errors": {
+      "invalid_credentials": "Invalid email or password.",
+      "email_not_confirmed": "Please verify your email before signing in."
     }
   },
   "orders": {
@@ -759,7 +788,8 @@
     "awaitsClose": "Completed when the tab is closed",
     "viewTab": "Go to the tab",
     "advanced": "Updated.",
-    "noActions": "No further actions are available for this order."
+    "noActions": "No further actions are available for this order.",
+    "refundNotAllowed": "Only an owner or manager can refund."
   },
   "today_orders": {
     "openTabsOne": "1 open tab — {{amount}} still to pay",
@@ -770,5 +800,49 @@
     "emptyDescription": "Everything is served and paid. New orders will appear here.",
     "viewAll": "View all orders",
     "total": "{{count}} total"
+  },
+  "menu_photo": {
+    "subtitleReplace": "Replace or delete the current photo.",
+    "subtitleAdd": "Take a photo or pick one from your library.",
+    "takePhoto": "Take photo",
+    "hint": "Every photo is resized before upload. Shortest side at least {{minPx}} px.",
+    "none": "No photo",
+    "replaceDelete": "Replace / delete",
+    "add": "Add photo",
+    "hintShort": "Resized automatically. Min 400 px.",
+    "section": "PHOTO"
+  },
+  "order_labels": {
+    "table": "Table {{label}}",
+    "onTab": "On tab",
+    "takeaway": "Takeaway",
+    "noTable": "No table",
+    "elapsed": "ELAPSED",
+    "pickup": "PICKUP",
+    "placed": "PLACED",
+    "total": "TOTAL",
+    "itemOne": "{{count}} item",
+    "itemsMany": "{{count}} items",
+    "nextStep": "Next step: {{step}}",
+    "when": "WHEN",
+    "placedAt": "{{time}} · placed",
+    "pickupAt": "Pickup {{time}}",
+    "requestedByGuest": "Requested by the guest",
+    "where": "WHERE",
+    "guest": "Guest: {{name}}",
+    "totals": "TOTALS",
+    "subtotal": "Subtotal",
+    "vat": "VAT",
+    "totalLabel": "Total",
+    "paymentStatus": "Payment status: {{status}}",
+    "payment": {
+      "paid": "paid",
+      "pending": "pending",
+      "failed": "failed",
+      "refunded": "refunded",
+      "unpaid": "unpaid"
+    },
+    "lineItems": "LINE ITEMS",
+    "lineItemsDeferred": "Line items, modifiers and allergens are not yet available in the app. Only the real totals above are shown."
   }
 }

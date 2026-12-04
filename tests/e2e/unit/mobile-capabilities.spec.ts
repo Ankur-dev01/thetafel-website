@@ -34,6 +34,8 @@ test.describe('computeCapabilities', () => {
     expect(c.settings_rows).toEqual(['account', 'guests'])
     expect(c.can.bookings_manage).toBe(true)
     expect(c.can.tabs_manage).toBe(true)
+    expect(c.can.orders_accept).toBe(true)
+    expect(c.can.orders_cancel).toBe(true)
     for (const k of ['deposit_refund', 'order_refund', 'menu_read', 'menu_edit', 'settings_edit', 'staff_manage', 'pause_restaurant', 'guests_edit'] as const) {
       expect(c.can[k], k).toBe(false)
     }
@@ -46,6 +48,9 @@ test.describe('computeCapabilities', () => {
     expect(c.kitchen_mode).toBe(true)
     expect(c.can.orders_read).toBe(true)
     expect(c.can.orders_manage).toBe(true)
+    // APP-12: kitchen advances orders but can't accept unpaid pending ones or cancel.
+    expect(c.can.orders_accept).toBe(false)
+    expect(c.can.orders_cancel).toBe(false)
     expect(Object.entries(c.can).filter(([, v]) => v).map(([k]) => k).sort()).toEqual(['orders_manage', 'orders_read'])
   })
 

@@ -15,6 +15,7 @@ import { useT, formatTime } from '@/i18n';
 
 import { TablesPane } from './TablesPane';
 import { TabsPane } from './TabsPane';
+import { errorMessage } from '@/lib/apiErrors';
 
 type Segment = 'tables' | 'tabs';
 
@@ -87,7 +88,7 @@ export function TablesLandingScreen() {
           <TabsPane
             data={tabs.data}
             loading={tabs.loading}
-            errorMessage={tabs.error?.message ?? null}
+            errorMessage={tabs.error ? errorMessage(tabs.error, t) : null}
             onRetry={tabs.refresh}
             now={now}
           />

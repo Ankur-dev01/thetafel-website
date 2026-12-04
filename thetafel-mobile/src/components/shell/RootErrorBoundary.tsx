@@ -7,6 +7,8 @@ import { Button, Text } from '@/components/primitives';
 import { palette, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { homeAppTab } from '@/lib/appTabs';
+import { useMeStore } from '@/state/meStore';
 
 // Expo Router calls the exported `ErrorBoundary` from any route file with
 // `{ error, retry }`. This is the app-wide fallback used from the root layout.
@@ -18,6 +20,8 @@ type Props = {
 export function RootErrorBoundary({ error, retry }: Props) {
   const { semantic } = useTheme();
   const { t } = useT();
+  // APP-12: kitchen has no Today tab — "go home" must go to a tab they can open.
+  const home = homeAppTab(useMeStore((s) => s.data));
   return (
     <View style={styles.root}>
       <SafeAreaView
@@ -42,11 +46,11 @@ export function RootErrorBoundary({ error, retry }: Props) {
             <Button label={t('shell.errorBoundary.action')} onPress={retry} fullWidth />
             <View style={{ height: spacing.md }} />
             <Button
-              label={t("labels.goToToday")}
+              label={t(home === 'today' ? 'labels.goToToday' : 'labels.goHome')}
               variant="ghost"
               onPress={() => {
                 retry();
-                router.replace('/today');
+                router.replace(`/${home}`);
               }}
               fullWidth
             />

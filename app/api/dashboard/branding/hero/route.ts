@@ -16,7 +16,11 @@ import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
 import { resolveMenuMutationContext } from '@/lib/dashboard/menu/resolveMenuMutationContext';
-import { uploadBrandingAsset } from '@/lib/dashboard/branding/assetUpload';
+import {
+  uploadBrandingAsset,
+  finalizeBrandingUpload,
+  isIncomingAssetKey,
+} from '@/lib/dashboard/branding/assetUpload';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,19 +32,33 @@ export async function POST(req: NextRequest) {
   if (!resolved.ok) return resolved.response;
   const { restaurant, staff } = resolved.ctx;
 
-  let formData: FormData;
-  try {
-    formData = await req.formData();
-  } catch {
-    return NextResponse.json({ ok: false, code: 'no_file' }, { status: 400, headers: NO_STORE });
-  }
+  // APP-12: new clients send JSON { path } for an object they already PUT to
+  // a signed upload URL (see ../upload-url); multipart stays for old clients.
+  let uploaded: Awaited<ReturnType<typeof uploadBrandingAsset>>;
+  let fileMeta: { size: number; type: string };
+  if ((req.headers.get('content-type') ?? '').includes('application/json')) {
+    const body = (await req.json().catch(() => null)) as { path?: unknown } | null;
+    if (!isIncomingAssetKey(body?.path, restaurant.id, 'hero')) {
+      return NextResponse.json({ ok: false, code: 'bad_path' }, { status: 400, headers: NO_STORE });
+    }
+    const finalized = await finalizeBrandingUpload(restaurant.id, 'hero', body.path);
+    uploaded = finalized;
+    fileMeta = { size: finalized.bytes ?? 0, type: finalized.mime ?? '' };
+  } else {
+    let formData: FormData;
+    try {
+      formData = await req.formData();
+    } catch {
+      return NextResponse.json({ ok: false, code: 'no_file' }, { status: 400, headers: NO_STORE });
+    }
 
-  const file = formData.get('file');
-  if (!file || !(file instanceof File)) {
-    return NextResponse.json({ ok: false, code: 'no_file' }, { status: 400, headers: NO_STORE });
+    const file = formData.get('file');
+    if (!file || !(file instanceof File)) {
+      return NextResponse.json({ ok: false, code: 'no_file' }, { status: 400, headers: NO_STORE });
+    }
+    uploaded = await uploadBrandingAsset(restaurant.id, 'hero', file);
+    fileMeta = { size: file.size, type: file.type };
   }
-
-  const uploaded = await uploadBrandingAsset(restaurant.id, 'hero', file);
   if (!uploaded.ok) {
     const status = uploaded.error === 'upload_failed' ? 500 : 400;
     return NextResponse.json({ ok: false, code: uploaded.error }, { status, headers: NO_STORE });
@@ -60,7 +78,7 @@ export async function POST(req: NextRequest) {
     restaurantId: restaurant.id,
     staffId: staff.id,
     eventType: 'restaurant.branding_hero_updated',
-    eventData: { file_size_bytes: file.size, mime: file.type },
+    eventData: { file_size_bytes: fileMeta.size, mime: fileMeta.type },
   });
 
   invalidateConsumerPage(restaurant.slug);

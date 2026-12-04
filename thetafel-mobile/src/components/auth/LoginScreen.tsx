@@ -56,7 +56,8 @@ export function LoginScreen({ onForgotPassword }: Props) {
     setSubmitting(false);
 
     if (!ok) {
-      const msg = error ?? t('auth.login.fail');
+      // authStore returns an i18n key (APP-12).
+      const msg = error ? t(error) : t('auth.login.fail');
       setServerError(msg);
       toast.show(msg, 'error');
     } else {

@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/base'
 import { wipeTestRestaurant, TEST_RESTAURANT_ID, adminClient } from '../fixtures/test-restaurant'
 import { signInAsTestOwner } from '../fixtures/dashboard-auth'
+import { bearerFor } from '../fixtures/role-accounts'
 import { seedOrders, cleanupSeededOrderGuests } from '../fixtures/seed-orders'
 import { can } from '@/lib/dashboard/permissions'
 import type { Locator } from '@playwright/test'
@@ -195,6 +196,42 @@ test.describe('Order actions (D3.2)', () => {
     }
   })
 
+  // APP-12: accepting an unpaid pending order is `order.accept` (OMS). Kitchen
+  // has `order.status.advance` and used to be able to confirm it.
+  test('kitchen cannot accept a pending order; service can; kitchen still advances confirmed', async ({ request }) => {
+    test.setTimeout(180_000)
+    await wipeTestRestaurant()
+
+    const seeded = await seedOrders({
+      restaurantId: TEST_RESTAURANT_ID,
+      orders: [
+        { orderType: 'qr', status: 'pending', totalCents: 1500 },
+        { orderType: 'qr', status: 'confirmed', totalCents: 1500 },
+      ],
+    })
+    const [pendingId, confirmedId] = seeded.orderIds
+    const auth = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } })
+
+    try {
+      const kitchen = auth(await bearerFor('kitchen'))
+      const denied = await request.post(`/api/dashboard/orders/${pendingId}/advance`, { ...kitchen, data: { to: 'confirmed' } })
+      expect(denied.status()).toBe(403)
+      expect((await getOrder(pendingId))?.status).toBe('pending')
+
+      const kitchenAdvance = await request.post(`/api/dashboard/orders/${confirmedId}/advance`, { ...kitchen, data: { to: 'preparing' } })
+      expect(kitchenAdvance.status()).toBe(200)
+      expect((await getOrder(confirmedId))?.status).toBe('preparing')
+
+      const service = auth(await bearerFor('service'))
+      const accepted = await request.post(`/api/dashboard/orders/${pendingId}/advance`, { ...service, data: { to: 'confirmed' } })
+      expect(accepted.status()).toBe(200)
+      expect((await getOrder(pendingId))?.status).toBe('confirmed')
+    } finally {
+      await wipeTestRestaurant()
+      await cleanupSeededOrderGuests(seeded.guestIds)
+    }
+  })
+
   test('cancel/refund routed to other endpoint', async ({ page }) => {
     test.setTimeout(180_000)
     await wipeTestRestaurant()
@@ -312,6 +349,8 @@ test.describe('Order actions (D3.2)', () => {
     expect(can('kitchen', 'order.refund')).toBe(false)
     expect(can('kitchen', 'order.cancel')).toBe(false)
     expect(can('service', 'order.cancel')).toBe(true)
+    expect(can('service', 'order.accept')).toBe(true)
+    expect(can('kitchen', 'order.accept')).toBe(false)
   })
 
   // Cross-restaurant isolation (Test 9 in the unit spec) is not automated

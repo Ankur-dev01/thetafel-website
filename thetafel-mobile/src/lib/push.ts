@@ -201,7 +201,7 @@ export function attachPushTapListener(): void {
         pendingTap = res;
         tryFlushPendingTap();
       }
-    });
+    }).catch((err: unknown) => logPushError('getLastNotificationResponseAsync', err));
   } catch (err) {
     logPushError('addNotificationResponseReceivedListener', err);
   }

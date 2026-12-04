@@ -1,6 +1,8 @@
 import 'server-only'
 
+import { randomUUID } from 'node:crypto'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
+import { sniffMime } from '@/lib/dashboard/menu/photoValidation'
 
 // lib/dashboard/branding/assetUpload.ts
 //
@@ -42,14 +44,22 @@ export async function uploadBrandingAsset(
   const ext = extensionForMime(file.type)
   if (!ext) return { ok: false, error: 'invalid_type' }
   if (file.size > MAX_ASSET_BYTES) return { ok: false, error: 'too_large' }
+  return storeBrandingAsset(restaurantId, kind, await file.arrayBuffer(), file.type, ext)
+}
 
+async function storeBrandingAsset(
+  restaurantId: string,
+  kind: BrandingAssetKind,
+  bytes: ArrayBuffer | Buffer,
+  mime: string,
+  ext: string
+): Promise<UploadAssetResult> {
   const admin = await createSupabaseServerClientAdmin()
   const bucket = admin.storage.from(RESTAURANT_ASSETS_BUCKET)
   const objectPath = `${restaurantId}/${kind}.${ext}`
 
-  const arrayBuffer = await file.arrayBuffer()
-  const { error: uploadError } = await bucket.upload(objectPath, arrayBuffer, {
-    contentType: file.type,
+  const { error: uploadError } = await bucket.upload(objectPath, bytes, {
+    contentType: mime,
     upsert: true,
   })
   if (uploadError) {
@@ -64,6 +74,64 @@ export async function uploadBrandingAsset(
   // same convention as the onboarding hero-photo route.
   const url = `${publicUrlData.publicUrl}?v=${Date.now()}`
   return { ok: true, url }
+}
+
+// ── Direct upload (APP-12) ──────────────────────────────────────────────────
+// Like menu photos, branding images no longer have to pass through a Vercel
+// function body (4.5 MB cap, below the bucket's 5 MB): the browser PUTs to a
+// signed URL for one staging key, then the POST route finalizes it here.
+
+const INCOMING_DIR = 'incoming'
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+
+function incomingPrefix(restaurantId: string, kind: BrandingAssetKind): string {
+  return `${restaurantId}/${INCOMING_DIR}/${kind}-`
+}
+
+export function isIncomingAssetKey(path: unknown, restaurantId: string, kind: BrandingAssetKind): path is string {
+  if (typeof path !== 'string') return false
+  const prefix = incomingPrefix(restaurantId, kind)
+  return path.startsWith(prefix) && new RegExp(`^${UUID}\\.(jpg|png|webp)$`).test(path.slice(prefix.length))
+}
+
+export async function createBrandingUploadUrl(
+  restaurantId: string,
+  kind: BrandingAssetKind,
+  mime: string
+): Promise<{ uploadUrl: string; path: string } | { error: 'invalid_type' | 'upload_failed' }> {
+  const ext = extensionForMime(mime)
+  if (!ext) return { error: 'invalid_type' }
+  const admin = await createSupabaseServerClientAdmin()
+  const key = `${incomingPrefix(restaurantId, kind)}${randomUUID()}.${ext}`
+  const { data, error } = await admin.storage.from(RESTAURANT_ASSETS_BUCKET).createSignedUploadUrl(key)
+  if (error || !data) {
+    console.error('[brandingAsset] createSignedUploadUrl failed', error?.message)
+    return { error: 'upload_failed' }
+  }
+  return { uploadUrl: data.signedUrl, path: data.path ?? key }
+}
+
+/** Reads the staged object, checks size + real bytes, stores it at the live key, drops the staged copy. */
+export async function finalizeBrandingUpload(
+  restaurantId: string,
+  kind: BrandingAssetKind,
+  path: string
+): Promise<UploadAssetResult & { bytes?: number; mime?: string }> {
+  const admin = await createSupabaseServerClientAdmin()
+  const bucket = admin.storage.from(RESTAURANT_ASSETS_BUCKET)
+  try {
+    const { data, error } = await bucket.download(path)
+    if (error || !data) return { ok: false, error: 'upload_failed' }
+    if (data.size > MAX_ASSET_BYTES) return { ok: false, error: 'too_large' }
+    const buffer = Buffer.from(await data.arrayBuffer())
+    const mime = sniffMime(buffer)
+    const ext = mime ? extensionForMime(mime) : null
+    if (!mime || !ext) return { ok: false, error: 'invalid_type' }
+    const stored = await storeBrandingAsset(restaurantId, kind, buffer, mime, ext)
+    return stored.ok ? { ...stored, bytes: buffer.length, mime } : stored
+  } finally {
+    await bucket.remove([path]).catch(() => undefined)
+  }
 }
 
 export async function removeBrandingAsset(restaurantId: string, kind: BrandingAssetKind): Promise<void> {

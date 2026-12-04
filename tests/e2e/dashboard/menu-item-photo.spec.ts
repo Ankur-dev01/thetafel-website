@@ -353,4 +353,61 @@ test.describe('Menu item photo upload (D4.4)', () => {
       await wipeTestRestaurantPhotos()
     }
   })
+  // APP-12: the direct path the app (and now the web dialog) uses — bytes go
+  // to Storage through a signed URL, never through a Vercel function body.
+  test('direct upload: upload-url → PUT to Storage → attach', async ({ page }) => {
+    test.setTimeout(240_000)
+    const seeded = await seedItem('_D44_test_direct', 146)
+    const itemId = seeded.itemIds[0]
+    try {
+      await signInAsTestOwner(page)
+      const urlRes = await page.request.post(`/api/dashboard/menu/items/${itemId}/photo/upload-url`, {
+        data: { content_type: 'image/jpeg' },
+      })
+      expect(urlRes.status()).toBe(200)
+      const signed = await urlRes.json()
+      expect(signed.path).toMatch(new RegExp(`^${TEST_RESTAURANT_ID}/incoming/${itemId}-[0-9a-f-]{36}\\.jpg$`))
+
+      const put = await page.request.put(signed.upload_url, {
+        headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'false' },
+        data: readFileSync(VALID),
+      })
+      expect(put.ok()).toBe(true)
+
+      const attach = await page.request.post(`/api/dashboard/menu/items/${itemId}/photo/attach`, {
+        data: { path: signed.path },
+      })
+      expect(attach.status()).toBe(200)
+      const body = await attach.json()
+      expect((await getItem(itemId))!.photo_path).toBe(body.photo_path)
+      expect(await objectExists(body.photo_path)).toBe(true)
+      // The staged original is always removed.
+      expect(await objectExists(signed.path)).toBe(false)
+      const rows = await auditRows(itemId, 'menu.item.photo_uploaded')
+      expect(rows[0].event_data.via).toBe('signed_upload')
+    } finally {
+      await cleanupSeededMenu(seeded)
+      await wipeTestRestaurantPhotos()
+    }
+  })
+
+  test('attach refuses a path that was not issued for this item', async ({ page }) => {
+    test.setTimeout(180_000)
+    const seeded = await seedItem('_D44_test_badpath', 147)
+    const itemId = seeded.itemIds[0]
+    try {
+      await signInAsTestOwner(page)
+      for (const path of [
+        `${TEST_RESTAURANT_ID}/${itemId}-00000000-0000-0000-0000-000000000000.webp`, // a live photo key
+        `00000000-0000-0000-0000-000000000000/incoming/${itemId}-00000000-0000-0000-0000-000000000000.jpg`, // another restaurant
+        `${TEST_RESTAURANT_ID}/incoming/${itemId}-../../x.jpg`,
+      ]) {
+        const res = await page.request.post(`/api/dashboard/menu/items/${itemId}/photo/attach`, { data: { path } })
+        expect(res.status()).toBe(400)
+        expect((await res.json()).error).toBe('bad_path')
+      }
+    } finally {
+      await cleanupSeededMenu(seeded)
+    }
+  })
 })

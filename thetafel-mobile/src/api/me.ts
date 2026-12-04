@@ -51,6 +51,10 @@ export type MeCanKey =
   | 'deposit_refund'
   | 'orders_read'
   | 'orders_manage'
+  // APP-12. Older servers omit these; treat a missing key as allowed
+  // (the server still enforces) — see useCanAcceptOrders / useCanCancelOrders.
+  | 'orders_accept'
+  | 'orders_cancel'
   | 'order_refund'
   | 'tabs_manage'
   | 'menu_read'

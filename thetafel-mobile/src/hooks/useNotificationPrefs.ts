@@ -73,8 +73,8 @@ export function useNotificationPrefs(): NotificationPrefsState {
           void registerCurrentToken();
         }
         setPermission(perm);
-      });
-      void getOrdersChannelAudible().then(setOrdersChannelAudible);
+      }).catch(() => undefined); // APP-12: OS query failure — keep last state
+      void getOrdersChannelAudible().then(setOrdersChannelAudible).catch(() => undefined);
     });
     return () => sub.remove();
   }, []);
@@ -83,11 +83,16 @@ export function useNotificationPrefs(): NotificationPrefsState {
     // Asks the OS directly (this is an explicit tap), then registers the
     // token so push works right away — before APP-8 a grant here left the
     // device without a server-side token until the next app start.
-    await requestNotificationPermission();
-    const status = await getNotificationPermission();
-    setPermission(status);
-    setOrdersChannelAudible(await getOrdersChannelAudible());
-    if (status === 'granted') await registerCurrentToken();
+    // APP-12: an OS/plugin failure must not surface as an unhandled rejection.
+    try {
+      await requestNotificationPermission();
+      const status = await getNotificationPermission();
+      setPermission(status);
+      setOrdersChannelAudible(await getOrdersChannelAudible());
+      if (status === 'granted') await registerCurrentToken();
+    } catch (err) {
+      if (__DEV__) console.warn('[notifications] requestPermission failed', err);
+    }
   }, []);
 
   return {

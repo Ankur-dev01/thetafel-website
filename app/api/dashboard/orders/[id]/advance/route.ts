@@ -101,6 +101,19 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   }
 
   const fromStatus = order.status as OrderStatus;
+
+  // APP-12: accepting a pending order (pay-now, not yet paid; the Mollie
+  // webhook normally confirms it) is `order.accept` — owner/manager/service.
+  // `order.status.advance` alone (which kitchen has) used to be enough.
+  if (fromStatus === 'pending') {
+    const acceptGuard = await assertDashboardWriteAllowed(restaurant.id, 'order.accept');
+    if (!acceptGuard.ok) {
+      return NextResponse.json(
+        { error: acceptGuard.reason },
+        { status: acceptGuard.httpStatus, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+  }
   // A served order on an OPEN tab is finished by closing the tab (APP-9);
   // once the tab is closed (or the order was never on one) it can complete.
   const tabStatus = (order.tab as { status?: string } | null)?.status ?? null;

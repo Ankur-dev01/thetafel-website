@@ -25,6 +25,20 @@ export function canFromState(
   return data.can[key] === true;
 }
 
+/** APP-12: accepting a pending order needs `order.accept` (owner/manager/
+ *  service). A server that predates the key (undefined) counts as allowed;
+ *  the server enforces it either way. */
+export function useCanAcceptOrders(): boolean {
+  const me = useMeStore((s) => s.data);
+  return !!me && me.can.orders_accept !== false;
+}
+
+/** APP-12: cancelling needs `order.cancel` (owner/manager/service). */
+export function useCanCancelOrders(): boolean {
+  const me = useMeStore((s) => s.data);
+  return !!me && me.can.orders_cancel !== false;
+}
+
 /** True iff the route guard (the tab bar, `AppTabs`) lets this user open
  *  `tab` and the screens under it. Use it to hide links into another tab:
  *  a push to an unregistered tab silently does nothing. */

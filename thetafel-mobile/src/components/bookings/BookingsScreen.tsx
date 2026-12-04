@@ -35,6 +35,7 @@ import { BookingsSkeleton } from './BookingsSkeleton';
 import { DayNavigator } from './DayNavigator';
 import { EmptyBookings } from './EmptyBookings';
 import { WalkInSheet } from './WalkInSheet';
+import { errorMessage } from '@/lib/apiErrors';
 
 const GROUP_LABELS: Record<ServiceGroupKey, string> = {
   brunch: 'Brunch',
@@ -181,7 +182,7 @@ export function BookingsScreen() {
           <Card>
             <ErrorState
               title={t('bookings.errorTitle')}
-              message={bookings.error.message}
+              message={errorMessage(bookings.error, t)}
               onRetry={bookings.refresh}
             />
           </Card>
@@ -249,10 +250,7 @@ export function BookingsScreen() {
             toast.show(t('bookings_toasts.walkInSeated'), 'success');
             router.push(`/bookings/${result.data.booking_id}`);
           } else {
-            const msg =
-              result.error.kind === 'UNAUTHENTICATED'
-                ? 'Not connected to production yet.'
-                : result.error.message;
+            const msg = errorMessage(result.error, t);
             toast.show(msg, 'error');
           }
         }}

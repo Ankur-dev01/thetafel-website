@@ -13,7 +13,7 @@ import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { palette, spacing, type Semantic } from '@/design-system';
-import { useCan, useCanOpenAppTab } from '@/hooks/useMe';
+import { useCan, useCanAcceptOrders, useCanOpenAppTab } from '@/hooks/useMe';
 import { useTheme } from '@/hooks/use-theme';
 import { useOrders } from '@/hooks/useOrders';
 import { useT } from '@/i18n';
@@ -36,6 +36,7 @@ import { OrderActionsSheet } from './OrderActionsSheet';
 import { OrderStatusChip } from './OrderStatusChip';
 import { OrdersSkeleton } from './OrdersSkeleton';
 import { RefundOrderSheet } from './RefundOrderSheet';
+import { errorMessage } from '@/lib/apiErrors';
 
 export function OrderDetailScreen() {
   const { semantic } = useTheme();
@@ -50,6 +51,7 @@ export function OrderDetailScreen() {
   const toast = useToast();
   const canRefund = useCan('order_refund');
   const { t } = useT();
+  const mayAccept = useCanAcceptOrders();
 
   const order: OrderListRow | null = useMemo(() => {
     if (!orders.data) return null;
@@ -79,7 +81,7 @@ export function OrderDetailScreen() {
   async function handleAdvance() {
     if (!order) return;
     const to = legalAdvanceTarget(order);
-    if (!to) return;
+    if (!to || (to === 'confirmed' && !mayAccept)) return;
     setBusy('advance');
     const result = await orders.advance(order.id, to);
     setBusy(null);
@@ -145,7 +147,7 @@ export function OrderDetailScreen() {
           <Card>
             <ErrorState
               title={t("empty.orderLoadError")}
-              message={orders.error.message}
+              message={errorMessage(orders.error, t)}
               onRetry={orders.refresh}
             />
           </Card>
@@ -217,21 +219,25 @@ export function OrderDetailScreen() {
 function OrderDetailBody({ order }: { order: OrderListRow }) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
-  const type = ORDER_TYPE_LABELS[order.order_type].en;
-  const nextKey = advanceButtonLabelKey(order);
+  const { t, i18n } = useT();
+  const lang: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
+  const type = ORDER_TYPE_LABELS[order.order_type][lang];
+  // APP-12: kitchen can't accept an unpaid pending order (order.accept).
+  const mayAccept = useCanAcceptOrders();
+  const blockedAccept = legalAdvanceTarget(order) === 'confirmed' && !mayAccept;
+  const nextKey = blockedAccept ? null : advanceButtonLabelKey(order);
   const nextLabel = nextKey ? t(nextKey) : null;
   const waitsForTab = awaitsTabClose(order) && order.tab_id != null;
   // APP-11: only roles the route guard lets into Tables get tab links (kitchen
   // doesn't handle bills; a push there would silently do nothing).
   const canOpenTab = useCanOpenAppTab('tables');
   const tableOrTab = order.table_label
-    ? `Table ${order.table_label}`
+    ? t('order_labels.table', { label: order.table_label })
     : order.tab_id
-      ? 'On tab'
+      ? t('order_labels.onTab')
       : order.order_type === 'takeaway'
-        ? 'Takeaway'
-        : 'No table';
+        ? t('order_labels.takeaway')
+        : t('order_labels.noTable');
 
   return (
     <>
@@ -245,7 +251,7 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
               {order.order_ref}
             </Text>
             <Text tone="secondary" style={{ marginTop: spacing.xs }}>
-              {order.item_count} items · {formatEuros(order.total_cents)}
+              {t(order.item_count === 1 ? 'order_labels.itemOne' : 'order_labels.itemsMany', { count: order.item_count })} · {formatEuros(order.total_cents)}
             </Text>
           </View>
           <OrderStatusChip status={order.status} />
@@ -253,7 +259,7 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
         {nextLabel ? (
           <View style={styles.hintRow}>
             <Text tone="muted" variant="caption">
-              Next step: {nextLabel}
+              {t('order_labels.nextStep', { step: nextLabel })}
             </Text>
           </View>
         ) : null}
@@ -275,20 +281,20 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
 
       <Card>
         <Text variant="overline" tone="muted">
-          WHEN
+          {t('order_labels.when')}
         </Text>
         <Text variant="h3" style={{ marginTop: spacing.xs }}>
-          {formatTime(order.created_at)} · placed
+          {t('order_labels.placedAt', { time: formatTime(order.created_at, lang) })}
         </Text>
         <Text tone="secondary" variant="caption">
-          {elapsedLabel(order.created_at)}
+          {elapsedLabel(order.created_at, undefined, lang)}
         </Text>
         {order.pickup_time ? (
           <>
             <View style={{ height: spacing.sm }} />
-            <Text variant="h3">Pickup {formatTime(order.pickup_time)}</Text>
+            <Text variant="h3">{t('order_labels.pickupAt', { time: formatTime(order.pickup_time, lang) })}</Text>
             <Text tone="secondary" variant="caption">
-              Requested by the guest
+              {t('order_labels.requestedByGuest')}
             </Text>
           </>
         ) : null}
@@ -296,13 +302,13 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
 
       <Card>
         <Text variant="overline" tone="muted">
-          WHERE
+          {t('order_labels.where')}
         </Text>
         <Text variant="h3" style={{ marginTop: spacing.xs }}>
           {tableOrTab}
         </Text>
         <Text tone="secondary" variant="caption">
-          Guest: {order.guest_name ?? '—'}
+          {t('order_labels.guest', { name: order.guest_name ?? '—' })}
         </Text>
         {order.tab_id && canOpenTab ? (
           <Pressable
@@ -312,7 +318,7 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
             hitSlop={8}
             style={styles.viewTabLink}>
             <Text tone="accent" variant="bodyStrong">
-              View tab ›
+              {t('orders_tab.viewTab')} ›
             </Text>
           </Pressable>
         ) : null}
@@ -320,34 +326,32 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
 
       <Card>
         <Text variant="overline" tone="muted">
-          TOTALS
+          {t('order_labels.totals')}
         </Text>
         <View style={styles.totalsRow}>
-          <Text tone="secondary">Subtotal</Text>
+          <Text tone="secondary">{t('order_labels.subtotal')}</Text>
           <Text>{formatEuros(order.subtotal_cents)}</Text>
         </View>
         <View style={styles.totalsRow}>
-          <Text tone="secondary">VAT</Text>
+          <Text tone="secondary">{t('order_labels.vat')}</Text>
           <Text>{formatEuros(order.vat_cents)}</Text>
         </View>
         <View
           style={[styles.totalsRow, styles.totalsRowStrong]}>
-          <Text variant="bodyStrong">Total</Text>
+          <Text variant="bodyStrong">{t('order_labels.totalLabel')}</Text>
           <Text variant="bodyStrong">{formatEuros(order.total_cents)}</Text>
         </View>
         <Text tone="muted" variant="caption" style={{ marginTop: spacing.xs }}>
-          Payment status: {order.payment_status}
+          {t('order_labels.paymentStatus', { status: t(`order_labels.payment.${order.payment_status}`, { defaultValue: order.payment_status }) })}
         </Text>
       </Card>
 
       <Card style={styles.deferredCard}>
         <Text variant="overline" tone="muted">
-          LINE ITEMS
+          {t('order_labels.lineItems')}
         </Text>
         <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-          Line items, modifiers and allergens are not yet available on
-          mobile. The server does not currently expose an order-detail
-          endpoint for this app — we only show the real totals above.
+          {t('order_labels.lineItemsDeferred')}
         </Text>
       </Card>
     </>

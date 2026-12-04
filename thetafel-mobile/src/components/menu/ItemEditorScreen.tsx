@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 
+import type { TafelApiError } from '@/api/client';
 import type { PhotoAsset } from '@/api/menu';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Text, Toggle } from '@/components/primitives';
@@ -19,12 +20,12 @@ import {
   MAX_DESCRIPTION_LENGTH,
   MAX_ITEM_NAME_LENGTH,
   MAX_PRICE_CENTS,
-  checkPhotoSmoke,
   normalizeItemPatch,
   validateItemPatch,
 } from '@/lib/menu/validation';
 import { VAT_LOW_BP } from '@/lib/menu/types';
 import { useT } from '@/i18n';
+import { errorMessage } from '@/lib/apiErrors';
 
 import { DietaryTagPicker } from './DietaryTagPicker';
 import { ItemDeleteConfirm } from './ItemDeleteConfirm';
@@ -112,20 +113,8 @@ export function ItemEditorScreen() {
     touched ? errors.find((e) => e.field === field)?.code : undefined;
   const canSave = errors.length === 0 && !invalidPrice && !busy;
 
-  function surface(err: { kind: string; status: number; message: string }, verb: string) {
-    if (err.kind === 'UNAUTHENTICATED') {
-      toast.show(t('common_toasts.notConnected'), 'error');
-      return;
-    }
-    if (err.status === 403 || err.kind === 'FORBIDDEN') {
-      toast.show("You don't have permission to modify the menu.", 'error');
-      return;
-    }
-    if (err.status === 429) {
-      toast.show(t('common_toasts.rateLimited'), 'error');
-      return;
-    }
-    toast.show(err.message || `Failed to ${verb}.`, 'error');
+  function surface(err: TafelApiError, fallbackKey: string) {
+    toast.show(errorMessage(err, t, fallbackKey), 'error');
   }
 
   async function handleSave() {
@@ -137,10 +126,10 @@ export function ItemEditorScreen() {
       : await menu.updateItem(item!.id, patch);
     setBusy(null);
     if (result.ok) {
-      toast.show(isCreate ? 'Item created.' : 'Item saved.', 'success');
+      toast.show(isCreate ? t('menu_toasts.itemCreated') : t('menu_toasts.itemSaved'), 'success');
       if (isCreate) router.back();
     } else {
-      surface(result.error, isCreate ? 'create item' : 'save item');
+      surface(result.error, 'menu_toasts.saveFailed');
     }
   }
 
@@ -154,7 +143,7 @@ export function ItemEditorScreen() {
       toast.show(t('menu_toasts.itemDeleted'), 'success');
       router.back();
     } else {
-      surface(result.error, 'delete item');
+      surface(result.error, 'menu_toasts.deleteFailed');
     }
   }
 
@@ -164,11 +153,8 @@ export function ItemEditorScreen() {
       setPhotoSheetOpen(false);
       return;
     }
-    const smokeErrors = checkPhotoSmoke({ mime: asset.mime });
-    if (smokeErrors.length > 0) {
-      toast.show(t('menu_toasts.unsupportedFormat'), 'error');
-      return;
-    }
+    // No client-side type check: every photo (HEIC included) is re-encoded
+    // to JPEG before upload (lib/menu/preparePhoto.ts).
     setBusy('photo');
     const result = await menu.uploadPhoto(item.id, asset);
     setBusy(null);
@@ -176,7 +162,7 @@ export function ItemEditorScreen() {
     if (result.ok) {
       toast.show(t('menu_toasts.photoUploaded'), 'success');
     } else {
-      surface(result.error, 'upload photo');
+      surface(result.error, 'errors.upload_failed');
     }
   }
 
@@ -189,7 +175,7 @@ export function ItemEditorScreen() {
     if (result.ok) {
       toast.show(t('menu_toasts.photoRemoved'), 'success');
     } else {
-      surface(result.error, 'delete photo');
+      surface(result.error, 'menu_toasts.photoDeleteFailed');
     }
   }
 
@@ -207,7 +193,7 @@ export function ItemEditorScreen() {
         <Card>
           <ErrorState
             title={t("empty.menuNotConnected")}
-            message={menu.error.message}
+            message={errorMessage(menu.error, t)}
             onRetry={menu.refresh}
           />
         </Card>
@@ -245,7 +231,7 @@ export function ItemEditorScreen() {
         {!isCreate ? (
           <Card>
             <Text variant="overline" tone="muted">
-              PHOTO
+              {t('menu_photo.section')}
             </Text>
             <View style={styles.photoRow}>
               {item?.photo_url ? (
@@ -258,20 +244,20 @@ export function ItemEditorScreen() {
               ) : (
                 <View style={[styles.photo, styles.photoPlaceholder]}>
                   <Text tone="muted" variant="caption">
-                    No photo
+                    {t('menu_photo.none')}
                   </Text>
                 </View>
               )}
               <View style={{ flex: 1, gap: spacing.sm }}>
                 <Button
-                  label={item?.photo_url ? 'Replace / delete' : 'Add photo'}
+                  label={item?.photo_url ? t('menu_photo.replaceDelete') : t('menu_photo.add')}
                   variant="secondary"
                   onPress={() => setPhotoSheetOpen(true)}
                   disabled={busy !== null}
                   fullWidth
                 />
                 <Text tone="muted" variant="caption">
-                  JPG, PNG, WebP · ≤ 5 MB · min 400px.
+                  {busy === 'photo' ? t('menu_toasts.photoPreparing') : t('menu_photo.hintShort')}
                 </Text>
               </View>
             </View>
@@ -279,11 +265,10 @@ export function ItemEditorScreen() {
         ) : (
           <Card>
             <Text variant="overline" tone="muted">
-              PHOTO
+              {t('menu_photo.section')}
             </Text>
             <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-              Save the item first — a new item needs an id before a photo can
-              be attached.
+              {t('menu_toasts.saveItemFirst')}
             </Text>
           </Card>
         )}

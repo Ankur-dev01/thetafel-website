@@ -24,6 +24,7 @@ import { SettleTabSheet } from './SettleTabSheet';
 import { TabActionsSheet } from './TabActionsSheet';
 import { TabsSkeleton } from './TabsSkeleton';
 import { WriteOffTabSheet } from './WriteOffTabSheet';
+import { errorMessage } from '@/lib/apiErrors';
 
 export function TabDetailScreen() {
   const { semantic } = useTheme();
@@ -133,7 +134,7 @@ export function TabDetailScreen() {
           <Card>
             <ErrorState
               title={t("errors_detail.tabLoad")}
-              message={tabs.error.message}
+              message={errorMessage(tabs.error, t)}
               onRetry={tabs.refresh}
             />
           </Card>

@@ -19,6 +19,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useQrSettings } from '@/hooks/useDashboardSettings';
+import { errorMessage } from '@/lib/apiErrors';
 
 const languageLabels: Record<QrMenuLanguage, string> = {
   nl: 'Dutch only',
@@ -75,7 +76,7 @@ export function QrSettingsScreen() {
     if (result.ok) {
       toast.show(t('common.saved'), 'success');
     } else {
-      toast.show(result.error.message, 'error');
+      toast.show(errorMessage(result.error, t), 'error');
     }
   }
 
@@ -92,7 +93,7 @@ export function QrSettingsScreen() {
       <View style={styles.center}>
         <ErrorState
           title={t("errors_detail.qrSettings")}
-          message={state.error.message}
+          message={errorMessage(state.error, t)}
           onRetry={state.refresh}
         />
       </View>
@@ -142,7 +143,7 @@ export function QrSettingsScreen() {
         {state.saveError ? (
           <Card padding="md" style={styles.errorCard}>
             <Text tone="danger" style={styles.errorText}>
-              {state.saveError.message}
+              {errorMessage(state.saveError, t)}
               {state.saveErrorCode ? ` (${state.saveErrorCode})` : ''}
             </Text>
           </Card>

@@ -15,6 +15,7 @@
 // endpoint from nuking a valid session, and matches the rule "don't build
 // a second auth system in this layer" — the store still owns sign-out.
 
+import NetInfo from '@react-native-community/netinfo';
 import Constants from 'expo-constants';
 
 import { supabase } from '@/lib/supabase';
@@ -54,7 +55,12 @@ export type TafelApiErrorKind =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'RATE_LIMITED'
+  // NETWORK = the device is offline (NetInfo says so). UNREACHABLE = the
+  // device is online but the request never got an HTTP answer (server down,
+  // TLS/DNS failure, connection dropped by an edge proxy). APP-12: these used
+  // to be one kind, so every failure read "network error".
   | 'NETWORK'
+  | 'UNREACHABLE'
   | 'PARSE'
   | 'SERVER'
   | 'UNKNOWN';
@@ -152,6 +158,27 @@ async function parseErrorBody(
   return null;
 }
 
+/**
+ * Classifies a fetch that threw (no HTTP response at all). "Offline" only
+ * when the device really has no connection; otherwise the server or the
+ * path to it failed. Shared with the direct Storage upload in api/menu.ts.
+ */
+export async function transportError(err: unknown): Promise<TafelApiError> {
+  if (err instanceof Error && err.name === 'AbortError') {
+    return new TafelApiError('UNKNOWN', 'Request cancelled.', 0, undefined, 'aborted');
+  }
+  let offline = false;
+  try {
+    const state = await NetInfo.fetch();
+    offline = state.isConnected === false || state.isInternetReachable === false;
+  } catch {
+    offline = false;
+  }
+  return offline
+    ? new TafelApiError('NETWORK', 'You are offline.', 0, undefined, 'offline')
+    : new TafelApiError('UNREACHABLE', 'Could not reach the server.', 0, undefined, 'unreachable');
+}
+
 // ── Public request helpers ─────────────────────────────────────────────────
 export async function apiRequest<T = unknown>(
   path: string,
@@ -208,11 +235,7 @@ export async function apiRequest<T = unknown>(
     });
   } catch (err) {
     // Network / DNS / abort. We never surface the token here.
-    const message =
-      err instanceof Error && err.name === 'AbortError'
-        ? 'Request cancelled.'
-        : 'Network error. Check your connection and try again.';
-    throw new TafelApiError('NETWORK', message, 0);
+    throw await transportError(err);
   }
 
   if (response.ok) {
@@ -264,6 +287,11 @@ export async function apiRequest<T = unknown>(
     }
     if (!localSessionPresent) {
       void useAuthStore.getState().signOut();
+    } else {
+      // APP-12: a session revoked on the server (password change, sign-out
+      // everywhere) left the app stuck on 401s with no way back to login.
+      // Try one refresh; if the refresh token is dead too, sign out.
+      void refreshOrSignOut();
     }
   }
 
@@ -296,4 +324,29 @@ export const api = {
 // reach the dashboard API? Never returns the URL to the caller.
 export function isApiConfigured(): boolean {
   return !!RAW_BASE_URL;
+}
+
+// One refresh at a time, and at most once a minute: a screen fires several
+// requests in parallel and each 401 lands here.
+let refreshInFlight: Promise<void> | null = null;
+let lastRefreshAt = 0;
+function refreshOrSignOut(): Promise<void> {
+  if (refreshInFlight) return refreshInFlight;
+  if (Date.now() - lastRefreshAt < 60_000) return Promise.resolve();
+  lastRefreshAt = Date.now();
+  refreshInFlight = (async () => {
+    try {
+      const { data, error } = await supabase.auth.refreshSession();
+      // Only a definite rejection signs out; a network/5xx failure keeps the session.
+      const transient =
+        !!error && (error.name === 'AuthRetryableFetchError' || !error.status || error.status >= 500);
+      if (transient) return;
+      if (error || !data.session) await useAuthStore.getState().signOut();
+    } catch {
+      // Network trouble: keep the session; the next 401 after the cooldown retries.
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
 }
