@@ -240,7 +240,7 @@ test.describe('push triggers (Expo stubbed)', () => {
       expect(pushes.map((p) => p.token_tail).sort()).toEqual(Object.values(TAIL).sort())
       for (const p of pushes) {
         expect(p.data).toEqual({ type: 'order', id: orderId })
-        expect(p.channelId).toBe('orders')
+        expect(p.channelId).toBe('orders_alert_v1')
         expect(p.body).toMatch(/^QR-[A-Z0-9]+ · (Tafel|Table) .+ · 3 items$/)
       }
 

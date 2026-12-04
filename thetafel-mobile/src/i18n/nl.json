@@ -716,7 +716,16 @@
     "test_body": "Als je dit hoort, is het bestellingen-kanaal correct ingesteld.",
     "test_sent": "Testmelding verstuurd.",
     "test_failed": "Kon geen testmelding versturen. Controleer rechten in systeeminstellingen.",
-    "denied_notice": "Meldingen staan uit, dus nieuwe bestellingen en reserveringen bereiken je niet als de app dicht is. Zet ze aan in de systeeminstellingen."
+    "denied_notice": "Meldingen staan uit, dus nieuwe bestellingen en reserveringen bereiken je niet als de app dicht is. Zet ze aan in de systeeminstellingen.",
+    "chime_title": "Geluid bij nieuwe bestelling",
+    "chime_body": "Speelt een bel zolang de app open is, elke 15 seconden tot iemand de bestelling opent of bevestigt.",
+    "haptics_title": "Trillen",
+    "haptics_body": "Trillen bij nieuwe bestellingen en bij bevestigingen van verwijderen.",
+    "test_sound": "Test geluid",
+    "test_sound_failed": "Kon het geluid niet afspelen.",
+    "channel_muted": "Het meldingskanaal voor bestellingen staat stil of uit op dit toestel. Nieuwe bestellingen maken dan geen geluid als de app dicht is.",
+    "permission_off": "Meldingen staan uit op dit toestel. Nieuwe bestellingen maken dan geen geluid als de app dicht is.",
+    "open_notification_settings": "Open meldingsinstellingen"
   },
   "today_upcoming": {
     "title": "Komende reserveringen",

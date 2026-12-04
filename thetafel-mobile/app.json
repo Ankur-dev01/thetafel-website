@@ -81,7 +81,18 @@
         "expo-notifications",
         {
           "icon": "./assets/brand/tafel-monochrome.png",
-          "color": "#E84F03"
+          "color": "#E84F03",
+          "sounds": [
+            "./assets/sounds/new_order.wav"
+          ]
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
         }
       ]
     ],

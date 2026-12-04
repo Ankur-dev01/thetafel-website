@@ -28,7 +28,8 @@ export type PushMessage = {
   body: string
   /** Tap payload for the app, e.g. { type: 'order', id }. */
   data: Record<string, unknown>
-  sound?: 'default' | null
+  /** 'default' = OS sound; a bundled file name (e.g. 'new_order.wav') = the app's custom sound. */
+  sound?: string | null
   /** Android notification channel. */
   channelId?: string
   priority?: 'default' | 'normal' | 'high'

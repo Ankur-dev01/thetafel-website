@@ -23,6 +23,16 @@ type Send = (messages: PushMessage[]) => Promise<SendResult>
 
 const TZ = 'Europe/Amsterdam'
 
+/**
+ * APP-11: new-order pushes ring the app's own chime. Android fixes a channel's sound when the
+ * channel is created, so the custom sound lives on a NEW channel id (`orders_alert_v1`, made by
+ * app builds from APP-11 on). Older builds don't have it; Android then falls back to the app's
+ * default channel, which still makes the default sound. iOS plays the bundled file by name.
+ */
+export const ORDER_PUSH_CHANNEL_ID = 'orders_alert_v1'
+export const ORDER_PUSH_SOUND = 'new_order.wav'
+export const BOOKING_PUSH_CHANNEL_ID = 'bookings'
+
 // ── Pure message builders ────────────────────────────────────────────────────
 
 export function buildOrderPush(args: {
@@ -45,8 +55,8 @@ export function buildOrderPush(args: {
     title: lang === 'nl' ? 'Nieuwe bestelling' : 'New order',
     body: `${orderRef} · ${where} · ${items}`,
     data: { type: 'order', id: orderId },
-    sound: 'default',
-    channelId: 'orders',
+    sound: ORDER_PUSH_SOUND,
+    channelId: ORDER_PUSH_CHANNEL_ID,
     priority: 'high',
   }
 }
@@ -78,7 +88,7 @@ export function buildBookingPush(args: {
     body: `${formatSlotForPush(slotIso, lang)} · ${people}`,
     data: { type: 'booking', id: bookingId },
     sound: 'default',
-    channelId: 'bookings',
+    channelId: BOOKING_PUSH_CHANNEL_ID,
     priority: 'high',
   }
 }

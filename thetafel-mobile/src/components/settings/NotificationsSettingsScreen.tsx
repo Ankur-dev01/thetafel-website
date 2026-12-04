@@ -1,9 +1,11 @@
 // Notifications settings.
 //
 // Shows the OS permission state (push), lets staff open system settings
-// when denied, and fires a local test notification on the `orders`
-// channel so they can confirm the sound. The chime and haptics toggles
-// remain local preferences. Push token registration is driven elsewhere
+// when denied, and fires a local test notification on the orders channel
+// (`orders_alert_v1`) so they can confirm the sound. The new-order sound
+// (APP-11: ON by default for kitchen staff) and haptics toggles are
+// per-device preferences; "Test geluid" plays the in-app chime once, and a
+// warning shows when the OS would keep new orders silent. Push token registration is driven elsewhere
 // (`src/lib/push.ts`); this screen only surfaces state and controls.
 
 import * as Device from 'expo-device';
@@ -16,7 +18,8 @@ import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useNotificationPrefs } from '@/hooks/useNotificationPrefs';
-import { sendTestOrderNotification } from '@/lib/notifications';
+import { playChimeSound } from '@/lib/chimeSound';
+import { openAppNotificationSettings, sendTestOrderNotification } from '@/lib/notifications';
 
 export function NotificationsSettingsScreen() {
   const { semantic } = useTheme();
@@ -27,6 +30,7 @@ export function NotificationsSettingsScreen() {
     chimeEnabled,
     hapticsEnabled,
     permission,
+    ordersChannelAudible,
     loading,
     setChimeEnabled,
     setHapticsEnabled,
@@ -34,6 +38,15 @@ export function NotificationsSettingsScreen() {
   } = useNotificationPrefs();
   const [requesting, setRequesting] = useState(false);
   const [testing, setTesting] = useState(false);
+  const silencedByOs =
+    Platform.OS !== 'web' &&
+    Device.isDevice &&
+    (permission === 'denied' || ordersChannelAudible === false);
+
+  const handleTestSound = useCallback(async () => {
+    const ok = await playChimeSound();
+    if (!ok) toast.show(t('push_settings.test_sound_failed'), 'error');
+  }, [t, toast]);
 
   const permissionText = useMemo(() => {
     if (!Device.isDevice) return t('push_settings.state_unsupported');
@@ -119,9 +132,9 @@ export function NotificationsSettingsScreen() {
       <Card padding="none" style={{ marginTop: spacing.md }}>
         <View style={styles.row}>
           <View style={styles.rowText}>
-            <Text variant="bodyStrong">New-order chime</Text>
+            <Text variant="bodyStrong">{t('push_settings.chime_title')}</Text>
             <Text tone="secondary" variant="caption">
-              Play a sound when a new order comes in while the app is open.
+              {t('push_settings.chime_body')}
             </Text>
           </View>
           <Toggle
@@ -131,12 +144,36 @@ export function NotificationsSettingsScreen() {
             accessibilityLabel={t("a11y_labels.toggleChime")}
           />
         </View>
+        <View style={styles.actionRow}>
+          <Button
+            label={t('push_settings.test_sound')}
+            variant="secondary"
+            size="sm"
+            onPress={handleTestSound}
+          />
+        </View>
+        {silencedByOs ? (
+          <View style={styles.warning}>
+            <Text tone="secondary" variant="caption">
+              {permission === 'denied'
+                ? t('push_settings.permission_off')
+                : t('push_settings.channel_muted')}
+            </Text>
+            <Button
+              label={t('push_settings.open_notification_settings')}
+              variant="secondary"
+              size="sm"
+              onPress={() => void openAppNotificationSettings()}
+              style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
+            />
+          </View>
+        ) : null}
         <View style={styles.divider} />
         <View style={styles.row}>
           <View style={styles.rowText}>
-            <Text variant="bodyStrong">Haptics</Text>
+            <Text variant="bodyStrong">{t('push_settings.haptics_title')}</Text>
             <Text tone="secondary" variant="caption">
-              Vibrate on new orders and destructive confirmations.
+              {t('push_settings.haptics_body')}
             </Text>
           </View>
           <Toggle
@@ -168,6 +205,20 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   rowText: {
     flex: 1,
     gap: 2,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    paddingHorizontal: spacing.base,
+    paddingBottom: spacing.base,
+  },
+  warning: {
+    marginHorizontal: spacing.base,
+    marginBottom: spacing.base,
+    padding: spacing.md,
+    borderRadius: 12,
+    backgroundColor: semantic.bg.muted,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: semantic.border.default,
   },
   divider: {
     height: StyleSheet.hairlineWidth,

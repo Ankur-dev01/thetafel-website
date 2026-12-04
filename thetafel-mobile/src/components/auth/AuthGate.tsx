@@ -8,8 +8,8 @@ import {
   initPush,
   onAuthOrMeChanged,
   registerCurrentToken,
-  setKitchenForegroundSilence,
 } from '@/lib/push';
+import { useOrderAlertSetup } from '@/hooks/useOrderAlertSetup';
 import { attachAuthListener, useAuthStore } from '@/state/authStore';
 import { useMeStore } from '@/state/meStore';
 import { useT } from '@/i18n';
@@ -36,7 +36,6 @@ export function AuthGate({ children }: Props) {
   const loadMe = useMeStore((s) => s.load);
   const resetMe = useMeStore((s) => s.reset);
   const meStatus = useMeStore((s) => s.status);
-  const isKitchen = useMeStore((s) => s.data?.kitchen_mode === true);
 
   useEffect(() => {
     attachAuthListener();
@@ -57,11 +56,10 @@ export function AuthGate({ children }: Props) {
     }
   }, [status, meStatus]);
 
-  // Kitchen role: keep the OS banner silent in the foreground so we don't
-  // double up on the in-app chime (contract §5.7 / Unit 1 §7).
-  useEffect(() => {
-    setKitchenForegroundSilence(!!isKitchen);
-  }, [isKitchen]);
+  // APP-11: repeating in-app chime for new orders (kitchen: on by default).
+  // While it is on, a foreground order push stays silent so sounds never
+  // double up.
+  useOrderAlertSetup();
 
   // Notify on unexpected sign-out (session expiry / server-side revocation).
   useEffect(() => {

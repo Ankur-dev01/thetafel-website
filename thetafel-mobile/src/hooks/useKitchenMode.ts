@@ -9,9 +9,9 @@
 //
 // Everything else kitchen-related is already handled by the server-driven
 // shell: `me.tabs = ['orders', 'settings']` collapses the tab bar to the
-// queue + settings → account (P0-2), and the new-order chime fires via
-// `useOrderNotifier` on every polled payload (10 s cadence from
-// `useOrders`).
+// queue + settings → account (P0-2), and the repeating new-order chime
+// (`orderAlert`, on by default for kitchen since APP-11) is fed by
+// `useOrderNotifier` on every polled payload and by foreground pushes.
 
 import { useKeepAwake } from 'expo-keep-awake';
 
