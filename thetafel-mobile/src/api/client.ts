@@ -287,6 +287,11 @@ export async function apiRequest<T = unknown>(
     }
     if (!localSessionPresent) {
       void useAuthStore.getState().signOut();
+    } else {
+      // APP-12: a session revoked on the server (password change, sign-out
+      // everywhere) left the app stuck on 401s with no way back to login.
+      // Try one refresh; if the refresh token is dead too, sign out.
+      void refreshOrSignOut();
     }
   }
 
@@ -319,4 +324,29 @@ export const api = {
 // reach the dashboard API? Never returns the URL to the caller.
 export function isApiConfigured(): boolean {
   return !!RAW_BASE_URL;
+}
+
+// One refresh at a time, and at most once a minute: a screen fires several
+// requests in parallel and each 401 lands here.
+let refreshInFlight: Promise<void> | null = null;
+let lastRefreshAt = 0;
+function refreshOrSignOut(): Promise<void> {
+  if (refreshInFlight) return refreshInFlight;
+  if (Date.now() - lastRefreshAt < 60_000) return Promise.resolve();
+  lastRefreshAt = Date.now();
+  refreshInFlight = (async () => {
+    try {
+      const { data, error } = await supabase.auth.refreshSession();
+      // Only a definite rejection signs out; a network/5xx failure keeps the session.
+      const transient =
+        !!error && (error.name === 'AuthRetryableFetchError' || !error.status || error.status >= 500);
+      if (transient) return;
+      if (error || !data.session) await useAuthStore.getState().signOut();
+    } catch {
+      // Network trouble: keep the session; the next 401 after the cooldown retries.
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
 }
