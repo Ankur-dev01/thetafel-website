@@ -3,6 +3,7 @@ import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { palette } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { visibleAppTabs } from '@/lib/appTabs';
 import { useMeStore } from '@/state/meStore';
 
 // Six-tab authenticated shell. Which tabs show is driven entirely by
@@ -12,23 +13,16 @@ import { useMeStore } from '@/state/meStore';
 // ['orders', 'settings']`) is already covered by the same mechanism.
 //
 // Route names must match the folder names under `src/app/`.
-
-type TabKey = 'today' | 'bookings' | 'orders' | 'tables' | 'menu' | 'settings';
-
-const FULL_ORDER: readonly TabKey[] = [
-  'today',
-  'bookings',
-  'orders',
-  'tables',
-  'menu',
-  'settings',
-];
+//
+// This is also the route guard: a tab that is not rendered here cannot be
+// navigated to. Buttons that link into another tab must check
+// `canOpenAppTab` / `useCanOpenAppTab` (same source, `visibleAppTabs`).
 
 export default function AppTabs() {
   const { t } = useT();
-  const meTabs = useMeStore((s) => s.data?.tabs);
+  const me = useMeStore((s) => s.data);
   // Respect server order (fallback to the canonical order if /me isn't ready yet).
-  const activeKeys = meTabs ?? FULL_ORDER;
+  const activeKeys = visibleAppTabs(me);
   // APP-4: the tab bar follows the theme (it was always cream). Dark: elevated dark surface, light-grey
   // icons/labels (#a5a5a5 on #1a1a1a = 7.1:1), brighter orange for the selected tab (#ff6e0d = 6.2:1).
   // Light: unchanged cream bar with the brand orange.

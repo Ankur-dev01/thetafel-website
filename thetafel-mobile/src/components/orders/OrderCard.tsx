@@ -6,6 +6,7 @@ import { Card } from '@/components/composite';
 import { Badge, Text } from '@/components/primitives';
 import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useCanOpenAppTab } from '@/hooks/useMe';
 import { useT } from '@/i18n';
 import { formatEuros, formatTime } from '@/lib/format';
 import {
@@ -61,6 +62,9 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
   const next = legalAdvanceTarget(order);
   const advanceKey = advanceButtonLabelKey(order);
   const waitsForTab = awaitsTabClose(order) && order.tab_id != null;
+  // APP-11: kitchen staff don't handle bills and have no Tables tab, so the
+  // link would go nowhere. Same check as the route guard (AppTabs).
+  const canOpenTab = useCanOpenAppTab('tables');
   const showInlineAdvance = large && !!onAdvance && next != null && advanceKey != null;
   const advanceLabel = advanceKey ? t(advanceKey) : '';
 
@@ -145,7 +149,15 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
             </Pressable>
           ) : null}
 
-          {waitsForTab ? (
+          {waitsForTab && !canOpenTab ? (
+            <View style={styles.tabHint}>
+              <Text tone="secondary" variant="caption" style={{ flex: 1 }}>
+                {t('orders_tab.awaitsClose')}
+              </Text>
+            </View>
+          ) : null}
+
+          {waitsForTab && canOpenTab ? (
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={t('orders_tab.viewTab')}

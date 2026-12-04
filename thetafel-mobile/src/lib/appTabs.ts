@@ -1,0 +1,36 @@
+// Which top-level tabs (and therefore which routes) a signed-in user can open.
+//
+// This is the app's route guard: `AppTabs` only registers a `NativeTabs`
+// trigger for the keys returned here, and expo-router cannot navigate to a
+// route whose tab is not registered — `router.push('/tables/…')` from a role
+// without the `tables` tab silently does nothing (APP-11 bug 1).
+//
+// Anything that links across tabs must ask `canOpenAppTab` first, so the
+// button and the guard can never disagree. The server derives `me.tabs` from
+// the same permission map as the API (`tables` ⇔ `tab.read`: owner, manager,
+// service — never kitchen).
+
+import type { MeResponse, MeTab } from '@/api/me';
+
+export const FULL_TAB_ORDER: readonly MeTab[] = [
+  'today',
+  'bookings',
+  'orders',
+  'tables',
+  'menu',
+  'settings',
+];
+
+/** Tabs to render. While /me is still loading we show the full set (safer
+ *  than hiding navigation that will appear a moment later). */
+export function visibleAppTabs(me: Pick<MeResponse, 'tabs'> | null | undefined): readonly MeTab[] {
+  return me?.tabs ?? FULL_TAB_ORDER;
+}
+
+/** True iff the route guard lets this user open `tab` (and the screens under it). */
+export function canOpenAppTab(
+  me: Pick<MeResponse, 'tabs'> | null | undefined,
+  tab: MeTab,
+): boolean {
+  return visibleAppTabs(me).includes(tab);
+}
