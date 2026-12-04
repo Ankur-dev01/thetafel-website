@@ -163,7 +163,8 @@
     "backToOrders": "Terug naar bestellingen",
     "backToTables": "Terug naar tafels",
     "chooseFromLibrary": "Kies uit bibliotheek",
-    "deletePhoto": "Foto verwijderen"
+    "deletePhoto": "Foto verwijderen",
+    "goHome": "Terug naar start"
   },
   "bookings_fields": {
     "cancelBooking": "Reservering annuleren",
@@ -254,7 +255,8 @@
     "inService": "In dienst",
     "staleOver4h": "Oud >4u",
     "seeAllBookings": "Alle reserveringen",
-    "seeAllOrders": "Alle bestellingen"
+    "seeAllOrders": "Alle bestellingen",
+    "noAlerts": "Er is nu niets dat aandacht vraagt. Mooi zo."
   },
   "common_toasts": {
     "notConnected": "Nog niet verbonden met productie.",

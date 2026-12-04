@@ -34,3 +34,25 @@ export function canOpenAppTab(
 ): boolean {
   return visibleAppTabs(me).includes(tab);
 }
+
+/** Where "home" is for this user: Today when allowed, else their first tab
+ *  (APP-12: the crash screen sent kitchen to /today, which they can't open). */
+export function homeAppTab(me: Pick<MeResponse, 'tabs'> | null | undefined): MeTab {
+  const tabs = visibleAppTabs(me);
+  return tabs.includes('today') ? 'today' : (tabs[0] ?? 'today');
+}
+
+/** Maps a website dashboard href (`/nl/dashboard/orders`, `/dashboard/tabs/…`)
+ *  to the app tab that shows it. Unknown paths go to Today. */
+export function appTabForHref(href: string): MeTab {
+  const bare = href
+    .replace(/^\/(nl|en)(?=\/|$)/, '')
+    .replace(/^\/dashboard(?=\/|$)/, '')
+    .replace(/^\/*/, '/');
+  if (bare.startsWith('/bookings')) return 'bookings';
+  if (bare.startsWith('/orders')) return 'orders';
+  if (bare.startsWith('/tabs') || bare.startsWith('/tables') || bare.startsWith('/floor')) return 'tables';
+  if (bare.startsWith('/menu')) return 'menu';
+  if (bare.startsWith('/settings')) return 'settings';
+  return 'today';
+}

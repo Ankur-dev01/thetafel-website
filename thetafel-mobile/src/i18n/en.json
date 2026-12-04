@@ -163,7 +163,8 @@
     "backToOrders": "Back to orders",
     "backToTables": "Back to tables",
     "chooseFromLibrary": "Choose from library",
-    "deletePhoto": "Delete photo"
+    "deletePhoto": "Delete photo",
+    "goHome": "Back to start"
   },
   "bookings_fields": {
     "cancelBooking": "Cancel booking",
@@ -254,7 +255,8 @@
     "inService": "In service",
     "staleOver4h": "Stale >4h",
     "seeAllBookings": "See all bookings",
-    "seeAllOrders": "See all orders"
+    "seeAllOrders": "See all orders",
+    "noAlerts": "No attention items right now. Nice one."
   },
   "common_toasts": {
     "notConnected": "Not connected to production yet.",
