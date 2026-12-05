@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from '@/i18n/routing'
+import { embedSuffix } from '@/lib/embed/client'
 
 const TZ = 'Europe/Amsterdam'
 
@@ -135,7 +136,7 @@ export function PickupTimePicker({ slug, locale }: Props) {
 
   function handleConfirm() {
     if (!selectedInstant) return
-    router.push(`/r/${slug}/order/details?pickup=${encodeURIComponent(selectedInstant)}`)
+    router.push(`/r/${slug}/order/details?pickup=${encodeURIComponent(selectedInstant)}${embedSuffix('&')}`)
   }
 
   // ── Loading / error / unavailable ──────────────────────────────────────

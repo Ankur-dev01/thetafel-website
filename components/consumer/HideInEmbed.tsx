@@ -3,9 +3,15 @@
 import { usePathname, useSearchParams } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+// Booking (entry + confirmation), the takeaway journey (menu, pickup time,
+// details, and the no-payment confirmation) and the website-widget chooser.
+// Same list as the framing exemption in lib/security/headers.ts.
+const EMBED_PATH =
+  /^(?:\/en)?\/r\/[^/]+\/(?:book(?:\/confirmed)?|widget|order(?:\/pickup|\/details|\/confirmed\/[^/]+)?)\/?$/
+
 /**
- * True when the current request is the booking journey (entry page or
- * confirmation screen) in iframe-embed mode (`?embed=1`).
+ * True when the current request is part of an embeddable journey (see
+ * EMBED_PATH above) in iframe-embed mode (`?embed=1`).
  *
  * Scoped to these two booking routes specifically rather than to
  * `embed=1` alone — `ConsumerSlugLayout` wraps every route under
@@ -24,9 +30,8 @@ export function isEmbedBookingPath(
   pathname: string | null | undefined,
   searchParams: URLSearchParams | null | undefined
 ): boolean {
-  const isBookingPath =
-    pathname?.endsWith('/book') || pathname?.endsWith('/book/confirmed')
-  return !!isBookingPath && searchParams?.get('embed') === '1'
+  if (!pathname || searchParams?.get('embed') !== '1') return false
+  return EMBED_PATH.test(pathname)
 }
 
 export default function HideInEmbed({ children }: { children: ReactNode }) {

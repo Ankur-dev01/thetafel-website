@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { ResolvedBrand } from '@/lib/consumer/brandTokens'
 import { useCart } from '@/lib/cart/CartContext'
 import { formatCents } from '@/lib/cart/pricing'
+import { embedSuffix } from '@/lib/embed/client'
 
 type Props = {
   brand: ResolvedBrand
@@ -84,7 +85,7 @@ export function CartDrawer({ brand }: Props) {
       if (!cart.qrToken) return
       router.push(`/r/${cart.slug}/qr/${cart.qrToken}/checkout`)
     } else {
-      router.push(`/r/${cart.slug}/order/pickup`)
+      router.push(`/r/${cart.slug}/order/pickup${embedSuffix('?')}`)
     }
   }
 

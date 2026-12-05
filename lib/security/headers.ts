@@ -4,8 +4,8 @@
 // config file is not run through the "@/" alias).
 //
 // Framing: every route is `X-Frame-Options: DENY` + CSP `frame-ancestors 'none'`
-// EXCEPT the booking widget routes (/r/:slug/book and everything under it, nl
-// + /en), which restaurants embed in their own sites via <iframe> and which the
+// EXCEPT the widget routes (/r/:slug/book, /r/:slug/order and everything under
+// them, plus /r/:slug/widget, nl + /en), which restaurants embed in their own sites via <iframe> and which the
 // dashboard Share page previews: those get `frame-ancestors *` and NO
 // X-Frame-Options (X-Frame-Options has no allow-list value, so it cannot coexist).
 //
@@ -76,10 +76,20 @@ const BASE_HEADERS = [
 ]
 
 /** Routes that may be framed by other sites (booking widget). Kept in one place. */
-export const EMBEDDABLE_SOURCES = ['/r/:slug/book/:path*', '/en/r/:slug/book/:path*'] as const
+export const EMBEDDABLE_SOURCES = [
+  '/r/:slug/book/:path*',
+  '/en/r/:slug/book/:path*',
+  // Takeaway journey (menu, pickup time, details, confirmation): opened by the
+  // website widget. Payment itself never runs in the frame (see /pay handoff).
+  '/r/:slug/order/:path*',
+  '/en/r/:slug/order/:path*',
+  // Website-widget chooser (Reserveren / Afhalen).
+  '/r/:slug/widget',
+  '/en/r/:slug/widget',
+] as const
 
-/** Matches every path EXCEPT the embeddable booking routes (nl + /en). */
-const NOT_EMBEDDABLE = '/:path((?!(?:en/)?r/[^/]+/book(?:/|$)).*)'
+/** Matches every path EXCEPT the embeddable routes above (nl + /en). */
+const NOT_EMBEDDABLE = '/:path((?!(?:en/)?r/[^/]+/(?:book|order|widget)(?:/|$)).*)'
 
 export function securityHeaders() {
   return [
