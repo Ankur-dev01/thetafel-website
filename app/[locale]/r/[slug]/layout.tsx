@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ConsumerShellTopBar } from '@/components/consumer/ConsumerShellTopBar'
 import { ConsumerShellFooter } from '@/components/consumer/ConsumerShellFooter'
 import HideInEmbed from '@/components/consumer/HideInEmbed'
+import { EmbedLocation } from '@/components/consumer/EmbedLocation'
 
 /**
  * ISR baseline for all consumer pages under /r/[slug]/...
@@ -37,6 +38,7 @@ export default function ConsumerSlugLayout({
         flexDirection: 'column',
       }}
     >
+      <EmbedLocation />
       <HideInEmbed>
         <ConsumerShellTopBar />
       </HideInEmbed>
