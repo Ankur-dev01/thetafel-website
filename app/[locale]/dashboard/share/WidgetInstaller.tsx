@@ -68,6 +68,12 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
     el.setAttribute('data-button', 'false')
     el.setAttribute('data-language', document.documentElement.lang === 'en' ? 'en' : 'nl')
     el.onload = () => {
+      // The script refuses to start (and sets no window.Tafel) on a bad setup:
+      // say so instead of doing nothing.
+      if (!w.Tafel) {
+        setPreviewError(true)
+        return
+      }
       // Wait a moment for the services call, so the right first screen opens.
       setTimeout(() => w.Tafel?.open(), 400)
     }
@@ -115,7 +121,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
             type="button"
             onClick={handleCopy}
             data-testid="widget-copy"
-            className="rounded-full bg-[#d4820a] px-4 py-2 text-[13px] text-white"
+            className="tafel-tap cursor-pointer rounded-full bg-[#d4820a] px-4 py-2 text-[13px] text-white"
             style={jost(600)}
           >
             {copied ? t('copied') : t('copy')}
@@ -124,7 +130,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
             type="button"
             onClick={handlePreview}
             data-testid="widget-preview"
-            className="rounded-full border border-[#d4820a] px-4 py-2 text-[13px] text-[#a86205]"
+            className="tafel-tap cursor-pointer rounded-full border border-[#d4820a] px-4 py-2 text-[13px] text-[#a86205]"
             style={jost(600)}
           >
             {t('preview')}
@@ -148,7 +154,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
         <div className="mt-3 divide-y divide-[#eee6d6] rounded-lg bg-[#fdfaf5]">
           {GUIDES.map((g) => (
             <details key={g} className="group px-4 py-3" data-testid={`widget-guide-${g}`}>
-              <summary className="cursor-pointer list-none text-[13px] text-[#1e1508] flex items-center justify-between" style={jost(500)}>
+              <summary className="tafel-tap cursor-pointer list-none text-[13px] text-[#1e1508] flex items-center justify-between" style={jost(500)}>
                 {t(`guides.${g}.title`)}
                 <span className="text-[#a86205] transition-transform group-open:rotate-90" aria-hidden="true">
                   <ChevronGlyph />
