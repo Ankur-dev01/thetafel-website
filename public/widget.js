@@ -65,6 +65,7 @@
       book: 'Reserveer een tafel',
       takeaway: 'Bestel afhalen',
       close: 'Sluiten',
+      back: 'Terug naar keuze',
       dialog: 'Reserveren en bestellen via Tafel',
     },
     en: {
@@ -72,6 +73,7 @@
       book: 'Book a table',
       takeaway: 'Order takeaway',
       close: 'Close',
+      back: 'Back to choices',
       dialog: 'Booking and ordering by Tafel',
     },
   }[lang]
@@ -119,6 +121,10 @@
     '<path d="M28219.9 30983C28221.7 30981.9 28223.2 30981 28224.7 30979.5C28225.5 30978.7 28226.4 30977.5 28226.3 30976.3C28226.3 30975.5 28225.7 30974.8 28224.7 30974.7C28223.5 30974.5 28222.3 30975 28221.4 30975.7C28220.8 30976 28220.4 30976.4 28219.9 30976.8C28219.7 30977 28219.4 30977 28219.2 30976.8L28218.2 30975.6L28215.3 30972.3C28215.1 30972.1 28215 30972 28215.1 30971.8C28215.2 30971.6 28215.4 30971.5 28215.6 30971.5L28225.5 30971.5C28227 30971.5 28228.4 30972.1 28228.9 30973.5C28229 30973.9 28229.1 30974.3 28229.1 30974.7V30990.5C28229.1 30990.8 28229 30990.9 28228.8 30991C28228.6 30991.1 28228.4 30991.1 28228.2 30991L28224.4 30988C28222.9 30986.9 28220.9 30985.2 28219.7 30983.9C28219.5 30983.6 28219.6 30983.1 28219.9 30983H28219.9Z"/>' +
     '</svg>'
 
+  var BACK_ICON =
+    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none">' +
+    '<path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
   var CLOSE_ICON =
     '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none">' +
     '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -133,7 +139,7 @@
     'box-shadow:0 6px 20px rgba(15,13,8,.22),0 2px 6px rgba(15,13,8,.12);transition:transform .15s ease,box-shadow .15s ease;' +
     '-webkit-tap-highlight-color:transparent}' +
     '.btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(15,13,8,.26),0 3px 8px rgba(15,13,8,.14)}' +
-    '.btn:focus-visible,.close:focus-visible{outline:3px solid ' + NIGHT + ';outline-offset:3px}' +
+    '.btn:focus-visible,.close:focus-visible,.back:focus-visible{outline:3px solid ' + NIGHT + ';outline-offset:3px}' +
     '.btn[hidden]{display:none}' +
     '.backdrop{position:fixed;inset:0;z-index:' + (Z + 1) + ';background:rgba(15,13,8,.45);opacity:0;transition:opacity .2s ease}' +
     '.panel{position:fixed;top:0;bottom:0;' + (onLeft ? 'left' : 'right') + ':0;z-index:' + (Z + 2) + ';width:min(460px,100vw);' +
@@ -142,6 +148,12 @@
     '.open .backdrop{opacity:1}.open .panel{transform:none}' +
     '.bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 8px 0 18px;' +
     'background:' + CREAM + ';color:' + AMBER + ';box-shadow:0 1px 0 rgba(15,13,8,.06)}' +
+    '.lead{display:inline-flex;align-items:center;gap:4px;min-width:0}' +
+    '.back{display:inline-flex;align-items:center;gap:6px;height:40px;margin-left:-10px;padding:0 12px 0 8px;border:0;border-radius:999px;' +
+    'background:transparent;color:' + NIGHT + ';font:500 14px/1 ' + FONT + ';cursor:pointer;white-space:nowrap}' +
+    '.back:hover{background:rgba(15,13,8,.06)}' +
+    '.back[hidden]{display:none}' +
+    '.back:not([hidden])+.brand{display:none}' +
     '.brand{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 ' + FONT + ';letter-spacing:.18em;text-transform:uppercase}' +
     '.close{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:999px;' +
     'background:transparent;color:' + NIGHT + ';cursor:pointer}' +
@@ -166,17 +178,34 @@
   layer.innerHTML =
     '<div class="backdrop" data-close></div>' +
     '<div class="panel" role="dialog" aria-modal="true">' +
-    '<div class="bar"><span class="brand">' + MARK + '<span>Tafel</span></span>' +
+    '<div class="bar"><span class="lead"><button type="button" class="back" hidden>' + BACK_ICON + '<span class="back-label"></span></button>' +
+    '<span class="brand">' + MARK + '<span>Tafel</span></span></span>' +
     '<button type="button" class="close" data-close>' + CLOSE_ICON + '</button></div>' +
     '</div>'
   root.appendChild(layer)
   var panel = layer.querySelector('.panel')
   var closeBtn = layer.querySelector('.close')
+  var backBtn = layer.querySelector('.back')
+  backBtn.querySelector('.back-label').textContent = TEXT.back
   panel.setAttribute('aria-label', TEXT.dialog)
   closeBtn.setAttribute('aria-label', TEXT.close)
 
   var frame = null
   var currentTarget = null
+  // Which step the panel shows, as reported by the Tafel page inside it.
+  var frameStep = null
+
+  function updateBack() {
+    var both = services.reservations && services.takeaway
+    backBtn.hidden = !(both && frameStep && frameStep !== 'choose')
+  }
+
+  function load(target) {
+    frame.src = frameUrl(target)
+    currentTarget = target
+    frameStep = null
+    updateBack()
+  }
   var isOpen = false
   var lastFocus = null
   var savedOverflow = ''
@@ -190,10 +219,9 @@
       frame.setAttribute('allow', 'payment')
       panel.appendChild(frame)
     }
-    if (resolved !== currentTarget) {
-      frame.src = frameUrl(resolved)
-      currentTarget = resolved
-    }
+    // A finished booking or order starts fresh next time; a half-filled one is kept,
+    // so closing the panel by accident loses nothing.
+    if (resolved !== currentTarget || frameStep === 'done') load(resolved)
     if (isOpen) return
     isOpen = true
     lastFocus = document.activeElement
@@ -226,6 +254,12 @@
     }
   }
 
+  backBtn.addEventListener('click', function () {
+    if (!frame) return
+    load('choose')
+    closeBtn.focus()
+  })
+
   button.addEventListener('click', function () {
     open(currentTarget || 'choose')
   })
@@ -249,6 +283,10 @@
     var data = e.data
     if (!data || typeof data !== 'object' || data.source !== 'tafel') return
     if (data.type === 'tafel:close') close()
+    if (data.type === 'tafel:step' && /^(choose|book|takeaway|done)$/.test(data.step)) {
+      frameStep = data.step
+      updateBack()
+    }
     if (data.type === 'tafel:event' && typeof data.name === 'string') {
       var detail = { name: data.name, restaurant: slug }
       try {
@@ -333,6 +371,7 @@
           return
         }
         services = { reservations: !!cfg.reservations, takeaway: !!cfg.takeaway }
+        updateBack()
         if (!services.reservations && !services.takeaway) {
           button.hidden = true
           return

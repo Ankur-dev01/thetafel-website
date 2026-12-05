@@ -133,13 +133,20 @@ export async function bearerForOwner(): Promise<string> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_PROD_URL
   const anon = process.env.NEXT_PUBLIC_SUPABASE_PROD_ANON_KEY
   if (!email || !password || !url || !anon) throw new Error('[bearerForOwner] missing E2E_DASHBOARD_* / Supabase env')
-  const { error } = await adminClient().auth.admin.updateUserById('113f34e6-2e49-47f2-85b5-b435934feb39', { password })
-  if (error) throw new Error(`[bearerForOwner] password stamp failed: ${error.message}`)
-  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { apikey: anon, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  })
+  const grant = () =>
+    fetch(`${url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { apikey: anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    })
+  // Stamp the password only when it doesn't work: a stamp ends every open session
+  // of the test owner, including a person's browser on the test dashboard.
+  let res = await grant()
+  if (!res.ok) {
+    const { error } = await adminClient().auth.admin.updateUserById('113f34e6-2e49-47f2-85b5-b435934feb39', { password })
+    if (error) throw new Error(`[bearerForOwner] password stamp failed: ${error.message}`)
+    res = await grant()
+  }
   const json = (await res.json()) as { access_token?: string }
   if (!res.ok || !json.access_token) throw new Error(`[bearerForOwner] token grant failed: ${res.status}`)
   return json.access_token
