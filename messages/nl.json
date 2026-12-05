@@ -1608,7 +1608,8 @@
       },
       "queue": {
         "title": "Actieve bestellingen",
-        "viewAll": "Alles bekijken"
+        "viewAll": "Alles bekijken",
+        "orderTitle": "Bestelling {ref}"
       },
       "status": {
         "booking": {
@@ -2825,6 +2826,10 @@
         "active": "Actief",
         "completed": "Voltooid ({count})"
       },
+      "section": {
+        "active": "Actief ({count})",
+        "completed": "Afgehandeld vandaag ({count})"
+      },
       "type": {
         "qr": "QR",
         "takeaway": "Afhaal"
@@ -2877,7 +2882,7 @@
           "title": "Geen actieve bestellingen",
           "body": "Nieuwe bestellingen verschijnen hier zodra ze binnenkomen."
         },
-        "completed": "Nog niets afgerond vandaag."
+        "completed": "Nog niets afgehandeld vandaag."
       },
       "chime": {
         "tooltip": {

@@ -44,7 +44,8 @@ export function OrdersPreview({ orders, openTabs }: Props) {
   const { locale } = useRestaurantTime();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const active = orders.filter(needsAction).slice(0, 4);
+  const needing = orders.filter(needsAction);
+  const active = needing.slice(0, 4);
 
   if (active.length === 0) {
     // Before APP-9 a served order on an open tab made this card say "no active
@@ -92,15 +93,18 @@ export function OrdersPreview({ orders, openTabs }: Props) {
         <View style={styles.sectionHeader}>
           <Text variant="h3">{t("inline_text.activeOrders")}</Text>
           <Text tone="muted" variant="caption">
-            {orders.length} total
+            {/* Counts the active orders this card is about — it used to count
+                every order of the day (finished and cancelled too), so the
+                number never matched the list under "Active orders". */}
+            {t('today_orders.total', { count: needing.length })}
           </Text>
         </View>
       </View>
       {active.map((o, i) => (
         <View key={o.id}>
           <ListRow
-            title={`Order ${o.order_ref}`}
-            subtitle={`${labelFor(o)} · ${formatEuros(o.total_cents)}`}
+            title={`${t('orders.detailTitle')} ${o.order_ref}`}
+            subtitle={`${labelFor(o, t('order_labels.takeaway'))} · ${formatEuros(o.total_cents)}`}
             meta={formatTime(o.pickup_time ?? o.created_at)}
             trailing={<StatusChip status={STATUS_MAP[o.status]} />}
             onPress={() => router.push(`/orders/${o.id}`)}
@@ -120,8 +124,8 @@ export function OrdersPreview({ orders, openTabs }: Props) {
   );
 }
 
-function labelFor(order: TodayOrder): string {
-  const type = order.order_type === 'takeaway' ? 'Takeaway' : 'QR';
+function labelFor(order: TodayOrder, takeawayLabel: string): string {
+  const type = order.order_type === 'takeaway' ? takeawayLabel : 'QR';
   const who = order.guest_name ? ` · ${order.guest_name}` : '';
   return `${type}${who}`;
 }
