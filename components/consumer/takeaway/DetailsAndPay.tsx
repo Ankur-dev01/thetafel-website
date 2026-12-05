@@ -4,6 +4,8 @@ import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'reac
 import { useTranslations } from 'next-intl'
 import { TurnstileWidget } from '@/components/consumer/booking/TurnstileWidget'
 import { useCart } from '@/lib/cart/CartContext'
+import { embedSuffix } from '@/lib/embed/client'
+import { closePaymentTab, deliverToPaymentTab, openPaymentTab } from '@/lib/embed/paymentHandoff'
 
 type Props = {
   slug: string
@@ -56,6 +58,8 @@ export function DetailsAndPay({ slug, locale, pickupInstant, restaurantName }: P
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [paymentInNewTab, setPaymentInNewTab] = useState(false)
+  const te = useTranslations('embed')
 
   const idempotencyKeyRef = useRef<string>(crypto.randomUUID())
 
@@ -76,6 +80,9 @@ export function DetailsAndPay({ slug, locale, pickupInstant, restaurantName }: P
     if (disabled) return
     setError(null)
     setSubmitting(true)
+    // Inside a restaurant's website the payment opens in its own Tafel tab.
+    // Opened here, on the click, so popup blockers allow it.
+    const payTab = openPaymentTab(locale === 'en' ? '/en' : '', slug)
     try {
       const lines = cart.lines.map((l) => ({
         menuItemId: l.itemId,
@@ -100,6 +107,7 @@ export function DetailsAndPay({ slug, locale, pickupInstant, restaurantName }: P
       })
       const json = (await res.json()) as SubmitResponse
       if (!res.ok || !json.ok) {
+        closePaymentTab(payTab)
         const code = (json as { error?: string }).error ?? 'unknown'
         switch (code) {
           case 'rate_limited':
@@ -137,16 +145,26 @@ export function DetailsAndPay({ slug, locale, pickupInstant, restaurantName }: P
         return
       }
       if (json.checkoutUrl) {
+        if (payTab) {
+          const handedOver = await deliverToPaymentTab(payTab, { next: json.checkoutUrl })
+          if (handedOver) {
+            setPaymentInNewTab(true)
+            return
+          }
+          closePaymentTab(payTab)
+        }
         window.location.href = json.checkoutUrl
         return
       }
+      closePaymentTab(payTab)
       if (json.viewOrderUrl) {
-        window.location.href = json.viewOrderUrl
+        window.location.href = `${json.viewOrderUrl}${embedSuffix(json.viewOrderUrl.includes('?') ? '&' : '?')}`
         return
       }
       setError(errs('generic'))
       setSubmitting(false)
     } catch (err) {
+      closePaymentTab(payTab)
       console.error('[DetailsAndPay] submit failed', err)
       setError(errs('generic'))
       setSubmitting(false)
@@ -223,17 +241,34 @@ export function DetailsAndPay({ slug, locale, pickupInstant, restaurantName }: P
         </div>
       ) : null}
 
-      <button
-        type="button"
-        onClick={onSubmit}
-        disabled={disabled}
-        className="tafel-tap"
-        style={{ ...submitButtonStyle, opacity: disabled ? 0.5 : 1 }}
-      >
-        {submitting ? t('submitting') : t('submitCta')}
-      </button>
+      {paymentInNewTab ? (
+        <p role="status" data-testid="takeaway-pay-new-tab" style={newTabNoticeStyle}>
+          {te('paymentInNewTab')}
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={disabled}
+          className="tafel-tap"
+          style={{ ...submitButtonStyle, opacity: disabled ? 0.5 : 1 }}
+        >
+          {submitting ? t('submitting') : t('submitCta')}
+        </button>
+      )}
     </div>
   )
+}
+
+const newTabNoticeStyle: CSSProperties = {
+  fontFamily: 'var(--font-jost), sans-serif',
+  fontSize: '14px',
+  lineHeight: 1.5,
+  color: 'var(--night, #0f0d08)',
+  backgroundColor: '#fef3e2',
+  borderRadius: '12px',
+  padding: '14px 16px',
+  margin: 0,
 }
 
 const pillStyle: CSSProperties = {

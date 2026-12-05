@@ -6,6 +6,8 @@ type Props = {
   shareUrl: string
   qrSvg: string
   restaurantSlug: string
+  /** Tells two copies on one page apart (ids, test ids, file name), e.g. 'takeaway'. */
+  variant?: string
   labels: {
     copy: string
     copied: string
@@ -18,8 +20,10 @@ export default function ShareActions({
   shareUrl,
   qrSvg,
   restaurantSlug,
+  variant,
   labels,
 }: Props) {
+  const suffix = variant ? `-${variant}` : ''
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
 
@@ -30,7 +34,7 @@ export default function ShareActions({
       setTimeout(() => setCopied(false), 2000)
     } catch {
       // Fallback: select the input and let the user Cmd/Ctrl+C
-      const el = document.getElementById('share-url-display') as HTMLInputElement | null
+      const el = document.getElementById(`share-url-display${suffix}`) as HTMLInputElement | null
       if (el) {
         el.select()
         try {
@@ -75,7 +79,7 @@ export default function ShareActions({
       const pngUrl = canvas.toDataURL('image/png')
       const a = document.createElement('a')
       a.href = pngUrl
-      a.download = `thetafel-qr-${restaurantSlug}.png`
+      a.download = `thetafel-qr-${restaurantSlug}${suffix}.png`
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)
@@ -90,7 +94,7 @@ export default function ShareActions({
     <div className="mt-4">
       <div className="flex items-stretch gap-2">
         <input
-          id="share-url-display"
+          id={`share-url-display${suffix}`}
           type="text"
           readOnly
           value={shareUrl}
@@ -101,7 +105,7 @@ export default function ShareActions({
         <button
           type="button"
           onClick={handleCopy}
-          data-testid="share-copy"
+          data-testid={`share-copy${suffix}`}
           className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] whitespace-nowrap"
           style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
         >
@@ -114,7 +118,7 @@ export default function ShareActions({
           type="button"
           onClick={handleDownload}
           disabled={downloading}
-          data-testid="share-download-qr"
+          data-testid={`share-download-qr${suffix}`}
           className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
           style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
         >

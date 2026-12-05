@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { hashMagicLinkToken } from '@/lib/consumer/magicLinks';
 import TrackEvent from '@/components/analytics/TrackEvent';
+import { EmbedEvent } from '@/components/consumer/EmbedEvent';
 import { StepR7 } from '@/components/consumer/booking/StepR7';
 import { formatRestaurantAddressLine } from '@/lib/booking/confirmationTemplate';
 
@@ -57,6 +58,7 @@ export default async function BookingConfirmedPage({ params, searchParams }: Pag
         props={{ slug: booking.restaurantSlug }}
         dedupeKey={`${booking.restaurantSlug}:${booking.bookingRef}`}
       />
+      <EmbedEvent name="booking_completed" />
       <StepR7
         data={{
           locale,

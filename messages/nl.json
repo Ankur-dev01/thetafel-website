@@ -2447,13 +2447,16 @@
       }
     },
     "share": {
-      "title": "Boekingslink",
-      "subtitle": "Deel je boekingslink op social media, WhatsApp of je website. Guests klikken erop en boeken direct.",
+      "title": "Website & links",
+      "subtitle": "Zet reserveren en afhalen op je eigen website, je social media en je tafels.",
       "link": {
-        "heading": "Jouw link",
-        "description": "Plak deze overal — Instagram-bio, WhatsApp-berichten, Google Bedrijfsprofiel, e-mailhandtekening.",
+        "heading": "Jouw links en QR-codes",
+        "description": "Plak deze overal: Instagram-bio, WhatsApp-berichten, Google Bedrijfsprofiel, e-mailhandtekening. Print de QR-codes op menu's, tafelkaartjes of flyers.",
         "copy": "Kopieer",
-        "copied": "Gekopieerd!"
+        "copied": "Gekopieerd!",
+        "bookHeading": "Reserveren",
+        "takeawayHeading": "Afhalen",
+        "noServices": "Zet reserveren of afhalen aan in je instellingen om hier je links te zien."
       },
       "qr": {
         "heading": "QR-code",
@@ -2482,6 +2485,55 @@
         "snippetLabel": "HTML-code",
         "copy": "Kopieer",
         "copied": "Gekopieerd!"
+      },
+      "otherWays": "Andere manieren",
+      "widget": {
+        "heading": "Widget voor je website",
+        "description": "Eén regel code op je website. Gasten zien rechtsonder een Tafel-knop en kunnen reserveren of afhalen bestellen zonder je website te verlaten. Je eigen \"Reserveer\"-knoppen openen dezelfde widget.",
+        "statusActive": "Geïnstalleerd op {host}. Laatst gezien: {seenAt}.",
+        "statusStale": "Laatst gezien op {host} op {seenAt}. Staat de code nog op je website?",
+        "statusNever": "Nog niet gevonden op een website. Zodra de code op je website staat en iemand je website bezoekt, zie je hier een vinkje.",
+        "step1": "1. Kopieer deze code",
+        "copy": "Kopieer code",
+        "copied": "Gekopieerd!",
+        "preview": "Probeer de widget",
+        "previewError": "De widget kon niet laden. Ververs de pagina en probeer het opnieuw.",
+        "step2": "2. Plak hem op je website",
+        "step2Body": "Plak de code één keer, zodat hij op elke pagina staat: vlak voor '</body>', of in het vak voor eigen code van je websitebouwer. Kies hieronder je websitebouwer.",
+        "guides": {
+          "wordpress": {
+            "title": "WordPress",
+            "body": "Installeer de gratis plugin \"WPCode\" (Insert Headers and Footers). Ga naar Code Snippets → Header & Footer, plak de code in het vak \"Footer\" en klik op Opslaan."
+          },
+          "wix": {
+            "title": "Wix",
+            "body": "Ga naar Instellingen → Aangepaste code en klik op \"+ Aangepaste code toevoegen\". Plak de code, kies \"Alle pagina's\", zet de plaats op \"Body - einde\" en klik op Toepassen. Wix staat eigen code alleen toe op een betaald abonnement met een eigen domein."
+          },
+          "squarespace": {
+            "title": "Squarespace",
+            "body": "Ga naar Instellingen → Ontwikkelaarstools → Code-injectie. Plak de code in het vak \"Footer\" en klik op Opslaan. Code-injectie zit in de betaalde abonnementen."
+          },
+          "shopify": {
+            "title": "Shopify",
+            "body": "Ga naar Online winkel → Thema's, klik bij je thema op ⋯ → Code bewerken en open theme.liquid. Plak de code vlak boven '</body>' en klik op Opslaan."
+          },
+          "other": {
+            "title": "Andere website of eigen webbouwer",
+            "body": "Plak de code vlak voor '</body>' in het sjabloon dat elke pagina gebruikt (meestal de footer). Laat je website door iemand anders bouwen? Stuur hem of haar de instructies met de knop hieronder."
+          }
+        },
+        "step3": "3. Je eigen knoppen (automatisch)",
+        "step3Body": "Heeft je website al een \"Reserveer\"- of \"Bestel\"-knop? Laat die linken naar een van deze links. Met de widget op je website opent de knop dan de widget, zonder nieuw tabblad. Zonder de widget werkt de link gewoon als losse pagina.",
+        "step3Hashes": "Voor webbouwers: een link naar #tafel, #tafel-book of #tafel-takeaway, of data-tafel=\"book\" op een element, opent de widget ook.",
+        "linkBook": "Reserveren:",
+        "linkTakeaway": "Afhalen:",
+        "sendToDesigner": "Stuur instructies naar mijn webbouwer",
+        "installForMe": "Laat Tafel het installeren",
+        "designerMailSubject": "Tafel-widget plaatsen op de website van {restaurant}",
+        "designerMailIntro": "Hoi, kun je deze code één keer op onze website plaatsen, zodat hij op elke pagina staat (vlak voor '</body>')? Dan kunnen gasten via Tafel reserveren en afhalen bestellen zonder de website te verlaten.",
+        "designerMailSteps": "Hebben we al een \"Reserveer\"- of \"Bestel\"-knop? Laat die naar de link hieronder wijzen; met de code op de website opent de knop dan de widget. Een link naar #tafel-book of #tafel-takeaway werkt ook.",
+        "installMailSubject": "Graag de Tafel-widget installeren voor {restaurant}",
+        "installMailBody": "Hoi Tafel, kunnen jullie de widget op onze website installeren? Ons Tafel-adres is {slug}. Onze website is: (vul in). We sturen je de toegang via een veilige manier die jullie aangeven."
       }
     },
     "placeholder": {
@@ -3546,5 +3598,22 @@
     "kept": "Facturen, betaalgegevens en transactiekosten bewaren we 7 jaar, omdat de Nederlandse belastingwet dat verplicht. De reserverings- en bestelgeschiedenis van gasten blijft gekoppeld aan het restaurant. Je persoonlijke gegevens en je login zijn verwijderd.",
     "questions": "Vragen? Mail hello@thetafel.nl.",
     "home": "Naar de homepage"
+  },
+  "embed": {
+    "paymentInNewTab": "Je betaling is geopend in een nieuw tabblad. Rond hem daar af; daarna zie je ook daar je bevestiging.",
+    "handoff": {
+      "title": "Je gaat naar de betaalpagina…",
+      "body": "Een moment geduld. Je wordt zo doorgestuurd naar de beveiligde betaalpagina.",
+      "failedTitle": "Betaling niet gestart",
+      "failedBody": "Deze pagina kon de betaling niet starten. Sluit dit tabblad en probeer het opnieuw op de website van het restaurant."
+    },
+    "chooser": {
+      "title": "Wat wil je doen?",
+      "bookTitle": "Tafel reserveren",
+      "bookBody": "Kies een datum, tijd en het aantal gasten",
+      "takeawayTitle": "Afhalen bestellen",
+      "takeawayBody": "Bestel online en haal je eten op",
+      "poweredBy": "Reserveren en bestellen via Tafel"
+    }
   }
 }

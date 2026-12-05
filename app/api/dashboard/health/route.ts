@@ -16,7 +16,11 @@ export async function GET() {
     return NextResponse.json({ ok: false, reason: 'not_authenticated' }, { status: 401 })
   }
 
-  const { data: restaurant } = await selectActingRestaurant(supabase, user.id, 'id, slug')
+  const { data: restaurant } = await selectActingRestaurant(
+    supabase,
+    user.id,
+    'id, slug, service_reservations_enabled, service_takeaway_enabled',
+  )
 
   if (!restaurant) {
     return NextResponse.json({ ok: false, reason: 'no_restaurant' }, { status: 404 })
@@ -37,5 +41,10 @@ export async function GET() {
     restaurant_id: restaurant.id,
     staff_role: staffRow?.role ?? null,
     slug: restaurant.slug,
+    // Which guest journeys are on, so the app's Share screen only offers links that work.
+    services: {
+      reservations: restaurant.service_reservations_enabled === true,
+      takeaway: restaurant.service_takeaway_enabled === true,
+    },
   })
 }

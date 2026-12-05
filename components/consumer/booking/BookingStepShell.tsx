@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useBookingFlow } from '@/lib/booking/state';
 import { BookingProgressDots } from './BookingProgressDots';
+import HideInEmbed from '@/components/consumer/HideInEmbed';
 
 interface Props {
   restaurantName: string;
@@ -27,7 +28,8 @@ export function BookingStepShell({ restaurantName, restaurantHref, children }: P
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
-      {/* Back-to-restaurant link */}
+      {/* Back-to-restaurant link (hidden inside a restaurant's own website) */}
+      <HideInEmbed>
       <div>
         <Link
           href={restaurantHref}
@@ -46,6 +48,7 @@ export function BookingStepShell({ restaurantName, restaurantHref, children }: P
           <span>{shell('back_to_restaurant')}</span>
         </Link>
       </div>
+      </HideInEmbed>
 
       {/* Heading */}
       <header style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

@@ -12,6 +12,7 @@ import { consumeOrderMagicLink } from '@/lib/consumer/magicLinks'
 import { OrderStatus } from '@/components/consumer/takeaway/OrderStatus'
 import type { OrderStatus as OrderStatusValue } from '@/lib/orders/statusLabels'
 import TrackEvent from '@/components/analytics/TrackEvent'
+import HideInEmbed from '@/components/consumer/HideInEmbed'
 import { isOrderPaid } from '@/lib/analytics/orderPaid'
 
 export const dynamic = 'force-dynamic'
@@ -223,6 +224,7 @@ export default async function TakeawayConfirmedPage({ params }: PageProps) {
           {t('help')}
         </p>
 
+        <HideInEmbed>
         <div style={{ marginTop: '20px', textAlign: 'center' }}>
           <Link
             href={`/r/${slug}`}
@@ -239,6 +241,7 @@ export default async function TakeawayConfirmedPage({ params }: PageProps) {
             {t('backToRestaurant')}
           </Link>
         </div>
+        </HideInEmbed>
       </div>
     </main>
   )

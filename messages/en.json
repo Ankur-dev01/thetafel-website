@@ -2447,13 +2447,16 @@
       }
     },
     "share": {
-      "title": "Booking link",
-      "subtitle": "Share your booking link on social media, WhatsApp, or your website. Guests click and book directly.",
+      "title": "Website & links",
+      "subtitle": "Put booking and takeaway on your own website, your social media and your tables.",
       "link": {
-        "heading": "Your link",
-        "description": "Paste this anywhere — Instagram bio, WhatsApp messages, Google Business Profile, email signature.",
+        "heading": "Your links and QR codes",
+        "description": "Paste these anywhere: Instagram bio, WhatsApp messages, Google Business Profile, email signature. Print the QR codes on menus, table tents or flyers.",
         "copy": "Copy",
-        "copied": "Copied!"
+        "copied": "Copied!",
+        "bookHeading": "Booking",
+        "takeawayHeading": "Takeaway",
+        "noServices": "Turn on booking or takeaway in your settings to see your links here."
       },
       "qr": {
         "heading": "QR code",
@@ -2482,6 +2485,55 @@
         "snippetLabel": "HTML code",
         "copy": "Copy",
         "copied": "Copied!"
+      },
+      "otherWays": "Other ways",
+      "widget": {
+        "heading": "Widget for your website",
+        "description": "One line of code on your website. Guests see a Tafel button in the bottom-right corner and can book or order takeaway without leaving your website. Your own \"Book\" buttons open the same widget.",
+        "statusActive": "Installed on {host}. Last seen: {seenAt}.",
+        "statusStale": "Last seen on {host} on {seenAt}. Is the code still on your website?",
+        "statusNever": "Not found on a website yet. Once the code is on your website and someone visits it, you will see a tick here.",
+        "step1": "1. Copy this code",
+        "copy": "Copy code",
+        "copied": "Copied!",
+        "preview": "Try the widget",
+        "previewError": "The widget could not load. Refresh the page and try again.",
+        "step2": "2. Paste it on your website",
+        "step2Body": "Paste the code once so it is on every page: just before '</body>', or in your website builder's custom code box. Pick your website builder below.",
+        "guides": {
+          "wordpress": {
+            "title": "WordPress",
+            "body": "Install the free \"WPCode\" plugin (Insert Headers and Footers). Go to Code Snippets → Header & Footer, paste the code in the \"Footer\" box and click Save."
+          },
+          "wix": {
+            "title": "Wix",
+            "body": "Go to Settings → Custom code and click \"+ Add Custom Code\". Paste the code, choose \"All pages\", set the place to \"Body - end\" and click Apply. Wix only allows custom code on a paid plan with your own domain."
+          },
+          "squarespace": {
+            "title": "Squarespace",
+            "body": "Go to Settings → Developer tools → Code injection. Paste the code in the \"Footer\" box and click Save. Code injection is part of the paid plans."
+          },
+          "shopify": {
+            "title": "Shopify",
+            "body": "Go to Online Store → Themes, click ⋯ next to your theme → Edit code and open theme.liquid. Paste the code just above '</body>' and click Save."
+          },
+          "other": {
+            "title": "Other website or own web designer",
+            "body": "Paste the code just before '</body>' in the template every page uses (usually the footer). Does someone else build your website? Send them the instructions with the button below."
+          }
+        },
+        "step3": "3. Your own buttons (automatic)",
+        "step3Body": "Does your website already have a \"Book\" or \"Order\" button? Point it to one of these links. With the widget on your website the button then opens the widget, without a new tab. Without the widget the link simply works as a separate page.",
+        "step3Hashes": "For web designers: a link to #tafel, #tafel-book or #tafel-takeaway, or data-tafel=\"book\" on an element, also opens the widget.",
+        "linkBook": "Booking:",
+        "linkTakeaway": "Takeaway:",
+        "sendToDesigner": "Send instructions to my web designer",
+        "installForMe": "Let Tafel install it",
+        "designerMailSubject": "Adding the Tafel widget to the {restaurant} website",
+        "designerMailIntro": "Hi, could you add this code to our website once, so it is on every page (just before '</body>')? Guests can then book and order takeaway through Tafel without leaving the website.",
+        "designerMailSteps": "Do we already have a \"Book\" or \"Order\" button? Point it to the link below; with the code on the website the button then opens the widget. A link to #tafel-book or #tafel-takeaway works too.",
+        "installMailSubject": "Please install the Tafel widget for {restaurant}",
+        "installMailBody": "Hi Tafel, could you install the widget on our website? Our Tafel address is {slug}. Our website is: (fill in). We will share access in a safe way you suggest."
       }
     },
     "placeholder": {
@@ -3546,5 +3598,22 @@
     "kept": "We keep invoices, payment records and transaction fees for 7 years because Dutch tax law requires it. Guests' booking and order history stays linked to the restaurant. Your personal details and your login have been deleted.",
     "questions": "Questions? Email hello@thetafel.nl.",
     "home": "Back to the homepage"
+  },
+  "embed": {
+    "paymentInNewTab": "Your payment opened in a new tab. Finish it there; your confirmation will also show there.",
+    "handoff": {
+      "title": "Taking you to the payment page…",
+      "body": "One moment. You will be sent to the secure payment page shortly.",
+      "failedTitle": "Payment not started",
+      "failedBody": "This page could not start the payment. Close this tab and try again on the restaurant's website."
+    },
+    "chooser": {
+      "title": "What would you like to do?",
+      "bookTitle": "Book a table",
+      "bookBody": "Pick a date, time and party size",
+      "takeawayTitle": "Order takeaway",
+      "takeawayBody": "Order online and pick up your food",
+      "poweredBy": "Booking and ordering by Tafel"
+    }
   }
 }

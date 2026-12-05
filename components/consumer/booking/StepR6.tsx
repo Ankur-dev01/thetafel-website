@@ -9,6 +9,7 @@ import { useBookingFlow } from '@/lib/booking/state';
 import { TurnstileWidget } from '@/components/consumer/booking/TurnstileWidget';
 import { computeDepositAmountCents, depositApplies } from '@/lib/booking/deposit';
 import { DEPOSIT_STASH_PREFIX, type DepositStash } from '@/lib/booking/depositStash';
+import { closePaymentTab, deliverToPaymentTab, openPaymentTab } from '@/lib/embed/paymentHandoff';
 
 interface Props {
   config: BookingConfig;
@@ -44,6 +45,8 @@ export function StepR6({ config, zones }: Props) {
   const [isHover, setIsHover] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [payingMethod, setPayingMethod] = useState<'ideal' | 'creditcard' | null>(null);
+  const [paymentInNewTab, setPaymentInNewTab] = useState(false);
+  const te = useTranslations('embed');
 
   // Deposit required? Same rule the server re-derives on every call; evaluated
   // here only to decide what to render.
@@ -146,6 +149,10 @@ export function StepR6({ config, zones }: Props) {
     setPayingMethod(method);
     setError(null);
     setErrorDetail(null);
+    const localePath = locale === 'nl' ? '' : `/${locale}`;
+    // Inside a restaurant's website the payment opens in its own Tafel tab.
+    // Opened here, on the click, so popup blockers allow it.
+    const payTab = openPaymentTab(localePath, config.slug);
     try {
       const res = await fetch(
         `/api/v1/public/${encodeURIComponent(config.slug)}/book/start-deposit`,
@@ -167,6 +174,7 @@ export function StepR6({ config, zones }: Props) {
       );
       const json = await res.json();
       if (!json.ok) {
+        closePaymentTab(payTab);
         const errorKey = `errors.${json.error}`;
         setError(
           td.has(errorKey as Parameters<typeof td>[0])
@@ -184,16 +192,30 @@ export function StepR6({ config, zones }: Props) {
         bookingIdempotencyKey: crypto.randomUUID(),
         at: Date.now(),
       };
+      const stashKey = `${DEPOSIT_STASH_PREFIX}${json.intentId}`;
+      const stashValue = JSON.stringify(stash);
       try {
-        sessionStorage.setItem(`${DEPOSIT_STASH_PREFIX}${json.intentId}`, JSON.stringify(stash));
+        sessionStorage.setItem(stashKey, stashValue);
       } catch {
         // Storage blocked: the return page falls back to its "lost draft"
         // state and the orphan-deposit cron refunds the payment.
       }
-      const localePath = locale === 'nl' ? '' : `/${locale}`;
-      window.location.href =
+      const target: string =
         json.checkoutUrl ?? `${localePath}/r/${config.slug}/book/return/${json.intentId}`;
+      if (payTab) {
+        const handedOver = await deliverToPaymentTab(payTab, {
+          next: target,
+          stash: { key: stashKey, value: stashValue },
+        });
+        if (handedOver) {
+          setPaymentInNewTab(true);
+          return;
+        }
+        closePaymentTab(payTab);
+      }
+      window.location.href = target;
     } catch {
+      closePaymentTab(payTab);
       setError(td('errors.generic'));
       setPayingMethod(null);
     }
@@ -300,7 +322,15 @@ export function StepR6({ config, zones }: Props) {
             )}
           </div>
         )}
-        {depositRequired ? (
+        {depositRequired && paymentInNewTab ? (
+          <p
+            role="status"
+            data-testid="r6-pay-new-tab"
+            className="rounded-md bg-[#fef3e2] px-4 py-3 text-sm text-night"
+          >
+            {te('paymentInNewTab')}
+          </p>
+        ) : depositRequired ? (
           <div className="flex flex-col gap-3">
             <button
               type="button"
