@@ -36,7 +36,8 @@
   if (!script) return
 
   var slug = (script.getAttribute('data-restaurant') || '').trim().toLowerCase()
-  if (!/^[a-z0-9][a-z0-9-]{0,80}$/.test(slug)) {
+  // Real slugs are a-z, 0-9 and hyphens; test/draft accounts can also carry underscores.
+  if (!/^[a-z0-9_][a-z0-9_-]{0,80}$/.test(slug)) {
     if (window.console) console.warn('[Tafel] data-restaurant is missing or invalid on the widget script tag.')
     return
   }
