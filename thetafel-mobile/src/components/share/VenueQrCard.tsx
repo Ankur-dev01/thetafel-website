@@ -16,6 +16,8 @@ const QR_LIGHT = '#ffffff';
 type Props = {
   url: string;
   size?: number;
+  /** Caption under the QR; defaults to the booking caption. */
+  helper?: string;
 };
 
 export type VenueQrHandle = {
@@ -29,7 +31,7 @@ export type VenueQrHandle = {
  * shared via expo-sharing.
  */
 export const VenueQrCard = forwardRef<VenueQrHandle, Props>(function VenueQrCard(
-  { url, size = 240 },
+  { url, size = 240, helper },
   ref,
 ) {
   const { t } = useT();
@@ -75,7 +77,7 @@ export const VenueQrCard = forwardRef<VenueQrHandle, Props>(function VenueQrCard
       </View>
       <Text tone="secondary" variant="caption" style={styles.helper}>
         {/* /r/<slug> opens the booking page (or ordering); there is no view-only menu (APP-8). */}
-        {t('share.qrHelper')}
+        {helper ?? t('share.qrHelper')}
       </Text>
     </Card>
   );

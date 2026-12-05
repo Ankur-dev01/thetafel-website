@@ -530,7 +530,10 @@
     "title": "Deel je reserveringspagina",
     "subtitle": "Gasten scannen de QR of openen de link om bij je te reserveren.",
     "qrHelper": "Gasten scannen deze code om bij je te reserveren.",
-    "dialogTitle": "Deel je reserverings-QR"
+    "dialogTitle": "Deel je reserverings-QR",
+    "takeawayHeading": "AFHALEN",
+    "takeawayQrHelper": "Gasten scannen deze code om afhalen te bestellen.",
+    "takeawayDialogTitle": "Deel je afhaal-QR"
   },
   "analytics": {
     "title": "Analytics",

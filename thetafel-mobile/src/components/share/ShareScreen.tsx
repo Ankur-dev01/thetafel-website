@@ -39,18 +39,21 @@ export function ShareScreen() {
   const share = useShare();
   const toast = useToast();
   const qrRef = useRef<VenueQrHandle>(null);
-  const [busy, setBusy] = useState<'copy' | 'shareUrl' | 'shareQr' | null>(null);
+  const takeawayQrRef = useRef<VenueQrHandle>(null);
+  type BusyKey = 'copy' | 'shareUrl' | 'shareQr';
+  const [busy, setBusy] = useState<BusyKey | `${BusyKey}:takeaway` | null>(null);
   const bottomInset = useBottomContentInset();
 
   const url = share.venueUrl;
+  const takeawayUrl = share.takeawayUrl;
 
-  async function handleShareUrl() {
-    if (!url) return;
-    setBusy('shareUrl');
+  async function handleShareUrl(link: string | null = url, takeaway = false) {
+    if (!link) return;
+    setBusy(takeaway ? 'shareUrl:takeaway' : 'shareUrl');
     try {
       const result = await Share.share({
-        message: url,
-        url: Platform.OS === 'ios' ? url : undefined,
+        message: link,
+        url: Platform.OS === 'ios' ? link : undefined,
       });
       if (result.action === Share.sharedAction) {
         toast.show(t('share_toasts.linkShared'), 'success');
@@ -62,11 +65,11 @@ export function ShareScreen() {
     }
   }
 
-  async function handleCopy() {
-    if (!url) return;
-    setBusy('copy');
+  async function handleCopy(link: string | null = url, takeaway = false) {
+    if (!link) return;
+    setBusy(takeaway ? 'copy:takeaway' : 'copy');
     try {
-      await Clipboard.setStringAsync(url);
+      await Clipboard.setStringAsync(link);
       toast.show(t('share_toasts.linkCopied'), 'success');
     } catch {
       toast.show(t('share_toasts.copyFailed'), 'error');
@@ -75,11 +78,11 @@ export function ShareScreen() {
     }
   }
 
-  async function handleShareQrImage() {
-    if (!url) return;
-    setBusy('shareQr');
+  async function handleShareQrImage(takeaway = false) {
+    if (!(takeaway ? takeawayUrl : url)) return;
+    setBusy(takeaway ? 'shareQr:takeaway' : 'shareQr');
     try {
-      const base64 = await qrRef.current?.toBase64();
+      const base64 = await (takeaway ? takeawayQrRef : qrRef).current?.toBase64();
       if (!base64) {
         toast.show("Couldn't render the QR image just yet — try again.", 'error');
         return;
@@ -98,13 +101,13 @@ export function ShareScreen() {
       }
       // Write to cache, then hand off to native share. Nothing persists in
       // app-owned storage.
-      const path = `${CACHE_DIR}tafel-share-qr.png`;
+      const path = `${CACHE_DIR}${takeaway ? 'tafel-takeaway-qr.png' : 'tafel-share-qr.png'}`;
       await FileSystem.writeAsStringAsync(path, base64, {
         encoding: FileSystem.EncodingType.Base64,
       });
       await Sharing.shareAsync(path, {
         mimeType: 'image/png',
-        dialogTitle: t('share.dialogTitle'),
+        dialogTitle: takeaway ? t('share.takeawayDialogTitle') : t('share.dialogTitle'),
         UTI: 'public.png',
       });
       toast.show(t('share_toasts.qrReady'), 'success');
@@ -169,7 +172,7 @@ export function ShareScreen() {
             <View style={styles.actions}>
               <Button
                 label={t("labels.shareLink")}
-                onPress={handleShareUrl}
+                onPress={() => handleShareUrl()}
                 loading={busy === 'shareUrl'}
                 disabled={busy !== null}
                 fullWidth
@@ -178,7 +181,7 @@ export function ShareScreen() {
               <Button
                 label={t("labels.copyLink")}
                 variant="secondary"
-                onPress={handleCopy}
+                onPress={() => handleCopy()}
                 loading={busy === 'copy'}
                 disabled={busy !== null}
                 fullWidth
@@ -186,12 +189,59 @@ export function ShareScreen() {
               <Button
                 label={t("labels.shareQrImage")}
                 variant="ghost"
-                onPress={handleShareQrImage}
+                onPress={() => handleShareQrImage()}
                 loading={busy === 'shareQr'}
                 disabled={busy !== null}
                 fullWidth
               />
             </View>
+
+            {takeawayUrl ? (
+              <>
+                <Text variant="overline" tone="muted" style={{ marginTop: spacing.lg }}>
+                  {t('share.takeawayHeading')}
+                </Text>
+                <VenueQrCard
+                  ref={takeawayQrRef}
+                  url={takeawayUrl}
+                  helper={t('share.takeawayQrHelper')}
+                />
+                <Card>
+                  <Text
+                    variant="bodyStrong"
+                    selectable
+                    numberOfLines={2}>
+                    {takeawayUrl}
+                  </Text>
+                </Card>
+                <View style={styles.actions}>
+                  <Button
+                    label={t('labels.shareLink')}
+                    onPress={() => handleShareUrl(takeawayUrl, true)}
+                    loading={busy === 'shareUrl:takeaway'}
+                    disabled={busy !== null}
+                    fullWidth
+                    size="lg"
+                  />
+                  <Button
+                    label={t('labels.copyLink')}
+                    variant="secondary"
+                    onPress={() => handleCopy(takeawayUrl, true)}
+                    loading={busy === 'copy:takeaway'}
+                    disabled={busy !== null}
+                    fullWidth
+                  />
+                  <Button
+                    label={t('labels.shareQrImage')}
+                    variant="ghost"
+                    onPress={() => handleShareQrImage(true)}
+                    loading={busy === 'shareQr:takeaway'}
+                    disabled={busy !== null}
+                    fullWidth
+                  />
+                </View>
+              </>
+            ) : null}
 
             <TableQrListSection />
           </>

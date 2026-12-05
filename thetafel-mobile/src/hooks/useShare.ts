@@ -19,6 +19,8 @@ export type ShareSource = 'live' | 'fixture';
 export type ShareState = {
   slug: string | null;
   venueUrl: string | null;
+  /** Takeaway page link, or null when takeaway is off (or the server is too old to say). */
+  takeawayUrl: string | null;
   loading: boolean;
   error: TafelApiError | null;
   source: ShareSource | null;
@@ -69,6 +71,7 @@ export function bookingPublicUrlFor(slug: string, bookingRef: string): string {
 
 export function useShare(): ShareState {
   const [slug, setSlug] = useState<string | null>(null);
+  const [takeawayOn, setTakeawayOn] = useState(false);
   const [source, setSource] = useState<ShareSource | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<TafelApiError | null>(null);
@@ -81,6 +84,7 @@ export function useShare(): ShareState {
       const resolved = typeof res?.slug === 'string' && res.slug.length > 0 ? res.slug : null;
       if (resolved) {
         setSlug(resolved);
+        setTakeawayOn(res?.services?.takeaway === true);
         setSource('live');
       } else {
         // Endpoint reachable but slug not yet on the response (backend
@@ -119,6 +123,7 @@ export function useShare(): ShareState {
   return {
     slug,
     venueUrl: slug ? venueUrlFor(slug) : null,
+    takeawayUrl: slug && takeawayOn ? `${venueUrlFor(slug)}/order` : null,
     loading,
     error,
     source,

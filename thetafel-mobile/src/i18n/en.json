@@ -530,7 +530,10 @@
     "title": "Share your booking page",
     "subtitle": "Guests scan the QR or open the link to book a table with you.",
     "qrHelper": "Guests scan this to book a table with you.",
-    "dialogTitle": "Share your booking QR"
+    "dialogTitle": "Share your booking QR",
+    "takeawayHeading": "TAKEAWAY",
+    "takeawayQrHelper": "Guests scan this to order takeaway.",
+    "takeawayDialogTitle": "Share your takeaway QR"
   },
   "analytics": {
     "title": "Analytics",

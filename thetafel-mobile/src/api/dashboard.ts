@@ -13,6 +13,8 @@ export type HealthResponse = {
   staff_role?: string | null;
   /** Public consumer slug — powers the Share screen's venue URL. */
   slug?: string | null;
+  /** Which guest journeys are switched on (newer servers only). */
+  services?: { reservations: boolean; takeaway: boolean };
 };
 
 export function getHealth() {
