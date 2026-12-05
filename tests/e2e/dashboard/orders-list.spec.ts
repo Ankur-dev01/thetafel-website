@@ -11,9 +11,9 @@ test.describe('Bestellingen list (D3.1)', () => {
     await page.goto('/dashboard/orders')
 
     await expect(page.getByText('Geen actieve bestellingen')).toBeVisible()
-    const disclosure = page.locator('summary', { hasText: 'Voltooid' })
-    await expect(disclosure).toContainText('Voltooid (0)')
-    await expect(page.locator('details[open] summary', { hasText: 'Voltooid' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Actief (0)' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Afgehandeld vandaag (0)' })).toBeVisible()
+    await expect(page.getByText('Nog niets afgehandeld vandaag.')).toBeVisible()
 
     await wipeTestRestaurant()
   })
@@ -37,19 +37,22 @@ test.describe('Bestellingen list (D3.1)', () => {
       await signInAsTestOwner(page)
       await page.goto('/dashboard/orders')
 
-      const activeCards = page.locator('[data-testid^="order-card-"]:visible')
+      // "Alle" shows every order of the day: 3 active + 2 finished, no
+      // collapsed section to open first.
+      await expect(page.getByRole('button', { name: /^Alle \(5\)/ })).toBeVisible()
+      await expect(page.locator('[data-testid^="order-card-"]:visible')).toHaveCount(5)
+
+      const activeCards = page.getByTestId('orders-active-section').locator('[data-testid^="order-card-"]')
       await expect(activeCards).toHaveCount(3)
 
       // FIFO: oldest first.
       const refs = await activeCards.evaluateAll((els) => els.map((el) => el.textContent))
       expect(refs[0]).toContain('QR-') // order A (pending, 10 min ago)
 
-      const summary = page.locator('summary', { hasText: 'Voltooid' })
-      await expect(summary).toContainText('Voltooid (2)')
-
-      await summary.click()
-      // Wipe active cards from the count check now — completed cards join the DOM.
-      await expect(page.locator('[data-testid^="order-card-"]:visible')).toHaveCount(5)
+      await expect(page.getByRole('heading', { name: 'Afgehandeld vandaag (2)' })).toBeVisible()
+      await expect(
+        page.getByTestId('orders-completed-section').locator('[data-testid^="order-card-"]'),
+      ).toHaveCount(2)
 
       await expect(page.getByText('QR', { exact: true }).first()).toBeVisible()
       await expect(page.getByText('Afhaal', { exact: true }).first()).toBeVisible()
@@ -213,7 +216,7 @@ test.describe('Bestellingen list (D3.1)', () => {
     }
   })
 
-  test('phone tabs', async ({ page }) => {
+  test('phone shows active and finished orders in one list', async ({ page }) => {
     test.setTimeout(180_000)
     await page.setViewportSize({ width: 375, height: 812 })
     await wipeTestRestaurant()
@@ -230,20 +233,12 @@ test.describe('Bestellingen list (D3.1)', () => {
       await signInAsTestOwner(page)
       await page.goto('/dashboard/orders')
 
-      const activeTab = page.getByRole('button', { name: /^Actief/ })
-      const completedTab = page.getByRole('button', { name: /^Voltooid/ })
-      await expect(activeTab).toBeVisible()
-      await expect(completedTab).toBeVisible()
-
-      await expect(page.locator('[data-testid^="order-card-"]:visible')).toHaveCount(1)
-
-      await completedTab.click()
-      await expect(page).toHaveURL(/tab=completed/)
-      await expect(page.locator('[data-testid^="order-card-"]:visible')).toHaveCount(1)
-
-      await activeTab.click()
-      await expect(page).not.toHaveURL(/tab=completed/)
-      await expect(page.locator('[data-testid^="order-card-"]:visible')).toHaveCount(1)
+      // No separate Actief / Voltooid tabs any more — both groups are listed.
+      await expect(page.getByRole('button', { name: /^Actief/ })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: /^Voltooid/ })).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Actief (1)' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Afgehandeld vandaag (1)' })).toBeVisible()
+      await expect(page.locator('[data-testid^="order-card-"]:visible')).toHaveCount(2)
     } finally {
       await wipeTestRestaurant()
       await cleanupSeededOrderGuests(seeded.guestIds)

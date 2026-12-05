@@ -78,6 +78,8 @@ export type TodayOrder = {
   guest_name: string | null
   guest_anonymised: boolean
   ready_notified_at: string | null
+  /** Status of the tab this order sits on ('open' | 'settled' | 'cancelled'), or null when not on a tab. */
+  tab_status: string | null
 }
 
 /** One open tab, for the app's "1 open rekening — €42 nog te betalen" link (APP-9). */
@@ -103,13 +105,26 @@ export type TodayPayload = {
 // ---------------------------------------------------------------------------
 
 const TIMELINE_BOOKING_STATUSES: TodayBookingStatus[] = ['pending', 'confirmed', 'attended']
-const ORDER_TILE_STATUSES: TodayOrderStatus[] = [
-  'pending',
-  'confirmed',
-  'preparing',
-  'ready',
-  'served',
-]
+/**
+ * "Bestellingen vandaag" counts every order the restaurant took today —
+ * still in the kitchen, served, or already completed. Only orders that did
+ * not happen (cancelled) or were handed back (refunded) are left out. Before
+ * this, a completed order dropped out of the count, so the tile said 0 while
+ * the Orders page listed it under "Completed".
+ */
+const ORDER_TILE_EXCLUDED_STATUSES: TodayOrderStatus[] = ['cancelled', 'refunded']
+
+/**
+ * Revenue-so-far counts paid orders (PRD §Today: "revenue-so-far for paid
+ * orders"). A QR order on a tab keeps payment_status='open_tab' even after
+ * the tab is settled at the till, so an order whose tab is settled counts as
+ * paid too.
+ */
+function isPaidOrder(o: TodayOrder): boolean {
+  if (o.status === 'cancelled' || o.status === 'refunded') return false
+  if (o.payment_status === 'paid') return true
+  return o.payment_status === 'open_tab' && o.tab_status === 'settled'
+}
 
 type BookingJoinRow = {
   id: string
@@ -213,6 +228,7 @@ type OrderJoinRow = {
   tab_id: string | null
   ready_notified_at: string | null
   guest: { full_name: string | null; anonymised_at?: string | null } | null
+  tab: { status: string | null } | null
 }
 
 export async function getTodayOrders(
@@ -227,7 +243,8 @@ export async function getTodayOrders(
     .select(
       `id, order_ref, order_type, status, payment_status, total_cents, pickup_time, created_at,
        table_id, tab_id, ready_notified_at,
-       guest:guests(full_name, anonymised_at)`
+       guest:guests(full_name, anonymised_at),
+       tab:tabs(status)`
     )
     .eq('restaurant_id', restaurantId)
     .or(
@@ -251,6 +268,7 @@ export async function getTodayOrders(
     guest_name: row.guest?.anonymised_at ? null : row.guest?.full_name ?? null,
     guest_anonymised: Boolean(row.guest?.anonymised_at),
     ready_notified_at: row.ready_notified_at,
+    tab_status: row.tab?.status ?? null,
   }))
 }
 
@@ -306,8 +324,8 @@ export async function getTodayPayload(
     getTodayAlertsImpl(restaurantId, now, role, startOfTodayIso),
   ])
 
-  const ordersForTiles = orders.filter((o) => ORDER_TILE_STATUSES.includes(o.status))
-  const revenueOrders = orders.filter((o) => o.payment_status === 'paid')
+  const ordersForTiles = orders.filter((o) => !ORDER_TILE_EXCLUDED_STATUSES.includes(o.status))
+  const revenueOrders = orders.filter(isPaidOrder)
 
   return {
     alerts,

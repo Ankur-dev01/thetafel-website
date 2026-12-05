@@ -28,7 +28,6 @@ const STATUS_LABEL_KEY: Record<string, string> = {
   confirmed: 'status.pickup.received',
   preparing: 'status.pickup.preparing',
   ready: 'status.pickup.ready',
-  served: 'status.pickup.ready',
 };
 
 type OrderQueueSnapshotProps = {
@@ -39,6 +38,7 @@ type OrderQueueSnapshotProps = {
 
 export default function OrderQueueSnapshot({ orders, nowIso, locale }: OrderQueueSnapshotProps) {
   const t = useTranslations('dashboard.today');
+  const tOrders = useTranslations('dashboard.orders');
   const now = new Date(nowIso);
 
   const activeOrders = orders
@@ -67,15 +67,21 @@ export default function OrderQueueSnapshot({ orders, nowIso, locale }: OrderQueu
           <EntityCard
             key={order.id}
             href={`/dashboard/orders?order=${order.id}`}
-            title={`Bestelling ${order.order_ref}`}
-            subtitle={`${order.order_type === 'qr' ? 'QR' : 'Afhaal'} · ${currencyFormatter.format(
+            title={t('queue.orderTitle', { ref: order.order_ref })}
+            subtitle={`${tOrders(`type.${order.order_type}`)} · ${currencyFormatter.format(
               order.total_cents / 100
             )}`}
             meta={formatRelativeMinutesFromNow(order.created_at, now, locale)}
             status={
               <StatusChip
                 tone={STATUS_TONE[order.status] ?? 'neutral'}
-                label={t(STATUS_LABEL_KEY[order.status] ?? 'status.pickup.received')}
+                label={
+                  // A served order is at the table, not "ready" — use the
+                  // Orders page's own label so both pages say the same thing.
+                  order.status === 'served'
+                    ? tOrders('status.served')
+                    : t(STATUS_LABEL_KEY[order.status] ?? 'status.pickup.received')
+                }
               />
             }
           />

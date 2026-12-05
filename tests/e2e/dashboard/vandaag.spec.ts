@@ -81,6 +81,22 @@ test.describe('Vandaag (D1.1)', () => {
           paymentStatus: 'paid',
           minutesAgoCreated: 10,
         },
+        // A finished order still counts as one of today's orders (it used to
+        // drop out of the tile); a cancelled one does not.
+        {
+          orderType: 'qr',
+          status: 'completed',
+          totalCents: 1600,
+          paymentStatus: 'paid',
+          minutesAgoCreated: 90,
+        },
+        {
+          orderType: 'qr',
+          status: 'cancelled',
+          totalCents: 900,
+          paymentStatus: 'pending',
+          minutesAgoCreated: 60,
+        },
       ],
     })
 
@@ -91,8 +107,9 @@ test.describe('Vandaag (D1.1)', () => {
       await expect(page.getByTestId('tile-bookings')).toContainText('3')
       await expect(page.getByTestId('tile-bookings')).toContainText('9')
 
-      await expect(page.getByTestId('tile-orders')).toContainText('2')
-      await expect(page.getByTestId('tile-orders')).toContainText('56,50')
+      // 3 orders (preparing + ready + completed); € 34,50 + € 22,00 + € 16,00.
+      await expect(page.getByTestId('tile-orders')).toContainText('3')
+      await expect(page.getByTestId('tile-orders')).toContainText('72,50')
 
       // Soft assertion — depends on server clock at request time relative to
       // the seeded future bookings, hence "soft" rather than an exact number.
@@ -116,7 +133,7 @@ test.describe('Vandaag (D1.1)', () => {
       await expect(pastDisclosure.getByText('walk-in')).toBeVisible()
       await expect(pastDisclosure.getByText(pastTime)).toBeVisible()
 
-      // Order queue snapshot lists both orders.
+      // Order queue snapshot lists both active orders (not the finished one).
       await expect(page.getByRole('heading', { name: 'Actieve bestellingen' })).toBeVisible()
       await expect(page.getByText('QR ·')).toBeVisible()
       await expect(page.getByText('Afhaal ·')).toBeVisible()

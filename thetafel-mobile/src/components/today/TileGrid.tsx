@@ -19,7 +19,7 @@ export function TileGrid({ tiles }: Props) {
       <Tile
         label={t("today_labels.bookingsToday")}
         primary={String(tiles.bookings.count)}
-        secondary={`${tiles.bookings.covers} covers`}
+        secondary={t('today_upcoming.covers', { count: tiles.bookings.covers })}
       />
       <Tile
         label={t("today_labels.ordersToday")}
@@ -34,7 +34,7 @@ export function TileGrid({ tiles }: Props) {
       <Tile
         label={t("today_labels.expectedGuests")}
         primary={String(tiles.expected_guests.covers)}
-        secondary="still to arrive"
+        secondary={t('today_labels.stillToArrive')}
       />
     </View>
   );

@@ -1608,7 +1608,8 @@
       },
       "queue": {
         "title": "Active orders",
-        "viewAll": "View all"
+        "viewAll": "View all",
+        "orderTitle": "Order {ref}"
       },
       "status": {
         "booking": {
@@ -2773,6 +2774,10 @@
         "active": "Active",
         "completed": "Completed ({count})"
       },
+      "section": {
+        "active": "Active ({count})",
+        "completed": "Finished today ({count})"
+      },
       "type": {
         "qr": "QR",
         "takeaway": "Takeaway"
@@ -2825,7 +2830,7 @@
           "title": "No active orders",
           "body": "New orders will appear here as they come in."
         },
-        "completed": "Nothing completed today yet."
+        "completed": "Nothing finished today yet."
       },
       "chime": {
         "tooltip": {

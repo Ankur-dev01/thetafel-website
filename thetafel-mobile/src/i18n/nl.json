@@ -256,7 +256,8 @@
     "staleOver4h": "Oud >4u",
     "seeAllBookings": "Alle reserveringen",
     "seeAllOrders": "Alle bestellingen",
-    "noAlerts": "Er is nu niets dat aandacht vraagt. Mooi zo."
+    "noAlerts": "Er is nu niets dat aandacht vraagt. Mooi zo.",
+    "stillToArrive": "nog te verwachten"
   },
   "common_toasts": {
     "notConnected": "Nog niet verbonden met productie.",
@@ -503,7 +504,8 @@
       "new": "Nieuw",
       "inProgress": "In bereiding",
       "ready": "Klaar",
-      "served": "Geserveerd"
+      "served": "Geserveerd",
+      "finishedToday": "Afgehandeld vandaag"
     },
     "emptyDescription": "Nieuwe bestellingen verschijnen hier meteen."
   },

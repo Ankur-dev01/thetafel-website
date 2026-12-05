@@ -7,7 +7,7 @@ import OrdersClient from '@/components/dashboard/orders/OrdersClient'
 export const dynamic = 'force-dynamic'
 
 type Params = { locale: string }
-type SearchParams = { type?: string; tab?: string; order?: string }
+type SearchParams = { type?: string; order?: string }
 
 export default async function OrdersPage({
   params,
@@ -23,7 +23,6 @@ export default async function OrdersPage({
   const context = await resolveDashboardContext(locale)
 
   const type = sp.type === 'qr' || sp.type === 'takeaway' ? sp.type : 'all'
-  const tab = sp.tab === 'completed' ? 'completed' : 'active'
   const orderId = sp.order
 
   const [payload, selectedOrder] = await Promise.all([
@@ -41,7 +40,6 @@ export default async function OrdersPage({
         restaurantId={context.restaurant.id}
         locale={locale}
         initialType={type}
-        initialTab={tab}
         selectedOrder={selectedOrder}
       />
     </>

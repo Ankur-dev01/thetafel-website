@@ -256,7 +256,8 @@
     "staleOver4h": "Stale >4h",
     "seeAllBookings": "See all bookings",
     "seeAllOrders": "See all orders",
-    "noAlerts": "No attention items right now. Nice one."
+    "noAlerts": "No attention items right now. Nice one.",
+    "stillToArrive": "still to arrive"
   },
   "common_toasts": {
     "notConnected": "Not connected to production yet.",
@@ -503,7 +504,8 @@
       "new": "New",
       "inProgress": "In progress",
       "ready": "Ready",
-      "served": "Served"
+      "served": "Served",
+      "finishedToday": "Finished today"
     },
     "emptyDescription": "When new orders come in, they'll appear here immediately."
   },

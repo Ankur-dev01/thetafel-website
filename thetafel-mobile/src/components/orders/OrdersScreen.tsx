@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -22,6 +21,7 @@ import { useOrders } from '@/hooks/useOrders';
 import { useOrderNotifier } from '@/hooks/useOrderNotifier';
 import { isStaleOrderError, orderErrorKey } from '@/lib/orders/errors';
 import { bucketFor, type OrderBucket } from '@/lib/orders/state';
+
 import type { OrderFilterKey, OrderListRow } from '@/lib/orders/types';
 
 import { EmptyOrders } from './EmptyOrders';
@@ -29,6 +29,16 @@ import { OrderCard } from './OrderCard';
 import { OrderFilterChips } from './OrderFilterChips';
 import { OrdersSkeleton } from './OrdersSkeleton';
 import { errorMessage } from '@/lib/apiErrors';
+
+// Which status bucket each filter chip shows. 'pending' ("New") covers
+// pending AND confirmed — the chip's count always did, but the list only
+// matched status === 'pending', so the count and the cards disagreed.
+const FILTER_BUCKET: Record<Exclude<OrderFilterKey, 'all'>, OrderBucket> = {
+  pending: 'new',
+  preparing: 'inProgress',
+  ready: 'ready',
+  served: 'served',
+};
 
 // APP-4: section titles come from i18n (orders.sections.*); they were hard-coded English.
 const SECTIONS: readonly OrderBucket[] = ['new', 'inProgress', 'ready', 'served'];
@@ -48,7 +58,6 @@ export function OrdersScreen() {
   const bottomInset = useBottomContentInset();
 
   const [filter, setFilter] = useState<OrderFilterKey>('all');
-  const [showCompleted, setShowCompleted] = useState(false);
 
   // Re-stamp `now` whenever a fresh fetch lands so relative-time labels
   // stay in sync. The dep is a sentinel, not a value the body reads.
@@ -58,7 +67,7 @@ export function OrdersScreen() {
   const filteredActive = useMemo(() => {
     if (!orders.data) return [] as OrderListRow[];
     if (filter === 'all') return orders.data.active;
-    return orders.data.active.filter((o) => o.status === filter);
+    return orders.data.active.filter((o) => bucketFor(o.status) === FILTER_BUCKET[filter]);
   }, [orders.data, filter]);
 
   const bucketed = useMemo(() => {
@@ -87,7 +96,15 @@ export function OrdersScreen() {
       else if (o.status === 'ready') ready += 1;
       else if (o.status === 'served') served += 1;
     }
-    return { all: data.active.length, pending, preparing, ready, served } as Record<OrderFilterKey, number>;
+    // "All" shows every order of the day — active and finished — so its
+    // count includes the finished-today list too.
+    return {
+      all: data.active.length + data.completedToday.length,
+      pending,
+      preparing,
+      ready,
+      served,
+    } as Record<OrderFilterKey, number>;
   }, [orders.data]);
 
   return (
@@ -182,31 +199,24 @@ export function OrdersScreen() {
               })
             )}
 
-            {orders.data.completedToday.length > 0 ? (
+            {/* "All" means every order: finished-today orders are listed
+                right under the active ones, never hidden behind a toggle.
+                The status chips (New / Preparing / ...) only cover active
+                orders, so finished ones stay out of those views. */}
+            {filter === 'all' && orders.data.completedToday.length > 0 ? (
               <View style={{ gap: spacing.md }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: showCompleted }}
-                  onPress={() => setShowCompleted((v) => !v)}
-                  style={styles.collapseHeader}>
-                  <Text variant="overline" tone="muted">
-                    COMPLETED TODAY · {orders.data.completedToday.length}
-                  </Text>
-                  <Text tone="accent" variant="caption">
-                    {showCompleted ? 'Hide' : 'Show'}
-                  </Text>
-                </Pressable>
-                {showCompleted
-                  ? orders.data.completedToday.map((o) => (
-                      <OrderCard
-                        key={o.id}
-                        order={o}
-                        now={now}
-                        onPress={() => router.push(`/orders/${o.id}`)}
-                        large={isKitchen}
-                      />
-                    ))
-                  : null}
+                <Text variant="overline" tone="muted" style={styles.groupTitle}>
+                  {t('orders.sections.finishedToday')} · {orders.data.completedToday.length}
+                </Text>
+                {orders.data.completedToday.map((o) => (
+                  <OrderCard
+                    key={o.id}
+                    order={o}
+                    now={now}
+                    onPress={() => router.push(`/orders/${o.id}`)}
+                    large={isKitchen}
+                  />
+                ))}
               </View>
             ) : null}
           </>
@@ -228,12 +238,5 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   groupTitle: {
     paddingHorizontal: spacing.xs,
-  },
-  collapseHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xs,
-    paddingVertical: spacing.sm,
   },
 });

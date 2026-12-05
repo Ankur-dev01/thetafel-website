@@ -11,7 +11,6 @@ import DetailPanel from '@/components/dashboard/ui/DetailPanel';
 import DetailSheet from '@/components/dashboard/ui/DetailSheet';
 import { Plate } from '@/components/dashboard/icons';
 import OrderFilterChips, { type OrderTypeFilter } from './OrderFilterChips';
-import CompletedDisclosure from './CompletedDisclosure';
 import OrderCard from './OrderCard';
 import OrderDetail from './OrderDetail';
 import { useOrderChime } from './useOrderChime';
@@ -24,7 +23,6 @@ type OrdersClientProps = {
   restaurantId: string;
   locale: 'nl' | 'en';
   initialType: OrderTypeFilter;
-  initialTab: 'active' | 'completed';
   selectedOrder: OrderDetailPayload | null;
 };
 
@@ -44,7 +42,6 @@ export default function OrdersClient({
   restaurantId,
   locale,
   initialType,
-  initialTab,
   selectedOrder,
 }: OrdersClientProps) {
   void restaurantId;
@@ -75,16 +72,14 @@ export default function OrdersClient({
   const payload = data ?? initial;
   const now = new Date(payload.now_iso);
 
-  function pushParams(next: { type?: OrderTypeFilter; tab?: 'active' | 'completed' }) {
+  function pushParams(next: { type?: OrderTypeFilter }) {
     const params = new URLSearchParams(searchParams.toString());
     if (next.type !== undefined) {
       if (next.type === 'all') params.delete('type');
       else params.set('type', next.type);
     }
-    if (next.tab !== undefined) {
-      if (next.tab === 'active') params.delete('tab');
-      else params.set('tab', next.tab);
-    }
+    // Old links may still carry ?tab=completed from the removed phone tabs.
+    params.delete('tab');
     params.delete('order');
     const qs = params.toString();
     router.push(qs ? `${pathname}?${qs}` : pathname);
@@ -106,17 +101,25 @@ export default function OrdersClient({
     [payload.completedToday, initialType],
   );
 
-  const counts = useMemo(
-    () => ({
-      all: payload.active.length,
-      qr: payload.active.filter((o) => o.order_type === 'qr').length,
-      takeaway: payload.active.filter((o) => o.order_type === 'takeaway').length,
-    }),
-    [payload.active],
-  );
+  // Chip counts cover every order the chip shows — active and finished
+  // today — so "Alle (n)" matches the cards on screen.
+  const counts = useMemo(() => {
+    const all = [...payload.active, ...payload.completedToday];
+    return {
+      all: all.length,
+      qr: all.filter((o) => o.order_type === 'qr').length,
+      takeaway: all.filter((o) => o.order_type === 'takeaway').length,
+    };
+  }, [payload.active, payload.completedToday]);
+
+  const headingClass = 'text-[13px] text-[#6f6353] uppercase tracking-[0.08em] py-2';
+  const headingStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
 
   const activeSection = (
-    <div className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-2.5" data-testid="orders-active-section">
+      <h2 className={headingClass} style={headingStyle}>
+        {t('section.active', { count: filteredActive.length })}
+      </h2>
       {filteredActive.length === 0 ? (
         <EmptyState
           illustration={<Plate width={48} height={48} />}
@@ -126,27 +129,23 @@ export default function OrdersClient({
       ) : (
         filteredActive.map((order) => <OrderCard key={order.id} order={order} now={now} locale={locale} />)
       )}
-    </div>
+    </section>
   );
 
-  const completedListItems =
-    filteredCompleted.length === 0 ? (
-      <p className="text-[13px] text-[#8c8577] px-1">{t('empty.completed')}</p>
-    ) : (
-      filteredCompleted.map((order) => <OrderCard key={order.id} order={order} now={now} locale={locale} />)
-    );
-
-  // Desktop: collapsed-by-default <details> disclosure. Phone: the "Voltooid"
-  // tab itself IS the disclosure — rendering the same list again inside a
-  // *second*, separately-collapsed <details> would hide it until a further
-  // manual expand, so phone gets the bare list instead.
+  // Finished-today orders are always shown — never behind a collapsed
+  // disclosure or a separate phone tab — so the "Alle" filter really shows
+  // every order of the day.
   const completedSection = (
-    <>
-      <div className="hidden md:block">
-        <CompletedDisclosure count={filteredCompleted.length}>{completedListItems}</CompletedDisclosure>
-      </div>
-      <div className="md:hidden flex flex-col gap-2.5">{completedListItems}</div>
-    </>
+    <section className="flex flex-col gap-2.5" data-testid="orders-completed-section">
+      <h2 className={headingClass} style={headingStyle}>
+        {t('section.completed', { count: filteredCompleted.length })}
+      </h2>
+      {filteredCompleted.length === 0 ? (
+        <p className="text-[13px] text-[#8c8577] px-1">{t('empty.completed')}</p>
+      ) : (
+        filteredCompleted.map((order) => <OrderCard key={order.id} order={order} now={now} locale={locale} />)
+      )}
+    </section>
   );
 
   return (
@@ -155,27 +154,10 @@ export default function OrdersClient({
 
       <OrderFilterChips value={initialType} onChange={(type) => pushParams({ type })} counts={counts} />
 
-      <div className="md:hidden flex gap-2">
-        {(['active', 'completed'] as const).map((tabKey) => (
-          <button
-            key={tabKey}
-            type="button"
-            onClick={() => pushParams({ tab: tabKey })}
-            className={
-              'tafel-tap flex-1 px-3.5 py-2 rounded-full text-[13px] whitespace-nowrap transition-colors ' +
-              (initialTab === tabKey ? 'bg-amber text-[#1e1508]' : 'bg-[#f5ede0] text-[#6f6353]')
-            }
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {tabKey === 'active' ? t('tab.active') : t('tab.completed', { count: filteredCompleted.length })}
-          </button>
-        ))}
-      </div>
-
       <div>
-        <div className="md:grid md:grid-cols-2 md:gap-6 flex flex-col gap-4">
-          <div className={initialTab === 'active' ? 'block' : 'hidden md:block'}>{activeSection}</div>
-          <div className={initialTab === 'completed' ? 'block' : 'hidden md:block'}>{completedSection}</div>
+        <div className="md:grid md:grid-cols-2 md:gap-6 flex flex-col gap-6">
+          {activeSection}
+          {completedSection}
         </div>
 
         {selectedOrder && (

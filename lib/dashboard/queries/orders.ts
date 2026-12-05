@@ -127,7 +127,7 @@ export async function getActiveOrders(restaurantId: string): Promise<ActiveOrder
   return ((data ?? []) as unknown as OrderListJoinRow[]).map(toOrderListRow)
 }
 
-/** Terminal-status orders created today (Amsterdam civil day), most recent first. */
+/** Terminal-status orders from today (Amsterdam civil day: created or picked up today), most recent first. */
 export async function getCompletedOrdersToday(restaurantId: string, now: Date): Promise<CompletedOrder[]> {
   const supabase = await createSupabaseServerClient()
   const { startUtc, endUtc } = amsterdamDayBoundsUtc(amsterdamCivilDate(now))
@@ -137,8 +137,11 @@ export async function getCompletedOrdersToday(restaurantId: string, now: Date): 
     .select(ORDER_LIST_SELECT)
     .eq('restaurant_id', restaurantId)
     .in('status', TERMINAL_ORDER_STATUSES)
-    .gte('created_at', startUtc)
-    .lt('created_at', endUtc)
+    // Same "today" as the Today page's order tile: placed today, or a
+    // takeaway picked up today — so the two pages never disagree.
+    .or(
+      `and(created_at.gte.${startUtc},created_at.lt.${endUtc}),and(pickup_time.gte.${startUtc},pickup_time.lt.${endUtc})`,
+    )
     .order('created_at', { ascending: false })
   if (error) throw error
   return ((data ?? []) as unknown as OrderListJoinRow[]).map(toOrderListRow)
