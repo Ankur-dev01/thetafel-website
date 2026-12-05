@@ -101,8 +101,8 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
   {
     key: 'share',
     path: '/dashboard/share',
-    label_nl: 'Boekingslink',
-    label_en: 'Booking link',
+    label_nl: 'Website & links',
+    label_en: 'Website & links',
     icon: 'share',
     roles: ['owner', 'manager'],
     phoneTab: false,
