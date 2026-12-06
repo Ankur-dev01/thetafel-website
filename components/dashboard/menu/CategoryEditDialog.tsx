@@ -133,12 +133,12 @@ export default function CategoryEditDialog({
     }
   }
 
-  const labelClass = 'block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1';
+  const labelClass = 'block text-[14px] text-muted mb-1';
   const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
   const inputClass =
-    'w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white focus:outline-none focus:ring-2 focus:ring-amber';
+    'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
   const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
-  const errorClass = 'mt-1 text-[12px] text-[#b3422f]';
+  const errorClass = 'mt-1 text-[12px] text-danger';
 
   return (
     <>
@@ -150,12 +150,11 @@ export default function CategoryEditDialog({
           aria-modal="true"
           aria-label={mode === 'create' ? t('create.title') : t('edit.title')}
           data-testid="category-edit-dialog"
-          className="relative bg-cream md:bg-white md:rounded-card w-full h-full md:h-auto md:max-w-[520px] md:max-h-[85vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+          className="relative bg-cream md:bg-white md:rounded-row w-full h-full md:h-auto md:max-w-[520px] md:max-h-[85vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
         >
           <div className="px-5 py-4">
             <h2
-              className="text-[19px] text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+              className="text-[19px] text-ink tf-display"
             >
               {mode === 'create' ? t('create.title') : t('edit.title')}
             </h2>
@@ -194,7 +193,7 @@ export default function CategoryEditDialog({
                 className={inputClass}
                 style={inputStyle}
               />
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.nameEn.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.nameEn.hint')}</p>
               {errorFor('name_en') && <p className={errorClass}>{errorFor('name_en')}</p>}
             </div>
 
@@ -206,9 +205,9 @@ export default function CategoryEditDialog({
                   onChange={(e) => setWindowOpen(e.target.checked)}
                   disabled={pending}
                   data-testid="category-window-toggle"
-                  className="w-4 h-4 accent-amber"
+                  className="w-4 h-4 accent-tf-orange"
                 />
-                <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                <span className="text-[14px] text-ink" style={inputStyle}>
                   {t('field.window.toggle')}
                 </span>
               </label>
@@ -244,7 +243,7 @@ export default function CategoryEditDialog({
                   </div>
                 </div>
               )}
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.window.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.window.hint')}</p>
               {errorFor('window') && <p className={errorClass}>{errorFor('window')}</p>}
             </div>
 
@@ -260,9 +259,9 @@ export default function CategoryEditDialog({
                     onChange={(e) => setVisibleQr(e.target.checked)}
                     disabled={pending}
                     data-testid="category-visible-qr"
-                    className="w-4 h-4 accent-amber"
+                    className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                  <span className="text-[14px] text-ink" style={inputStyle}>
                     {t('field.visibility.qr')}
                   </span>
                 </label>
@@ -273,31 +272,31 @@ export default function CategoryEditDialog({
                     onChange={(e) => setVisibleTakeaway(e.target.checked)}
                     disabled={pending}
                     data-testid="category-visible-takeaway"
-                    className="w-4 h-4 accent-amber"
+                    className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                  <span className="text-[14px] text-ink" style={inputStyle}>
                     {t('field.visibility.takeaway')}
                   </span>
                 </label>
               </div>
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.visibility.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.visibility.hint')}</p>
             </div>
 
             {formError && (
-              <p className="text-[13px] text-[#b3422f]" data-testid="category-form-error">
+              <p className="text-[13px] text-danger" data-testid="category-form-error">
                 {t(`error.${formError}`)}
               </p>
             )}
           </div>
 
-          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-[#f7f2e9] md:rounded-b-card">
+          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-sheet md:rounded-b-card">
             {mode === 'edit' && initial && onDelete ? (
               <button
                 type="button"
                 onClick={() => setDeleteOpen(true)}
                 disabled={pending}
                 data-testid="category-delete-open"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger disabled:opacity-50"
                 style={labelStyle}
               >
                 {t('button.delete')}
@@ -310,7 +309,7 @@ export default function CategoryEditDialog({
                 type="button"
                 onClick={onClose}
                 disabled={pending}
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
                 style={labelStyle}
               >
                 {t('button.cancel')}
@@ -319,7 +318,7 @@ export default function CategoryEditDialog({
                 type="submit"
                 disabled={pending}
                 data-testid="category-submit"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
                 style={labelStyle}
               >
                 {pending ? '…' : mode === 'create' ? t('button.create') : t('button.save')}

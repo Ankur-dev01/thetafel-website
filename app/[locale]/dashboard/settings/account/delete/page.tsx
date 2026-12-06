@@ -25,7 +25,7 @@ export default async function DeleteAccountPage({ params }: { params: Promise<Pa
     <div className="max-w-[640px] pb-12">
       <Link
         href="/dashboard/settings/account"
-        className="text-[12px] uppercase tracking-[0.08em] text-[#8c8577]"
+        className="text-[14px] text-muted"
         style={{ ...font, fontWeight: 600 }}
       >
         &larr; {t('back')}
@@ -37,7 +37,7 @@ export default async function DeleteAccountPage({ params }: { params: Promise<Pa
         <p
           role="alert"
           data-testid="account-delete-owner-only"
-          className="mt-6 rounded-card bg-[#fbeeee] p-4 text-[14px] text-[#9b3030]"
+          className="mt-6 rounded-row bg-danger-bg p-4 text-[14px] text-danger"
           style={{ ...font, fontWeight: 400 }}
         >
           {t('ownerOnly')}

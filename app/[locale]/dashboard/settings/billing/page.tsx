@@ -84,7 +84,7 @@ export default async function BillingSettingsPage({
 
   const header = (
     <>
-      <Link href="/dashboard/settings" className="text-[12px] uppercase tracking-[0.08em] text-[#8c8577]" style={labelStyle}>
+      <Link href="/dashboard/settings" className="text-[14px] text-muted" style={labelStyle}>
         &larr; {t('back')}
       </Link>
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
@@ -95,8 +95,8 @@ export default async function BillingSettingsPage({
     return (
       <div className="max-w-[640px]">
         {header}
-        <section className="mt-6 bg-white rounded-card p-5" data-testid="billing-no-subscription">
-          <p className="text-[14px] text-[#1e1508]" style={bodyStyle}>
+        <section className="mt-6 bg-paper rounded-row p-5" data-testid="billing-no-subscription">
+          <p className="text-[14px] text-ink" style={bodyStyle}>
             {t('noSubscription')}
           </p>
         </section>
@@ -129,26 +129,26 @@ export default async function BillingSettingsPage({
     <div className="max-w-[640px] pb-12">
       {header}
 
-      <section className="mt-6 bg-white rounded-card p-5" data-testid="billing-plan-card">
+      <section className="mt-6 bg-paper rounded-row p-5" data-testid="billing-plan-card">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[18px] text-[#1e1508]" style={labelStyle} data-testid="billing-plan-name">
+          <h2 className="text-[18px] text-ink" style={labelStyle} data-testid="billing-plan-name">
             {t(`tier.${sub.tier}`)}
           </h2>
           <span
             data-testid="billing-status-chip"
-            className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.08em] text-white"
+            className="rounded-full px-3 py-1 text-[13px] text-white"
             style={{ ...labelStyle, background: STATUS_COLOR[sub.status] ?? '#8c8577' }}
           >
             {t(`status.${statusKey}`)}
           </span>
         </div>
 
-        <p className="mt-3 text-[22px] text-[#1e1508]" style={labelStyle} data-testid="billing-price">
+        <p className="mt-3 text-[22px] text-ink" style={labelStyle} data-testid="billing-price">
           {isStarter ? t('free') : `${formatEuros(monthlyCents, locale)} ${t('perMonth')}`}
         </p>
 
         {trialDays !== null && !sub.cancelled_at && (
-          <p className="mt-3 text-[14px] text-[#1e1508]" style={bodyStyle} data-testid="billing-trial-countdown">
+          <p className="mt-3 text-[14px] text-ink" style={bodyStyle} data-testid="billing-trial-countdown">
             {t('trialCountdown', {
               n: trialDays,
               price: formatEuros(monthlyCents, locale),
@@ -157,7 +157,7 @@ export default async function BillingSettingsPage({
         )}
 
         {sub.cancelled_at && (
-          <p className="mt-3 text-[14px] text-[#b3422f]" style={labelStyle} data-testid="billing-ends-on">
+          <p className="mt-3 text-[14px] text-danger" style={labelStyle} data-testid="billing-ends-on">
             {endsOnIso ? t('endsOn', { date: dateFmt.format(new Date(endsOnIso)) }) : t('endsSoon')}
           </p>
         )}
@@ -193,35 +193,35 @@ export default async function BillingSettingsPage({
       </section>
 
       {!isStarter && (
-        <section className="mt-4 bg-white rounded-card p-5" data-testid="billing-method-card">
-          <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+        <section className="mt-4 bg-paper rounded-row p-5" data-testid="billing-method-card">
+          <h2 className="text-[15px] text-ink" style={labelStyle}>
             {t('method.title')}
           </h2>
-          <p className="mt-2 text-[14px] text-[#1e1508]" style={bodyStyle} data-testid="billing-method">
+          <p className="mt-2 text-[14px] text-ink" style={bodyStyle} data-testid="billing-method">
             {method.state === 'ok'
               ? methodText
               : method.state === 'unavailable'
                 ? t('method.unavailable')
                 : t('method.none')}
           </p>
-          <p className="mt-2 text-[12px] text-[#6f6353]" style={mutedStyle}>
+          <p className="mt-2 text-[12px] text-muted" style={mutedStyle}>
             {t('method.change')}
           </p>
         </section>
       )}
 
-      <section className="mt-4 bg-white rounded-card p-5" data-testid="billing-invoices-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="mt-4 bg-paper rounded-row p-5" data-testid="billing-invoices-card">
+        <h2 className="text-[15px] text-ink" style={labelStyle}>
           {t('invoices.title')}
         </h2>
         {payments.length === 0 ? (
-          <p className="mt-3 text-[13px] text-[#6f6353]" style={mutedStyle}>
+          <p className="mt-3 text-[13px] text-muted" style={mutedStyle}>
             {t('invoices.empty')}
           </p>
         ) : (
           <table className="mt-4 w-full text-[13px]">
             <thead>
-              <tr className="text-left text-[12px] text-[#8c8577] uppercase tracking-[0.06em]">
+              <tr className="text-left text-[12px] text-muted">
                 <th className="py-2 font-medium">{t('invoices.date')}</th>
                 <th className="py-2 font-medium">{t('invoices.description')}</th>
                 <th className="py-2 font-medium text-right">{t('invoices.amount')}</th>
@@ -236,27 +236,27 @@ export default async function BillingSettingsPage({
                   ? t(`invoices.statuses.${p.status}`)
                   : p.status
                 return (
-                  <tr key={p.id} className="border-t border-[#f0e8d6] align-top" data-testid="billing-payment-row">
-                    <td className="py-2 pr-2 text-[#6f6353] whitespace-nowrap">
+                  <tr key={p.id} className="border-t border-hairline align-top" data-testid="billing-payment-row">
+                    <td className="py-2 pr-2 text-muted whitespace-nowrap">
                       {shortFmt.format(new Date(p.paid_at ?? p.created_at))}
                     </td>
-                    <td className="py-2 pr-2 text-[#1e1508]">
+                    <td className="py-2 pr-2 text-ink">
                       {p.description ?? '—'}
                       {p.invoice_number && (
-                        <span className="block text-[12px] text-[#6f6353]" style={mutedStyle} data-testid="billing-invoice-number">
+                        <span className="block text-[12px] text-muted" style={mutedStyle} data-testid="billing-invoice-number">
                           {p.invoice_number}
                         </span>
                       )}
                     </td>
-                    <td className="py-2 pr-2 text-right text-[#1e1508] whitespace-nowrap">
+                    <td className="py-2 pr-2 text-right text-ink whitespace-nowrap">
                       {formatEuros(p.amount_cents, locale)}
                     </td>
-                    <td className="py-2 pr-2 text-[#1e1508]">{statusLabel}</td>
+                    <td className="py-2 pr-2 text-ink">{statusLabel}</td>
                     <td className="py-2 text-right">
                       {downloadable && (
                         <a
                           href={`/api/dashboard/billing/receipt/${p.id}?locale=${locale}`}
-                          className="text-amber underline underline-offset-2"
+                          className="text-tf-orange-text underline underline-offset-2"
                           data-testid="billing-pdf-link"
                         >
                           PDF

@@ -160,16 +160,16 @@ export default function BrandingForm({ initial, labels }: Props) {
   return (
     <div className="mt-6 space-y-6 pb-24">
       {/* Section 1 — Primary color */}
-      <section className="bg-white rounded-card p-5" data-testid="branding-color-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="bg-paper rounded-row p-5" data-testid="branding-color-card">
+        <h2 className="text-[15px] text-ink" style={labelStyle}>
           {labels.colorSectionTitle}
         </h2>
-        <p className="mt-1 text-[13px] text-[#6f6353] leading-relaxed" style={bodyStyle}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={bodyStyle}>
           {labels.colorSectionDescription}
         </p>
 
         <div className="mt-4">
-          <label className="block text-[13px] text-[#1e1508] mb-2" style={labelStyle}>
+          <label className="block text-[13px] text-ink mb-2" style={labelStyle}>
             {labels.colorPresetLabel}
           </label>
           <div className="flex items-center gap-2 flex-wrap">
@@ -192,12 +192,12 @@ export default function BrandingForm({ initial, labels }: Props) {
                 />
               )
             })}
-            <label className="ml-2 inline-flex items-center gap-2 text-[12px] text-[#6f6353] cursor-pointer" style={{ ...labelStyle, fontWeight: 500 }}>
+            <label className="ml-2 inline-flex items-center gap-2 text-[12px] text-muted cursor-pointer" style={{ ...labelStyle, fontWeight: 500 }}>
               <input
                 type="color"
                 value={primaryHex}
                 onChange={(e) => setPrimaryHex(e.target.value)}
-                className="w-6 h-6 rounded border border-[#e7ddc9] cursor-pointer"
+                className="w-6 h-6 rounded border border-hairline cursor-pointer"
                 aria-label={labels.colorCustomLabel}
                 data-testid="branding-color-custom"
               />
@@ -208,10 +208,10 @@ export default function BrandingForm({ initial, labels }: Props) {
 
         {/* Mock preview — a "Toevoegen" button rendered with the pending color */}
         <div className="mt-4">
-          <div className="text-[13px] text-[#1e1508] mb-2" style={labelStyle}>
+          <div className="text-[13px] text-ink mb-2" style={labelStyle}>
             {labels.colorPreviewLabel}
           </div>
-          <div className="rounded-lg border border-[#e7ddc9] bg-[#faf5ea] p-6 flex items-center justify-center">
+          <div className="rounded-lg border border-hairline bg-sheet p-6 flex items-center justify-center">
             <button
               type="button"
               data-testid="branding-color-preview-button"
@@ -229,7 +229,7 @@ export default function BrandingForm({ initial, labels }: Props) {
             </button>
           </div>
           {contrastPoor && (
-            <p className="mt-2 text-[12px] text-[#c2410c] leading-relaxed" data-testid="branding-contrast-warning" style={{ ...labelStyle, fontWeight: 500 }}>
+            <p className="mt-2 text-[12px] text-danger leading-relaxed" data-testid="branding-contrast-warning" style={{ ...labelStyle, fontWeight: 500 }}>
               {labels.colorContrastWarning}
             </p>
           )}
@@ -241,13 +241,13 @@ export default function BrandingForm({ initial, labels }: Props) {
             onClick={handleColorSave}
             disabled={!colorDirty || saveStatus === 'saving'}
             data-testid="branding-color-save"
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
             style={labelStyle}
           >
             {saveStatus === 'saving' ? labels.saving : saveStatus === 'saved' ? labels.saved : labels.save}
           </button>
           {saveStatus === 'error' && (
-            <span className="ml-3 text-[12px] text-[#c2410c]" data-testid="branding-color-save-error" style={{ ...labelStyle, fontWeight: 500 }}>
+            <span className="ml-3 text-[12px] text-danger" data-testid="branding-color-save-error" style={{ ...labelStyle, fontWeight: 500 }}>
               {labels.saveError}
             </span>
           )}
@@ -255,21 +255,21 @@ export default function BrandingForm({ initial, labels }: Props) {
       </section>
 
       {/* Section 2 — Logo */}
-      <section className="bg-white rounded-card p-5" data-testid="branding-logo-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="bg-paper rounded-row p-5" data-testid="branding-logo-card">
+        <h2 className="text-[15px] text-ink" style={labelStyle}>
           {labels.logoSectionTitle}
         </h2>
-        <p className="mt-1 text-[13px] text-[#6f6353] leading-relaxed" style={bodyStyle}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={bodyStyle}>
           {labels.logoSectionDescription}
         </p>
 
         <div className="mt-4 flex items-start gap-4 flex-wrap">
-          <div className="w-24 h-24 rounded-lg border border-[#e7ddc9] bg-[#faf5ea] flex items-center justify-center overflow-hidden">
+          <div className="w-24 h-24 rounded-lg border border-hairline bg-sheet flex items-center justify-center overflow-hidden">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="Logo" data-testid="branding-logo-preview" className="max-w-full max-h-full object-contain" />
             ) : (
-              <span className="text-[11px] text-[#8c8577] uppercase tracking-[0.06em]" data-testid="branding-logo-none" style={labelStyle}>
+              <span className="text-[11px] text-muted" data-testid="branding-logo-none" style={labelStyle}>
                 {labels.logoNoneSet}
               </span>
             )}
@@ -293,7 +293,7 @@ export default function BrandingForm({ initial, labels }: Props) {
                 onClick={() => logoInputRef.current?.click()}
                 disabled={logoStatus === 'uploading'}
                 data-testid="branding-logo-upload"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
                 style={labelStyle}
               >
                 {logoStatus === 'uploading' ? labels.logoUploading : labels.logoUploadLabel}
@@ -304,7 +304,7 @@ export default function BrandingForm({ initial, labels }: Props) {
                   onClick={handleLogoRemove}
                   disabled={logoStatus === 'uploading'}
                   data-testid="branding-logo-remove"
-                  className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
+                  className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
                   style={labelStyle}
                 >
                   {labels.logoRemoveLabel}
@@ -312,7 +312,7 @@ export default function BrandingForm({ initial, labels }: Props) {
               )}
             </div>
             {logoStatus === 'error' && (
-              <span className="text-[12px] text-[#c2410c]" data-testid="branding-logo-error" style={{ ...labelStyle, fontWeight: 500 }}>
+              <span className="text-[12px] text-danger" data-testid="branding-logo-error" style={{ ...labelStyle, fontWeight: 500 }}>
                 {labels.logoUploadError}
               </span>
             )}
@@ -321,21 +321,21 @@ export default function BrandingForm({ initial, labels }: Props) {
       </section>
 
       {/* Section 3 — Cover photo */}
-      <section className="bg-white rounded-card p-5" data-testid="branding-hero-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="bg-paper rounded-row p-5" data-testid="branding-hero-card">
+        <h2 className="text-[15px] text-ink" style={labelStyle}>
           {labels.heroSectionTitle}
         </h2>
-        <p className="mt-1 text-[13px] text-[#6f6353] leading-relaxed" style={bodyStyle}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={bodyStyle}>
           {labels.heroSectionDescription}
         </p>
 
         <div className="mt-4 flex flex-col gap-3">
-          <div className="w-full aspect-[3/1] rounded-lg border border-[#e7ddc9] bg-[#faf5ea] flex items-center justify-center overflow-hidden">
+          <div className="w-full aspect-[3/1] rounded-lg border border-hairline bg-sheet flex items-center justify-center overflow-hidden">
             {heroUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={heroUrl} alt="Cover" data-testid="branding-hero-preview" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-[11px] text-[#8c8577] uppercase tracking-[0.06em]" data-testid="branding-hero-none" style={labelStyle}>
+              <span className="text-[11px] text-muted" data-testid="branding-hero-none" style={labelStyle}>
                 {labels.heroNoneSet}
               </span>
             )}
@@ -358,13 +358,13 @@ export default function BrandingForm({ initial, labels }: Props) {
               onClick={() => heroInputRef.current?.click()}
               disabled={heroStatus === 'uploading'}
               data-testid="branding-hero-upload"
-              className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
               style={labelStyle}
             >
               {heroStatus === 'uploading' ? labels.heroUploading : labels.heroUploadLabel}
             </button>
             {heroStatus === 'error' && (
-              <span className="ml-3 text-[12px] text-[#c2410c]" data-testid="branding-hero-error" style={{ ...labelStyle, fontWeight: 500 }}>
+              <span className="ml-3 text-[12px] text-danger" data-testid="branding-hero-error" style={{ ...labelStyle, fontWeight: 500 }}>
                 {labels.heroUploadError}
               </span>
             )}

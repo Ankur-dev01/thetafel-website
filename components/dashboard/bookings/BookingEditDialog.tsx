@@ -117,12 +117,11 @@ export default function BookingEditDialog({
         role="dialog"
         aria-modal="true"
         aria-label={t('title')}
-        className="relative bg-cream md:bg-white md:rounded-card w-full h-full md:h-auto md:max-w-[560px] md:max-h-[85vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+        className="relative bg-cream md:bg-white md:rounded-row w-full h-full md:h-auto md:max-w-[560px] md:max-h-[85vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
       >
         <div className="flex items-center justify-between gap-3 px-4 py-3 bg-white/60 md:rounded-t-card">
           <h2
-            className="text-[18px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+            className="text-[18px] text-ink tf-display"
           >
             {t('title')}
           </h2>
@@ -130,7 +129,7 @@ export default function BookingEditDialog({
             type="button"
             onClick={onClose}
             disabled={pending}
-            className="tafel-tap p-2 -m-1 rounded text-[#1e1508] hover:bg-[#f0e8d8] transition-colors"
+            className="tafel-tap p-2 -m-1 rounded text-ink hover:bg-sheet transition-colors"
             aria-label={locale === 'en' ? 'Close' : 'Sluiten'}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -148,7 +147,7 @@ export default function BookingEditDialog({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 disabled={pending}
-                className="w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white"
+                className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
               />
             </Field>
             <Field label={t('field.time')}>
@@ -158,7 +157,7 @@ export default function BookingEditDialog({
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
                 disabled={pending}
-                className="w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white"
+                className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
               />
             </Field>
           </div>
@@ -171,7 +170,7 @@ export default function BookingEditDialog({
               value={partySize}
               onChange={(e) => setPartySize(Number(e.target.value))}
               disabled={pending}
-              className="w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white"
+              className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
             />
           </Field>
 
@@ -183,7 +182,7 @@ export default function BookingEditDialog({
                 setTableIds([]);
               }}
               disabled={pending}
-              className="w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white"
+              className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
             >
               {zones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
@@ -198,7 +197,7 @@ export default function BookingEditDialog({
               {(selectedZone?.tables ?? []).map((table) => (
                 <label
                   key={table.id}
-                  className="tafel-tap flex items-center gap-2 text-[14px] text-[#1e1508] px-3 py-2 rounded-lg border border-[#e7ddc9] bg-white cursor-pointer"
+                  className="tafel-tap flex items-center gap-2 text-[14px] text-ink px-3 py-2 rounded-lg border border-hairline bg-paper cursor-pointer"
                 >
                   <input
                     type="checkbox"
@@ -218,15 +217,15 @@ export default function BookingEditDialog({
               onChange={(e) => setNote(e.target.value.slice(0, MAX_NOTE_LENGTH))}
               disabled={pending}
               rows={3}
-              className="w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white resize-none"
+              className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper resize-none"
             />
-            <div className="text-right text-[11px] text-[#8c8577] mt-1">
+            <div className="text-right text-[11px] text-muted mt-1">
               {note.length}/{MAX_NOTE_LENGTH}
             </div>
           </Field>
 
           {error && (
-            <p className="text-[13px] text-[#b3422f]">
+            <p className="text-[13px] text-danger">
               {tError(ERROR_KEYS.has(error) ? error : 'unknown')}
             </p>
           )}
@@ -237,16 +236,14 @@ export default function BookingEditDialog({
             type="button"
             onClick={onClose}
             disabled={pending}
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink font-semibold"
           >
             {t('cancel')}
           </button>
           <button
             type="submit"
             disabled={pending || !hasChanges}
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
           >
             {pending ? '…' : t('submit')}
           </button>
@@ -260,8 +257,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return (
     <div>
       <label
-        className="block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="block text-[14px] text-muted mb-1 font-semibold"
       >
         {label}
       </label>

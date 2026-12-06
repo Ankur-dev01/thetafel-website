@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server'
 import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext'
 import { getOrdersPayload, getOrderById } from '@/lib/dashboard/queries/orders'
+import Icon from '@/components/dashboard/kit/Icon'
+import { buttonClasses } from '@/components/dashboard/kit/Button'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import OrdersClient from '@/components/dashboard/orders/OrdersClient'
 import { Link } from '@/i18n/routing'
@@ -41,9 +43,9 @@ export default async function OrdersPage({
           <Link
             href="/dashboard/orders/history"
             data-testid="orders-history-link"
-            className="tafel-tap inline-flex px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={buttonClasses({ variant: 'outline', size: 'sm' })}
           >
+            <Icon name="clock" size={18} />
             {t('history.link')}
           </Link>
         }

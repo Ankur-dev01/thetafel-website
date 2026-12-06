@@ -18,7 +18,7 @@ type Labels = {
 
 const font = { fontFamily: 'var(--font-jost), Jost, sans-serif' } as const
 const inputClass =
-  'mt-1.5 w-full rounded-card border border-[#e6dcc8] bg-white px-3 py-2.5 text-[15px] text-[#1e1508] outline-none focus:border-[#b3422f]'
+  'mt-1.5 w-full rounded-row border border-hairline bg-paper px-3 py-2.5 text-[15px] text-ink outline-none focus:border-danger'
 
 // LAUNCH-4 U2: the owner retypes the restaurant name and their password. The server re-checks
 // everything (owner-only, name, password, blocking conditions); this form only gives fast feedback.
@@ -72,14 +72,14 @@ export default function DeleteAccountForm({
   return (
     <form onSubmit={onSubmit} className="mt-6" data-testid="account-delete-form">
       <p
-        className="rounded-card bg-[#fbeeee] p-4 text-[14px] leading-relaxed text-[#9b3030]"
+        className="rounded-row bg-danger-bg p-4 text-[14px] leading-relaxed text-danger"
         style={{ ...font, fontWeight: 400 }}
         data-testid="account-delete-warning"
       >
         {labels.warning}
       </p>
 
-      <label className="mt-6 block text-[13px] text-[#1e1508]" style={{ ...font, fontWeight: 600 }}>
+      <label className="mt-6 block text-[13px] text-ink" style={{ ...font, fontWeight: 600 }}>
         {labels.confirmLabel}
         <input
           className={inputClass}
@@ -92,7 +92,7 @@ export default function DeleteAccountForm({
         />
       </label>
 
-      <label className="mt-4 block text-[13px] text-[#1e1508]" style={{ ...font, fontWeight: 600 }}>
+      <label className="mt-4 block text-[13px] text-ink" style={{ ...font, fontWeight: 600 }}>
         {labels.passwordLabel}
         <input
           className={inputClass}
@@ -107,11 +107,11 @@ export default function DeleteAccountForm({
       </label>
 
       {blockers.length > 0 && (
-        <div role="alert" className="mt-5 rounded-card bg-[#fcf0d8] p-4" data-testid="account-delete-blocked">
-          <p className="text-[14px] text-[#1e1508]" style={{ ...font, fontWeight: 600 }}>
+        <div role="alert" className="mt-5 rounded-row bg-ochre/40 p-4" data-testid="account-delete-blocked">
+          <p className="text-[14px] text-ink" style={{ ...font, fontWeight: 600 }}>
             {labels.blockedTitle}
           </p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-[#3d2e18]" style={{ ...font, fontWeight: 400 }}>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-ink" style={{ ...font, fontWeight: 400 }}>
             {blockers.map((b) => (
               <li key={b} data-testid={`account-delete-blocker-${b}`}>
                 {labels.blocked[b]}
@@ -122,7 +122,7 @@ export default function DeleteAccountForm({
       )}
 
       {error && (
-        <p role="alert" className="mt-5 text-[14px] text-[#b3422f]" style={{ ...font, fontWeight: 400 }} data-testid="account-delete-error">
+        <p role="alert" className="mt-5 text-[14px] text-danger" style={{ ...font, fontWeight: 400 }} data-testid="account-delete-error">
           {error}
         </p>
       )}
@@ -130,7 +130,7 @@ export default function DeleteAccountForm({
       <button
         type="submit"
         disabled={!ready}
-        className="tafel-tap mt-6 rounded-full bg-[#b3422f] px-5 py-3 text-[12px] uppercase tracking-[0.08em] text-[#fdfaf5] disabled:opacity-40"
+        className="tafel-tap mt-6 rounded-full bg-danger px-5 py-3 text-[14px] text-sheet disabled:opacity-40"
         style={{ ...font, fontWeight: 600 }}
         data-testid="account-delete-submit"
       >

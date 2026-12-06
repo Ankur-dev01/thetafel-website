@@ -16,8 +16,7 @@ export default function ServiceGroup({ groupKey, bookings }: ServiceGroupProps) 
   return (
     <div>
       <h2
-        className="text-[13px] uppercase tracking-[0.12em] text-[#8c8577] mb-2"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="text-[14px] text-muted mb-2 font-semibold"
       >
         {t(groupKey)}
       </h2>

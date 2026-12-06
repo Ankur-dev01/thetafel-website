@@ -98,8 +98,7 @@ export default function CategoryList({
   return (
     <div className="flex flex-col gap-3">
       <h2
-        className="text-[13px] uppercase tracking-[0.08em] text-[#8c8577] px-1"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="text-[14px] text-muted px-1 font-semibold"
       >
         {t('category.list.title')}
       </h2>
@@ -124,7 +123,7 @@ export default function CategoryList({
       </div>
 
       {reorderError && (
-        <p className="text-[12px] text-[#b3422f] px-1" data-testid="category-reorder-error">
+        <p className="text-[12px] text-danger px-1" data-testid="category-reorder-error">
           {t('category.reorder.error.revert')}
         </p>
       )}
@@ -134,8 +133,7 @@ export default function CategoryList({
         onClick={onAdd}
         disabled={pending}
         data-testid="menu-category-add"
-        className="tafel-tap px-3 py-2.5 rounded-lg text-[13px] text-left text-[#a86205] hover:bg-white/60 transition-colors disabled:opacity-50"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="tafel-tap px-3 py-2.5 rounded-lg text-[13px] text-left text-tf-orange-text hover:bg-white/60 transition-colors disabled:opacity-50 font-semibold"
       >
         {t('category.add.label')}
       </button>

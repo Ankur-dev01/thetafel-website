@@ -44,11 +44,10 @@ export default function TabCard({ tab, now, locale, onSettle, onWriteOff }: TabC
 
   return (
     <Link href={href} className="tafel-tap block" data-testid={`tab-card-${tab.id}`}>
-      <div className="bg-white rounded-card p-4 flex flex-col gap-2">
+      <div className="bg-paper rounded-row p-4 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="text-[15px] text-ink font-semibold"
           >
             {t('card.table', { label: tab.table_label ?? '—' })}
           </span>
@@ -56,16 +55,14 @@ export default function TabCard({ tab, now, locale, onSettle, onWriteOff }: TabC
         </div>
 
         <div
-          className="text-[13px] text-[#6f6353]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+          className="text-[13px] text-muted font-normal"
         >
           {t('card.orders', { count: tab.order_count })} ·{' '}
           {tab.guest_count === 0 ? t('card.guestsUnknown') : t('card.guests', { count: tab.guest_count })}
         </div>
 
         <div
-          className="text-[20px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
+          className="text-[20px] text-ink font-bold"
         >
           {formatCents(tab.total_cents)}
         </div>
@@ -75,8 +72,7 @@ export default function TabCard({ tab, now, locale, onSettle, onWriteOff }: TabC
             type="button"
             onClick={handleSettleClick}
             data-testid={`tab-settle-${tab.id}`}
-            className="tafel-tap flex-1 px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap flex-1 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-tf-orange text-ink font-semibold"
           >
             {t('action.settle')}
           </button>
@@ -84,8 +80,7 @@ export default function TabCard({ tab, now, locale, onSettle, onWriteOff }: TabC
             type="button"
             onClick={handleWriteOffClick}
             data-testid={`tab-writeoff-${tab.id}`}
-            className="tafel-tap flex-1 px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap flex-1 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-danger-bg text-danger font-semibold"
           >
             {t('action.writeOff')}
           </button>

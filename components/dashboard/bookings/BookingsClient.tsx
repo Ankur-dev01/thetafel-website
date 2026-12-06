@@ -253,8 +253,7 @@ export default function BookingsClient({
                   <button
                     type="button"
                     onClick={openWalkIn}
-                    className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-                    style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+                    className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
                   >
                     {tWalkin('dialog.title')}
                   </button>
@@ -268,8 +267,7 @@ export default function BookingsClient({
                   <button
                     type="button"
                     onClick={() => pushParams({ filter: null })}
-                    className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-                    style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+                    className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
                   >
                     {t('empty.showAll')}
                   </button>

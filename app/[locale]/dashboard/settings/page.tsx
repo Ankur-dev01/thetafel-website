@@ -22,8 +22,7 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
 
       <div className="mt-2">
         <h2
-          className="text-[13px] uppercase tracking-[0.12em] text-[#8c8577] mb-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="text-[14px] text-muted mb-2 font-semibold"
         >
           {t('status.title')}
         </h2>
@@ -39,17 +38,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-8">
         <Link
           href="/dashboard/settings/business"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.business')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.businessDesc')}
           </span>
@@ -61,17 +58,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/hours"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.hours')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.hoursDesc')}
           </span>
@@ -83,17 +78,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/floor"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.floor')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.floorDesc')}
           </span>
@@ -105,17 +98,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/booking"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.booking')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.bookingDesc')}
           </span>
@@ -127,17 +118,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/ordering"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.ordering')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.orderingDesc')}
           </span>
@@ -149,17 +138,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/qr"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.qr')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.qrDesc')}
           </span>
@@ -171,17 +158,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/branding"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.branding')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.brandingDesc')}
           </span>
@@ -193,17 +178,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/notifications"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.notifications')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.notificationsDesc')}
           </span>
@@ -215,17 +198,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/payments"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.payments')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.paymentsDesc')}
           </span>
@@ -237,17 +218,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/account"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.account')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.accountDesc')}
           </span>
@@ -259,17 +238,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/privacy"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.privacy')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.privacyDesc')}
           </span>
@@ -281,17 +258,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/billing"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.billing')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.billingDesc')}
           </span>
@@ -303,17 +278,15 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/staff"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="block bg-paper rounded-row p-4 tafel-tap"
         >
           <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="block text-[15px] text-ink font-semibold"
           >
             {t('hub.links.staff')}
           </span>
           <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+            className="block mt-0.5 text-[13px] text-muted font-light"
           >
             {t('hub.links.staffDesc')}
           </span>

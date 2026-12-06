@@ -50,15 +50,15 @@ export default function ReconnectButton({ locale, variant, labels }: Props) {
         data-testid="payments-reconnect"
         className={
           variant === 'primary'
-            ? 'rounded-full bg-amber text-white px-6 py-3 text-[14px] disabled:opacity-60'
-            : 'text-[13px] text-[#6f6353] underline underline-offset-2 disabled:opacity-60'
+            ? 'rounded-full bg-tf-orange text-white px-6 py-3 text-[14px] disabled:opacity-60'
+            : 'text-[13px] text-muted underline underline-offset-2 disabled:opacity-60'
         }
         style={{ ...fontStyle, fontWeight: variant === 'primary' ? 600 : 500 }}
       >
         {busy ? labels.connecting : labels.reconnect}
       </button>
       {failed && (
-        <p role="alert" className="mt-2 text-[13px] text-[#c64a4a]" style={{ ...fontStyle, fontWeight: 400 }}>
+        <p role="alert" className="mt-2 text-[13px] text-danger" style={{ ...fontStyle, fontWeight: 400 }}>
           {labels.error}
         </p>
       )}

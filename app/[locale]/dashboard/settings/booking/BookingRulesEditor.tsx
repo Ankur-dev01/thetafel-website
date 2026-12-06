@@ -78,10 +78,10 @@ export default function BookingRulesEditor({ initialData, restaurantName }: Book
     <div className="pb-24">
       {savedToast && (
         <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-white rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-paper rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
           data-testid="booking-saved-toast"
         >
-          <span className="text-[13px] text-[#1e1508]" style={bodyStyle}>
+          <span className="text-[13px] text-ink" style={bodyStyle}>
             {t('savedToast')}
           </span>
         </div>
@@ -142,20 +142,20 @@ export default function BookingRulesEditor({ initialData, restaurantName }: Book
       />
 
       {displayedError && (
-        <p className="text-[13px] text-[#b3422f]" data-testid="booking-form-error">
+        <p className="text-[13px] text-danger" data-testid="booking-form-error">
           {displayedError.code === 'template_unknown_placeholder'
             ? t('errors.templateUnknownPlaceholder', { placeholder: displayedError.token ?? '?' })
             : t(ERROR_CODE_KEYS[displayedError.code] ?? 'errors.saveFailed')}
         </p>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 bg-[#f7f2e9] border-t border-[#e7ddc9] px-5 py-3 flex justify-end gap-2 z-40">
+      <div className="fixed bottom-0 left-0 right-0 bg-sheet border-t border-hairline px-5 py-3 flex justify-end gap-2 z-40">
         <button
           type="button"
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="booking-cancel"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {t('actions.cancel')}
@@ -165,7 +165,7 @@ export default function BookingRulesEditor({ initialData, restaurantName }: Book
           onClick={handleSave}
           disabled={!canSave}
           data-testid="booking-save"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {pending ? t('actions.saving') : t('actions.save')}

@@ -97,7 +97,7 @@ export default async function PaymentsSettingsPage({
     <div className="max-w-[640px]">
       <Link
         href="/dashboard/settings"
-        className="text-[12px] uppercase tracking-[0.08em] text-[#8c8577]"
+        className="text-[14px] text-muted"
         style={labelStyle}
       >
         &larr; {t('back')}
@@ -109,7 +109,7 @@ export default async function PaymentsSettingsPage({
         <p
           role="status"
           data-testid="payments-flash-connected"
-          className="mt-4 rounded-card bg-[#eef7f0] p-3 text-[13px] text-[#2f6b3d]"
+          className="mt-4 rounded-row bg-sage/60 p-3 text-[13px] text-sage-ink"
           style={bodyStyle}
         >
           {t('flash.connected')}
@@ -119,7 +119,7 @@ export default async function PaymentsSettingsPage({
         <p
           role="alert"
           data-testid="payments-flash-error"
-          className="mt-4 rounded-card bg-[#fbeeee] p-3 text-[13px] text-[#9b3030]"
+          className="mt-4 rounded-row bg-danger-bg p-3 text-[13px] text-danger"
           style={bodyStyle}
         >
           {t('flash.error')}
@@ -132,31 +132,31 @@ export default async function PaymentsSettingsPage({
         <p
           role="alert"
           data-testid="payments-mollie-broken-alert"
-          className="mt-4 rounded-card bg-[#fbeeee] p-3 text-[13px] text-[#9b3030]"
+          className="mt-4 rounded-row bg-danger-bg p-3 text-[13px] text-danger"
           style={bodyStyle}
         >
           {t('onlinePaymentAlert')}
         </p>
       )}
 
-      <section className="mt-6 bg-white rounded-card p-5" data-testid="payments-status-card" data-state={info.state}>
+      <section className="mt-6 bg-paper rounded-row p-5" data-testid="payments-status-card" data-state={info.state}>
         <div className="flex items-center gap-2">
           <span
             aria-hidden
             className="inline-block h-2.5 w-2.5 rounded-full"
             style={{ background: color }}
           />
-          <h2 className="text-[16px] text-[#1e1508]" style={labelStyle} data-testid="payments-status-label">
+          <h2 className="text-[16px] text-ink" style={labelStyle} data-testid="payments-status-label">
             {t(`state.${key}.label`)}
           </h2>
         </div>
 
-        <p className="mt-3 text-[14px] text-[#1e1508] leading-relaxed" style={bodyStyle} data-testid="payments-guest-impact">
+        <p className="mt-3 text-[14px] text-ink leading-relaxed" style={bodyStyle} data-testid="payments-guest-impact">
           {t(`state.${key}.guests`)}
         </p>
 
         {info.liveCheckUnavailable && (
-          <p className="mt-2 text-[12px] text-[#8c8577]" style={mutedStyle} data-testid="payments-live-unavailable">
+          <p className="mt-2 text-[12px] text-muted" style={mutedStyle} data-testid="payments-live-unavailable">
             {t('liveCheckUnavailable')}
           </p>
         )}
@@ -165,16 +165,16 @@ export default async function PaymentsSettingsPage({
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
             {info.organizationIdMasked && (
               <>
-                <dt className="text-[#8c8577]" style={mutedStyle}>{t('organization')}</dt>
-                <dd className="text-[#1e1508]" style={bodyStyle} data-testid="payments-org-id">
+                <dt className="text-muted" style={mutedStyle}>{t('organization')}</dt>
+                <dd className="text-ink" style={bodyStyle} data-testid="payments-org-id">
                   {info.organizationIdMasked}
                 </dd>
               </>
             )}
             {verifiedAt && (
               <>
-                <dt className="text-[#8c8577]" style={mutedStyle}>{t('lastVerified')}</dt>
-                <dd className="text-[#1e1508]" style={bodyStyle}>{verifiedAt}</dd>
+                <dt className="text-muted" style={mutedStyle}>{t('lastVerified')}</dt>
+                <dd className="text-ink" style={bodyStyle}>{verifiedAt}</dd>
               </>
             )}
           </dl>

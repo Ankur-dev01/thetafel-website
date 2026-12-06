@@ -113,7 +113,7 @@ export default function ItemGrid({
       </div>
 
       {reorderError && (
-        <p className="text-[12px] text-[#b3422f]" data-testid="item-reorder-error">
+        <p className="text-[12px] text-danger" data-testid="item-reorder-error">
           {t('item.reorder.error.revert')}
         </p>
       )}
@@ -123,8 +123,7 @@ export default function ItemGrid({
         onClick={onAdd}
         disabled={pending}
         data-testid="menu-item-add"
-        className="tafel-tap self-start px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#a86205] disabled:opacity-50"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="tafel-tap self-start inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-sheet text-tf-orange-text disabled:opacity-50 font-semibold"
       >
         {t('items.add.label')}
       </button>

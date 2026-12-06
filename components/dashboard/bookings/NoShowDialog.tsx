@@ -37,7 +37,7 @@ export default function NoShowDialog({
         <div className="flex flex-col gap-3">
           <p>{t('body')}</p>
           <p
-            className="text-[13px] text-[#a86205] bg-[#fdf3e0] rounded-lg px-3 py-2"
+            className="text-[13px] text-tf-orange-text bg-[#fdf3e0] rounded-lg px-3 py-2"
             data-testid="noshow-dialog-deposit"
           >
             {t('deposit', { amount })}

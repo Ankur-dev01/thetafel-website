@@ -56,7 +56,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
   return (
     <div className="flex flex-col gap-5">
       {!isOpen && (
-        <div className="text-[13px] text-[#6f6353] bg-[#f5ede0] rounded-lg px-3 py-2">
+        <div className="text-[13px] text-muted bg-sheet rounded-lg px-3 py-2">
           {tab.settlement === 'written_off'
             ? t('detail.closedBanner.writeOff', {
                 date: tab.closed_at ? formatDateTimeShort(tab.closed_at, locale) : '—',
@@ -71,24 +71,21 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <span
-          className="text-[20px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+          className="text-[20px] text-ink tf-display"
         >
           {t('card.table', { label: tab.table_label ?? '—' })}
         </span>
         <StatusChip tone={isOpen && now.getTime() - new Date(tab.opened_at).getTime() > 4 * 3600_000 ? 'warning' : 'neutral'} label={elapsed} />
       </div>
       <div
-        className="text-[24px] text-[#1e1508] -mt-3"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
+        className="text-[24px] text-ink -mt-3 font-bold"
       >
         {formatCents(tab.total_cents)}
       </div>
 
       <div>
         <h3
-          className="text-[13px] uppercase tracking-[0.08em] text-[#8c8577] mb-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="text-[14px] text-muted mb-2 font-semibold"
         >
           {t('detail.orders')}
         </h3>
@@ -96,11 +93,10 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
           {orders.map((order) => {
             const statusMapping = getOrderStatusMapping(order.status);
             return (
-              <div key={order.id} className="flex flex-col gap-1.5 pb-3 border-b border-[#f0e8d8] last:border-0 last:pb-0">
+              <div key={order.id} className="flex flex-col gap-1.5 pb-3 border-b border-hairline last:border-0 last:pb-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
-                    className="px-2.5 py-1 rounded-full bg-[#f5ede0] text-[#1e1508] text-[13px]"
-                    style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
+                    className="px-2.5 py-1 rounded-full bg-sheet text-ink text-[13px] font-bold"
                   >
                     #{order.order_ref}
                   </span>
@@ -109,18 +105,18 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
                 </div>
                 {order.items.map((item) => (
                   <div key={item.id} className="flex items-center justify-between gap-2 text-[13px]">
-                    <span className="text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}>
+                    <span className="text-ink font-medium">
                       {item.quantity}× {orderLineName(item, locale)}
                     </span>
-                    <span className="text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
+                    <span className="text-ink font-semibold">
                       {formatCents(item.line_total_cents)}
                     </span>
                   </div>
                 ))}
                 {order.guest_note && (
-                  <p className="text-[12px] text-[#8c8577] italic">{order.guest_note}</p>
+                  <p className="text-[12px] text-muted italic">{order.guest_note}</p>
                 )}
-                <div className="flex items-center justify-between text-[13px] text-[#6f6353] pt-1">
+                <div className="flex items-center justify-between text-[13px] text-muted pt-1">
                   <span>{t('detail.subtotal')}</span>
                   <span>{formatCents(order.subtotal_cents)}</span>
                 </div>
@@ -130,20 +126,19 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 pt-3 border-t border-[#e7ddc9]">
-        <div className="flex items-center justify-between text-[13px] text-[#6f6353]">
+      <div className="flex flex-col gap-1 pt-3 border-t border-hairline">
+        <div className="flex items-center justify-between text-[13px] text-muted">
           <span>{t('detail.subtotal')}</span>
           <span>{formatCents(totals.subtotal)}</span>
         </div>
         {totals.vat > 0 && (
-          <div className="flex items-center justify-between text-[13px] text-[#6f6353]">
+          <div className="flex items-center justify-between text-[13px] text-muted">
             <span>{t('detail.vat')}</span>
             <span>{formatCents(totals.vat)}</span>
           </div>
         )}
         <div
-          className="flex items-center justify-between text-[15px] text-[#1e1508] pt-1"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
+          className="flex items-center justify-between text-[15px] text-ink pt-1 font-bold"
         >
           <span>{t('detail.total')}</span>
           <span>{formatCents(totals.total)}</span>
@@ -158,8 +153,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
               onClick={() => setSettleOpen(true)}
               disabled={pending}
               data-testid="tab-detail-settle"
-              className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
             >
               {t('action.settle')}
             </button>
@@ -168,14 +162,13 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
               onClick={() => setWriteOffOpen(true)}
               disabled={pending}
               data-testid="tab-detail-writeoff"
-              className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger disabled:opacity-50 font-semibold"
             >
               {t('action.writeOff')}
             </button>
           </div>
           {error && (
-            <p className="text-[12px] text-[#b3422f]" data-testid="tab-detail-action-error">
+            <p className="text-[12px] text-danger" data-testid="tab-detail-action-error">
               {t(`error.${ERROR_KEYS.has(error) ? error : 'db_error'}`)}
             </p>
           )}

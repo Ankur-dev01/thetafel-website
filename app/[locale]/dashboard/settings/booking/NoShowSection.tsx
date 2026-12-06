@@ -21,11 +21,11 @@ type NoShowSectionProps = {
   disabled: boolean;
 };
 
-const labelClass = 'block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1';
+const labelClass = 'block text-[14px] text-muted mb-1';
 const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
 const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
 const selectClass =
-  'w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
+  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
 
 export default function NoShowSection({
   emailEnabled,
@@ -57,8 +57,8 @@ export default function NoShowSection({
   }
 
   return (
-    <div className="bg-white rounded-card p-5 mb-4" data-testid="booking-noshow-section">
-      <h3 className="text-[16px] text-[#1e1508] mb-3" style={labelStyle}>
+    <div className="bg-paper rounded-row p-5 mb-4" data-testid="booking-noshow-section">
+      <h3 className="text-[16px] text-ink mb-3" style={labelStyle}>
         {t('sectionTitle')}
       </h3>
 
@@ -69,13 +69,13 @@ export default function NoShowSection({
           onChange={(e) => onChangeEmail(e.target.checked)}
           disabled={disabled}
           data-testid="booking-noshow-email"
-          className="w-4 h-4 accent-amber"
+          className="w-4 h-4 accent-tf-orange"
         />
-        <span className="text-[14px] text-[#1e1508]" style={bodyStyle}>
+        <span className="text-[14px] text-ink" style={bodyStyle}>
           {t('email.label')}
         </span>
       </label>
-      <p className="mt-[-2px] mb-3 ml-6 text-[12px] text-[#8c8577]">{t('email.help')}</p>
+      <p className="mt-[-2px] mb-3 ml-6 text-[12px] text-muted">{t('email.help')}</p>
 
       <label className="flex items-center gap-2 tafel-tap mb-1">
         <input
@@ -84,15 +84,15 @@ export default function NoShowSection({
           onChange={(e) => onChangeWhatsapp(e.target.checked)}
           disabled={disabled || !isPremiumTier}
           data-testid="booking-noshow-whatsapp"
-          className="w-4 h-4 accent-amber"
+          className="w-4 h-4 accent-tf-orange"
         />
-        <span className="text-[14px] text-[#1e1508]" style={bodyStyle}>
+        <span className="text-[14px] text-ink" style={bodyStyle}>
           {t('whatsapp.label')}
         </span>
       </label>
-      <p className="mt-[-2px] mb-1 ml-6 text-[12px] text-[#8c8577]">{t('whatsapp.help')}</p>
+      <p className="mt-[-2px] mb-1 ml-6 text-[12px] text-muted">{t('whatsapp.help')}</p>
       {!isPremiumTier && (
-        <p className="mb-3 ml-6 text-[12px] text-[#b3422f]" data-testid="booking-noshow-whatsapp-premium-note">
+        <p className="mb-3 ml-6 text-[12px] text-danger" data-testid="booking-noshow-whatsapp-premium-note">
           {t('whatsappNeedsPremium')}
         </p>
       )}
@@ -105,13 +105,13 @@ export default function NoShowSection({
           onChange={() => {}}
           disabled
           data-testid="booking-noshow-reconfirmation"
-          className="w-4 h-4 accent-amber"
+          className="w-4 h-4 accent-tf-orange"
         />
-        <span className="text-[14px] text-[#1e1508]" style={bodyStyle}>
+        <span className="text-[14px] text-ink" style={bodyStyle}>
           {t('reconfirmation.label')}
         </span>
       </label>
-      <p className="mt-[-2px] mb-3 ml-6 text-[12px] text-[#8c8577]">{t('reconfirmation.help')}</p>
+      <p className="mt-[-2px] mb-3 ml-6 text-[12px] text-muted">{t('reconfirmation.help')}</p>
 
       <label className="flex items-center gap-2 tafel-tap mb-1">
         <input
@@ -120,15 +120,15 @@ export default function NoShowSection({
           onChange={(e) => onChangePrepaidEnabled(e.target.checked)}
           disabled={disabled || !mollieVerified}
           data-testid="booking-noshow-prepaid"
-          className="w-4 h-4 accent-amber"
+          className="w-4 h-4 accent-tf-orange"
         />
-        <span className="text-[14px] text-[#1e1508]" style={bodyStyle}>
+        <span className="text-[14px] text-ink" style={bodyStyle}>
           {t('prepaid.label')}
         </span>
       </label>
-      <p className="mt-[-2px] mb-1 ml-6 text-[12px] text-[#8c8577]">{t('prepaid.help')}</p>
+      <p className="mt-[-2px] mb-1 ml-6 text-[12px] text-muted">{t('prepaid.help')}</p>
       {!mollieVerified && (
-        <p className="mb-3 ml-6 text-[12px] text-[#b3422f]" data-testid="booking-noshow-prepaid-mollie-note">
+        <p className="mb-3 ml-6 text-[12px] text-danger" data-testid="booking-noshow-prepaid-mollie-note">
           <Link href="/dashboard/settings/payments">{t('prepaidNeedsMollie')}</Link>
         </p>
       )}
@@ -149,7 +149,7 @@ export default function NoShowSection({
               onChange={(e) => handleAmountChange(e.target.value)}
               disabled={disabled}
               data-testid="booking-prepaid-amount"
-              className="w-28 rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
+              className="w-28 rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
               style={bodyStyle}
             />
           </div>
@@ -176,7 +176,7 @@ export default function NoShowSection({
         </div>
       )}
       {prepaidEnabled && hasAdvancedPrepaidWindow && (
-        <p className="ml-6 text-[12px] text-[#8c8577]" data-testid="booking-prepaid-advanced-note">
+        <p className="ml-6 text-[12px] text-muted" data-testid="booking-prepaid-advanced-note">
           {t('prepaid.advancedNote')}
         </p>
       )}

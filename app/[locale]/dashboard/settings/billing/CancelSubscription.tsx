@@ -89,7 +89,7 @@ export default function CancelSubscription({ labels }: { labels: Labels }) {
         type="button"
         onClick={() => setOpen(true)}
         data-testid="billing-cancel-open"
-        className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
+        className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink"
         style={fontLabel}
       >
         {labels.button}
@@ -107,22 +107,22 @@ export default function CancelSubscription({ labels }: { labels: Labels }) {
             aria-modal="true"
             aria-labelledby="cancel-sub-title"
             data-testid="billing-cancel-dialog"
-            className="w-full max-w-[420px] max-h-[90vh] overflow-y-auto rounded-card bg-white p-5"
+            className="w-full max-w-[420px] max-h-[90vh] overflow-y-auto rounded-row bg-paper p-5"
           >
-            <h3 id="cancel-sub-title" className="text-[16px] text-[#1e1508]" style={fontLabel}>
+            <h3 id="cancel-sub-title" className="text-[16px] text-ink" style={fontLabel}>
               {labels.title}
             </h3>
-            <p className="mt-2 text-[13px] text-[#1e1508] leading-relaxed" style={fontBody} data-testid="billing-cancel-statement">
+            <p className="mt-2 text-[13px] text-ink leading-relaxed" style={fontBody} data-testid="billing-cancel-statement">
               {labels.statement}
             </p>
 
             <fieldset className="mt-4">
-              <legend className="text-[12px] text-[#6f6353] mb-2" style={fontLabel}>
+              <legend className="text-[12px] text-muted mb-2" style={fontLabel}>
                 {labels.reasonLegend}
               </legend>
               <div className="flex flex-col gap-2">
                 {REASONS.map((r) => (
-                  <label key={r} className="flex items-center gap-2 text-[14px] text-[#1e1508]" style={fontBody}>
+                  <label key={r} className="flex items-center gap-2 text-[14px] text-ink" style={fontBody}>
                     <input
                       type="radio"
                       name="cancel-reason"
@@ -138,7 +138,7 @@ export default function CancelSubscription({ labels }: { labels: Labels }) {
             </fieldset>
 
             <label className="block mt-3">
-              <span className="block text-[12px] text-[#6f6353] mb-1" style={fontLabel}>
+              <span className="block text-[12px] text-muted mb-1" style={fontLabel}>
                 {labels.detailsLabel}
               </span>
               <textarea
@@ -147,18 +147,18 @@ export default function CancelSubscription({ labels }: { labels: Labels }) {
                 maxLength={500}
                 rows={3}
                 data-testid="billing-cancel-details"
-                className="w-full rounded-[10px] border border-[#e7ddc9] bg-[#fdfaf5] px-3 py-2 text-[14px] text-[#1e1508] outline-none focus:border-amber"
+                className="w-full rounded-[10px] border border-hairline bg-sheet px-3 py-2 text-[14px] text-ink outline-none focus:border-amber"
                 style={fontBody}
               />
             </label>
 
             {touched && validationError && (
-              <p role="alert" className="mt-2 text-[12px] text-[#b3422f]" style={fontBody} data-testid="billing-cancel-validation">
+              <p role="alert" className="mt-2 text-[12px] text-danger" style={fontBody} data-testid="billing-cancel-validation">
                 {validationError}
               </p>
             )}
             {error && (
-              <p role="alert" className="mt-2 text-[13px] text-[#b3422f]" style={fontBody} data-testid="billing-cancel-error">
+              <p role="alert" className="mt-2 text-[13px] text-danger" style={fontBody} data-testid="billing-cancel-error">
                 {error}
               </p>
             )}
@@ -170,7 +170,7 @@ export default function CancelSubscription({ labels }: { labels: Labels }) {
                 onClick={close}
                 disabled={busy}
                 data-testid="billing-cancel-keep"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
                 style={fontLabel}
               >
                 {labels.keep}
@@ -180,7 +180,7 @@ export default function CancelSubscription({ labels }: { labels: Labels }) {
                 onClick={confirm}
                 disabled={busy}
                 data-testid="billing-cancel-confirm"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
                 style={fontLabel}
               >
                 {busy ? labels.working : labels.confirm}

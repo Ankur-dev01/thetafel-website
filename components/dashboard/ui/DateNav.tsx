@@ -15,6 +15,8 @@
  */
 
 import { amsterdamCivilDate } from '@/lib/dashboard/date/amsterdamDay';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 
 type DateNavProps = {
   date: Date;
@@ -90,10 +92,11 @@ export default function DateNav({
   const isToday = currentCivil === todayCivil;
 
   const arrowClass =
-    'tafel-tap p-2 rounded-full text-[#1e1508] hover:bg-[#f0e8d8] transition-colors disabled:opacity-40';
+    'tafel-tap inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-sheet transition-colors hover:bg-charcoal disabled:bg-ink/15 disabled:text-ink/40';
 
   return (
     <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 rounded-full bg-paper p-1">
       <button
         type="button"
         onClick={() => onChange(addDays(current, -1))}
@@ -101,14 +104,11 @@ export default function DateNav({
         className={arrowClass}
         aria-label={locale === 'nl' ? 'Vorige dag' : 'Previous day'}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M14.6 5.5L8.2 12l6.3 6.4" />
-        </svg>
+        <Icon name="chevL" size={18} />
       </button>
 
       <span
-        className="min-w-[110px] text-center text-[15px] text-[#1e1508] capitalize"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
+        className="min-w-[124px] px-2 text-center text-[16px] font-semibold text-ink first-letter:uppercase"
       >
         {dayLabel(currentCivil, todayCivil, locale)}
       </span>
@@ -120,17 +120,15 @@ export default function DateNav({
         className={arrowClass}
         aria-label={locale === 'nl' ? 'Volgende dag' : 'Next day'}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M9.4 5.6l6.4 6.4-6.3 6.4" />
-        </svg>
+        <Icon name="chevR" size={18} />
       </button>
+      </div>
 
       {!isToday && (
         <button
           type="button"
           onClick={() => onChange(localDateFromCivil(todayCivil))}
-          className="tafel-tap px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.1em] bg-[#f5ede0] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className={buttonClasses({ variant: 'outline', size: 'sm' })}
         >
           {locale === 'nl' ? 'Vandaag' : 'Today'}
         </button>

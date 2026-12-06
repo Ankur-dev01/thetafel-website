@@ -33,7 +33,7 @@ export default function CategoryDeleteConfirm({
         body={
           <div className="flex flex-col gap-2" data-testid="category-delete-blocked">
             <p>{t('blocked.body', { count: itemCount })}</p>
-            <p className="text-[13px] text-[#8c8577]">{t('blocked.hint')}</p>
+            <p className="text-[13px] text-muted">{t('blocked.hint')}</p>
           </div>
         }
         confirmLabel=""

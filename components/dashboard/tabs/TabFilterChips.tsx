@@ -17,7 +17,7 @@ export default function TabFilterChips({ value, onChange, counts }: TabFilterChi
 
   const chipClass = (active: boolean) =>
     'tafel-tap flex-shrink-0 px-3.5 py-2 rounded-full text-[13px] whitespace-nowrap transition-colors ' +
-    (active ? 'bg-amber text-[#1e1508]' : 'bg-[#f5ede0] text-[#6f6353]');
+    (active ? 'bg-tf-orange text-ink' : 'bg-sheet text-muted');
 
   const chipStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
 

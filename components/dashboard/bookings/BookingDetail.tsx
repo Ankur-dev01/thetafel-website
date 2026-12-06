@@ -84,10 +84,10 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
   const canEdit = booking.status === 'pending' || booking.status === 'confirmed';
 
   const actionButtonClass =
-    'tafel-tap px-3.5 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+    'tafel-tap px-3.5 py-2.5 rounded-full text-[14px] transition-colors disabled:cursor-not-allowed disabled:opacity-60';
   const actionButtonStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-  const activeButtonClass = `${actionButtonClass} bg-[#f5ede0] text-[#1e1508]`;
-  const destructiveButtonClass = `${actionButtonClass} bg-[#f5ede0] text-[#b3422f]`;
+  const activeButtonClass = `${actionButtonClass} bg-sheet text-ink`;
+  const destructiveButtonClass = `${actionButtonClass} bg-sheet text-danger`;
 
   function errorLabel(code: string): string {
     return t(`action.error.${KNOWN_ACTION_ERROR_CODES.has(code) ? code : 'unknown'}`);
@@ -150,8 +150,7 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3 flex-wrap">
         <span
-          className="text-[20px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+          className="text-[20px] text-ink tf-display"
         >
           {formatWallClockAmsterdam(booking.slot_time)}
         </span>
@@ -161,16 +160,14 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
 
       <div>
         <div
-          className="text-[16px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="text-[16px] text-ink font-semibold"
         >
           {guestDisplayName}
         </div>
         {!booking.guest_anonymised && booking.guest_phone && (
           <a
             href={`tel:${booking.guest_phone}`}
-            className="tafel-tap text-[13px] text-[#a86205] underline underline-offset-2"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+            className="tafel-tap text-[13px] text-tf-orange-text underline underline-offset-2 font-medium"
           >
             {booking.guest_phone}
           </a>
@@ -183,33 +180,30 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
     <div className="flex flex-col gap-4">
       {booking.guest_note && (
         <p
-          className="text-[13px] text-[#6f6353] italic leading-relaxed"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+          className="text-[13px] text-muted italic leading-relaxed font-normal"
         >
           {t('detail.guestNoteFromBooking.title')}: {booking.guest_note}
         </p>
       )}
 
-      <div className="text-[14px] text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}>
+      <div className="text-[14px] text-ink font-medium">
         {t('detail.party', { count: booking.party_size })}
       </div>
 
       <div>
         <div
-          className="text-[11px] uppercase tracking-[0.1em] text-[#8c8577] mb-1"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="text-[13px] text-muted mb-1 font-semibold"
         >
           {t('detail.zone')} · {t('detail.tables')}
         </div>
-        <div className="text-[14px] text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}>
+        <div className="text-[14px] text-ink font-normal">
           {booking.zone_name ?? '—'} · {booking.table_labels.length > 0 ? booking.table_labels.join(', ') : '—'}
         </div>
       </div>
 
       {booking.deposit_amount_cents !== null && booking.deposit_amount_cents > 0 && (
         <div
-          className="text-[14px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          className="text-[14px] text-ink font-medium"
         >
           {t('detail.deposit', { amount: currencyFormatter.format(booking.deposit_amount_cents / 100) })}
         </div>
@@ -217,8 +211,7 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
 
       {showDeductFromBill && (
         <div
-          className="text-[13px] text-[#a86205] bg-[#fdf3e0] rounded-lg px-3 py-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          className="text-[13px] text-tf-orange-text bg-ochre/30 rounded-lg px-3 py-2 font-medium"
           data-testid="detail-deposit-deduct"
         >
           {t('detail.deductFromBill', { amount: currencyFormatter.format(depositAmountCents / 100) })}
@@ -240,7 +233,7 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
   const guestSection = <GuestSummary summary={guestSummary} guestNote={guestNote} locale={locale} />;
 
   const actionsRow = (
-    <div className="flex flex-col gap-2 pt-3 border-t border-[#f0e8d8]">
+    <div className="flex flex-col gap-2 pt-3 border-t border-hairline">
       <div className="flex flex-wrap gap-2">
         {canMarkAttended && (
           <button
@@ -293,7 +286,7 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
         )}
       </div>
       {actionError && (
-        <p className="text-[13px] text-[#b3422f]" data-testid="detail-action-error">
+        <p className="text-[13px] text-danger" data-testid="detail-action-error">
           {errorLabel(actionError)}
         </p>
       )}

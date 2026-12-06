@@ -12,13 +12,13 @@ export default function PlaceholderPage({ title, subtitle }: PlaceholderPageProp
   return (
     <div className="pt-4">
       <h1
-        className="text-[28px] md:text-[36px] text-[#1e1508]"
+        className="text-[28px] md:text-[36px] text-ink"
         style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
       >
         {title}
       </h1>
       <p
-        className="mt-2 text-[14px] text-[#6f6353]"
+        className="mt-2 text-[14px] text-muted"
         style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
       >
         {subtitle}

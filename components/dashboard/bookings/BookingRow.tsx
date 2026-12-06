@@ -35,18 +35,16 @@ export default function BookingRow({ booking }: BookingRowProps) {
 
   return (
     <Link href={href} className="tafel-tap block">
-      <div className="bg-white rounded-card p-4 flex items-center gap-4">
+      <div className="bg-paper rounded-row p-4 flex items-center gap-4">
         <div
-          className="text-[15px] text-[#1e1508] w-14 flex-shrink-0"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
+          className="text-[15px] text-ink w-14 flex-shrink-0 font-bold"
         >
           {formatWallClockAmsterdam(booking.slot_time)}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
-              className="text-[15px] text-[#1e1508] truncate"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="text-[15px] text-ink truncate font-semibold"
             >
               {booking.guest_anonymised ? t('anonymisedGuest') : booking.guest_name || '—'}
             </span>
@@ -55,8 +53,7 @@ export default function BookingRow({ booking }: BookingRowProps) {
             )}
           </div>
           <div
-            className="text-[13px] text-[#6f6353] truncate"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+            className="text-[13px] text-muted truncate font-normal"
           >
             {subMeta}
           </div>

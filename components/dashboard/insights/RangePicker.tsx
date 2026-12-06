@@ -20,7 +20,7 @@ export default function RangePicker({ preset, from, to, maxDate }: Props) {
   }
 
   const chip = (active: boolean) =>
-    `tafel-tap px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] ${active ? 'bg-amber text-[#1e1508]' : 'bg-white text-[#6f6353]'}`;
+    `tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] ${active ? 'bg-tf-orange text-ink' : 'bg-paper text-muted'}`;
 
   return (
     <div className="flex flex-col gap-2" data-testid="insights-range">
@@ -44,21 +44,21 @@ export default function RangePicker({ preset, from, to, maxDate }: Props) {
         >
           {(['from', 'to'] as const).map((k) => (
             <label key={k} className="block">
-              <span className="block text-[11px] text-[#6f6353] mb-1" style={label}>{t(k)}</span>
+              <span className="block text-[11px] text-muted mb-1" style={label}>{t(k)}</span>
               <input
                 type="date"
                 value={custom[k]}
                 max={maxDate}
                 onChange={(e) => setCustom((c) => ({ ...c, [k]: e.target.value }))}
                 data-testid={`range-${k}`}
-                className="rounded-[10px] border border-[#e7ddc9] bg-white px-3 py-2 text-[14px] text-[#1e1508]"
+                className="rounded-[10px] border border-hairline bg-paper px-3 py-2 text-[14px] text-ink"
               />
             </label>
           ))}
-          <button type="submit" className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]" style={label} data-testid="range-apply">
+          <button type="submit" className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink" style={label} data-testid="range-apply">
             {t('apply')}
           </button>
-          <span className="text-[11px] text-[#8c8577] pb-2.5" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}>
+          <span className="text-[11px] text-muted pb-2.5 font-light">
             {t('max')}
           </span>
         </form>

@@ -302,10 +302,10 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
     <div className="pb-24">
       {savedToast && (
         <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-white rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-paper rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
           data-testid="floor-saved-toast"
         >
-          <span className="text-[13px] text-[#1e1508]" style={bodyStyle}>
+          <span className="text-[13px] text-ink" style={bodyStyle}>
             {t('savedToast')}
           </span>
         </div>
@@ -326,9 +326,9 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
             }}
             data-testid={`floor-zone-${zone.id}`}
             className={
-              'bg-white rounded-card p-5 mb-4 transition-colors' +
+              'bg-paper rounded-row p-5 mb-4 transition-colors' +
               (draggedZoneId === zone.id ? ' opacity-40' : '') +
-              (dragOverZoneId === zone.id ? ' ring-2 ring-amber' : '')
+              (dragOverZoneId === zone.id ? ' ring-2 ring-tf-orange' : '')
             }
           >
             <div className="flex items-center gap-2 mb-3 tafel-tap cursor-move">
@@ -338,12 +338,12 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
                 onChange={(e) => renameZone(zone.id, e.target.value)}
                 disabled={pending}
                 data-testid={`floor-zone-${zone.id}-name`}
-                className="text-[16px] text-[#1e1508] bg-transparent border-b border-transparent focus:border-[#e7ddc9] focus:outline-none px-0.5"
+                className="text-[16px] text-ink bg-transparent border-b border-transparent focus:border-hairline focus:outline-none px-0.5"
                 style={labelStyle}
               />
             </div>
             {zoneErrors[zone.id] && (
-              <p className="mb-2 text-[12px] text-[#b3422f]" data-testid={`floor-zone-${zone.id}-error`}>
+              <p className="mb-2 text-[12px] text-danger" data-testid={`floor-zone-${zone.id}-error`}>
                 {t(`errors.${zoneErrors[zone.id]}`)}
               </p>
             )}
@@ -395,7 +395,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
               onClick={() => addTable(zone.id)}
               disabled={pending}
               data-testid={`floor-add-table-${zone.id}`}
-              className="tafel-tap mt-3 px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
+              className="tafel-tap mt-3 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-sheet text-ink disabled:opacity-50"
               style={labelStyle}
             >
               {t('addTable')}
@@ -404,28 +404,28 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
         );
       })}
 
-      <div className="bg-white rounded-card p-4 mb-4 text-[12px] text-[#8c8577]" style={bodyStyle}>
+      <div className="bg-paper rounded-row p-4 mb-4 text-[12px] text-muted" style={bodyStyle}>
         {t('row.bookableHelp')} {t('row.qrHelp')}
       </div>
 
       {blockedNames && blockedNames.length > 0 && (
-        <p className="text-[13px] text-[#b3422f]" data-testid="floor-blocked-error">
+        <p className="text-[13px] text-danger" data-testid="floor-blocked-error">
           {t('errors.tableHasFutureBookings', { names: blockedNames.join(', ') })}
         </p>
       )}
       {formError && (
-        <p className="text-[13px] text-[#b3422f]" data-testid="floor-form-error">
+        <p className="text-[13px] text-danger" data-testid="floor-form-error">
           {t(`errors.${formError}`)}
         </p>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 bg-[#f7f2e9] border-t border-[#e7ddc9] px-5 py-3 flex justify-end gap-2 z-40">
+      <div className="fixed bottom-0 left-0 right-0 bg-sheet border-t border-hairline px-5 py-3 flex justify-end gap-2 z-40">
         <button
           type="button"
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="floor-cancel"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {t('actions.cancel')}
@@ -435,7 +435,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
           onClick={handleSave}
           disabled={!canSave}
           data-testid="floor-save"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {pending ? t('actions.saving') : t('actions.save')}

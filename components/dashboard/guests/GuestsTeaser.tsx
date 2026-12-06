@@ -25,34 +25,34 @@ export default async function GuestsTeaser({ locale, isOwner }: { locale: 'nl' |
       <div aria-hidden="true" className="pointer-events-none select-none blur-[6px] opacity-70">
         <ul className="flex flex-col gap-2">
           {PLACEHOLDER_ROWS.map((r, i) => (
-            <li key={i} className="bg-white rounded-card px-4 py-3 flex items-center justify-between">
+            <li key={i} className="bg-paper rounded-row px-4 py-3 flex items-center justify-between">
               <span className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#e0d6c3]" />
-                <span className="text-[15px] text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
+                <span className="h-2 w-2 rounded-full bg-hairline" />
+                <span className="text-[15px] text-ink font-semibold">
                   {t('sampleName', { n: i + 1 })}
                 </span>
               </span>
-              <span className="text-[13px] text-[#6f6353]">{r.visits}× · {r.when}</span>
+              <span className="text-[13px] text-muted">{r.visits}× · {r.when}</span>
             </li>
           ))}
         </ul>
       </div>
 
       <div className="absolute inset-0 flex items-start justify-center pt-6 px-2">
-        <div className="w-full max-w-[440px] bg-white rounded-card p-6 shadow-[0_12px_40px_rgba(30,21,8,0.12)]">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-[#a86205]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
+        <div className="w-full max-w-[440px] bg-paper rounded-row p-6 shadow-[0_12px_40px_rgba(30,21,8,0.12)]">
+          <p className="text-[13px] text-tf-orange-text font-semibold">
             {t('badge')}
           </p>
-          <h2 className="mt-1 text-[22px] text-[#1e1508]" style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}>
+          <h2 className="mt-1 text-[22px] text-ink tf-display">
             {t('title')}
           </h2>
-          <p className="mt-1 text-[14px] text-[#6f6353]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}>
+          <p className="mt-1 text-[14px] text-muted font-normal">
             {t('body')}
           </p>
-          <ul className="mt-4 flex flex-col gap-1.5 text-[14px] text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}>
+          <ul className="mt-4 flex flex-col gap-1.5 text-[14px] text-ink font-normal">
             {features.map((f) => (
               <li key={f} className="flex gap-2">
-                <span aria-hidden="true" className="text-amber">✓</span>
+                <span aria-hidden="true" className="text-tf-orange-text">✓</span>
                 {t(`features.${f}`)}
               </li>
             ))}
@@ -61,13 +61,12 @@ export default async function GuestsTeaser({ locale, isOwner }: { locale: 'nl' |
             <Link
               href="/dashboard/settings/billing"
               data-testid="guests-upgrade"
-              className="tafel-tap mt-5 inline-block px-5 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap mt-5 inline-block px-5 py-2.5 rounded-full text-[14px] bg-tf-orange text-ink font-semibold"
             >
               {t('cta')}
             </Link>
           ) : (
-            <p className="mt-5 text-[13px] text-[#6f6353]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}>
+            <p className="mt-5 text-[13px] text-muted font-normal">
               {t('askOwner')}
             </p>
           )}

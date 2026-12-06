@@ -5,7 +5,9 @@ import { Link, useRouter, usePathname } from '@/i18n/routing';
 import DateNav from '@/components/dashboard/ui/DateNav';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
 import StatusChip from '@/components/dashboard/ui/StatusChip';
-import { Plate } from '@/components/dashboard/icons';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
+import Illustration from '@/components/dashboard/kit/Illustration';
 import { getOrderStatusMapping } from '@/lib/dashboard/format/orderStatus';
 import { formatCents } from '@/lib/dashboard/format/money';
 import type { OrderHistoryPayload, OrderListRow } from '@/lib/dashboard/queries/orders';
@@ -83,17 +85,16 @@ export default function OrderHistoryClient({ history, today, locale }: Props) {
         />
         <Link
           href="/dashboard/orders"
-          className="tafel-tap text-[13px] text-[#a86205] underline underline-offset-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          className={buttonClasses({ variant: 'outline', size: 'sm' })}
         >
+          <Icon name="chevL" size={18} />
           {t('history.backToLive')}
         </Link>
       </div>
 
       {history.orders.length > 0 && (
         <p
-          className="text-[14px] text-[#6f6353]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+          className="tf-num inline-flex w-fit rounded-full bg-ink px-4 py-2 text-[13px] text-sheet"
           data-testid="order-history-summary"
         >
           {t('history.summary', { count: history.orders.length, revenue: formatCents(history.revenue_cents) })}
@@ -101,7 +102,7 @@ export default function OrderHistoryClient({ history, today, locale }: Props) {
       )}
 
       {history.orders.length === 0 ? (
-        <EmptyState illustration={<Plate />} heading={t('history.empty')} />
+        <EmptyState illustration={<Illustration name="receipt" width={170} />} heading={t('history.empty')} />
       ) : (
         <ul className="flex flex-col gap-3" data-testid="order-history-list">
           {history.orders.map((order) => (
@@ -111,7 +112,7 @@ export default function OrderHistoryClient({ history, today, locale }: Props) {
       )}
 
       {history.truncated && (
-        <p className="text-[12px] text-[#8c8577]">{t('history.truncated', { count: history.orders.length })}</p>
+        <p className="text-[12px] text-muted">{t('history.truncated', { count: history.orders.length })}</p>
       )}
     </div>
   );
@@ -130,39 +131,34 @@ function HistoryRow({ order, locale }: { order: OrderListRow; locale: 'nl' | 'en
         : order.guest_name || '—';
 
   return (
-    <li className="bg-[#f7f2e9] rounded-card px-4 py-4 md:px-5" data-testid="order-history-row">
+    <li className="rounded-block bg-paper p-4 md:p-5" data-testid="order-history-row">
       <div className="flex flex-wrap items-center gap-2">
-        <span
-          className="text-[16px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
-        >
-          #{order.order_ref}
-        </span>
+        <span className="tf-num text-[15px] font-semibold text-ink">#{order.order_ref}</span>
         <StatusChip tone="neutral" label={t(`type.${order.order_type}`)} />
         <StatusChip tone={mapping.tone} label={t(`status.${order.status}`)} />
-        <span className="ml-auto text-[15px] text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}>
+        <span className="tf-num ml-auto text-[16px] font-semibold text-ink">
           {formatCents(order.total_cents)}
         </span>
       </div>
-      <p className="mt-1 text-[13px] text-[#6f6353]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif' }}>
+      <p className="mt-1.5 text-[14px] text-muted">
         {timeLabel(order.created_at, locale)} · {where}
         {order.pickup_time ? ` · ${t('history.pickup', { time: timeLabel(order.pickup_time, locale) })}` : ''}
       </p>
 
       {order.items.length > 0 && (
-        <ul className="mt-3 flex flex-col gap-1.5 border-t border-[#e7ddc9] pt-3">
+        <ul className="mt-3 flex flex-col gap-1.5 border-t border-dashed border-hairline pt-3">
           {order.items.map((item) => {
             const mods = modifierLines(item.modifiers);
             return (
               <li key={item.id} className="flex flex-col">
-                <div className="flex items-baseline justify-between gap-3 text-[14px] text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}>
+                <div className="flex items-baseline justify-between gap-3 text-[14px] text-ink font-medium">
                   <span>
                     {item.quantity}× {orderLineName(item, locale)}
                   </span>
-                  <span className="text-[13px] text-[#6f6353]">{formatCents(item.line_total_cents)}</span>
+                  <span className="tf-num text-[13px] text-muted">{formatCents(item.line_total_cents)}</span>
                 </div>
-                {mods.length > 0 && <span className="text-[12px] text-[#8c8577]">{mods.join(', ')}</span>}
-                {item.item_notes && <span className="text-[12px] text-[#8c8577] italic">{item.item_notes}</span>}
+                {mods.length > 0 && <span className="text-[12px] text-muted">{mods.join(', ')}</span>}
+                {item.item_notes && <span className="text-[13px] italic text-tf-orange-text">{item.item_notes}</span>}
               </li>
             );
           })}
@@ -170,7 +166,7 @@ function HistoryRow({ order, locale }: { order: OrderListRow; locale: 'nl' | 'en
       )}
 
       {order.guest_note && (
-        <p className="mt-2 text-[12px] text-[#6f6353] italic">
+        <p className="mt-3 rounded-row bg-ochre/40 px-3 py-2 text-[13px] text-ink">
           {t('detail.notes')}: {order.guest_note}
         </p>
       )}

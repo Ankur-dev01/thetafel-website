@@ -106,8 +106,7 @@ export default function ButtonBuilder({
       <div>
         <label
           htmlFor="button-text-input"
-          className="block text-[13px] text-[#1e1508] mb-1"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[13px] text-ink mb-1 font-semibold"
         >
           {labels.textLabel}
         </label>
@@ -118,16 +117,14 @@ export default function ButtonBuilder({
           onChange={(e) => setText(e.target.value)}
           maxLength={40}
           placeholder={labels.textPlaceholder}
-          className="w-full rounded-lg border border-[#e7ddc9] bg-white px-3 py-2 text-[14px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+          className="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-[14px] text-ink font-normal"
         />
       </div>
 
       {/* Color picker */}
       <div>
         <label
-          className="block text-[13px] text-[#1e1508] mb-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[13px] text-ink mb-2 font-semibold"
         >
           {labels.colorLabel}
         </label>
@@ -151,14 +148,13 @@ export default function ButtonBuilder({
             )
           })}
           <label
-            className="ml-2 inline-flex items-center gap-2 text-[12px] text-[#6f6353] cursor-pointer"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+            className="ml-2 inline-flex items-center gap-2 text-[12px] text-muted cursor-pointer font-medium"
           >
             <input
               type="color"
               value={bgColor}
               onChange={(e) => setBgColor(e.target.value)}
-              className="w-6 h-6 rounded border border-[#e7ddc9] cursor-pointer"
+              className="w-6 h-6 rounded border border-hairline cursor-pointer"
               aria-label={labels.colorCustomLabel}
             />
             {labels.colorCustomLabel}
@@ -169,12 +165,11 @@ export default function ButtonBuilder({
       {/* Live preview */}
       <div>
         <div
-          className="block text-[13px] text-[#1e1508] mb-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[13px] text-ink mb-2 font-semibold"
         >
           {labels.previewLabel}
         </div>
-        <div className="rounded-lg border border-[#e7ddc9] bg-[#f7f2e9] p-6 flex items-center justify-center">
+        <div className="rounded-lg border border-hairline bg-sheet p-6 flex items-center justify-center">
           <a
             href={shareUrl}
             target="_blank"
@@ -199,8 +194,7 @@ export default function ButtonBuilder({
       <div>
         <label
           htmlFor="button-snippet-display"
-          className="block text-[13px] text-[#1e1508] mb-1"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[13px] text-ink mb-1 font-semibold"
         >
           {labels.snippetLabel}
         </label>
@@ -210,7 +204,7 @@ export default function ButtonBuilder({
           value={snippet}
           onFocus={(e) => e.currentTarget.select()}
           rows={4}
-          className="w-full rounded-lg border border-[#e7ddc9] bg-white px-3 py-2 text-[12px] text-[#1e1508] resize-none"
+          className="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-[12px] text-ink resize-none"
           style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 400 }}
         />
         <div className="mt-2">
@@ -218,8 +212,7 @@ export default function ButtonBuilder({
             type="button"
             onClick={handleCopy}
             data-testid="share-button-copy"
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
           >
             {copied ? labels.copied : labels.copy}
           </button>

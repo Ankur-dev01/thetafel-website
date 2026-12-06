@@ -85,11 +85,11 @@ const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight
 export default function FailureHistory({ failures, labels, locale }: Props) {
   if (failures.length === 0) {
     return (
-      <section className="mt-6 bg-white rounded-card p-5" data-testid="notifications-failures-empty">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="mt-6 bg-paper rounded-row p-5" data-testid="notifications-failures-empty">
+        <h2 className="text-[15px] text-ink" style={labelStyle}>
           {labels.sectionTitle}
         </h2>
-        <p className="mt-2 text-[13px] text-[#6f6353]" style={bodyStyle}>
+        <p className="mt-2 text-[13px] text-muted" style={bodyStyle}>
           {labels.allDelivered}
         </p>
       </section>
@@ -146,13 +146,13 @@ export default function FailureHistory({ failures, labels, locale }: Props) {
   })
 
   return (
-    <section className="mt-6 bg-white rounded-card p-5" data-testid="notifications-failures-table">
-      <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+    <section className="mt-6 bg-paper rounded-row p-5" data-testid="notifications-failures-table">
+      <h2 className="text-[15px] text-ink" style={labelStyle}>
         {labels.sectionTitle}
       </h2>
       <table className="mt-4 w-full text-[13px]">
         <thead>
-          <tr className="text-left text-[12px] text-[#8c8577] uppercase tracking-[0.06em]">
+          <tr className="text-left text-[12px] text-muted">
             <th className="py-2 font-medium">{labels.eventColumn}</th>
             <th className="py-2 font-medium text-right">{labels.countColumn}</th>
             <th className="py-2 font-medium text-right">{labels.latestColumn}</th>
@@ -160,10 +160,10 @@ export default function FailureHistory({ failures, labels, locale }: Props) {
         </thead>
         <tbody>
           {rows.map(([kind, g]) => (
-            <tr key={kind} className="border-t border-[#f0e8d6]">
-              <td className="py-2 text-[#1e1508]">{kindLabel(kind)}</td>
-              <td className="py-2 text-[#1e1508] text-right">{g.count}</td>
-              <td className="py-2 text-[#6f6353] text-right">{fmtDate.format(new Date(g.latest))}</td>
+            <tr key={kind} className="border-t border-hairline">
+              <td className="py-2 text-ink">{kindLabel(kind)}</td>
+              <td className="py-2 text-ink text-right">{g.count}</td>
+              <td className="py-2 text-muted text-right">{fmtDate.format(new Date(g.latest))}</td>
             </tr>
           ))}
         </tbody>

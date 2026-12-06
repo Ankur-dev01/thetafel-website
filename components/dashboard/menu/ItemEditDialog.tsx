@@ -169,12 +169,12 @@ export default function ItemEditDialog({
     }
   }
 
-  const labelClass = 'block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1';
+  const labelClass = 'block text-[14px] text-muted mb-1';
   const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
   const inputClass =
-    'w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white focus:outline-none focus:ring-2 focus:ring-amber';
+    'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
   const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
-  const errorClass = 'mt-1 text-[12px] text-[#b3422f]';
+  const errorClass = 'mt-1 text-[12px] text-danger';
 
   return (
     <>
@@ -186,12 +186,11 @@ export default function ItemEditDialog({
           aria-modal="true"
           aria-label={mode === 'create' ? t('create.title') : t('edit.title')}
           data-testid="item-edit-dialog"
-          className="relative bg-cream md:bg-white md:rounded-card w-full h-full md:h-auto md:max-w-[600px] md:max-h-[88vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+          className="relative bg-cream md:bg-white md:rounded-row w-full h-full md:h-auto md:max-w-[600px] md:max-h-[88vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
         >
           <div className="px-5 py-4">
             <h2
-              className="text-[19px] text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+              className="text-[19px] text-ink tf-display"
             >
               {mode === 'create' ? t('create.title') : t('edit.title')}
             </h2>
@@ -249,7 +248,7 @@ export default function ItemEditDialog({
                 className={inputClass}
                 style={inputStyle}
               />
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.nameEn.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.nameEn.hint')}</p>
               {errorFor('name_en') && <p className={errorClass}>{errorFor('name_en')}</p>}
             </div>
 
@@ -266,7 +265,7 @@ export default function ItemEditDialog({
                 className={inputClass + ' resize-none'}
                 style={inputStyle}
               />
-              <div className="text-right text-[11px] text-[#8c8577] mt-1">
+              <div className="text-right text-[11px] text-muted mt-1">
                 {descriptionNl.length}/{MAX_DESCRIPTION_LENGTH}
               </div>
               {errorFor('description_nl') && <p className={errorClass}>{errorFor('description_nl')}</p>}
@@ -327,9 +326,9 @@ export default function ItemEditDialog({
                     onChange={(e) => setVisibleQr(e.target.checked)}
                     disabled={pending}
                     data-testid="item-visible-qr"
-                    className="w-4 h-4 accent-amber"
+                    className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                  <span className="text-[14px] text-ink" style={inputStyle}>
                     {t('field.visibility.qr')}
                   </span>
                 </label>
@@ -340,14 +339,14 @@ export default function ItemEditDialog({
                     onChange={(e) => setVisibleTakeaway(e.target.checked)}
                     disabled={pending}
                     data-testid="item-visible-takeaway"
-                    className="w-4 h-4 accent-amber"
+                    className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                  <span className="text-[14px] text-ink" style={inputStyle}>
                     {t('field.visibility.takeaway')}
                   </span>
                 </label>
               </div>
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.visibility.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.visibility.hint')}</p>
             </div>
 
             <div>
@@ -358,13 +357,13 @@ export default function ItemEditDialog({
                   onChange={(e) => setAvailable(e.target.checked)}
                   disabled={pending}
                   data-testid="item-available"
-                  className="w-4 h-4 accent-amber"
+                  className="w-4 h-4 accent-tf-orange"
                 />
-                <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                <span className="text-[14px] text-ink" style={inputStyle}>
                   {t('field.available.label')}
                 </span>
               </label>
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.available.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.available.hint')}</p>
             </div>
 
             <div>
@@ -372,12 +371,12 @@ export default function ItemEditDialog({
                 {t('field.photo.title')}
               </span>
               <div className="flex items-center gap-3">
-                <div className="w-20 h-20 rounded-card bg-[#f7f2e9] flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div className="w-20 h-20 rounded-row bg-sheet flex items-center justify-center overflow-hidden flex-shrink-0">
                   {mode === 'edit' && item?.photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={item.photoUrl} alt="" className="w-full h-full object-cover" />
                   ) : (
-                    <Plate width={24} height={24} className="text-[#c2b594]" aria-hidden="true" />
+                    <Plate width={24} height={24} className="text-muted/70" aria-hidden="true" />
                   )}
                 </div>
                 {mode === 'edit' && item ? (
@@ -387,7 +386,7 @@ export default function ItemEditDialog({
                       onClick={() => setPhotoUploadOpen(true)}
                       disabled={pending || photoPending}
                       data-testid="item-photo-replace"
-                      className="tafel-tap px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
+                      className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-sheet text-ink disabled:opacity-50"
                       style={labelStyle}
                     >
                       {item.photoUrl ? t('photo.replace') : t('photo.upload.title')}
@@ -398,7 +397,7 @@ export default function ItemEditDialog({
                         onClick={() => setPhotoDeleteOpen(true)}
                         disabled={pending || photoPending}
                         data-testid="item-photo-delete"
-                        className="tafel-tap px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
+                        className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-danger-bg text-danger disabled:opacity-50"
                         style={labelStyle}
                       >
                         {t('photo.delete.action')}
@@ -411,7 +410,7 @@ export default function ItemEditDialog({
                       type="button"
                       disabled
                       data-testid="item-photo-replace-stub"
-                      className="tafel-tap px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#8c8577] opacity-60"
+                      className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-sheet text-muted opacity-60"
                       style={labelStyle}
                     >
                       {t('photo.createMode.disabled')}
@@ -420,7 +419,7 @@ export default function ItemEditDialog({
                 )}
               </div>
               {mode === 'create' && (
-                <p className="mt-1 text-[12px] text-[#8c8577]">{t('photo.createMode.hint')}</p>
+                <p className="mt-1 text-[12px] text-muted">{t('photo.createMode.hint')}</p>
               )}
             </div>
 
@@ -452,9 +451,9 @@ export default function ItemEditDialog({
               </>
             )}
 
-            <div className="pt-2 border-t border-[#e7ddc9]">
+            <div className="pt-2 border-t border-hairline">
               {mode === 'create' ? (
-                <p className="text-[12px] text-[#8c8577]">{t('variants.saveFirst')}</p>
+                <p className="text-[12px] text-muted">{t('variants.saveFirst')}</p>
               ) : (
                 <>
                   <button
@@ -466,7 +465,7 @@ export default function ItemEditDialog({
                     <span className={labelClass + ' mb-0'} style={labelStyle}>
                       {t('variants.section')} — {item?.variants.length ?? 0}
                     </span>
-                    <span className="text-[#8c8577] text-[12px]">{variantsOpen ? '−' : '+'}</span>
+                    <span className="text-muted text-[12px]">{variantsOpen ? '−' : '+'}</span>
                   </button>
                   {variantsOpen && item && (
                     <div className="mt-2">
@@ -478,20 +477,20 @@ export default function ItemEditDialog({
             </div>
 
             {formError && (
-              <p className="text-[13px] text-[#b3422f]" data-testid="item-form-error">
+              <p className="text-[13px] text-danger" data-testid="item-form-error">
                 {t(`error.${formError}`)}
               </p>
             )}
           </div>
 
-          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-[#f7f2e9] md:rounded-b-card">
+          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-sheet md:rounded-b-card">
             {mode === 'edit' && item && onDelete ? (
               <button
                 type="button"
                 onClick={() => setDeleteOpen(true)}
                 disabled={pending}
                 data-testid="item-delete-open"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger disabled:opacity-50"
                 style={labelStyle}
               >
                 {t('button.delete')}
@@ -504,7 +503,7 @@ export default function ItemEditDialog({
                 type="button"
                 onClick={onClose}
                 disabled={pending}
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
                 style={labelStyle}
               >
                 {t('button.cancel')}
@@ -513,7 +512,7 @@ export default function ItemEditDialog({
                 type="submit"
                 disabled={pending}
                 data-testid="item-submit"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
                 style={labelStyle}
               >
                 {pending ? '…' : mode === 'create' ? t('button.create') : t('button.save')}

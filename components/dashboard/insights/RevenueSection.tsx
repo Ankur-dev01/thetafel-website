@@ -50,26 +50,26 @@ export default function RevenueSection({ locale, days, totals, perZone, perTable
   const anyRevenue = totals.totalInclCents > 0;
 
   const chip = (active: boolean) =>
-    `tafel-tap px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.08em] ${active ? 'bg-amber text-[#1e1508]' : 'bg-[#f5ede0] text-[#6f6353]'}`;
+    `tafel-tap px-3.5 py-1.5 rounded-full text-[13px] ${active ? 'bg-tf-orange text-ink' : 'bg-sheet text-muted'}`;
 
   const splitCard = (title: string, rows: Split[], testId: string, note?: string) => (
     <div data-testid={testId}>
-      <h3 className="text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-2" style={heading}>{title}</h3>
+      <h3 className="text-[14px] text-muted mb-2" style={heading}>{title}</h3>
       {rows.length === 0 ? (
-        <p className="text-[13px] text-[#6f6353]" style={body}>{t('notEnough')}</p>
+        <p className="text-[13px] text-muted" style={body}>{t('notEnough')}</p>
       ) : (
         <RankedBars rows={rows.map((r) => ({ label: r.key === 'other' ? t('other') : r.label, value: r.cents, display: money(r.cents) }))} />
       )}
-      {note && <p className="mt-2 text-[11px] text-[#8c8577]" style={muted}>{note}</p>}
+      {note && <p className="mt-2 text-[11px] text-muted" style={muted}>{note}</p>}
     </div>
   );
 
   return (
-    <section className="mt-4 bg-white rounded-card p-5" data-testid="insights-revenue">
+    <section className="mt-4 bg-paper rounded-row p-5" data-testid="insights-revenue">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-[16px] text-[#1e1508]" style={heading}>{t('title')}</h2>
-          <p className="mt-0.5 text-[12px] text-[#8c8577]" style={muted}>{t('note')}</p>
+          <h2 className="text-[16px] text-ink" style={heading}>{t('title')}</h2>
+          <p className="mt-0.5 text-[12px] text-muted" style={muted}>{t('note')}</p>
         </div>
         <div className="flex gap-1.5" role="group" aria-label={t('toggle')}>
           {(['day', 'week', 'month'] as const).map((p) => (
@@ -87,13 +87,13 @@ export default function RevenueSection({ locale, days, totals, perZone, perTable
           [t('vat'), totals.ordersVatCents, 'rev-vat'],
           [t('deposits'), totals.depositsCents, 'rev-deposits'],
         ].map(([k, v, id]) => (
-          <div key={id as string} className="rounded-card bg-[#f7f2e9] px-3 py-2.5">
-            <div className="text-[11px] text-[#8c8577]" style={muted}>{k as string}</div>
-            <div className="mt-0.5 text-[16px] text-[#1e1508]" style={heading} data-testid={id as string}>{money(v as number)}</div>
+          <div key={id as string} className="rounded-row bg-sheet px-3 py-2.5">
+            <div className="text-[11px] text-muted" style={muted}>{k as string}</div>
+            <div className="mt-0.5 text-[16px] text-ink" style={heading} data-testid={id as string}>{money(v as number)}</div>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-[#8c8577] leading-snug" style={muted}>
+      <p className="mt-2 text-[11px] text-muted leading-snug" style={muted}>
         {t('vatNote')} {t('depositsNote')}
       </p>
 
@@ -109,17 +109,17 @@ export default function RevenueSection({ locale, days, totals, perZone, perTable
         {splitCard(t('perCategory'), perCategory, 'revenue-category', t('categoryNote'))}
       </div>
 
-      <div className="mt-6 rounded-card bg-[#f7f2e9] px-4 py-4" data-testid="revenue-noshow">
+      <div className="mt-6 rounded-row bg-sheet px-4 py-4" data-testid="revenue-noshow">
         <div className="flex items-center gap-2">
-          <h3 className="text-[14px] text-[#1e1508]" style={heading}>{t('noShowTitle')}</h3>
-          <span className="rounded-full bg-[#fcf0d8] px-2.5 py-0.5 text-[10px] uppercase tracking-[0.1em] text-[#8a5208]" style={heading}>{t('estimate')}</span>
+          <h3 className="text-[14px] text-ink" style={heading}>{t('noShowTitle')}</h3>
+          <span className="rounded-full bg-ochre/40 px-2.5 py-0.5 text-[12px] text-tf-orange-text" style={heading}>{t('estimate')}</span>
         </div>
         {noShow.estimateCents === null || noShow.avgSpendPerCoverCents === null ? (
-          <p className="mt-2 text-[14px] text-[#6f6353]" style={body} data-testid="noshow-notenough">{t('notEnough')}</p>
+          <p className="mt-2 text-[14px] text-muted" style={body} data-testid="noshow-notenough">{t('notEnough')}</p>
         ) : (
           <>
-            <p className="mt-1 text-[22px] text-[#1e1508]" style={heading} data-testid="noshow-estimate">{money(noShow.estimateCents)}</p>
-            <p className="mt-1 text-[12px] text-[#6f6353] leading-snug" style={body} data-testid="noshow-explain">
+            <p className="mt-1 text-[22px] text-ink" style={heading} data-testid="noshow-estimate">{money(noShow.estimateCents)}</p>
+            <p className="mt-1 text-[12px] text-muted leading-snug" style={body} data-testid="noshow-explain">
               {t('noShowExplain', { covers: noShow.noShowCovers, n: noShow.noShows, avg: money(noShow.avgSpendPerCoverCents) })}
             </p>
           </>

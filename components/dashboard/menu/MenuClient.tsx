@@ -171,8 +171,7 @@ export default function MenuClient({ categories, items, unavailableCount, active
               onClick={() => setDialog({ mode: 'create' })}
               disabled={actions.pending}
               data-testid="menu-category-add"
-              className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
             >
               {t('category.add.label')}
             </button>
@@ -193,8 +192,7 @@ export default function MenuClient({ categories, items, unavailableCount, active
               type="button"
               onClick={clearSearch}
               data-testid="menu-search-clear"
-              className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
             >
               {t('search.clear')}
             </button>
@@ -209,8 +207,7 @@ export default function MenuClient({ categories, items, unavailableCount, active
               onClick={() => setItemCreateOpen(true)}
               disabled={itemActions.pending}
               data-testid="menu-item-add"
-              className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
             >
               {t('items.add.label')}
             </button>
@@ -232,7 +229,7 @@ export default function MenuClient({ categories, items, unavailableCount, active
   return (
     <div className="flex flex-col gap-4 pt-2">
       {unavailableCount > 0 && (
-        <div className="self-start px-3 py-1.5 rounded-full bg-[#fdf3e0] text-[#a86205] text-[12px]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
+        <div className="self-start px-3 py-1.5 rounded-full bg-ochre/30 text-tf-orange-text text-[12px] font-semibold">
           {t('stats.unavailable', { count: unavailableCount })}
         </div>
       )}
@@ -247,14 +244,13 @@ export default function MenuClient({ categories, items, unavailableCount, active
               onClick={() => selectCategory(category.id)}
               data-testid={`menu-category-strip-${category.id}`}
               className={
-                'tafel-tap flex-shrink-0 px-3.5 py-2 rounded-full text-[13px] whitespace-nowrap transition-colors ' +
+                'font-semibold tafel-tap flex-shrink-0 px-3.5 py-2 rounded-full text-[13px] whitespace-nowrap transition-colors ' +
                 (category.id === activeCategoryId
-                  ? 'bg-amber text-[#1e1508]'
+                  ? 'bg-tf-orange text-ink'
                   : isSearching && matchedCategoryIds.has(category.id)
-                    ? 'bg-[#fdf3e0] text-[#a86205]'
-                    : 'bg-[#f5ede0] text-[#6f6353]')
+                    ? 'bg-ochre/30 text-tf-orange-text'
+                    : 'bg-sheet text-muted')
               }
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
             >
               {category.name} ({category.itemCount})
             </button>

@@ -27,18 +27,18 @@ function BrandTooltip({
   const d = payload[0].payload as BarDatum;
   return (
     <div
-      className="rounded-[10px] bg-white px-3 py-2 shadow-[0_8px_24px_rgba(30,21,8,0.16)] border border-[#f0e8d6]"
+      className="rounded-[10px] bg-paper px-3 py-2 shadow-[0_8px_24px_rgba(30,21,8,0.16)] border border-hairline"
       style={{ fontFamily: 'var(--font-jost), Jost, sans-serif' }}
     >
-      <div className="text-[12px] text-[#1e1508]" style={{ fontWeight: 600 }}>
+      <div className="text-[12px] text-ink" style={{ fontWeight: 600 }}>
         {d.tooltipLabel ?? d.label}
       </div>
-      <div className="mt-0.5 text-[12px] text-[#6f6353]">
-        {names[0]}: <span className="text-[#1e1508]">{format ? format(d.value) : d.value}</span>
+      <div className="mt-0.5 text-[12px] text-muted">
+        {names[0]}: <span className="text-ink">{format ? format(d.value) : d.value}</span>
       </div>
       {names[1] && d.value2 !== undefined && (
-        <div className="text-[12px] text-[#6f6353]">
-          {names[1]}: <span className="text-[#1e1508]">{d.value2}</span>
+        <div className="text-[12px] text-muted">
+          {names[1]}: <span className="text-ink">{d.value2}</span>
         </div>
       )}
     </div>
@@ -93,13 +93,13 @@ export function RankedBars({
     <ul className="flex flex-col gap-2" data-testid={testId}>
       {rows.map((r) => (
         <li key={r.label} className="grid grid-cols-[minmax(0,40%)_1fr_auto] items-center gap-3 text-[13px]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif' }}>
-          <span className="truncate text-[#1e1508]" style={{ fontWeight: 400 }} title={r.label}>
+          <span className="truncate text-ink" style={{ fontWeight: 400 }} title={r.label}>
             {r.label}
           </span>
-          <span className="h-2.5 rounded-full bg-[#f3ecdc] overflow-hidden" aria-hidden="true">
+          <span className="h-2.5 rounded-full bg-sheet overflow-hidden" aria-hidden="true">
             <span className="block h-full rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: AMBER }} />
           </span>
-          <span className="text-[#6f6353] tabular-nums" style={{ fontWeight: 600 }}>
+          <span className="text-muted tabular-nums" style={{ fontWeight: 600 }}>
             {r.display ?? r.value}
             {unit ? ` ${unit}` : ''}
           </span>

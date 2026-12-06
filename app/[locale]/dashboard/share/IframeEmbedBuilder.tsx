@@ -60,8 +60,7 @@ export default function IframeEmbedBuilder({ embedUrl, labels }: Props) {
       <div>
         <label
           htmlFor="iframe-height-input"
-          className="block text-[13px] text-[#1e1508] mb-1"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[13px] text-ink mb-1 font-semibold"
         >
           {labels.heightLabel}
         </label>
@@ -75,12 +74,10 @@ export default function IframeEmbedBuilder({ embedUrl, labels }: Props) {
             value={height}
             onChange={(e) => setHeight(Number(e.target.value))}
             onBlur={() => setHeight(clampedHeight)}
-            className="w-28 rounded-lg border border-[#e7ddc9] bg-white px-3 py-2 text-[14px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+            className="w-28 rounded-lg border border-hairline bg-paper px-3 py-2 text-[14px] text-ink font-normal"
           />
           <span
-            className="text-[12px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+            className="text-[12px] text-muted font-normal"
           >
             px
           </span>
@@ -90,12 +87,11 @@ export default function IframeEmbedBuilder({ embedUrl, labels }: Props) {
       {/* Live preview */}
       <div>
         <div
-          className="block text-[13px] text-[#1e1508] mb-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[13px] text-ink mb-2 font-semibold"
         >
           {labels.previewLabel}
         </div>
-        <div className="rounded-lg border border-[#e7ddc9] bg-white overflow-hidden">
+        <div className="rounded-lg border border-hairline bg-paper overflow-hidden">
           <iframe
             src={embedUrl}
             width="100%"
@@ -111,8 +107,7 @@ export default function IframeEmbedBuilder({ embedUrl, labels }: Props) {
       <div>
         <label
           htmlFor="iframe-snippet-display"
-          className="block text-[13px] text-[#1e1508] mb-1"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[13px] text-ink mb-1 font-semibold"
         >
           {labels.snippetLabel}
         </label>
@@ -122,7 +117,7 @@ export default function IframeEmbedBuilder({ embedUrl, labels }: Props) {
           value={snippet}
           onFocus={(e) => e.currentTarget.select()}
           rows={3}
-          className="w-full rounded-lg border border-[#e7ddc9] bg-white px-3 py-2 text-[12px] text-[#1e1508] resize-none"
+          className="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-[12px] text-ink resize-none"
           style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 400 }}
         />
         <div className="mt-2">
@@ -130,8 +125,7 @@ export default function IframeEmbedBuilder({ embedUrl, labels }: Props) {
             type="button"
             onClick={handleCopy}
             data-testid="share-iframe-copy"
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
           >
             {copied ? labels.copied : labels.copy}
           </button>

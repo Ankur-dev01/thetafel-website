@@ -47,13 +47,13 @@ export default function CategoryItem({
       }}
       data-testid={`menu-category-row-${category.id}`}
       className={
-        'group flex items-center gap-1 pr-1.5 rounded-lg transition-colors border-l-[3px] ' +
-        (active ? 'bg-white border-amber' : 'bg-transparent border-transparent hover:bg-white/60') +
+        'font-semibold group flex items-center gap-1 pr-1.5 rounded-lg transition-colors border-l-[3px] ' +
+        (active ? 'bg-paper border-tf-orange' : 'bg-transparent border-transparent hover:bg-white/60') +
         (dragging ? ' opacity-40' : '') +
-        (dragOver ? ' ring-2 ring-amber' : '')
+        (dragOver ? ' ring-2 ring-tf-orange' : '')
       }
     >
-      <span className="pl-3 py-2.5 cursor-move text-[#c2b594] flex-shrink-0" aria-hidden="true">
+      <span className="pl-3 py-2.5 cursor-move text-muted/70 flex-shrink-0" aria-hidden="true">
         <DragHandle width={14} height={14} />
       </span>
 
@@ -64,11 +64,10 @@ export default function CategoryItem({
         className="tafel-tap flex-1 min-w-0 flex items-center gap-2 py-2.5 text-left"
       >
         <span
-          className={'flex-1 min-w-0 truncate text-[14px] ' + (active ? 'text-[#1e1508]' : 'text-[#6f6353]')}
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className={'flex-1 min-w-0 truncate text-[14px] ' + (active ? 'text-ink' : 'text-muted')}
         >
           {category.name}
-          <span className="ml-1.5 text-[#8c8577] font-normal">({category.itemCount})</span>
+          <span className="ml-1.5 text-muted font-normal">({category.itemCount})</span>
         </span>
         <CategoryWindowChip windowStart={category.windowStart} windowEnd={category.windowEnd} />
       </button>
@@ -79,7 +78,7 @@ export default function CategoryItem({
         title={t('edit.title')}
         aria-label={t('edit.title')}
         data-testid={`menu-category-edit-${category.id}`}
-        className="tafel-tap p-1.5 rounded text-[#8c8577] hover:text-[#1e1508] hover:bg-[#f0e8d8] transition-colors flex-shrink-0"
+        className="tafel-tap p-1.5 rounded text-muted hover:text-ink hover:bg-sheet transition-colors flex-shrink-0"
       >
         <Pencil width={14} height={14} aria-hidden="true" />
       </button>

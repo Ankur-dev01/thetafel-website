@@ -84,8 +84,7 @@ export default async function NotificationsSettingsPage({
   const changeLink = (
     <Link
       href="/dashboard/settings/business"
-      className="underline"
-      style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+      className="underline font-medium"
     >
       {t('restaurantNotifications.change')}
     </Link>
@@ -111,8 +110,7 @@ export default async function NotificationsSettingsPage({
     <div className="max-w-[640px]">
       <Link
         href="/dashboard/settings"
-        className="text-[12px] uppercase tracking-[0.08em] text-[#8c8577]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="text-[14px] text-muted font-semibold"
       >
         &larr; {t('back')}
       </Link>

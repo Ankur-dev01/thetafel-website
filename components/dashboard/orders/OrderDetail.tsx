@@ -13,6 +13,8 @@ import type { OrderDetailPayload } from '@/lib/dashboard/queries/orders';
 import type { OrderStatus } from '@/lib/orders/transitionOrderStatus';
 import { orderRefundEligibility } from '@/lib/payments/refundRules';
 import Spinner from '@/components/dashboard/ui/Spinner';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { orderLineName } from '@/lib/orders/lineName';
 
 const ERROR_KEYS = new Set([
@@ -107,24 +109,16 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span
-            className="text-[20px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
-          >
-            #{order.order_ref}
-          </span>
+          <span className="tf-num text-[17px] font-semibold text-ink">#{order.order_ref}</span>
           <StatusChip tone="neutral" label={t(`type.${order.order_type}`)} />
           <StatusChip tone={statusMapping.tone} label={t(`status.${order.status}`)} />
           {showUnpaid && <StatusChip tone="danger" label={t('card.unpaid')} />}
         </div>
-        <p className="text-[13px] text-[#6f6353]">{t('detail.timing.created', { when: formatDateTimeShort(order.created_at, locale) })}</p>
+        <p className="tf-num text-[13px] text-muted">{t('detail.timing.created', { when: formatDateTimeShort(order.created_at, locale) })}</p>
       </div>
 
       <div>
-        <div
-          className="text-[15px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
+        <div className="text-[20px] font-semibold leading-tight text-ink">
           {order.order_type === 'qr'
             ? order.table_label
               ? t('card.table', { label: order.table_label })
@@ -136,84 +130,73 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
         {order.order_type === 'takeaway' && order.guest_phone && (
           <a
             href={`tel:${order.guest_phone}`}
-            className="tafel-tap text-[13px] text-[#a86205] underline underline-offset-2"
+            className="tafel-tap text-[13px] text-tf-orange-text underline underline-offset-2"
           >
             {order.guest_phone}
           </a>
         )}
       </div>
 
-      <div>
-        <h3
-          className="text-[13px] uppercase tracking-[0.08em] text-[#8c8577] mb-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
-          {t('detail.items.title')}
-        </h3>
+      <div className="rounded-block bg-paper p-4 md:p-5">
+        <h3 className="mb-3 text-[14px] font-semibold text-muted">{t('detail.items.title')}</h3>
         <div className="flex flex-col gap-3">
           {items.map((item) => {
             const modifierLines = renderModifiers(item.modifiers);
             return (
               <div key={item.id} className="flex flex-col gap-0.5" data-testid="order-detail-item">
                 <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="text-[14px] text-[#1e1508]"
-                    style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
-                  >
-                    {item.quantity}× {orderLineName(item, locale)}
+                  <span className="flex min-w-0 items-baseline gap-2.5 text-[16px] font-medium text-ink">
+                    <span className="tf-num inline-flex h-7 min-w-7 flex-shrink-0 items-center justify-center rounded-full bg-sheet px-1.5 text-[13px]">
+                      {item.quantity}×
+                    </span>
+                    <span className="min-w-0">{orderLineName(item, locale)}</span>
                   </span>
-                  <span
-                    className="text-[14px] text-[#1e1508]"
-                    style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-                  >
+                  <span className="tf-num flex-shrink-0 text-[15px] text-ink">
                     {formatCents(item.line_total_cents)}
                   </span>
                 </div>
                 {modifierLines.length > 0 && (
-                  <ul className="text-[12px] text-[#8c8577] list-disc list-inside">
+                  <ul className="list-inside list-disc pl-[38px] text-[13px] text-muted">
                     {modifierLines.map((line, i) => (
                       <li key={i}>{line}</li>
                     ))}
                   </ul>
                 )}
                 {item.item_notes && (
-                  <p className="text-[12px] text-[#8c8577] italic">{item.item_notes}</p>
+                  <p className="pl-[38px] text-[13px] italic text-tf-orange-text">{item.item_notes}</p>
                 )}
               </div>
             );
           })}
         </div>
-      </div>
 
-      <div className="flex flex-col gap-1 pt-3 border-t border-[#e7ddc9]">
-        <div className="flex items-center justify-between text-[13px] text-[#6f6353]">
+      <div className="mt-4 flex flex-col gap-1 border-t border-dashed border-hairline pt-3">
+        <div className="flex items-center justify-between text-[14px] text-muted">
           <span>{t('detail.subtotal')}</span>
-          <span>{formatCents(order.subtotal_cents)}</span>
+          <span className="tf-num">{formatCents(order.subtotal_cents)}</span>
         </div>
         {order.vat_cents > 0 && (
-          <div className="flex items-center justify-between text-[13px] text-[#6f6353]">
+          <div className="flex items-center justify-between text-[14px] text-muted">
             <span>{t('detail.vat')}</span>
-            <span>{formatCents(order.vat_cents)}</span>
+            <span className="tf-num">{formatCents(order.vat_cents)}</span>
           </div>
         )}
-        <div
-          className="flex items-center justify-between text-[15px] text-[#1e1508] pt-1"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
-        >
-          <span>{t('detail.total')}</span>
-          <span>{formatCents(order.total_cents)}</span>
+        <div className="flex items-end justify-between pt-1 text-ink">
+          <span className="text-[16px] font-semibold">{t('detail.total')}</span>
+          <span className="tf-display text-[40px]">{formatCents(order.total_cents)}</span>
         </div>
+      </div>
       </div>
 
       {order.guest_note && (
-        <div>
-          <h3
-            className="text-[13px] uppercase tracking-[0.08em] text-[#8c8577] mb-1"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('detail.notes')}
-          </h3>
-          <p className="text-[13px] text-[#6f6353] italic">{order.guest_note}</p>
+        <div className="flex gap-3 rounded-block bg-ochre/50 p-4">
+          <span aria-hidden="true" className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-ink text-ochre">
+            <Icon name="note" size={18} />
+          </span>
+          <div>
+            <h3 className="text-[14px] font-semibold text-ink">{t('detail.notes')}</h3>
+            <p className="text-[15px] text-ink">{order.guest_note}</p>
+          </div>
         </div>
       )}
 
@@ -226,8 +209,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
             disabled={busy}
             aria-busy={busy}
             data-testid="detail-order-next-action"
-            className="tafel-tap inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-60 disabled:cursor-wait"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={buttonClasses({ variant: 'accent', className: 'disabled:cursor-wait disabled:opacity-60' })}
           >
             {busy ? (
               <>
@@ -245,8 +227,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
             onClick={() => setCancelOpen(true)}
             disabled={busy}
             data-testid="detail-order-cancel"
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={buttonClasses({ variant: 'danger', className: 'disabled:opacity-50' })}
           >
             {t('action.cancel')}
           </button>
@@ -257,20 +238,19 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
             onClick={() => setRefundOpen(true)}
             disabled={busy}
             data-testid="detail-order-refund"
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={buttonClasses({ variant: 'outline', className: 'disabled:opacity-50' })}
           >
             {t('action.refund')}
           </button>
         )}
         </div>
         {refundDone && order.status === 'refunded' && (
-          <p className="text-[12px] text-[#2f7a45]" data-testid="detail-order-refund-done">
+          <p className="text-[12px] text-sage-ink" data-testid="detail-order-refund-done">
             {t('refund.done')}
           </p>
         )}
         {error && !(refundOpen && REFUND_ERROR_CODES.has(error)) && (
-          <p className="text-[12px] text-[#b3422f]" data-testid="detail-order-action-error">
+          <p className="text-[12px] text-danger" data-testid="detail-order-action-error">
             {t(`action.error.${ERROR_KEYS.has(error) ? error : 'unknown'}`)}
           </p>
         )}

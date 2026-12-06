@@ -18,7 +18,7 @@ export default function SectionHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4 pb-3">
       <div className="min-w-0">
-        <h1 className="tf-display text-[40px] text-ink md:text-[56px]">{title}</h1>
+        <h1 className="tf-display text-[48px] text-ink md:text-[64px]">{title}</h1>
         {subtitle && <p className="mt-2 text-[15px] text-muted">{subtitle}</p>}
       </div>
       {rightSlot && <div className="flex-shrink-0">{rightSlot}</div>}

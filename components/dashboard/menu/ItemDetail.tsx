@@ -49,25 +49,23 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
-        <div className="w-full max-w-[200px] aspect-square rounded-card bg-[#f7f2e9] flex items-center justify-center overflow-hidden">
+        <div className="w-full max-w-[200px] aspect-square rounded-row bg-sheet flex items-center justify-center overflow-hidden">
           {item.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.photoUrl} alt={t('item.placeholderAlt')} className="w-full h-full object-cover" />
           ) : (
-            <Plate width={40} height={40} className="text-[#c2b594]" aria-hidden="true" />
+            <Plate width={40} height={40} className="text-muted/70" aria-hidden="true" />
           )}
         </div>
 
         <div className="flex items-start justify-between gap-2">
           <span
-            className="text-[20px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+            className="text-[20px] text-ink tf-display"
           >
             {item.name}
           </span>
           <span
-            className="text-[18px] text-[#1e1508] flex-shrink-0"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
+            className="text-[18px] text-ink flex-shrink-0 font-bold"
           >
             {formatCents(item.priceCents)}
           </span>
@@ -86,12 +84,11 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
       {item.description && (
         <div>
           <h3
-            className="text-[13px] uppercase tracking-[0.08em] text-[#8c8577] mb-1"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="text-[14px] text-muted mb-1 font-semibold"
           >
             {t('detail.description')}
           </h3>
-          <p className="text-[14px] text-[#1e1508] whitespace-pre-line" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}>
+          <p className="text-[14px] text-ink whitespace-pre-line font-normal">
             {item.description}
           </p>
         </div>
@@ -101,25 +98,23 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
         <button
           type="button"
           onClick={goToCategory}
-          className="tafel-tap self-start text-[13px] text-[#a86205] underline underline-offset-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          className="tafel-tap self-start text-[13px] text-tf-orange-text underline underline-offset-2 font-medium"
         >
           {t('detail.inCategory', { name: item.categoryName })}
         </button>
       )}
 
       {!item.available && (
-        <div className="bg-[#f0ece3] rounded-lg px-3 py-2.5">
+        <div className="bg-sheet rounded-lg px-3 py-2.5">
           <StatusChip tone="neutral" label={t('detail.unavailable.title')} />
-          <p className="mt-1.5 text-[12px] text-[#8c8577]">{t('detail.unavailable.body')}</p>
+          <p className="mt-1.5 text-[12px] text-muted">{t('detail.unavailable.body')}</p>
         </div>
       )}
 
       {hasWindow && (
         <div>
           <h3
-            className="text-[13px] uppercase tracking-[0.08em] text-[#8c8577] mb-1"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="text-[14px] text-muted mb-1 font-semibold"
           >
             {t('detail.window.title')}
           </h3>
@@ -127,7 +122,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
             <CategoryWindowChip windowStart={item.categoryWindowStart} windowEnd={item.categoryWindowEnd} />
           </div>
           {item.categoryWindowStart && item.categoryWindowEnd && (
-            <p className="text-[13px] text-[#6f6353]">
+            <p className="text-[13px] text-muted">
               {t('detail.window.body', { start: item.categoryWindowStart.slice(0, 5), end: item.categoryWindowEnd.slice(0, 5) })}
             </p>
           )}
@@ -137,16 +132,15 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
       {item.variants.length > 0 && (
         <div>
           <h3
-            className="text-[13px] uppercase tracking-[0.08em] text-[#8c8577] mb-2"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="text-[14px] text-muted mb-2 font-semibold"
           >
             {t('detail.modifiers')}
           </h3>
           <div className="flex flex-col gap-1.5">
             {item.variants.map((variant) => (
-              <div key={variant.id} className="flex items-center justify-between text-[13px] text-[#1e1508]">
-                <span style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}>{variant.name}</span>
-                <span style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
+              <div key={variant.id} className="flex items-center justify-between text-[13px] text-ink">
+                <span className="font-medium">{variant.name}</span>
+                <span className="font-semibold">
                   {variant.priceDeltaCents >= 0 ? '+' : ''}
                   {formatCents(variant.priceDeltaCents)}
                 </span>
@@ -156,18 +150,17 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
         </div>
       )}
 
-      <p className="text-[11px] text-[#8c8577]">
+      <p className="text-[11px] text-muted">
         {formatDateTimeShort(item.createdAt, locale)} · {formatDateTimeShort(item.updatedAt, locale)}
       </p>
 
-      <div className="flex flex-wrap gap-2 pt-1 border-t border-[#e7ddc9]">
+      <div className="flex flex-wrap gap-2 pt-1 border-t border-hairline">
         <button
           type="button"
           onClick={onEdit}
           disabled={pending}
           data-testid="menu-item-detail-edit"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50 font-semibold"
         >
           {t('detail.action.edit.label')}
         </button>
@@ -176,8 +169,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
           onClick={onToggle86}
           disabled={pending}
           data-testid="menu-item-detail-toggle86"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50 font-semibold"
         >
           {item.available ? t('item.toggle86.markOff') : t('item.toggle86.markOn')}
         </button>
@@ -186,8 +178,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
           onClick={() => setPhotoUploadOpen(true)}
           disabled={pending || photoPending}
           data-testid="menu-item-photo-replace"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50 font-semibold"
         >
           {item.photoUrl ? t('item.photo.replace') : t('item.photo.upload.title')}
         </button>
@@ -197,8 +188,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
             onClick={() => setPhotoDeleteOpen(true)}
             disabled={pending || photoPending}
             data-testid="menu-item-photo-delete"
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger disabled:opacity-50 font-semibold"
           >
             {t('item.photo.delete.action')}
           </button>

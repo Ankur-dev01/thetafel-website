@@ -41,8 +41,7 @@ export default function WriteOffDialog({ open, onCancel, onConfirm, pending, tot
       <div>
         <label
           htmlFor="write-off-reason"
-          className="block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[14px] text-muted mb-1 font-semibold"
         >
           {t('reason.label')}
         </label>
@@ -52,10 +51,9 @@ export default function WriteOffDialog({ open, onCancel, onConfirm, pending, tot
           onChange={(e) => setReason(e.target.value.slice(0, MAX_REASON_LENGTH))}
           disabled={pending}
           rows={3}
-          className="w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white resize-none focus:outline-none focus:ring-2 focus:ring-amber"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+          className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper resize-none focus:outline-none focus:ring-2 focus:ring-amber font-normal"
         />
-        <div className="text-right text-[11px] text-[#8c8577] mt-1">
+        <div className="text-right text-[11px] text-muted mt-1">
           {reason.length}/{MAX_REASON_LENGTH}
         </div>
       </div>

@@ -61,7 +61,7 @@ const fontBody = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight:
 const fontMuted = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 const pill =
-  'tafel-tap px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50'
+  'tafel-tap inline-flex h-9 items-center justify-center gap-1.5 px-3.5 rounded-full text-[13px] bg-sheet text-ink disabled:opacity-50'
 
 async function post(url: string, body: unknown): Promise<{ ok: boolean; code?: string; emailSent?: boolean }> {
   try {
@@ -111,25 +111,25 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
         <p
           role={status.kind === 'error' ? 'alert' : 'status'}
           data-testid="staff-status"
-          className={`mt-4 text-[13px] ${status.kind === 'error' ? 'text-[#b3422f]' : 'text-[#2f6b3d]'}`}
+          className={`mt-4 text-[13px] ${status.kind === 'error' ? 'text-danger' : 'text-sage-ink'}`}
           style={fontBody}
         >
           {status.text}
         </p>
       )}
 
-      <section className="mt-6 bg-white rounded-card p-5" data-testid="staff-members">
-        <h2 className="text-[15px] text-[#1e1508]" style={fontLabel}>{labels.membersTitle}</h2>
-        <ul className="mt-3 divide-y divide-[#f0e8d6]">
+      <section className="mt-6 bg-paper rounded-row p-5" data-testid="staff-members">
+        <h2 className="text-[15px] text-ink" style={fontLabel}>{labels.membersTitle}</h2>
+        <ul className="mt-3 divide-y divide-hairline">
           {members.map((m) => (
             <li key={m.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="staff-member" data-role={m.role}>
               <div className="min-w-0 flex-1">
-                <div className="text-[14px] text-[#1e1508]" style={fontLabel}>
+                <div className="text-[14px] text-ink" style={fontLabel}>
                   {m.name}
-                  {m.isSelf && <span className="ml-2 text-[12px] text-[#8c8577]" style={fontMuted}>({labels.you})</span>}
+                  {m.isSelf && <span className="ml-2 text-[12px] text-muted" style={fontMuted}>({labels.you})</span>}
                 </div>
-                <div className="text-[12px] text-[#6f6353] truncate" style={fontMuted}>{m.email}</div>
-                <div className="text-[12px] text-[#8c8577]" style={fontMuted}>
+                <div className="text-[12px] text-muted truncate" style={fontMuted}>{m.email}</div>
+                <div className="text-[12px] text-muted" style={fontMuted}>
                   {labels.lastActive}: {m.lastActive ?? labels.never} · {m.active ? labels.active : labels.deactivated}
                 </div>
               </div>
@@ -141,7 +141,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                     disabled={busy !== null || !m.active}
                     onChange={(e) => run(`role-${m.id}`, '/api/dashboard/staff/member', { memberId: m.id, action: 'role', role: e.target.value })}
                     data-testid="staff-role-select"
-                    className="rounded-[10px] border border-[#e7ddc9] bg-[#fdfaf5] px-2 py-1.5 text-[13px] text-[#1e1508]"
+                    className="rounded-[10px] border border-hairline bg-sheet px-2 py-1.5 text-[13px] text-ink"
                     style={fontBody}
                   >
                     {m.assignableRoles.map((r) => (
@@ -149,7 +149,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                     ))}
                   </select>
                 ) : (
-                  <span className="text-[13px] text-[#1e1508]" style={fontBody} data-testid="staff-role-label">{labels.roles[m.role]}</span>
+                  <span className="text-[13px] text-ink" style={fontBody} data-testid="staff-role-label">{labels.roles[m.role]}</span>
                 )}
                 {m.canToggle && (
                   <button
@@ -169,17 +169,17 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
         </ul>
       </section>
 
-      <section className="mt-4 bg-white rounded-card p-5" data-testid="staff-invites">
-        <h2 className="text-[15px] text-[#1e1508]" style={fontLabel}>{labels.invitesTitle}</h2>
+      <section className="mt-4 bg-paper rounded-row p-5" data-testid="staff-invites">
+        <h2 className="text-[15px] text-ink" style={fontLabel}>{labels.invitesTitle}</h2>
         {invites.length === 0 ? (
-          <p className="mt-3 text-[13px] text-[#6f6353]" style={fontMuted}>{labels.noInvites}</p>
+          <p className="mt-3 text-[13px] text-muted" style={fontMuted}>{labels.noInvites}</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#f0e8d6]">
+          <ul className="mt-3 divide-y divide-hairline">
             {invites.map((i) => (
               <li key={i.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="staff-invite">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[14px] text-[#1e1508] truncate" style={fontBody}>{i.email}</div>
-                  <div className="text-[12px] text-[#8c8577]" style={fontMuted}>
+                  <div className="text-[14px] text-ink truncate" style={fontBody}>{i.email}</div>
+                  <div className="text-[12px] text-muted" style={fontMuted}>
                     {labels.roles[i.role]} · {i.expired ? labels.expired : labels.expiresOn.replace('{date}', i.expires)}
                   </div>
                 </div>
@@ -214,27 +214,27 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
       </section>
 
       {invitableRoles.length > 0 && (
-        <section className="mt-4 bg-white rounded-card p-5" data-testid="staff-invite-form">
-          <h2 className="text-[15px] text-[#1e1508]" style={fontLabel}>{labels.inviteTitle}</h2>
+        <section className="mt-4 bg-paper rounded-row p-5" data-testid="staff-invite-form">
+          <h2 className="text-[15px] text-ink" style={fontLabel}>{labels.inviteTitle}</h2>
           <form onSubmit={invite} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end" noValidate>
             <label className="block flex-1">
-              <span className="block text-[12px] text-[#6f6353] mb-1" style={fontLabel}>{labels.emailLabel}</span>
+              <span className="block text-[12px] text-muted mb-1" style={fontLabel}>{labels.emailLabel}</span>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 data-testid="staff-invite-email"
-                className="w-full rounded-[10px] border border-[#e7ddc9] bg-[#fdfaf5] px-3 py-2.5 text-[14px] text-[#1e1508] outline-none focus:border-amber"
+                className="w-full rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink outline-none focus:border-amber"
                 style={fontBody}
               />
             </label>
             <label className="block">
-              <span className="block text-[12px] text-[#6f6353] mb-1" style={fontLabel}>{labels.roleLabel}</span>
+              <span className="block text-[12px] text-muted mb-1" style={fontLabel}>{labels.roleLabel}</span>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as InvRole)}
                 data-testid="staff-invite-role"
-                className="rounded-[10px] border border-[#e7ddc9] bg-[#fdfaf5] px-3 py-2.5 text-[14px] text-[#1e1508]"
+                className="rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink"
                 style={fontBody}
               >
                 {invitableRoles.map((r) => (
@@ -246,7 +246,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
               type="submit"
               disabled={busy !== null || email.trim() === ''}
               data-testid="staff-invite-send"
-              className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
               style={fontLabel}
             >
               {busy === 'invite' ? labels.sending : labels.sendInvite}

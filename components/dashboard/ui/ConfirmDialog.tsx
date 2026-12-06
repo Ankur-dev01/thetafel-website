@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 
 /**
  * ConfirmDialog — centered modal with cancel + confirm. `pending` disables
@@ -60,7 +62,7 @@ export default function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/40"
+        className="absolute inset-0 bg-ink/55 backdrop-blur-[2px]"
         onClick={pending ? undefined : onCancel}
         aria-hidden="true"
       />
@@ -68,28 +70,29 @@ export default function ConfirmDialog({
         role="alertdialog"
         aria-modal="true"
         aria-label={title}
-        className="relative bg-white rounded-card p-5 md:p-6 w-full max-w-[420px] shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+        className="relative w-full max-w-[460px] rounded-sheet bg-sheet p-6 text-ink md:p-7"
       >
-        <h2
-          className="text-[19px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+        <span
+          aria-hidden="true"
+          className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full ${destructive ? 'bg-danger-bg text-danger' : 'bg-ochre text-ink'}`}
         >
+          <Icon name={destructive ? 'alert' : 'check'} size={22} />
+        </span>
+        <h2 className="tf-display text-[32px] text-ink md:text-[36px]">
           {title}
         </h2>
         <div
-          className="mt-2 text-[14px] text-[#6f6353] leading-relaxed"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+          className="mt-2 text-[15px] leading-relaxed text-muted"
         >
           {body}
         </div>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
           <button
             ref={cancelRef}
             type="button"
             onClick={onCancel}
             disabled={pending}
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={buttonClasses({ variant: 'outline' })}
           >
             {cancelLabel}
           </button>
@@ -98,11 +101,10 @@ export default function ConfirmDialog({
               type="button"
               onClick={onConfirm}
               disabled={pending || confirmDisabled}
-              className={
-                'tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] ' +
-                (destructive ? 'bg-[#b3422f] text-[#fdfaf5]' : 'bg-amber text-[#1e1508]')
-              }
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className={buttonClasses({
+                variant: 'accent',
+                className: `disabled:opacity-60 ${destructive ? 'bg-danger! text-sheet! hover:bg-danger!' : ''}`,
+              })}
             >
               {pending ? (pendingLabel ?? '…') : confirmLabel}
             </button>

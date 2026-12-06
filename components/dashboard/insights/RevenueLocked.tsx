@@ -9,23 +9,23 @@ export default async function RevenueLocked({ locale, isOwner }: { locale: 'nl' 
   const t = await getTranslations({ locale, namespace: 'dashboard.insights.revenue' });
   return (
     <section className="relative mt-4" data-testid="revenue-locked">
-      <div aria-hidden="true" className="pointer-events-none select-none blur-[5px] opacity-80 bg-white rounded-card p-5">
-        <div className="mb-2 inline-block rounded-full bg-[#fcf0d8] px-3 py-1 text-[11px] uppercase tracking-[0.1em] text-[#8a5208]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
+      <div aria-hidden="true" className="pointer-events-none select-none blur-[5px] opacity-80 bg-paper rounded-row p-5">
+        <div className="mb-2 inline-block rounded-full bg-ochre/40 px-3 py-1 text-[13px] text-tf-orange-text font-semibold">
           {t('locked.sample')}
         </div>
         <BarSeries data={SAMPLE} names={[t('locked.sample')]} height={200} />
       </div>
       <div className="absolute inset-0 flex items-center justify-center px-2">
-        <div className="w-full max-w-[420px] bg-white rounded-card p-5 shadow-[0_12px_40px_rgba(30,21,8,0.12)]">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-[#a86205]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>{t('locked.badge')}</p>
-          <h2 className="mt-1 text-[19px] text-[#1e1508]" style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}>{t('locked.title')}</h2>
-          <p className="mt-1 text-[13px] text-[#6f6353]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}>{t('locked.body')}</p>
+        <div className="w-full max-w-[420px] bg-paper rounded-row p-5 shadow-[0_12px_40px_rgba(30,21,8,0.12)]">
+          <p className="text-[13px] text-tf-orange-text font-semibold">{t('locked.badge')}</p>
+          <h2 className="mt-1 text-[19px] text-ink tf-display">{t('locked.title')}</h2>
+          <p className="mt-1 text-[13px] text-muted font-normal">{t('locked.body')}</p>
           {isOwner ? (
-            <Link href="/dashboard/settings/billing" data-testid="revenue-upgrade" className="tafel-tap mt-4 inline-block px-5 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
+            <Link href="/dashboard/settings/billing" data-testid="revenue-upgrade" className="tafel-tap mt-4 inline-block px-5 py-2.5 rounded-full text-[14px] bg-tf-orange text-ink font-semibold">
               {t('locked.cta')}
             </Link>
           ) : (
-            <p className="mt-4 text-[13px] text-[#6f6353]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}>{t('locked.askOwner')}</p>
+            <p className="mt-4 text-[13px] text-muted font-normal">{t('locked.askOwner')}</p>
           )}
         </div>
       </div>
