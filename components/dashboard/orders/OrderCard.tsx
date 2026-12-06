@@ -9,6 +9,7 @@ import { formatRelativeMinutesFromNow } from '@/lib/dashboard/format/time';
 import { formatCents } from '@/lib/dashboard/format/money';
 import { useOrderActions } from '@/lib/dashboard/actions/orderActions';
 import type { OrderListRow } from '@/lib/dashboard/queries/orders';
+import Spinner from '@/components/dashboard/ui/Spinner';
 
 const ERROR_KEYS = new Set([
   'invalid_body',
@@ -18,10 +19,12 @@ const ERROR_KEYS = new Set([
   'already_advanced',
   'rate_limited',
   'db_error',
+  'network_error',
 ]);
 
 type OrderCardProps = {
-  order: OrderListRow;
+  /** `syncing`: an optimistic status is shown while the server confirms it. */
+  order: OrderListRow & { syncing?: boolean };
   now: Date;
   locale: 'nl' | 'en';
 };
@@ -39,11 +42,12 @@ export default function OrderCard({ order, now, locale }: OrderCardProps) {
   const action = nextAction(order);
   const showUnpaid = order.payment_status === 'pending';
   const { advance, pending, error } = useOrderActions(order.id);
+  const busy = pending || Boolean(order.syncing);
 
   async function handleActionClick(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (!action || pending) return;
+    if (!action || busy) return;
     await advance(action.to);
   }
 
@@ -98,17 +102,25 @@ export default function OrderCard({ order, now, locale }: OrderCardProps) {
           <span className="text-[12px] text-[#8c8577]">
             {formatRelativeMinutesFromNow(order.created_at, now, locale)}
           </span>
-          {action && (
+          {(action || busy) && (
             <div className="flex flex-col items-end gap-1">
               <button
                 type="button"
                 onClick={handleActionClick}
-                disabled={pending}
+                disabled={busy}
+                aria-busy={busy}
                 data-testid={`order-action-${order.id}`}
-                className="tafel-tap px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+                className="tafel-tap inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-60 disabled:cursor-wait"
                 style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
               >
-                {pending ? '…' : t(`action.${action.key}`)}
+                {busy ? (
+                  <>
+                    <Spinner />
+                    {t('action.saving')}
+                  </>
+                ) : (
+                  action && t(`action.${action.key}`)
+                )}
               </button>
               {error && (
                 <span className="text-[11px] text-[#b3422f] max-w-[180px] text-right leading-snug">

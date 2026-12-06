@@ -1,10 +1,13 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { usePolling } from '@/lib/dashboard/usePolling';
+import { useRealtimeRefresh } from '@/lib/dashboard/useRealtimeRefresh';
+import { OrderSyncContext, type OrderSync } from '@/lib/dashboard/actions/orderSyncContext';
+import type { OrderStatus } from '@/lib/orders/transitionOrderStatus';
 import DisconnectedStrip from '@/components/dashboard/ui/DisconnectedStrip';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
 import DetailPanel from '@/components/dashboard/ui/DetailPanel';
@@ -16,7 +19,23 @@ import OrderDetail from './OrderDetail';
 import { useOrderChime } from './useOrderChime';
 import type { OrdersPayload, OrderDetailPayload, OrderListRow } from '@/lib/dashboard/queries/orders';
 
-const DEFAULT_POLL_MS = 30_000;
+// Realtime pushes every change within about a second; polling is only the
+// safety net. While Realtime is down, poll fast so a change made in the
+// app still shows within seconds rather than the old 30s.
+const LIVE_POLL_MS = 30_000;
+const FALLBACK_POLL_MS = 8_000;
+
+type Optimistic = { to: OrderStatus; settled: boolean };
+
+/** A list row as rendered: `syncing` while an optimistic status awaits the server. */
+export type LiveOrderRow = OrderListRow & { syncing?: boolean };
+type LivePayload = Omit<OrdersPayload, 'active' | 'completedToday'> & {
+  active: LiveOrderRow[];
+  completedToday: LiveOrderRow[];
+};
+export type LiveOrderDetail = Omit<OrderDetailPayload, 'order'> & {
+  order: OrderDetailPayload['order'] & { syncing?: boolean };
+};
 
 type OrdersClientProps = {
   initial: OrdersPayload;
@@ -44,21 +63,56 @@ export default function OrdersClient({
   initialType,
   selectedOrder,
 }: OrdersClientProps) {
-  void restaurantId;
   const t = useTranslations('dashboard.orders');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const pollMsParam = searchParams.get('pollMs');
+  const live = useRealtimeRefresh(restaurantId, ['orders', 'tabs']);
   const intervalMs =
-    process.env.NODE_ENV !== 'production' && pollMsParam ? Number(pollMsParam) : DEFAULT_POLL_MS;
+    process.env.NODE_ENV !== 'production' && pollMsParam
+      ? Number(pollMsParam)
+      : live
+        ? LIVE_POLL_MS
+        : FALLBACK_POLL_MS;
 
   const chime = useOrderChime({ initialMaxCreatedAt: initial.server_max_created_at });
+
+  // Instant feedback for the advance buttons (see orderSyncContext.ts).
+  const [optimistic, setOptimistic] = useState<Record<string, Optimistic>>({});
+  const optimisticRef = useRef(optimistic);
+  useEffect(() => {
+    optimisticRef.current = optimistic;
+  }, [optimistic]);
+
+  const sync = useMemo<OrderSync>(
+    () => ({
+      begin: (orderId, to) => setOptimistic((prev) => ({ ...prev, [orderId]: { to, settled: false } })),
+      succeed: (orderId) =>
+        setOptimistic((prev) => (prev[orderId] ? { ...prev, [orderId]: { ...prev[orderId], settled: true } } : prev)),
+      fail: (orderId) =>
+        setOptimistic((prev) => {
+          if (!prev[orderId]) return prev;
+          const next = { ...prev };
+          delete next[orderId];
+          return next;
+        }),
+    }),
+    [],
+  );
 
   const handleData = useCallback(
     (data: OrdersPayload) => {
       chime.check(data.server_max_created_at, data.active.length);
+      // Fresh server data is in: confirmed optimistic statuses are now real.
+      if (Object.values(optimisticRef.current).some((o) => o.settled)) {
+        setOptimistic((prev) => {
+          const next: Record<string, Optimistic> = {};
+          for (const [id, o] of Object.entries(prev)) if (!o.settled) next[id] = o;
+          return next;
+        });
+      }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -66,11 +120,44 @@ export default function OrdersClient({
 
   const { data, isDisconnected, retry } = usePolling<OrdersPayload>(fetchOrdersPayload, {
     intervalMs,
+    seed: initial,
     onData: handleData,
   });
 
-  const payload = data ?? initial;
+  const serverPayload = data ?? initial;
+  const payload = useMemo<LivePayload>(() => {
+    if (Object.keys(optimistic).length === 0) return serverPayload;
+    const apply = (o: OrderListRow): LiveOrderRow =>
+      optimistic[o.id] ? { ...o, status: optimistic[o.id].to, syncing: true } : o;
+    return {
+      ...serverPayload,
+      active: serverPayload.active.map(apply),
+      completedToday: serverPayload.completedToday.map(apply),
+    };
+  }, [serverPayload, optimistic]);
   const now = new Date(payload.now_iso);
+
+  // The detail panel's order comes from the server render (?order=...);
+  // overlay the live list row's status fields so it moves together with the
+  // card instead of waiting for the slower full-page refresh.
+  const detail = useMemo<LiveOrderDetail | null>(() => {
+    if (!selectedOrder) return null;
+    const row =
+      payload.active.find((o) => o.id === selectedOrder.order.id) ??
+      payload.completedToday.find((o) => o.id === selectedOrder.order.id);
+    if (!row) return selectedOrder;
+    return {
+      ...selectedOrder,
+      order: {
+        ...selectedOrder.order,
+        status: row.status,
+        next_status: row.next_status,
+        payment_status: row.payment_status,
+        awaits_tab_close: row.awaits_tab_close,
+        syncing: row.syncing,
+      },
+    };
+  }, [selectedOrder, payload]);
 
   function pushParams(next: { type?: OrderTypeFilter }) {
     const params = new URLSearchParams(searchParams.toString());
@@ -149,6 +236,7 @@ export default function OrdersClient({
   );
 
   return (
+    <OrderSyncContext.Provider value={sync}>
     <div className="flex flex-col gap-4 pt-2">
       {isDisconnected && <DisconnectedStrip onRetry={retry} locale={locale} />}
 
@@ -160,21 +248,22 @@ export default function OrdersClient({
           {completedSection}
         </div>
 
-        {selectedOrder && (
+        {detail && (
           <>
             <div className="hidden md:block" data-testid="order-detail-desktop">
-              <DetailPanel title={`#${selectedOrder.order.order_ref}`} onClose={closeDetail}>
-                <OrderDetail payload={selectedOrder} locale={locale} />
+              <DetailPanel title={`#${detail.order.order_ref}`} onClose={closeDetail}>
+                <OrderDetail payload={detail} locale={locale} />
               </DetailPanel>
             </div>
             <div className="md:hidden" data-testid="order-detail-phone">
-              <DetailSheet open onClose={closeDetail} title={`#${selectedOrder.order.order_ref}`}>
-                <OrderDetail payload={selectedOrder} locale={locale} />
+              <DetailSheet open onClose={closeDetail} title={`#${detail.order.order_ref}`}>
+                <OrderDetail payload={detail} locale={locale} />
               </DetailSheet>
             </div>
           </>
         )}
       </div>
     </div>
+    </OrderSyncContext.Provider>
   );
 }
