@@ -1,0 +1,31 @@
+# Owner adds a walk-in booking; it shows in the "Alle" (all bookings) list.
+appId: nl.thetafel.mobile
+name: Create booking → appears in Alle
+tags: [bookings]
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: common/login.yaml
+    env:
+      EMAIL: ${MAESTRO_OWNER_EMAIL}
+      PASSWORD: ${MAESTRO_OWNER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Vandaag|Today"
+    timeout: 30000
+- tapOn: "Reserveringen|Bookings"
+- tapOn: "Walk-in toevoegen|Add walk-in"
+- tapOn: "Naam gast|Guest name"
+- inputText: ${MAESTRO_GUEST_NAME}
+- hideKeyboard
+- tapOn: "Walk-in plaatsen|Seat walk-in"
+- extendedWaitUntil:
+    visible: "Walk-in geplaatst.|Walk-in seated."
+    timeout: 15000
+# The app opens the new booking; go back to the list and switch to Alle.
+- back
+- tapOn: "Alle|All"
+- extendedWaitUntil:
+    visible: ${MAESTRO_GUEST_NAME}
+    timeout: 20000
+- runFlow: common/logout.yaml

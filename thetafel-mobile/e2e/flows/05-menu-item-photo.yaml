@@ -1,0 +1,52 @@
+# Owner adds a menu item to the seeded E2E category and gives it a photo from
+# the gallery (run.mjs pushes a 2400×1800 JPEG to the device first).
+appId: nl.thetafel.mobile
+name: Add a menu item with a photo
+tags: [menu]
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: common/login.yaml
+    env:
+      EMAIL: ${MAESTRO_OWNER_EMAIL}
+      PASSWORD: ${MAESTRO_OWNER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Vandaag|Today"
+    timeout: 30000
+- tapOn: "Menu"
+- scrollUntilVisible:
+    element: ${MAESTRO_CATEGORY_NAME}
+    timeout: 20000
+- tapOn: ${MAESTRO_CATEGORY_NAME}
+- tapOn: "Item toevoegen|Add item"
+# Placeholders are the same in both languages.
+- tapOn: "Wagyu-hamburger"
+- inputText: ${MAESTRO_ITEM_NAME}
+- tapOn: "24.50"
+- inputText: "12.50"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Item aanmaken|Create item"
+    timeout: 10000
+- tapOn: "Item aanmaken|Create item"
+- extendedWaitUntil:
+    visible: "Item aangemaakt.|Item created."
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Foto toevoegen|Add photo"
+    direction: UP
+    timeout: 10000
+- tapOn: "Foto toevoegen|Add photo"
+- tapOn: "Kies uit bibliotheek|Choose from library"
+# Android photo picker: newest image first.
+- tapOn:
+    id: "com.google.android.providers.media.module:id/icon_thumbnail"
+    index: 0
+- tapOn:
+    text: "Klaar|Done|Crop|Bijsnijden"
+    optional: true
+- extendedWaitUntil:
+    visible: "Vervangen / verwijderen|Replace / delete"
+    timeout: 60000
+- runFlow: common/logout.yaml
