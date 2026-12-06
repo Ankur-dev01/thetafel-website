@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
 import { Badge, Text } from '@/components/primitives';
-import { palette, radius, spacing, type Semantic } from '@/design-system';
+import { radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import type { GuestRow as GuestRowData } from '@/api/guests';
 import { formatEuros } from '@/lib/format';
@@ -84,7 +84,7 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   name: {
     flex: 1,
-    color: palette.earth,
+    color: semantic.text.primary,
   },
   vip: {
     paddingHorizontal: spacing.sm,

@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { fontFamily, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { useT } from '@/i18n';
@@ -107,7 +107,7 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   arrowGlyph: {
     fontSize: 24,
     lineHeight: 28,
-    color: palette.earth,
+    color: semantic.text.primary,
     fontFamily: fontFamily.bodySemibold,
   },
   todayBtn: {

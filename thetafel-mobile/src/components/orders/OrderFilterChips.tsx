@@ -51,7 +51,7 @@ export function OrderFilterChips({ value, onChange, counts, locale = 'en' }: Pro
             <Text
               style={[
                 styles.chipText,
-                { color: active ? palette.cream : palette.earth },
+                { color: active ? palette.cream : semantic.text.primary },
               ]}>
               {label}
             </Text>

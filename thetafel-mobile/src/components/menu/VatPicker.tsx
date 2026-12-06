@@ -44,7 +44,7 @@ export function VatPicker({ value, onChange, disabled }: Props) {
               <Text
                 style={[
                   styles.pillText,
-                  { color: active ? palette.cream : palette.earth },
+                  { color: active ? palette.cream : semantic.text.primary },
                 ]}>
                 {opt.label}
               </Text>

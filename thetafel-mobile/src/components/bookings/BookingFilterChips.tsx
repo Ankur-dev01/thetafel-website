@@ -54,7 +54,7 @@ export function BookingFilterChips({
             <Text
               style={[
                 styles.chipText,
-                { color: active ? palette.cream : palette.earth },
+                { color: active ? palette.cream : semantic.text.primary },
               ]}>
               {label}
             </Text>
