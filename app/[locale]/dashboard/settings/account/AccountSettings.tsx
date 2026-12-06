@@ -85,8 +85,8 @@ async function postJson(url: string, body: unknown): Promise<{ ok: boolean; stat
 
 function Card({ title, testId, children }: { title: string; testId: string; children: ReactNode }) {
   return (
-    <section className="mt-4 bg-paper rounded-row p-5" data-testid={testId}>
-      <h2 className="text-[15px] text-ink font-semibold">
+    <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid={testId}>
+      <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
         {title}
       </h2>
       <div className="mt-4">{children}</div>

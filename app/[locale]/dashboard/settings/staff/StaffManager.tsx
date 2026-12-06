@@ -114,8 +114,8 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
         </p>
       )}
 
-      <section className="mt-6 bg-paper rounded-row p-5" data-testid="staff-members">
-        <h2 className="text-[15px] text-ink font-semibold">{labels.membersTitle}</h2>
+      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="staff-members">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">{labels.membersTitle}</h2>
         <ul className="mt-3 divide-y divide-hairline">
           {members.map((m) => (
             <li key={m.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="staff-member" data-role={m.role}>
@@ -163,8 +163,8 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
         </ul>
       </section>
 
-      <section className="mt-4 bg-paper rounded-row p-5" data-testid="staff-invites">
-        <h2 className="text-[15px] text-ink font-semibold">{labels.invitesTitle}</h2>
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="staff-invites">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">{labels.invitesTitle}</h2>
         {invites.length === 0 ? (
           <p className="mt-3 text-[13px] text-muted font-light">{labels.noInvites}</p>
         ) : (
@@ -206,8 +206,8 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
       </section>
 
       {invitableRoles.length > 0 && (
-        <section className="mt-4 bg-paper rounded-row p-5" data-testid="staff-invite-form">
-          <h2 className="text-[15px] text-ink font-semibold">{labels.inviteTitle}</h2>
+        <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="staff-invite-form">
+          <h2 className="tf-display text-[28px] text-ink md:text-[32px]">{labels.inviteTitle}</h2>
           <form onSubmit={invite} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end" noValidate>
             <label className="block flex-1">
               <span className="block text-[12px] text-muted mb-1 font-semibold">{labels.emailLabel}</span>

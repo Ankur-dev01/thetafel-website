@@ -26,11 +26,11 @@ const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeigh
 
 
 const STATUS_COLOR: Record<string, string> = {
-  trialing: '#d4820a',
-  active: '#5fb46f',
-  past_due: '#c64a4a',
-  suspended: '#c64a4a',
-  cancelled: '#8c8577',
+  trialing: '#e84f03',
+  active: '#2e5a1e',
+  past_due: '#b3261e',
+  suspended: '#b3261e',
+  cancelled: '#6b6158',
 }
 const KNOWN_SUB_STATUS = ['trialing', 'active', 'past_due', 'suspended', 'cancelled']
 const KNOWN_PAYMENT_STATUS = ['paid', 'pending', 'failed', 'expired', 'canceled']
@@ -94,7 +94,7 @@ export default async function BillingSettingsPage({
     return (
       <div className="max-w-[640px]">
         {header}
-        <section className="mt-6 bg-paper rounded-row p-5" data-testid="billing-no-subscription">
+        <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="billing-no-subscription">
           <p className="text-[14px] text-ink font-normal">
             {t('noSubscription')}
           </p>
@@ -128,7 +128,7 @@ export default async function BillingSettingsPage({
     <div className="max-w-[640px] pb-12">
       {header}
 
-      <section className="mt-6 bg-paper rounded-row p-5" data-testid="billing-plan-card">
+      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="billing-plan-card">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[18px] text-ink font-semibold" data-testid="billing-plan-name">
             {t(`tier.${sub.tier}`)}
@@ -136,7 +136,7 @@ export default async function BillingSettingsPage({
           <span
             data-testid="billing-status-chip"
             className="rounded-full px-3 py-1 text-[13px] text-white"
-            style={{ ...labelStyle, background: STATUS_COLOR[sub.status] ?? '#8c8577' }}
+            style={{ ...labelStyle, background: STATUS_COLOR[sub.status] ?? '#6b6158' }}
           >
             {t(`status.${statusKey}`)}
           </span>
@@ -192,8 +192,8 @@ export default async function BillingSettingsPage({
       </section>
 
       {!isStarter && (
-        <section className="mt-4 bg-paper rounded-row p-5" data-testid="billing-method-card">
-          <h2 className="text-[15px] text-ink font-semibold">
+        <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="billing-method-card">
+          <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
             {t('method.title')}
           </h2>
           <p className="mt-2 text-[14px] text-ink font-normal" data-testid="billing-method">
@@ -209,8 +209,8 @@ export default async function BillingSettingsPage({
         </section>
       )}
 
-      <section className="mt-4 bg-paper rounded-row p-5" data-testid="billing-invoices-card">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="billing-invoices-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {t('invoices.title')}
         </h2>
         {payments.length === 0 ? (

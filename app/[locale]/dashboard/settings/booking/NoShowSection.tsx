@@ -56,7 +56,7 @@ export default function NoShowSection({
   }
 
   return (
-    <div className="bg-paper rounded-row p-5 mb-4" data-testid="booking-noshow-section">
+    <div className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="booking-noshow-section">
       <h3 className="text-[16px] text-ink mb-3 font-semibold">
         {t('sectionTitle')}
       </h3>

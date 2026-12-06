@@ -124,7 +124,7 @@ export default function SlugCard({ currentSlug, cooldownEndsAt: initialCooldown,
 
   return (
     <section className="mb-8 rounded-2xl border border-hairline bg-paper p-5" data-testid="slug-card">
-      <h2 className="text-[14px] text-ink font-semibold">
+      <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
         {labels.title}
       </h2>
       <p className="mt-1 text-[13px] text-muted font-normal">

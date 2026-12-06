@@ -43,7 +43,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
 
   if (!initialData.serviceTakeawayEnabled) {
     return (
-      <div className="bg-paper rounded-row p-5" data-testid="ordering-disabled-card">
+      <div className="bg-paper rounded-block p-5 md:p-6" data-testid="ordering-disabled-card">
         <h3 className="text-[16px] text-ink mb-1.5 font-semibold">
           {t('disabledCard.title')}
         </h3>
@@ -127,7 +127,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
         <p className="mt-1 ml-6 text-[12px] text-muted">{t('operational.toggle.help')}</p>
       </div>
 
-      <div className="bg-paper rounded-row p-5 mb-4" data-testid="ordering-config-section">
+      <div className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="ordering-config-section">
         <h3 className="text-[16px] text-ink mb-3 font-semibold">
           {t('config.sectionTitle')}
         </h3>

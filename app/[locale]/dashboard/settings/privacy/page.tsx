@@ -102,14 +102,14 @@ export default async function PrivacySettingsPage({
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
 
       {/* Copy pending legal review. */}
-      <section className="mt-6 bg-paper rounded-row p-5" data-testid="privacy-explainer">
+      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="privacy-explainer">
         <p className="text-[14px] text-ink leading-relaxed font-normal">
           {t('explainer')}
         </p>
       </section>
 
-      <section className="mt-4 bg-paper rounded-row p-5" data-testid="privacy-requests">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="privacy-requests">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {t('requestsTitle')}
         </h2>
 

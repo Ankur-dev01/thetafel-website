@@ -142,8 +142,8 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
       )}
 
       {/* Read-only legal identity */}
-      <section className="bg-paper rounded-row p-5 mb-4" data-testid="business-identity-card">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="business-identity-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.identitySection}
         </h2>
 
@@ -168,8 +168,8 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
       </section>
 
       {/* Tax */}
-      <section className="bg-paper rounded-row p-5 mb-4" data-testid="business-tax-card">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="business-tax-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.taxSection}
         </h2>
         <div className="mt-4">
@@ -186,8 +186,8 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
       </section>
 
       {/* Commercial identity + contact */}
-      <section className="bg-paper rounded-row p-5 mb-4" data-testid="business-contact-card">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="business-contact-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.contactSection}
         </h2>
         <div className="mt-4 flex flex-col gap-4">

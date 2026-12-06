@@ -83,8 +83,8 @@ function inferEventKind(row: FailureRow): string {
 export default function FailureHistory({ failures, labels, locale }: Props) {
   if (failures.length === 0) {
     return (
-      <section className="mt-6 bg-paper rounded-row p-5" data-testid="notifications-failures-empty">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="notifications-failures-empty">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.sectionTitle}
         </h2>
         <p className="mt-2 text-[13px] text-muted font-light">
@@ -144,8 +144,8 @@ export default function FailureHistory({ failures, labels, locale }: Props) {
   })
 
   return (
-    <section className="mt-6 bg-paper rounded-row p-5" data-testid="notifications-failures-table">
-      <h2 className="text-[15px] text-ink font-semibold">
+    <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="notifications-failures-table">
+      <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
         {labels.sectionTitle}
       </h2>
       <table className="mt-4 w-full text-[13px]">

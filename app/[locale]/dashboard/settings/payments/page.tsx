@@ -25,10 +25,10 @@ type Params = { locale: string }
 type SearchParams = { mollie?: string }
 
 const STATE_COLOR: Record<MollieConnectionState, string> = {
-  connected: '#5fb46f',
-  expired: '#c64a4a',
-  action_needed: '#d4820a',
-  not_connected: '#8c8577',
+  connected: '#2e5a1e',
+  expired: '#b3261e',
+  action_needed: '#d48109',
+  not_connected: '#6b6158',
 }
 
 const STATE_KEY: Record<MollieConnectionState, string> = {
@@ -132,14 +132,14 @@ export default async function PaymentsSettingsPage({
         </p>
       )}
 
-      <section className="mt-6 bg-paper rounded-row p-5" data-testid="payments-status-card" data-state={info.state}>
+      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="payments-status-card" data-state={info.state}>
         <div className="flex items-center gap-2">
           <span
             aria-hidden
             className="inline-block h-2.5 w-2.5 rounded-full"
             style={{ background: color }}
           />
-          <h2 className="text-[16px] text-ink font-semibold" data-testid="payments-status-label">
+          <h2 className="tf-display text-[28px] text-ink md:text-[32px]" data-testid="payments-status-label">
             {t(`state.${key}.label`)}
           </h2>
         </div>

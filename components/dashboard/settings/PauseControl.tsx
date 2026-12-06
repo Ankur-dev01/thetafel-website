@@ -69,23 +69,21 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
     : '';
 
   return (
-    <div className="bg-paper rounded-row p-5">
+    <div className={`rounded-block p-5 md:p-6 ${state === 'live' ? 'bg-sage' : 'bg-ochre'}`}>
       {state === 'live' && (
         <>
-          <h3
-            className="text-[16px] text-ink font-semibold"
-          >
+          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
             {t('status.live.title')}
           </h3>
           <p
-            className="mt-1.5 text-[14px] text-muted leading-relaxed font-normal"
+            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
           >
             {t('status.live.body')}
           </p>
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
-            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg font-semibold"
+            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
           >
             {t('status.live.action')}
           </button>
@@ -94,13 +92,11 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
 
       {state === 'paused' && (
         <>
-          <h3
-            className="text-[16px] text-ink font-semibold"
-          >
+          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
             {t('status.paused.title', { when: formattedPausedAt })}
           </h3>
           <p
-            className="mt-1.5 text-[14px] text-muted leading-relaxed font-normal"
+            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
           >
             {t('status.paused.body')}
           </p>
@@ -108,7 +104,7 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
             type="button"
             onClick={handleResume}
             disabled={pending}
-            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
+            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
           >
             {pending ? '…' : t('status.paused.action')}
           </button>
@@ -117,19 +113,17 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
 
       {(state === 'billing' || state === 'ended') && (
         <>
-          <h3
-            className="text-[16px] text-ink font-semibold"
-          >
+          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
             {t(`status.${state}.title`)}
           </h3>
           <p
-            className="mt-1.5 text-[14px] text-muted leading-relaxed font-normal"
+            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
           >
             {t(`status.${state}.body`)}
           </p>
           <Link
             href="/dashboard/settings/billing"
-            className="tafel-tap inline-block mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
+            className="tafel-tap inline-block mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
           >
             {t(`status.${state}.action`)}
           </Link>

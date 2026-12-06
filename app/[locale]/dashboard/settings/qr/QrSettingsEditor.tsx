@@ -42,7 +42,7 @@ export default function QrSettingsEditor({ initialData }: QrSettingsEditorProps)
 
   if (!initialData.serviceQrEnabled) {
     return (
-      <div className="bg-paper rounded-row p-5" data-testid="qr-disabled-card">
+      <div className="bg-paper rounded-block p-5 md:p-6" data-testid="qr-disabled-card">
         <h3 className="text-[16px] text-ink mb-1.5 font-semibold">
           {t('disabledCard.title')}
         </h3>
@@ -97,7 +97,7 @@ export default function QrSettingsEditor({ initialData }: QrSettingsEditorProps)
         </div>
       )}
 
-      <div className="bg-paper rounded-row p-5 mb-4" data-testid="qr-config-section">
+      <div className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="qr-config-section">
         <h3 className="text-[16px] text-ink mb-3 font-semibold">
           {t('config.sectionTitle')}
         </h3>
@@ -211,7 +211,7 @@ export default function QrSettingsEditor({ initialData }: QrSettingsEditorProps)
         <p className="mt-[-2px] ml-6 text-[12px] text-muted">{t('config.payAtTable.help')}</p>
       </div>
 
-      <div className="bg-paper rounded-row p-5 mb-4" data-testid="qr-codes-placeholder">
+      <div className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="qr-codes-placeholder">
         <h3 className="text-[16px] text-ink mb-1.5 font-semibold">
           {t('codes.sectionTitle')}
         </h3>

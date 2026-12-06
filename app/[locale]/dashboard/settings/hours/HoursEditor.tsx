@@ -119,7 +119,7 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
 
   function renderCard(scope: ServiceScope) {
     return (
-      <div key={scope} className="bg-paper rounded-row p-5 mb-4" data-testid={`hours-card-${scope}`}>
+      <div key={scope} className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid={`hours-card-${scope}`}>
         <h3 className="text-[16px] text-ink mb-1 font-semibold">
           {t(`cards.${scope}`)}
         </h3>
@@ -165,7 +165,7 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
         </div>
       )}
 
-      <div className="bg-paper rounded-row p-5 mb-4">
+      <div className="bg-paper rounded-block p-5 md:p-6 mb-4">
         <label className="flex items-center gap-2 tafel-tap">
           <input
             type="checkbox"

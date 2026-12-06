@@ -324,7 +324,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
             }}
             data-testid={`floor-zone-${zone.id}`}
             className={
-              'bg-paper rounded-row p-5 mb-4 transition-colors' +
+              'bg-paper rounded-block p-5 md:p-6 mb-4 transition-colors' +
               (draggedZoneId === zone.id ? ' opacity-40' : '') +
               (dragOverZoneId === zone.id ? ' ring-2 ring-tf-orange' : '')
             }

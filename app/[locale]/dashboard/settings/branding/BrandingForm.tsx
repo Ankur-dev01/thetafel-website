@@ -160,8 +160,8 @@ export default function BrandingForm({ initial, labels }: Props) {
   return (
     <div className="mt-6 space-y-6 pb-24">
       {/* Section 1 — Primary color */}
-      <section className="bg-paper rounded-row p-5" data-testid="branding-color-card">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="bg-paper rounded-block p-5 md:p-6" data-testid="branding-color-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.colorSectionTitle}
         </h2>
         <p className="mt-1 text-[13px] text-muted leading-relaxed font-light">
@@ -254,8 +254,8 @@ export default function BrandingForm({ initial, labels }: Props) {
       </section>
 
       {/* Section 2 — Logo */}
-      <section className="bg-paper rounded-row p-5" data-testid="branding-logo-card">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="bg-paper rounded-block p-5 md:p-6" data-testid="branding-logo-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.logoSectionTitle}
         </h2>
         <p className="mt-1 text-[13px] text-muted leading-relaxed font-light">
@@ -318,8 +318,8 @@ export default function BrandingForm({ initial, labels }: Props) {
       </section>
 
       {/* Section 3 — Cover photo */}
-      <section className="bg-paper rounded-row p-5" data-testid="branding-hero-card">
-        <h2 className="text-[15px] text-ink font-semibold">
+      <section className="bg-paper rounded-block p-5 md:p-6" data-testid="branding-hero-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.heroSectionTitle}
         </h2>
         <p className="mt-1 text-[13px] text-muted leading-relaxed font-light">
