@@ -23,8 +23,7 @@ export const dynamic = 'force-dynamic'
 type Params = { locale: string }
 
 const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const
-const mutedStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
+
 
 const STATUS_COLOR: Record<string, string> = {
   trialing: '#d4820a',
@@ -84,7 +83,7 @@ export default async function BillingSettingsPage({
 
   const header = (
     <>
-      <Link href="/dashboard/settings" className="text-[14px] text-muted" style={labelStyle}>
+      <Link href="/dashboard/settings" className="text-[14px] text-muted font-semibold">
         &larr; {t('back')}
       </Link>
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
@@ -96,7 +95,7 @@ export default async function BillingSettingsPage({
       <div className="max-w-[640px]">
         {header}
         <section className="mt-6 bg-paper rounded-row p-5" data-testid="billing-no-subscription">
-          <p className="text-[14px] text-ink" style={bodyStyle}>
+          <p className="text-[14px] text-ink font-normal">
             {t('noSubscription')}
           </p>
         </section>
@@ -131,7 +130,7 @@ export default async function BillingSettingsPage({
 
       <section className="mt-6 bg-paper rounded-row p-5" data-testid="billing-plan-card">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[18px] text-ink" style={labelStyle} data-testid="billing-plan-name">
+          <h2 className="text-[18px] text-ink font-semibold" data-testid="billing-plan-name">
             {t(`tier.${sub.tier}`)}
           </h2>
           <span
@@ -143,12 +142,12 @@ export default async function BillingSettingsPage({
           </span>
         </div>
 
-        <p className="mt-3 text-[22px] text-ink" style={labelStyle} data-testid="billing-price">
+        <p className="mt-3 text-[22px] text-ink font-semibold" data-testid="billing-price">
           {isStarter ? t('free') : `${formatEuros(monthlyCents, locale)} ${t('perMonth')}`}
         </p>
 
         {trialDays !== null && !sub.cancelled_at && (
-          <p className="mt-3 text-[14px] text-ink" style={bodyStyle} data-testid="billing-trial-countdown">
+          <p className="mt-3 text-[14px] text-ink font-normal" data-testid="billing-trial-countdown">
             {t('trialCountdown', {
               n: trialDays,
               price: formatEuros(monthlyCents, locale),
@@ -157,7 +156,7 @@ export default async function BillingSettingsPage({
         )}
 
         {sub.cancelled_at && (
-          <p className="mt-3 text-[14px] text-danger" style={labelStyle} data-testid="billing-ends-on">
+          <p className="mt-3 text-[14px] text-danger font-semibold" data-testid="billing-ends-on">
             {endsOnIso ? t('endsOn', { date: dateFmt.format(new Date(endsOnIso)) }) : t('endsSoon')}
           </p>
         )}
@@ -194,28 +193,28 @@ export default async function BillingSettingsPage({
 
       {!isStarter && (
         <section className="mt-4 bg-paper rounded-row p-5" data-testid="billing-method-card">
-          <h2 className="text-[15px] text-ink" style={labelStyle}>
+          <h2 className="text-[15px] text-ink font-semibold">
             {t('method.title')}
           </h2>
-          <p className="mt-2 text-[14px] text-ink" style={bodyStyle} data-testid="billing-method">
+          <p className="mt-2 text-[14px] text-ink font-normal" data-testid="billing-method">
             {method.state === 'ok'
               ? methodText
               : method.state === 'unavailable'
                 ? t('method.unavailable')
                 : t('method.none')}
           </p>
-          <p className="mt-2 text-[12px] text-muted" style={mutedStyle}>
+          <p className="mt-2 text-[12px] text-muted font-light">
             {t('method.change')}
           </p>
         </section>
       )}
 
       <section className="mt-4 bg-paper rounded-row p-5" data-testid="billing-invoices-card">
-        <h2 className="text-[15px] text-ink" style={labelStyle}>
+        <h2 className="text-[15px] text-ink font-semibold">
           {t('invoices.title')}
         </h2>
         {payments.length === 0 ? (
-          <p className="mt-3 text-[13px] text-muted" style={mutedStyle}>
+          <p className="mt-3 text-[13px] text-muted font-light">
             {t('invoices.empty')}
           </p>
         ) : (
@@ -243,7 +242,7 @@ export default async function BillingSettingsPage({
                     <td className="py-2 pr-2 text-ink">
                       {p.description ?? '—'}
                       {p.invoice_number && (
-                        <span className="block text-[12px] text-muted" style={mutedStyle} data-testid="billing-invoice-number">
+                        <span className="block text-[12px] text-muted font-light" data-testid="billing-invoice-number">
                           {p.invoice_number}
                         </span>
                       )}

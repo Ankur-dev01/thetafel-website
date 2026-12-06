@@ -28,8 +28,7 @@ const ERROR_CODE_KEYS: Record<string, string> = {
 };
 
 const labelClass = 'block text-[14px] text-muted mb-1';
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
+
 const selectClass =
   'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
 
@@ -45,10 +44,10 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
   if (!initialData.serviceTakeawayEnabled) {
     return (
       <div className="bg-paper rounded-row p-5" data-testid="ordering-disabled-card">
-        <h3 className="text-[16px] text-ink mb-1.5" style={labelStyle}>
+        <h3 className="text-[16px] text-ink mb-1.5 font-semibold">
           {t('disabledCard.title')}
         </h3>
-        <p className="text-[14px] text-muted leading-relaxed" style={bodyStyle}>
+        <p className="text-[14px] text-muted leading-relaxed font-normal">
           {t('disabledCard.body')}
         </p>
       </div>
@@ -102,14 +101,14 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
           className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-paper rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
           data-testid="ordering-saved-toast"
         >
-          <span className="text-[13px] text-ink" style={bodyStyle}>
+          <span className="text-[13px] text-ink font-normal">
             {t('savedToast')}
           </span>
         </div>
       )}
 
       <div className="bg-amber/10 border border-tf-orange rounded-row p-5 mb-4" data-testid="ordering-operational-section">
-        <h3 className="text-[16px] text-ink mb-2" style={labelStyle}>
+        <h3 className="text-[16px] text-ink mb-2 font-semibold">
           {t('operational.sectionTitle')}
         </h3>
         <label className="flex items-center gap-2 tafel-tap">
@@ -121,7 +120,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
             data-testid="ordering-accepting-orders"
             className="w-4 h-4 accent-tf-orange"
           />
-          <span className="text-[14px] text-ink" style={labelStyle}>
+          <span className="text-[14px] text-ink font-semibold">
             {t('operational.toggle.label')}
           </span>
         </label>
@@ -129,12 +128,12 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
       </div>
 
       <div className="bg-paper rounded-row p-5 mb-4" data-testid="ordering-config-section">
-        <h3 className="text-[16px] text-ink mb-3" style={labelStyle}>
+        <h3 className="text-[16px] text-ink mb-3 font-semibold">
           {t('config.sectionTitle')}
         </h3>
 
         <div className="mb-4">
-          <label htmlFor="ordering-prep-time" className={labelClass} style={labelStyle}>
+          <label htmlFor="ordering-prep-time" className={`${labelClass} font-semibold`}>
             {t('config.prepTime.label')}
           </label>
           <select
@@ -143,8 +142,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
             onChange={(e) => patch({ takeaway_prep_time_minutes: Number(e.target.value) })}
             disabled={pending}
             data-testid="ordering-prep-time"
-            className={selectClass}
-            style={bodyStyle}
+            className={`${selectClass} font-normal`}
           >
             {PREP_TIME_OPTIONS.map((value) => (
               <option key={value} value={value}>
@@ -156,7 +154,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
         </div>
 
         <div className="mb-4">
-          <label htmlFor="ordering-slot-interval" className={labelClass} style={labelStyle}>
+          <label htmlFor="ordering-slot-interval" className={`${labelClass} font-semibold`}>
             {t('config.slotInterval.label')}
           </label>
           <select
@@ -165,8 +163,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
             onChange={(e) => patch({ takeaway_slot_interval_minutes: Number(e.target.value) })}
             disabled={pending}
             data-testid="ordering-slot-interval"
-            className={selectClass}
-            style={bodyStyle}
+            className={`${selectClass} font-normal`}
           >
             {SLOT_INTERVAL_OPTIONS.map((value) => (
               <option key={value} value={value}>
@@ -178,7 +175,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
         </div>
 
         <div className="mb-4">
-          <label htmlFor="ordering-min-order" className={labelClass} style={labelStyle}>
+          <label htmlFor="ordering-min-order" className={`${labelClass} font-semibold`}>
             {t('config.minOrder.label')}
           </label>
           <input
@@ -191,8 +188,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
             onChange={(e) => handleMinOrderChange(e.target.value)}
             disabled={pending}
             data-testid="ordering-min-order"
-            className="w-28 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
-            style={bodyStyle}
+            className="w-28 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50 font-normal"
           />
           <p className="mt-1 text-[12px] text-muted">{t('config.minOrder.help')}</p>
         </div>
@@ -206,7 +202,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
             data-testid="ordering-item-notes"
             className="w-4 h-4 accent-tf-orange"
           />
-          <span className="text-[14px] text-ink" style={bodyStyle}>
+          <span className="text-[14px] text-ink font-normal">
             {t('config.itemNotes.label')}
           </span>
         </label>
@@ -221,7 +217,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
             data-testid="ordering-scheduled-orders"
             className="w-4 h-4 accent-tf-orange"
           />
-          <span className="text-[14px] text-ink" style={bodyStyle}>
+          <span className="text-[14px] text-ink font-normal">
             {t('config.scheduledOrders.label')}
           </span>
         </label>
@@ -240,8 +236,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="ordering-cancel"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {t('actions.cancel')}
         </button>
@@ -250,8 +245,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
           onClick={handleSave}
           disabled={!canSave}
           data-testid="ordering-save"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
         >
           {pending ? t('actions.saving') : t('actions.save')}
         </button>

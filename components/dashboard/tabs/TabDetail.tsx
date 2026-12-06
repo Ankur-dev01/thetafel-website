@@ -56,7 +56,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
   return (
     <div className="flex flex-col gap-5">
       {!isOpen && (
-        <div className="text-[13px] text-muted bg-sheet rounded-lg px-3 py-2">
+        <div className="text-[13px] text-muted bg-paper rounded-row px-3 py-2">
           {tab.settlement === 'written_off'
             ? t('detail.closedBanner.writeOff', {
                 date: tab.closed_at ? formatDateTimeShort(tab.closed_at, locale) : '—',
@@ -78,7 +78,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
         <StatusChip tone={isOpen && now.getTime() - new Date(tab.opened_at).getTime() > 4 * 3600_000 ? 'warning' : 'neutral'} label={elapsed} />
       </div>
       <div
-        className="text-[24px] text-ink -mt-3 font-bold"
+        className="tf-display -mt-2 text-[44px] text-ink"
       >
         {formatCents(tab.total_cents)}
       </div>
@@ -96,7 +96,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
               <div key={order.id} className="flex flex-col gap-1.5 pb-3 border-b border-hairline last:border-0 last:pb-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
-                    className="px-2.5 py-1 rounded-full bg-sheet text-ink text-[13px] font-bold"
+                    className="tf-num rounded-full bg-paper px-3 py-1 text-[13px] font-semibold text-ink"
                   >
                     #{order.order_ref}
                   </span>
@@ -162,7 +162,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
               onClick={() => setWriteOffOpen(true)}
               disabled={pending}
               data-testid="tab-detail-writeoff"
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger disabled:opacity-50 font-semibold"
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
             >
               {t('action.writeOff')}
             </button>

@@ -26,11 +26,11 @@ export default function RangePicker({ preset, from, to, maxDate }: Props) {
     <div className="flex flex-col gap-2" data-testid="insights-range">
       <div className="flex flex-wrap gap-2">
         {(['7', '30', '90'] as const).map((n) => (
-          <button key={n} type="button" onClick={() => { setShowCustom(false); go({ range: n }); }} className={chip(preset === n)} style={label} data-testid={`range-${n}`} aria-pressed={preset === n}>
+          <button key={n} type="button" onClick={() => { setShowCustom(false); go({ range: n }); }} className={`${chip(preset === n)} font-semibold`} data-testid={`range-${n}`} aria-pressed={preset === n}>
             {t('days', { n })}
           </button>
         ))}
-        <button type="button" onClick={() => setShowCustom(true)} className={chip(preset === 'custom' || showCustom)} style={label} data-testid="range-custom" aria-pressed={preset === 'custom'}>
+        <button type="button" onClick={() => setShowCustom(true)} className={`${chip(preset === 'custom' || showCustom)} font-semibold`} data-testid="range-custom" aria-pressed={preset === 'custom'}>
           {t('custom')}
         </button>
       </div>
@@ -44,7 +44,7 @@ export default function RangePicker({ preset, from, to, maxDate }: Props) {
         >
           {(['from', 'to'] as const).map((k) => (
             <label key={k} className="block">
-              <span className="block text-[11px] text-muted mb-1" style={label}>{t(k)}</span>
+              <span className="block text-[11px] text-muted mb-1 font-semibold">{t(k)}</span>
               <input
                 type="date"
                 value={custom[k]}
@@ -55,7 +55,7 @@ export default function RangePicker({ preset, from, to, maxDate }: Props) {
               />
             </label>
           ))}
-          <button type="submit" className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink" style={label} data-testid="range-apply">
+          <button type="submit" className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink font-semibold" data-testid="range-apply">
             {t('apply')}
           </button>
           <span className="text-[11px] text-muted pb-2.5 font-light">

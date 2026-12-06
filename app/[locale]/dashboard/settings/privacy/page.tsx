@@ -19,9 +19,6 @@ type Row = {
   created_at: string
 }
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const
-const mutedStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 const KNOWN_REASONS = ['upcoming_booking', 'active_order', 'payment_in_flight'] as const
 
@@ -97,8 +94,7 @@ export default async function PrivacySettingsPage({
     <div className="max-w-[640px]">
       <Link
         href="/dashboard/settings"
-        className="text-[14px] text-muted"
-        style={labelStyle}
+        className="text-[14px] text-muted font-semibold"
       >
         &larr; {t('back')}
       </Link>
@@ -107,18 +103,18 @@ export default async function PrivacySettingsPage({
 
       {/* Copy pending legal review. */}
       <section className="mt-6 bg-paper rounded-row p-5" data-testid="privacy-explainer">
-        <p className="text-[14px] text-ink leading-relaxed" style={bodyStyle}>
+        <p className="text-[14px] text-ink leading-relaxed font-normal">
           {t('explainer')}
         </p>
       </section>
 
       <section className="mt-4 bg-paper rounded-row p-5" data-testid="privacy-requests">
-        <h2 className="text-[15px] text-ink" style={labelStyle}>
+        <h2 className="text-[15px] text-ink font-semibold">
           {t('requestsTitle')}
         </h2>
 
         {rows.length === 0 ? (
-          <p className="mt-3 text-[13px] text-muted" style={mutedStyle} data-testid="privacy-empty">
+          <p className="mt-3 text-[13px] text-muted font-light" data-testid="privacy-empty">
             {t('empty')}
           </p>
         ) : (
@@ -153,7 +149,7 @@ export default async function PrivacySettingsPage({
             ) : (
               <span />
             )}
-            <span className="text-muted" style={mutedStyle}>
+            <span className="text-muted font-light">
               {page} / {totalPages}
             </span>
             {page < totalPages ? (

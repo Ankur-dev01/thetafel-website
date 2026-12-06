@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
+import Icon from '@/components/dashboard/kit/Icon';
 import { useLocale, useTranslations } from 'next-intl';
 
 export default function GuestExportButton() {
@@ -45,8 +47,9 @@ export default function GuestExportButton() {
         onClick={run}
         disabled={busy}
         data-testid="guests-export"
-        className="tafel-tap shrink-0 px-4 py-3 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
+        className={buttonClasses({ variant: 'primary', size: 'lg', className: 'shrink-0 disabled:opacity-50' })}
       >
+        <Icon name="download" size={18} />
         {busy ? t('export.working') : t('export.button')}
       </button>
       {toast && (

@@ -19,10 +19,10 @@ type HoursDayRowProps = {
 };
 
 const labelClass = 'block text-[14px] text-muted mb-1';
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
+
 const inputClass =
   'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
-const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
+
 
 export default function HoursDayRow({
   label,
@@ -54,7 +54,7 @@ export default function HoursDayRow({
             data-testid={`${testIdPrefix}-closed`}
             className="w-4 h-4 accent-tf-orange"
           />
-          <span className="text-[14px] text-ink" style={inputStyle}>
+          <span className="text-[14px] text-ink font-normal">
             {label}
           </span>
         </label>
@@ -63,7 +63,7 @@ export default function HoursDayRow({
           <>
             <div className="flex items-center gap-2">
               <div>
-                <label className={labelClass} style={labelStyle}>
+                <label className={`${labelClass} font-semibold`}>
                   {openLabel}
                 </label>
                 <input
@@ -72,12 +72,11 @@ export default function HoursDayRow({
                   onChange={(e) => onChange({ ...config, openTime: e.target.value })}
                   disabled={disabled}
                   data-testid={`${testIdPrefix}-open`}
-                  className={inputClass}
-                  style={inputStyle}
+                  className={`${inputClass} font-normal`}
                 />
               </div>
               <div>
-                <label className={labelClass} style={labelStyle}>
+                <label className={`${labelClass} font-semibold`}>
                   {closeLabel}
                 </label>
                 <input
@@ -86,15 +85,13 @@ export default function HoursDayRow({
                   onChange={(e) => onChange({ ...config, closeTime: e.target.value })}
                   disabled={disabled}
                   data-testid={`${testIdPrefix}-close`}
-                  className={inputClass}
-                  style={inputStyle}
+                  className={`${inputClass} font-normal`}
                 />
               </div>
               {closesNextDay && (
                 <span
                   data-testid={`${testIdPrefix}-next-day`}
-                  className="text-[13px] text-muted mt-4"
-                  style={labelStyle}
+                  className="text-[13px] text-muted mt-4 font-semibold"
                 >
                   {closesNextDayLabel}
                 </span>
@@ -111,7 +108,7 @@ export default function HoursDayRow({
                   data-testid={`${testIdPrefix}-tag-brunch`}
                   className="w-4 h-4 accent-tf-orange"
                 />
-                <span className="text-[13px] text-muted" style={inputStyle}>
+                <span className="text-[13px] text-muted font-normal">
                   {tagBrunchLabel}
                 </span>
               </label>
@@ -124,7 +121,7 @@ export default function HoursDayRow({
                   data-testid={`${testIdPrefix}-tag-lunch`}
                   className="w-4 h-4 accent-tf-orange"
                 />
-                <span className="text-[13px] text-muted" style={inputStyle}>
+                <span className="text-[13px] text-muted font-normal">
                   {tagLunchLabel}
                 </span>
               </label>
@@ -137,14 +134,14 @@ export default function HoursDayRow({
                   data-testid={`${testIdPrefix}-tag-dinner`}
                   className="w-4 h-4 accent-tf-orange"
                 />
-                <span className="text-[13px] text-muted" style={inputStyle}>
+                <span className="text-[13px] text-muted font-normal">
                   {tagDinnerLabel}
                 </span>
               </label>
             </div>
           </>
         ) : (
-          <span className="text-[13px] text-muted" style={inputStyle}>
+          <span className="text-[13px] text-muted font-normal">
             {closedLabel}
           </span>
         )}

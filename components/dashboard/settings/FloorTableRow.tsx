@@ -32,10 +32,10 @@ type FloorTableRowProps = {
 };
 
 const labelClass = 'block text-[14px] text-muted mb-1';
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
+
 const inputClass =
   'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
-const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
+
 
 export default function FloorTableRow({
   label,
@@ -90,7 +90,7 @@ export default function FloorTableRow({
     >
       <div className="flex items-end gap-3 flex-wrap">
         <div className="w-[140px]">
-          <label className={labelClass} style={labelStyle}>
+          <label className={`${labelClass} font-semibold`}>
             {nameLabel}
           </label>
           <input
@@ -100,12 +100,11 @@ export default function FloorTableRow({
             onChange={(e) => onChangeLabel(e.target.value)}
             disabled={disabled}
             data-testid={`${testIdPrefix}-label`}
-            className={inputClass}
-            style={inputStyle}
+            className={`${inputClass} font-normal`}
           />
         </div>
         <div className="w-[90px]">
-          <label className={labelClass} style={labelStyle}>
+          <label className={`${labelClass} font-semibold`}>
             {capacityLabel}
           </label>
           <input
@@ -116,8 +115,7 @@ export default function FloorTableRow({
             onChange={(e) => onChangeSeats(Number(e.target.value))}
             disabled={disabled}
             data-testid={`${testIdPrefix}-seats`}
-            className={inputClass}
-            style={inputStyle}
+            className={`${inputClass} font-normal`}
           />
         </div>
 
@@ -130,7 +128,7 @@ export default function FloorTableRow({
             data-testid={`${testIdPrefix}-bookable`}
             className="w-4 h-4 accent-tf-orange"
           />
-          <span className="text-[13px] text-muted" style={inputStyle}>
+          <span className="text-[13px] text-muted font-normal">
             {bookableLabel}
           </span>
         </label>
@@ -145,7 +143,7 @@ export default function FloorTableRow({
               data-testid={`${testIdPrefix}-qr-enabled`}
               className="w-4 h-4 accent-tf-orange"
             />
-            <span className="text-[13px] text-muted" style={inputStyle}>
+            <span className="text-[13px] text-muted font-normal">
               {qrLabel}
             </span>
           </label>
@@ -161,8 +159,7 @@ export default function FloorTableRow({
           onClick={handleDelete}
           disabled={disabled}
           data-testid={`${testIdPrefix}-delete`}
-          className="tafel-tap ml-auto mb-2 px-3 py-1.5 rounded-full text-[13px] bg-danger-bg text-danger disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap ml-auto mb-2 px-3 py-1.5 rounded-full text-[13px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
         >
           {deleteLabel}
         </button>

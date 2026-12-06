@@ -24,8 +24,7 @@ type BookingRulesSectionProps = {
 };
 
 const labelClass = 'block text-[14px] text-muted mb-1';
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
+
 const selectClass =
   'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
 
@@ -48,12 +47,12 @@ export default function BookingRulesSection({
 
   return (
     <div className="bg-paper rounded-row p-5 mb-4" data-testid="booking-rules-section">
-      <h3 className="text-[16px] text-ink mb-3" style={labelStyle}>
+      <h3 className="text-[16px] text-ink mb-3 font-semibold">
         {t('sectionTitle')}
       </h3>
 
       <div className="mb-4">
-        <label htmlFor="booking-min-lead-time" className={labelClass} style={labelStyle}>
+        <label htmlFor="booking-min-lead-time" className={`${labelClass} font-semibold`}>
           {t('minLeadTime.label')}
         </label>
         <select
@@ -62,8 +61,7 @@ export default function BookingRulesSection({
           onChange={(e) => onChangeMinLeadTime(Number(e.target.value))}
           disabled={disabled}
           data-testid="booking-min-lead-time"
-          className={selectClass}
-          style={bodyStyle}
+          className={`${selectClass} font-normal`}
         >
           {MIN_LEAD_TIME_OPTIONS.map((value) => (
             <option key={value} value={value}>
@@ -75,7 +73,7 @@ export default function BookingRulesSection({
       </div>
 
       <div className="mb-4">
-        <label htmlFor="booking-max-party-size" className={labelClass} style={labelStyle}>
+        <label htmlFor="booking-max-party-size" className={`${labelClass} font-semibold`}>
           {t('maxPartySize.label')}
         </label>
         <select
@@ -84,8 +82,7 @@ export default function BookingRulesSection({
           onChange={(e) => onChangeMaxPartySize(e.target.value === 'null' ? null : Number(e.target.value))}
           disabled={disabled}
           data-testid="booking-max-party-size"
-          className={selectClass}
-          style={bodyStyle}
+          className={`${selectClass} font-normal`}
         >
           {MAX_PARTY_SIZE_ONLINE_OPTIONS.map((value) => (
             <option key={value} value={value}>
@@ -98,7 +95,7 @@ export default function BookingRulesSection({
       </div>
 
       <div className="mb-4">
-        <label htmlFor="booking-window-days" className={labelClass} style={labelStyle}>
+        <label htmlFor="booking-window-days" className={`${labelClass} font-semibold`}>
           {t('bookingWindow.label')}
         </label>
         <select
@@ -107,8 +104,7 @@ export default function BookingRulesSection({
           onChange={(e) => onChangeBookingWindow(Number(e.target.value))}
           disabled={disabled}
           data-testid="booking-window-days"
-          className={selectClass}
-          style={bodyStyle}
+          className={`${selectClass} font-normal`}
         >
           {BOOKING_WINDOW_OPTIONS.map((value) => (
             <option key={value} value={value}>
@@ -120,7 +116,7 @@ export default function BookingRulesSection({
       </div>
 
       <div className="mb-4">
-        <span className={labelClass} style={labelStyle}>
+        <span className={`${labelClass} font-semibold`}>
           {t('maxGuestsPerSlot.label')}
         </span>
         <div className="flex items-center gap-4">
@@ -134,7 +130,7 @@ export default function BookingRulesSection({
               data-testid="booking-max-guests-per-slot-none"
               className="w-4 h-4 accent-tf-orange"
             />
-            <span className="text-[14px] text-ink" style={bodyStyle}>
+            <span className="text-[14px] text-ink font-normal">
               {t('maxGuestsPerSlot.noLimit')}
             </span>
           </label>
@@ -148,7 +144,7 @@ export default function BookingRulesSection({
               data-testid="booking-max-guests-per-slot-limit"
               className="w-4 h-4 accent-tf-orange"
             />
-            <span className="text-[14px] text-ink" style={bodyStyle}>
+            <span className="text-[14px] text-ink font-normal">
               {t('maxGuestsPerSlot.limitLabel')}
             </span>
           </label>
@@ -161,8 +157,7 @@ export default function BookingRulesSection({
               onChange={(e) => onChangeMaxGuestsPerSlot(Number(e.target.value))}
               disabled={disabled}
               data-testid="booking-max-guests-per-slot-value"
-              className="w-20 rounded-lg border border-hairline px-2 py-1.5 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
-              style={bodyStyle}
+              className="w-20 rounded-lg border border-hairline px-2 py-1.5 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50 font-normal"
             />
           )}
         </div>
@@ -178,7 +173,7 @@ export default function BookingRulesSection({
           data-testid="booking-waitlist-enabled"
           className="w-4 h-4 accent-tf-orange"
         />
-        <span className="text-[14px] text-ink" style={bodyStyle}>
+        <span className="text-[14px] text-ink font-normal">
           {t('waitlist.label')}
         </span>
       </label>
@@ -193,7 +188,7 @@ export default function BookingRulesSection({
           data-testid="booking-zone-choice-enabled"
           className="w-4 h-4 accent-tf-orange"
         />
-        <span className="text-[14px] text-ink" style={bodyStyle}>
+        <span className="text-[14px] text-ink font-normal">
           {t('zoneChoice.label')}
         </span>
       </label>

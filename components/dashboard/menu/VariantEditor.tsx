@@ -89,7 +89,7 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
     'w-full rounded-lg border border-hairline px-2.5 py-1.5 text-[13px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
   const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
   const smallBtn = 'tafel-tap px-2.5 py-1.5 rounded-full text-[13px] disabled:opacity-50';
-  const btnStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
+
 
   return (
     <div className="flex flex-col gap-2" data-testid="variant-editor">
@@ -104,24 +104,21 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
                 onChange={(e) => setEditName(e.target.value.slice(0, MAX_VARIANT_NAME_LENGTH + 1))}
                 disabled={actions.pending}
                 aria-label={t('name.placeholder')}
-                className={inputClass + ' flex-1'}
-                style={inputStyle}
+                className={`${inputClass + ' flex-1'} font-normal`}
               />
               <input
                 value={editDelta}
                 onChange={(e) => setEditDelta(e.target.value)}
                 disabled={actions.pending}
                 aria-label={t('delta.placeholder')}
-                className={inputClass + ' w-24'}
-                style={inputStyle}
+                className={`${inputClass + ' w-24'} font-normal`}
               />
               <button
                 type="button"
                 onClick={() => handleSaveEdit(variant.id)}
                 disabled={actions.pending}
                 data-testid={`variant-save-${variant.id}`}
-                className={smallBtn + ' bg-tf-orange text-ink'}
-                style={btnStyle}
+                className={`${smallBtn + ' bg-tf-orange text-ink'} font-semibold`}
               >
                 {t('save')}
               </button>
@@ -129,8 +126,7 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
                 type="button"
                 onClick={() => setEditingId(null)}
                 disabled={actions.pending}
-                className={smallBtn + ' bg-sheet text-ink'}
-                style={btnStyle}
+                className={`${smallBtn + ' bg-sheet text-ink'} font-semibold`}
               >
                 {t('cancel')}
               </button>
@@ -148,8 +144,7 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
                 onClick={() => startEdit(variant)}
                 disabled={actions.pending}
                 data-testid={`variant-edit-${variant.id}`}
-                className={smallBtn + ' bg-sheet text-ink'}
-                style={btnStyle}
+                className={`${smallBtn + ' bg-sheet text-ink'} font-semibold`}
               >
                 {t('edit')}
               </button>
@@ -159,8 +154,7 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
                   onClick={() => handleDelete(variant.id)}
                   disabled={actions.pending}
                   data-testid={`variant-delete-confirm-${variant.id}`}
-                  className={smallBtn + ' bg-danger text-sheet'}
-                  style={btnStyle}
+                  className={`${smallBtn + ' bg-danger text-sheet'} font-semibold`}
                 >
                   {t('delete')}
                 </button>
@@ -170,8 +164,7 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
                   onClick={() => setConfirmDeleteId(variant.id)}
                   disabled={actions.pending}
                   data-testid={`variant-delete-${variant.id}`}
-                  className={smallBtn + ' bg-danger-bg text-danger'}
-                  style={btnStyle}
+                  className={`${smallBtn + ' bg-danger-bg text-danger'} font-semibold`}
                 >
                   {t('delete')}
                 </button>
@@ -194,8 +187,7 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
           placeholder={t('name.placeholder')}
           disabled={actions.pending}
           data-testid="variant-new-name"
-          className={inputClass + ' flex-1'}
-          style={inputStyle}
+          className={`${inputClass + ' flex-1'} font-normal`}
         />
         <input
           value={newDelta}
@@ -203,16 +195,14 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
           placeholder={t('delta.placeholder')}
           disabled={actions.pending}
           data-testid="variant-new-delta"
-          className={inputClass + ' w-32'}
-          style={inputStyle}
+          className={`${inputClass + ' w-32'} font-normal`}
         />
         <button
           type="button"
           onClick={handleAdd}
           disabled={actions.pending}
           data-testid="variant-add"
-          className={smallBtn + ' bg-tf-orange text-ink whitespace-nowrap'}
-          style={btnStyle}
+          className={`${smallBtn + ' bg-tf-orange text-ink whitespace-nowrap'} font-semibold`}
         >
           {t('add')}
         </button>

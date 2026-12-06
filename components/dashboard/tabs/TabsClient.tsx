@@ -145,9 +145,11 @@ export default function TabsClient({ initial, restaurantId, locale, initialFilte
       <TabFilterChips value={initialFilter} onChange={pushFilter} counts={counts} />
 
       <div>
-        <div className="flex flex-col gap-2.5">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filteredTabs.length === 0 ? (
-            <EmptyState illustration={<Illustration name="receipt" width={170} />} heading={t('empty.title')} body={t('empty.body')} />
+            <div className="md:col-span-2 xl:col-span-3">
+              <EmptyState illustration={<Illustration name="receipt" width={170} />} heading={t('empty.title')} body={t('empty.body')} />
+            </div>
           ) : (
             filteredTabs.map((tab) => <CardActions key={tab.id} tab={tab} now={now} locale={locale} />)
           )}

@@ -54,7 +54,7 @@ export default function CancelOrderDialog({
         </p>
       )}
       {paymentStatus === 'open_tab' && (
-        <p className="text-[13px] text-muted bg-sheet rounded-lg px-3 py-2">{t('openTab.info')}</p>
+        <p className="text-[13px] text-muted bg-paper rounded-row px-3 py-2">{t('openTab.info')}</p>
       )}
 
       <div>

@@ -38,9 +38,6 @@ const STATE_KEY: Record<MollieConnectionState, string> = {
   not_connected: 'notConnected',
 }
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const
-const mutedStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 export default async function PaymentsSettingsPage({
   params,
@@ -97,8 +94,7 @@ export default async function PaymentsSettingsPage({
     <div className="max-w-[640px]">
       <Link
         href="/dashboard/settings"
-        className="text-[14px] text-muted"
-        style={labelStyle}
+        className="text-[14px] text-muted font-semibold"
       >
         &larr; {t('back')}
       </Link>
@@ -109,8 +105,7 @@ export default async function PaymentsSettingsPage({
         <p
           role="status"
           data-testid="payments-flash-connected"
-          className="mt-4 rounded-row bg-sage/60 p-3 text-[13px] text-sage-ink"
-          style={bodyStyle}
+          className="mt-4 rounded-row bg-sage/60 p-3 text-[13px] text-sage-ink font-normal"
         >
           {t('flash.connected')}
         </p>
@@ -119,8 +114,7 @@ export default async function PaymentsSettingsPage({
         <p
           role="alert"
           data-testid="payments-flash-error"
-          className="mt-4 rounded-row bg-danger-bg p-3 text-[13px] text-danger"
-          style={bodyStyle}
+          className="mt-4 rounded-row bg-danger-bg p-3 text-[13px] text-danger font-normal"
         >
           {t('flash.error')}
         </p>
@@ -132,8 +126,7 @@ export default async function PaymentsSettingsPage({
         <p
           role="alert"
           data-testid="payments-mollie-broken-alert"
-          className="mt-4 rounded-row bg-danger-bg p-3 text-[13px] text-danger"
-          style={bodyStyle}
+          className="mt-4 rounded-row bg-danger-bg p-3 text-[13px] text-danger font-normal"
         >
           {t('onlinePaymentAlert')}
         </p>
@@ -146,17 +139,17 @@ export default async function PaymentsSettingsPage({
             className="inline-block h-2.5 w-2.5 rounded-full"
             style={{ background: color }}
           />
-          <h2 className="text-[16px] text-ink" style={labelStyle} data-testid="payments-status-label">
+          <h2 className="text-[16px] text-ink font-semibold" data-testid="payments-status-label">
             {t(`state.${key}.label`)}
           </h2>
         </div>
 
-        <p className="mt-3 text-[14px] text-ink leading-relaxed" style={bodyStyle} data-testid="payments-guest-impact">
+        <p className="mt-3 text-[14px] text-ink leading-relaxed font-normal" data-testid="payments-guest-impact">
           {t(`state.${key}.guests`)}
         </p>
 
         {info.liveCheckUnavailable && (
-          <p className="mt-2 text-[12px] text-muted" style={mutedStyle} data-testid="payments-live-unavailable">
+          <p className="mt-2 text-[12px] text-muted font-light" data-testid="payments-live-unavailable">
             {t('liveCheckUnavailable')}
           </p>
         )}
@@ -165,16 +158,16 @@ export default async function PaymentsSettingsPage({
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
             {info.organizationIdMasked && (
               <>
-                <dt className="text-muted" style={mutedStyle}>{t('organization')}</dt>
-                <dd className="text-ink" style={bodyStyle} data-testid="payments-org-id">
+                <dt className="text-muted font-light">{t('organization')}</dt>
+                <dd className="text-ink font-normal" data-testid="payments-org-id">
                   {info.organizationIdMasked}
                 </dd>
               </>
             )}
             {verifiedAt && (
               <>
-                <dt className="text-muted" style={mutedStyle}>{t('lastVerified')}</dt>
-                <dd className="text-ink" style={bodyStyle}>{verifiedAt}</dd>
+                <dt className="text-muted font-light">{t('lastVerified')}</dt>
+                <dd className="text-ink font-normal">{verifiedAt}</dd>
               </>
             )}
           </dl>

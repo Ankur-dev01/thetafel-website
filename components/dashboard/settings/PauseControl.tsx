@@ -85,7 +85,7 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
-            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger font-semibold"
+            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg font-semibold"
           >
             {t('status.live.action')}
           </button>

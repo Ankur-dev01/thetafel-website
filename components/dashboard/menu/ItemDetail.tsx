@@ -105,7 +105,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
       )}
 
       {!item.available && (
-        <div className="bg-sheet rounded-lg px-3 py-2.5">
+        <div className="bg-paper rounded-row px-3 py-2.5">
           <StatusChip tone="neutral" label={t('detail.unavailable.title')} />
           <p className="mt-1.5 text-[12px] text-muted">{t('detail.unavailable.body')}</p>
         </div>
@@ -188,7 +188,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
             onClick={() => setPhotoDeleteOpen(true)}
             disabled={pending || photoPending}
             data-testid="menu-item-photo-delete"
-            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger disabled:opacity-50 font-semibold"
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
           >
             {t('item.photo.delete.action')}
           </button>

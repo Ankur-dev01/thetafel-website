@@ -68,7 +68,7 @@ function getLuminance(hex: string): number {
 const CONTRAST_WARN_THRESHOLD = 0.6
 
 const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
+
 
 export default function BrandingForm({ initial, labels }: Props) {
   const router = useRouter()
@@ -161,15 +161,15 @@ export default function BrandingForm({ initial, labels }: Props) {
     <div className="mt-6 space-y-6 pb-24">
       {/* Section 1 — Primary color */}
       <section className="bg-paper rounded-row p-5" data-testid="branding-color-card">
-        <h2 className="text-[15px] text-ink" style={labelStyle}>
+        <h2 className="text-[15px] text-ink font-semibold">
           {labels.colorSectionTitle}
         </h2>
-        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={bodyStyle}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed font-light">
           {labels.colorSectionDescription}
         </p>
 
         <div className="mt-4">
-          <label className="block text-[13px] text-ink mb-2" style={labelStyle}>
+          <label className="block text-[13px] text-ink mb-2 font-semibold">
             {labels.colorPresetLabel}
           </label>
           <div className="flex items-center gap-2 flex-wrap">
@@ -208,10 +208,10 @@ export default function BrandingForm({ initial, labels }: Props) {
 
         {/* Mock preview — a "Toevoegen" button rendered with the pending color */}
         <div className="mt-4">
-          <div className="text-[13px] text-ink mb-2" style={labelStyle}>
+          <div className="text-[13px] text-ink mb-2 font-semibold">
             {labels.colorPreviewLabel}
           </div>
-          <div className="rounded-lg border border-hairline bg-sheet p-6 flex items-center justify-center">
+          <div className="rounded-row border border-hairline bg-paper p-6 flex items-center justify-center">
             <button
               type="button"
               data-testid="branding-color-preview-button"
@@ -241,8 +241,7 @@ export default function BrandingForm({ initial, labels }: Props) {
             onClick={handleColorSave}
             disabled={!colorDirty || saveStatus === 'saving'}
             data-testid="branding-color-save"
-            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
-            style={labelStyle}
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
           >
             {saveStatus === 'saving' ? labels.saving : saveStatus === 'saved' ? labels.saved : labels.save}
           </button>
@@ -256,20 +255,20 @@ export default function BrandingForm({ initial, labels }: Props) {
 
       {/* Section 2 — Logo */}
       <section className="bg-paper rounded-row p-5" data-testid="branding-logo-card">
-        <h2 className="text-[15px] text-ink" style={labelStyle}>
+        <h2 className="text-[15px] text-ink font-semibold">
           {labels.logoSectionTitle}
         </h2>
-        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={bodyStyle}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed font-light">
           {labels.logoSectionDescription}
         </p>
 
         <div className="mt-4 flex items-start gap-4 flex-wrap">
-          <div className="w-24 h-24 rounded-lg border border-hairline bg-sheet flex items-center justify-center overflow-hidden">
+          <div className="w-24 h-24 rounded-row border border-hairline bg-paper flex items-center justify-center overflow-hidden">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="Logo" data-testid="branding-logo-preview" className="max-w-full max-h-full object-contain" />
             ) : (
-              <span className="text-[11px] text-muted" data-testid="branding-logo-none" style={labelStyle}>
+              <span className="text-[11px] text-muted font-semibold" data-testid="branding-logo-none">
                 {labels.logoNoneSet}
               </span>
             )}
@@ -293,8 +292,7 @@ export default function BrandingForm({ initial, labels }: Props) {
                 onClick={() => logoInputRef.current?.click()}
                 disabled={logoStatus === 'uploading'}
                 data-testid="branding-logo-upload"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
               >
                 {logoStatus === 'uploading' ? labels.logoUploading : labels.logoUploadLabel}
               </button>
@@ -304,8 +302,7 @@ export default function BrandingForm({ initial, labels }: Props) {
                   onClick={handleLogoRemove}
                   disabled={logoStatus === 'uploading'}
                   data-testid="branding-logo-remove"
-                  className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
-                  style={labelStyle}
+                  className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
                 >
                   {labels.logoRemoveLabel}
                 </button>
@@ -322,20 +319,20 @@ export default function BrandingForm({ initial, labels }: Props) {
 
       {/* Section 3 — Cover photo */}
       <section className="bg-paper rounded-row p-5" data-testid="branding-hero-card">
-        <h2 className="text-[15px] text-ink" style={labelStyle}>
+        <h2 className="text-[15px] text-ink font-semibold">
           {labels.heroSectionTitle}
         </h2>
-        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={bodyStyle}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed font-light">
           {labels.heroSectionDescription}
         </p>
 
         <div className="mt-4 flex flex-col gap-3">
-          <div className="w-full aspect-[3/1] rounded-lg border border-hairline bg-sheet flex items-center justify-center overflow-hidden">
+          <div className="w-full aspect-[3/1] rounded-row border border-hairline bg-paper flex items-center justify-center overflow-hidden">
             {heroUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={heroUrl} alt="Cover" data-testid="branding-hero-preview" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-[11px] text-muted" data-testid="branding-hero-none" style={labelStyle}>
+              <span className="text-[11px] text-muted font-semibold" data-testid="branding-hero-none">
                 {labels.heroNoneSet}
               </span>
             )}
@@ -358,8 +355,7 @@ export default function BrandingForm({ initial, labels }: Props) {
               onClick={() => heroInputRef.current?.click()}
               disabled={heroStatus === 'uploading'}
               data-testid="branding-hero-upload"
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
-              style={labelStyle}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
             >
               {heroStatus === 'uploading' ? labels.heroUploading : labels.heroUploadLabel}
             </button>

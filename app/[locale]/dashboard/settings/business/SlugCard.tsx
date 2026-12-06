@@ -31,8 +31,6 @@ type Props = {
   labels: Labels;
 };
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
 
 type CheckState = 'idle' | 'checking' | 'available' | 'taken';
 
@@ -126,22 +124,21 @@ export default function SlugCard({ currentSlug, cooldownEndsAt: initialCooldown,
 
   return (
     <section className="mb-8 rounded-2xl border border-hairline bg-paper p-5" data-testid="slug-card">
-      <h2 className="text-[14px] text-ink" style={labelStyle}>
+      <h2 className="text-[14px] text-ink font-semibold">
         {labels.title}
       </h2>
-      <p className="mt-1 text-[13px] text-muted" style={bodyStyle}>
+      <p className="mt-1 text-[13px] text-muted font-normal">
         {labels.intro}
       </p>
 
       <label
-        className="mt-4 block text-[14px] text-muted"
-        style={labelStyle}
+        className="mt-4 block text-[14px] text-muted font-semibold"
         htmlFor="restaurant-slug"
       >
         {labels.label}
       </label>
       <div className="mt-1 flex items-stretch overflow-hidden rounded-lg border border-hairline focus-within:border-tf-orange">
-        <span className="flex items-center bg-sheet px-3 text-[13px] text-muted" style={bodyStyle}>
+        <span className="flex items-center bg-sheet px-3 text-[13px] text-muted font-normal">
           {labels.prefix}
         </span>
         <input
@@ -157,12 +154,11 @@ export default function SlugCard({ currentSlug, cooldownEndsAt: initialCooldown,
           autoCorrect="off"
           spellCheck={false}
           disabled={cooldownActive}
-          className="min-w-0 flex-1 px-3 py-2 text-[14px] text-ink outline-none disabled:bg-sheet"
-          style={bodyStyle}
+          className="min-w-0 flex-1 px-3 py-2 text-[14px] text-ink outline-none disabled:bg-sheet font-normal"
         />
       </div>
 
-      <p className="mt-2 text-[12px] text-muted" style={bodyStyle} data-testid="slug-preview">
+      <p className="mt-2 text-[12px] text-muted font-normal" data-testid="slug-preview">
         {labels.preview}:{' '}
         <span className="text-ink">
           {labels.prefix}
@@ -170,19 +166,18 @@ export default function SlugCard({ currentSlug, cooldownEndsAt: initialCooldown,
         </span>
       </p>
       {hint && (
-        <p className={`mt-1 text-[12px] ${toneClass}`} style={bodyStyle} data-testid="slug-hint">
+        <p className={`mt-1 text-[12px] ${toneClass} font-normal`} data-testid="slug-hint">
           {hint.text}
         </p>
       )}
       {cooldownActive && cooldownDate && (
-        <p className="mt-2 text-[12px] text-muted" style={bodyStyle} data-testid="slug-cooldown">
+        <p className="mt-2 text-[12px] text-muted font-normal" data-testid="slug-cooldown">
           {labels.cooldown.replace('{date}', cooldownDate)}
         </p>
       )}
       {message && (
         <p
-          className={`mt-2 text-[12px] ${message.kind === 'ok' ? 'text-sage-ink' : 'text-danger'}`}
-          style={bodyStyle}
+          className={`mt-2 text-[12px] ${message.kind === 'ok' ? 'text-sage-ink' : 'text-danger'} font-normal`}
           data-testid="slug-message"
         >
           {message.text}
@@ -194,8 +189,7 @@ export default function SlugCard({ currentSlug, cooldownEndsAt: initialCooldown,
         onClick={save}
         disabled={!canSave}
         data-testid="slug-save"
-        className="mt-4 rounded-full bg-tf-orange px-5 py-2 text-[14px] text-ink disabled:opacity-40"
-        style={labelStyle}
+        className="mt-4 rounded-full bg-tf-orange px-5 py-2 text-[14px] text-ink disabled:opacity-40 font-semibold"
       >
         {pending ? labels.saving : labels.save}
       </button>

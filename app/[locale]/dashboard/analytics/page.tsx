@@ -28,15 +28,13 @@ export const dynamic = 'force-dynamic'
 
 type SearchParams = { range?: string; from?: string; to?: string }
 
-const heading = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const body = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const
 const muted = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 function Card({ title, testId, children, note }: { title: string; testId: string; children: React.ReactNode; note?: string }) {
   return (
     <section className="mt-4 bg-paper rounded-row p-5" data-testid={testId}>
-      <h2 className="text-[16px] text-ink" style={heading}>{title}</h2>
-      {note && <p className="mt-0.5 text-[12px] text-muted" style={muted}>{note}</p>}
+      <h2 className="text-[16px] text-ink font-semibold">{title}</h2>
+      {note && <p className="mt-0.5 text-[12px] text-muted font-light">{note}</p>}
       <div className="mt-4">{children}</div>
     </section>
   )
@@ -45,8 +43,8 @@ function Card({ title, testId, children, note }: { title: string; testId: string
 function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
     <div className="rounded-row bg-sheet px-4 py-3">
-      <div className="text-[12px] text-muted" style={muted}>{label}</div>
-      <div className="mt-0.5 text-[20px] text-ink" style={heading} data-testid={testId}>{value}</div>
+      <div className="text-[12px] text-muted font-light">{label}</div>
+      <div className="mt-0.5 text-[20px] text-ink font-semibold" data-testid={testId}>{value}</div>
     </div>
   )
 }
@@ -119,18 +117,18 @@ export default async function InsightsPage({
       <div className="mt-3">
         <RangePicker preset={range.preset} from={range.from} to={range.to} maxDate={amsterdamCivilDate(new Date())} />
       </div>
-      <p className="mt-2 text-[12px] text-muted" style={muted} data-testid="insights-range-label">
+      <p className="mt-2 text-[12px] text-muted font-light" data-testid="insights-range-label">
         {dayFmt.format(asDate(range.from))} – {dayFmt.format(asDate(range.to))} · {t('range.daysCount', { n: range.days })}
       </p>
 
       {noData && (
-        <p className="mt-6 rounded-row bg-sheet px-5 py-6 text-[14px] text-muted" style={body} data-testid="insights-empty">{empty}</p>
+        <p className="mt-6 rounded-row bg-sheet px-5 py-6 text-[14px] text-muted font-normal" data-testid="insights-empty">{empty}</p>
       )}
 
       {/* 1. Occupancy */}
       <Card title={t('occupancy.title')} testId="insights-occupancy" note={t('occupancy.note')}>
         {occ.totalBookings === 0 ? (
-          <p className="text-[14px] text-muted" style={body}>{empty}</p>
+          <p className="text-[14px] text-muted font-normal">{empty}</p>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-2 mb-4">
@@ -144,9 +142,9 @@ export default async function InsightsPage({
               xInterval={labelStep - 1}
               data={occ.days.map((d) => ({ label: dayFmt.format(asDate(d.date)), tooltipLabel: fullFmt.format(asDate(d.date)), value: d.covers, value2: d.bookings }))}
             />
-            <p className="mt-2 text-[11px] text-muted" style={muted}>{t('occupancy.legend')}</p>
+            <p className="mt-2 text-[11px] text-muted font-light">{t('occupancy.legend')}</p>
             {occ.busiestWeekday !== null && (
-              <p className="mt-3 text-[15px] text-ink" style={heading} data-testid="occ-weekday">
+              <p className="mt-3 text-[15px] text-ink font-semibold" data-testid="occ-weekday">
                 {t('occupancy.busiest', { weekday: weekdayName(occ.busiestWeekday).replace(/^./, (c) => c.toUpperCase()) })}
               </p>
             )}
@@ -157,34 +155,34 @@ export default async function InsightsPage({
       {/* 2. Booking patterns */}
       <Card title={t('patterns.title')} testId="insights-patterns">
         {patterns.current.total === 0 ? (
-          <p className="text-[14px] text-muted" style={body}>{empty}</p>
+          <p className="text-[14px] text-muted font-normal">{empty}</p>
         ) : (
           <div className="flex flex-col gap-6">
             <div>
-              <h3 className="text-[14px] text-muted mb-2" style={heading}>{t('patterns.lead')}</h3>
+              <h3 className="text-[14px] text-muted mb-2 font-semibold">{t('patterns.lead')}</h3>
               <RankedBars testId="chart-lead" rows={LEAD_BUCKETS.map((k) => ({ label: t(`patterns.leadBuckets.${k}`), value: patterns.lead[k] }))} />
             </div>
             <div>
-              <h3 className="text-[14px] text-muted mb-2" style={heading}>{t('patterns.party')}</h3>
+              <h3 className="text-[14px] text-muted mb-2 font-semibold">{t('patterns.party')}</h3>
               <RankedBars testId="chart-party" rows={PARTY_BUCKETS.map((k) => ({ label: t(`patterns.partyBuckets.${k}`), value: patterns.party[k] }))} />
             </div>
             <div className="grid grid-cols-2 gap-2" data-testid="patterns-rates">
               <div className="rounded-row bg-sheet px-4 py-3">
-                <div className="text-[12px] text-muted" style={muted}>{t('patterns.cancellationRate')}</div>
-                <div className="mt-0.5 text-[20px] text-ink" style={heading} data-testid="rate-cancel">{pct(rates.cancellationRate)}</div>
-                <div className="text-[11px] text-muted" style={muted}>{t('patterns.cancelledOf', { n: rates.cancelled, total: rates.total })}</div>
+                <div className="text-[12px] text-muted font-light">{t('patterns.cancellationRate')}</div>
+                <div className="mt-0.5 text-[20px] text-ink font-semibold" data-testid="rate-cancel">{pct(rates.cancellationRate)}</div>
+                <div className="text-[11px] text-muted font-light">{t('patterns.cancelledOf', { n: rates.cancelled, total: rates.total })}</div>
                 {prev && delta(rates.cancellationRate, prev.cancellationRate) && (
-                  <div className="mt-1 text-[11px] text-muted" style={body} data-testid="rate-cancel-delta">
+                  <div className="mt-1 text-[11px] text-muted font-normal" data-testid="rate-cancel-delta">
                     {t('patterns.vsPrevious', { value: delta(rates.cancellationRate, prev.cancellationRate) as string })}
                   </div>
                 )}
               </div>
               <div className="rounded-row bg-sheet px-4 py-3">
-                <div className="text-[12px] text-muted" style={muted}>{t('patterns.noShowRate')}</div>
-                <div className="mt-0.5 text-[20px] text-ink" style={heading} data-testid="rate-noshow">{pct(rates.noShowRate)}</div>
-                <div className="text-[11px] text-muted" style={muted}>{t('patterns.noShowsCount', { n: rates.noShows })}</div>
+                <div className="text-[12px] text-muted font-light">{t('patterns.noShowRate')}</div>
+                <div className="mt-0.5 text-[20px] text-ink font-semibold" data-testid="rate-noshow">{pct(rates.noShowRate)}</div>
+                <div className="text-[11px] text-muted font-light">{t('patterns.noShowsCount', { n: rates.noShows })}</div>
                 {prev && delta(rates.noShowRate, prev.noShowRate) && (
-                  <div className="mt-1 text-[11px] text-muted" style={body} data-testid="rate-noshow-delta">
+                  <div className="mt-1 text-[11px] text-muted font-normal" data-testid="rate-noshow-delta">
                     {t('patterns.vsPrevious', { value: delta(rates.noShowRate, prev.noShowRate) as string })}
                   </div>
                 )}
@@ -197,7 +195,7 @@ export default async function InsightsPage({
       {/* 3. Orders */}
       <Card title={t('orders.title')} testId="insights-orders">
         {orders.total === 0 ? (
-          <p className="text-[14px] text-muted" style={body}>{empty}</p>
+          <p className="text-[14px] text-muted font-normal">{empty}</p>
         ) : (
           <>
             <div className="grid grid-cols-3 gap-2 mb-4">
@@ -205,8 +203,8 @@ export default async function InsightsPage({
               <Stat label={t('orders.takeaway')} value={nf.format(orders.takeaway)} testId="orders-takeaway" />
               <Stat label={t('orders.aov')} value={orders.averageOrderValueCents === null ? '—' : money(orders.averageOrderValueCents)} testId="orders-aov" />
             </div>
-            <p className="text-[11px] text-muted mb-3" style={muted}>{t('orders.aovNote', { n: orders.paidOrders })}</p>
-            <h3 className="text-[14px] text-muted mb-2" style={heading}>{t('orders.hours')}</h3>
+            <p className="text-[11px] text-muted mb-3 font-light">{t('orders.aovNote', { n: orders.paidOrders })}</p>
+            <h3 className="text-[14px] text-muted mb-2 font-semibold">{t('orders.hours')}</h3>
             <BarSeries
               testId="chart-hours"
               height={180}
@@ -215,7 +213,7 @@ export default async function InsightsPage({
               data={orders.hours.map((v, h) => ({ label: `${h}`, tooltipLabel: `${String(h).padStart(2, '0')}:00`, value: v }))}
             />
             {orders.busiestHour !== null && (
-              <p className="mt-2 text-[13px] text-ink" style={body} data-testid="orders-busiest">
+              <p className="mt-2 text-[13px] text-ink font-normal" data-testid="orders-busiest">
                 {t('orders.busiest', { hour: `${String(orders.busiestHour).padStart(2, '0')}:00` })}
               </p>
             )}
@@ -226,17 +224,17 @@ export default async function InsightsPage({
       {/* 4. Top dishes */}
       <Card title={t('dishes.title')} testId="insights-dishes">
         {dishes.distinct === 0 ? (
-          <p className="text-[14px] text-muted" style={body}>{empty}</p>
+          <p className="text-[14px] text-muted font-normal">{empty}</p>
         ) : (
           <div className="flex flex-col gap-6">
             <div>
-              <h3 className="text-[14px] text-muted mb-2" style={heading}>{t('dishes.top')}</h3>
+              <h3 className="text-[14px] text-muted mb-2 font-semibold">{t('dishes.top')}</h3>
               <RankedBars testId="dishes-top" rows={dishes.top.map((d) => ({ label: d.name, value: d.quantity, display: `${d.quantity}×` }))} />
             </div>
             {dishes.bottom.length > 0 && (
               <div data-testid="dishes-bottom">
-                <h3 className="text-[14px] text-muted mb-1" style={heading}>{t('dishes.bottom')}</h3>
-                <p className="text-[12px] text-muted mb-2" style={body}>{t('dishes.bottomHint')}</p>
+                <h3 className="text-[14px] text-muted mb-1 font-semibold">{t('dishes.bottom')}</h3>
+                <p className="text-[12px] text-muted mb-2 font-normal">{t('dishes.bottomHint')}</p>
                 <RankedBars rows={dishes.bottom.map((d) => ({ label: d.name, value: d.quantity, display: `${d.quantity}×` }))} />
               </div>
             )}

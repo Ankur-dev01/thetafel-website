@@ -12,7 +12,6 @@ type SupportLinkProps = {
   variant: 'sidebar' | 'sheet' | 'footer';
 };
 
-const FONT = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 } as const;
 
 export default function SupportLink({ locale, variant }: SupportLinkProps) {
   const help = supportHelpText(locale);
@@ -27,21 +26,19 @@ export default function SupportLink({ locale, variant }: SupportLinkProps) {
           href={`mailto:${SUPPORT_EMAIL}`}
           title={label}
           aria-label={label}
-          className="tafel-tap min-[1100px]:hidden mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-ink-2 text-[14px] text-muted-on-dark hover:text-sheet"
-          style={FONT}
+          className="tafel-tap min-[1100px]:hidden mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-ink-2 text-[14px] text-muted-on-dark hover:text-sheet font-medium"
         >
           ?
         </a>
         {/* Full sidebar (≥1100px) */}
         <a
           href={`mailto:${SUPPORT_EMAIL}`}
-          className="tafel-tap hidden min-[1100px]:block text-[12px] leading-relaxed text-muted-on-dark hover:text-sheet underline-offset-2 hover:underline"
-          style={FONT}
+          className="tafel-tap hidden min-[1100px]:block text-[12px] leading-relaxed text-muted-on-dark hover:text-sheet underline-offset-2 hover:underline font-medium"
         >
           {label}
         </a>
         {phone && (
-          <a href={`tel:${phone.replace(/\s+/g, '')}`} className="hidden min-[1100px]:block tf-num text-[12px] text-muted-on-dark" style={FONT}>
+          <a href={`tel:${phone.replace(/\s+/g, '')}`} className="hidden min-[1100px]:block tf-num text-[12px] text-muted-on-dark font-medium">
             {phone}
           </a>
         )}
@@ -54,7 +51,7 @@ export default function SupportLink({ locale, variant }: SupportLinkProps) {
       ? 'block px-4 pt-4 mt-2 text-[13px] text-muted hover:text-ink'
       : 'block text-center py-6 text-[12px] text-muted hover:text-ink';
   return (
-    <a href={`mailto:${SUPPORT_EMAIL}`} className={cls} style={FONT} data-testid={`support-link-${variant}`}>
+    <a href={`mailto:${SUPPORT_EMAIL}`} className={`${cls} font-medium`} data-testid={`support-link-${variant}`}>
       {label}
     </a>
   );

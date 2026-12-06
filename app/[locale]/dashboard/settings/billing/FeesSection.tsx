@@ -4,8 +4,6 @@ import { formatFeeEuros as formatEuros } from '@/lib/fees/format'
 import { loadMonthFees } from '@/lib/fees/query'
 import { addMonths, amsterdamMonthOf, MONTH_RE, monthRange, rowDate } from '@/lib/fees/summary'
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const mutedStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 const MONTHS_BACK = 12
 
@@ -46,15 +44,15 @@ export default async function FeesSection({
 
   return (
     <section className="mt-4 bg-paper rounded-row p-5" data-testid="billing-fees-card">
-      <h2 className="text-[15px] text-ink" style={labelStyle}>
+      <h2 className="text-[15px] text-ink font-semibold">
         {t('title')}
       </h2>
-      <p className="mt-1 text-[12px] text-muted" style={mutedStyle}>
+      <p className="mt-1 text-[12px] text-muted font-light">
         {t('subtitle')}
       </p>
 
       <form method="get" className="mt-4 flex flex-wrap items-center gap-2" data-testid="fees-month-form">
-        <label htmlFor="fees-month" className="text-[12px] text-muted" style={labelStyle}>
+        <label htmlFor="fees-month" className="text-[12px] text-muted font-semibold">
           {t('month')}
         </label>
         <select
@@ -83,7 +81,7 @@ export default async function FeesSection({
       </form>
 
       {rows.length === 0 ? (
-        <p className="mt-4 text-[13px] text-muted" style={mutedStyle} data-testid="fees-empty">
+        <p className="mt-4 text-[13px] text-muted font-light" data-testid="fees-empty">
           {t('empty')}
         </p>
       ) : (
@@ -119,8 +117,8 @@ export default async function FeesSection({
           <dd className="text-right" data-testid="fees-total-collected">{formatEuros(totals.collectedCents, locale)}</dd>
           <dt className="text-muted">{t('totals.reversed')}</dt>
           <dd className="text-right" data-testid="fees-total-reversed">{formatEuros(totals.reversedCents, locale)}</dd>
-          <dt className="text-ink" style={labelStyle}>{t('totals.net')}</dt>
-          <dd className="text-right text-ink" style={labelStyle} data-testid="fees-total-net">{formatEuros(totals.netCents, locale)}</dd>
+          <dt className="text-ink font-semibold">{t('totals.net')}</dt>
+          <dd className="text-right text-ink font-semibold" data-testid="fees-total-net">{formatEuros(totals.netCents, locale)}</dd>
         </dl>
       )}
     </section>

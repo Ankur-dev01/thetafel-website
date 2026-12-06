@@ -116,13 +116,11 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
     }
   }
 
-  const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-  const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
 
   function renderCard(scope: ServiceScope) {
     return (
       <div key={scope} className="bg-paper rounded-row p-5 mb-4" data-testid={`hours-card-${scope}`}>
-        <h3 className="text-[16px] text-ink mb-1" style={labelStyle}>
+        <h3 className="text-[16px] text-ink mb-1 font-semibold">
           {t(`cards.${scope}`)}
         </h3>
         <div>
@@ -161,7 +159,7 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
           className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-paper rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
           data-testid="hours-saved-toast"
         >
-          <span className="text-[13px] text-ink" style={bodyStyle}>
+          <span className="text-[13px] text-ink font-normal">
             {t('savedToast')}
           </span>
         </div>
@@ -177,11 +175,11 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
             data-testid="hours-override-toggle"
             className="w-4 h-4 accent-tf-orange"
           />
-          <span className="text-[14px] text-ink" style={labelStyle}>
+          <span className="text-[14px] text-ink font-semibold">
             {t('perServiceOverride.label')}
           </span>
         </label>
-        <p className="mt-1.5 text-[13px] text-muted leading-relaxed" style={bodyStyle}>
+        <p className="mt-1.5 text-[13px] text-muted leading-relaxed font-normal">
           {t('perServiceOverride.help')}
         </p>
       </div>
@@ -200,8 +198,7 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="hours-cancel"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {t('actions.cancel')}
         </button>
@@ -210,8 +207,7 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
           onClick={handleSave}
           disabled={!canSave}
           data-testid="hours-save"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
         >
           {pending ? t('actions.saving') : t('actions.save')}
         </button>

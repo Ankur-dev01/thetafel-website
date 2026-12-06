@@ -79,17 +79,15 @@ function inferEventKind(row: FailureRow): string {
   return 'other'
 }
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 export default function FailureHistory({ failures, labels, locale }: Props) {
   if (failures.length === 0) {
     return (
       <section className="mt-6 bg-paper rounded-row p-5" data-testid="notifications-failures-empty">
-        <h2 className="text-[15px] text-ink" style={labelStyle}>
+        <h2 className="text-[15px] text-ink font-semibold">
           {labels.sectionTitle}
         </h2>
-        <p className="mt-2 text-[13px] text-muted" style={bodyStyle}>
+        <p className="mt-2 text-[13px] text-muted font-light">
           {labels.allDelivered}
         </p>
       </section>
@@ -147,7 +145,7 @@ export default function FailureHistory({ failures, labels, locale }: Props) {
 
   return (
     <section className="mt-6 bg-paper rounded-row p-5" data-testid="notifications-failures-table">
-      <h2 className="text-[15px] text-ink" style={labelStyle}>
+      <h2 className="text-[15px] text-ink font-semibold">
         {labels.sectionTitle}
       </h2>
       <table className="mt-4 w-full text-[13px]">

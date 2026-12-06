@@ -134,10 +134,10 @@ export default function CategoryEditDialog({
   }
 
   const labelClass = 'block text-[14px] text-muted mb-1';
-  const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
+
   const inputClass =
     'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
-  const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
+
   const errorClass = 'mt-1 text-[12px] text-danger';
 
   return (
@@ -162,7 +162,7 @@ export default function CategoryEditDialog({
 
           <div className="flex-1 overflow-y-auto px-5 pb-4 flex flex-col gap-4">
             <div>
-              <label htmlFor="category-name-nl" className={labelClass} style={labelStyle}>
+              <label htmlFor="category-name-nl" className={`${labelClass} font-semibold`}>
                 {t('field.nameNl.label')}
               </label>
               <input
@@ -173,14 +173,13 @@ export default function CategoryEditDialog({
                 placeholder={t('field.nameNl.placeholder')}
                 disabled={pending}
                 autoFocus
-                className={inputClass}
-                style={inputStyle}
+                className={`${inputClass} font-normal`}
               />
               {errorFor('name_nl') && <p className={errorClass}>{errorFor('name_nl')}</p>}
             </div>
 
             <div>
-              <label htmlFor="category-name-en" className={labelClass} style={labelStyle}>
+              <label htmlFor="category-name-en" className={`${labelClass} font-semibold`}>
                 {t('field.nameEn.label')}
               </label>
               <input
@@ -190,8 +189,7 @@ export default function CategoryEditDialog({
                 onChange={(e) => setNameEn(e.target.value.slice(0, MAX_NAME_LENGTH + 1))}
                 placeholder={t('field.nameEn.placeholder')}
                 disabled={pending}
-                className={inputClass}
-                style={inputStyle}
+                className={`${inputClass} font-normal`}
               />
               <p className="mt-1 text-[12px] text-muted">{t('field.nameEn.hint')}</p>
               {errorFor('name_en') && <p className={errorClass}>{errorFor('name_en')}</p>}
@@ -207,14 +205,14 @@ export default function CategoryEditDialog({
                   data-testid="category-window-toggle"
                   className="w-4 h-4 accent-tf-orange"
                 />
-                <span className="text-[14px] text-ink" style={inputStyle}>
+                <span className="text-[14px] text-ink font-normal">
                   {t('field.window.toggle')}
                 </span>
               </label>
               {windowOpen && (
                 <div className="mt-2 flex gap-3">
                   <div className="flex-1">
-                    <label htmlFor="category-window-start" className={labelClass} style={labelStyle}>
+                    <label htmlFor="category-window-start" className={`${labelClass} font-semibold`}>
                       {t('field.window.start')}
                     </label>
                     <input
@@ -223,12 +221,11 @@ export default function CategoryEditDialog({
                       value={windowStart}
                       onChange={(e) => setWindowStart(e.target.value)}
                       disabled={pending}
-                      className={inputClass}
-                      style={inputStyle}
+                      className={`${inputClass} font-normal`}
                     />
                   </div>
                   <div className="flex-1">
-                    <label htmlFor="category-window-end" className={labelClass} style={labelStyle}>
+                    <label htmlFor="category-window-end" className={`${labelClass} font-semibold`}>
                       {t('field.window.end')}
                     </label>
                     <input
@@ -237,8 +234,7 @@ export default function CategoryEditDialog({
                       value={windowEnd}
                       onChange={(e) => setWindowEnd(e.target.value)}
                       disabled={pending}
-                      className={inputClass}
-                      style={inputStyle}
+                      className={`${inputClass} font-normal`}
                     />
                   </div>
                 </div>
@@ -248,7 +244,7 @@ export default function CategoryEditDialog({
             </div>
 
             <div>
-              <span className={labelClass} style={labelStyle}>
+              <span className={`${labelClass} font-semibold`}>
                 {t('field.visibility.title')}
               </span>
               <div className="flex flex-col gap-2">
@@ -261,7 +257,7 @@ export default function CategoryEditDialog({
                     data-testid="category-visible-qr"
                     className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-ink" style={inputStyle}>
+                  <span className="text-[14px] text-ink font-normal">
                     {t('field.visibility.qr')}
                   </span>
                 </label>
@@ -274,7 +270,7 @@ export default function CategoryEditDialog({
                     data-testid="category-visible-takeaway"
                     className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-ink" style={inputStyle}>
+                  <span className="text-[14px] text-ink font-normal">
                     {t('field.visibility.takeaway')}
                   </span>
                 </label>
@@ -296,8 +292,7 @@ export default function CategoryEditDialog({
                 onClick={() => setDeleteOpen(true)}
                 disabled={pending}
                 data-testid="category-delete-open"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
               >
                 {t('button.delete')}
               </button>
@@ -309,8 +304,7 @@ export default function CategoryEditDialog({
                 type="button"
                 onClick={onClose}
                 disabled={pending}
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
               >
                 {t('button.cancel')}
               </button>
@@ -318,8 +312,7 @@ export default function CategoryEditDialog({
                 type="submit"
                 disabled={pending}
                 data-testid="category-submit"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
               >
                 {pending ? '…' : mode === 'create' ? t('button.create') : t('button.save')}
               </button>

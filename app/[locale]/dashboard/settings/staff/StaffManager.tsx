@@ -56,9 +56,6 @@ type Labels = {
 
 type Props = { members: MemberView[]; invites: InviteView[]; invitableRoles: InvRole[]; labels: Labels }
 
-const fontLabel = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const fontBody = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const
-const fontMuted = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 const pill =
   'tafel-tap inline-flex h-9 items-center justify-center gap-1.5 px-3.5 rounded-full text-[13px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50'
@@ -111,25 +108,24 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
         <p
           role={status.kind === 'error' ? 'alert' : 'status'}
           data-testid="staff-status"
-          className={`mt-4 text-[13px] ${status.kind === 'error' ? 'text-danger' : 'text-sage-ink'}`}
-          style={fontBody}
+          className={`mt-4 text-[13px] ${status.kind === 'error' ? 'text-danger' : 'text-sage-ink'} font-normal`}
         >
           {status.text}
         </p>
       )}
 
       <section className="mt-6 bg-paper rounded-row p-5" data-testid="staff-members">
-        <h2 className="text-[15px] text-ink" style={fontLabel}>{labels.membersTitle}</h2>
+        <h2 className="text-[15px] text-ink font-semibold">{labels.membersTitle}</h2>
         <ul className="mt-3 divide-y divide-hairline">
           {members.map((m) => (
             <li key={m.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="staff-member" data-role={m.role}>
               <div className="min-w-0 flex-1">
-                <div className="text-[14px] text-ink" style={fontLabel}>
+                <div className="text-[14px] text-ink font-semibold">
                   {m.name}
-                  {m.isSelf && <span className="ml-2 text-[12px] text-muted" style={fontMuted}>({labels.you})</span>}
+                  {m.isSelf && <span className="ml-2 text-[12px] text-muted font-light">({labels.you})</span>}
                 </div>
-                <div className="text-[12px] text-muted truncate" style={fontMuted}>{m.email}</div>
-                <div className="text-[12px] text-muted" style={fontMuted}>
+                <div className="text-[12px] text-muted truncate font-light">{m.email}</div>
+                <div className="text-[12px] text-muted font-light">
                   {labels.lastActive}: {m.lastActive ?? labels.never} · {m.active ? labels.active : labels.deactivated}
                 </div>
               </div>
@@ -141,15 +137,14 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                     disabled={busy !== null || !m.active}
                     onChange={(e) => run(`role-${m.id}`, '/api/dashboard/staff/member', { memberId: m.id, action: 'role', role: e.target.value })}
                     data-testid="staff-role-select"
-                    className="rounded-[10px] border border-hairline bg-sheet px-2 py-1.5 text-[13px] text-ink"
-                    style={fontBody}
+                    className="rounded-[10px] border border-hairline bg-sheet px-2 py-1.5 text-[13px] text-ink font-normal"
                   >
                     {m.assignableRoles.map((r) => (
                       <option key={r} value={r}>{labels.roles[r]}</option>
                     ))}
                   </select>
                 ) : (
-                  <span className="text-[13px] text-ink" style={fontBody} data-testid="staff-role-label">{labels.roles[m.role]}</span>
+                  <span className="text-[13px] text-ink font-normal" data-testid="staff-role-label">{labels.roles[m.role]}</span>
                 )}
                 {m.canToggle && (
                   <button
@@ -157,8 +152,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                     disabled={busy !== null}
                     onClick={() => run(`toggle-${m.id}`, '/api/dashboard/staff/member', { memberId: m.id, action: m.active ? 'deactivate' : 'reactivate' })}
                     data-testid={m.active ? 'staff-deactivate' : 'staff-reactivate'}
-                    className={pill}
-                    style={fontLabel}
+                    className={`${pill} font-semibold`}
                   >
                     {m.active ? labels.deactivate : labels.reactivate}
                   </button>
@@ -170,16 +164,16 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
       </section>
 
       <section className="mt-4 bg-paper rounded-row p-5" data-testid="staff-invites">
-        <h2 className="text-[15px] text-ink" style={fontLabel}>{labels.invitesTitle}</h2>
+        <h2 className="text-[15px] text-ink font-semibold">{labels.invitesTitle}</h2>
         {invites.length === 0 ? (
-          <p className="mt-3 text-[13px] text-muted" style={fontMuted}>{labels.noInvites}</p>
+          <p className="mt-3 text-[13px] text-muted font-light">{labels.noInvites}</p>
         ) : (
           <ul className="mt-3 divide-y divide-hairline">
             {invites.map((i) => (
               <li key={i.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="staff-invite">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[14px] text-ink truncate" style={fontBody}>{i.email}</div>
-                  <div className="text-[12px] text-muted" style={fontMuted}>
+                  <div className="text-[14px] text-ink truncate font-normal">{i.email}</div>
+                  <div className="text-[12px] text-muted font-light">
                     {labels.roles[i.role]} · {i.expired ? labels.expired : labels.expiresOn.replace('{date}', i.expires)}
                   </div>
                 </div>
@@ -190,8 +184,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                       disabled={busy !== null}
                       onClick={() => run(`resend-${i.id}`, '/api/dashboard/staff/invite', { email: i.email, role: i.role }, labels.inviteSent)}
                       data-testid="staff-resend"
-                      className={pill}
-                      style={fontLabel}
+                      className={`${pill} font-semibold`}
                     >
                       {labels.resend}
                     </button>
@@ -200,8 +193,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                       disabled={busy !== null}
                       onClick={() => run(`revoke-${i.id}`, '/api/dashboard/staff/invite/revoke', { inviteId: i.id })}
                       data-testid="staff-revoke"
-                      className={pill}
-                      style={fontLabel}
+                      className={`${pill} font-semibold`}
                     >
                       {labels.revoke}
                     </button>
@@ -215,27 +207,25 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
 
       {invitableRoles.length > 0 && (
         <section className="mt-4 bg-paper rounded-row p-5" data-testid="staff-invite-form">
-          <h2 className="text-[15px] text-ink" style={fontLabel}>{labels.inviteTitle}</h2>
+          <h2 className="text-[15px] text-ink font-semibold">{labels.inviteTitle}</h2>
           <form onSubmit={invite} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end" noValidate>
             <label className="block flex-1">
-              <span className="block text-[12px] text-muted mb-1" style={fontLabel}>{labels.emailLabel}</span>
+              <span className="block text-[12px] text-muted mb-1 font-semibold">{labels.emailLabel}</span>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 data-testid="staff-invite-email"
-                className="w-full rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink outline-none focus:border-amber"
-                style={fontBody}
+                className="w-full rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink outline-none focus:border-amber font-normal"
               />
             </label>
             <label className="block">
-              <span className="block text-[12px] text-muted mb-1" style={fontLabel}>{labels.roleLabel}</span>
+              <span className="block text-[12px] text-muted mb-1 font-semibold">{labels.roleLabel}</span>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as InvRole)}
                 data-testid="staff-invite-role"
-                className="rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink"
-                style={fontBody}
+                className="rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink font-normal"
               >
                 {invitableRoles.map((r) => (
                   <option key={r} value={r}>{labels.roles[r]}</option>
@@ -246,8 +236,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
               type="submit"
               disabled={busy !== null || email.trim() === ''}
               data-testid="staff-invite-send"
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
-              style={fontLabel}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
             >
               {busy === 'invite' ? labels.sending : labels.sendInvite}
             </button>

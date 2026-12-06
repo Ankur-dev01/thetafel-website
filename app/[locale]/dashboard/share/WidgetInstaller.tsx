@@ -151,7 +151,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
         <p className="mt-1 text-[13px] text-muted leading-relaxed" style={jost(300)}>
           {t('step2Body')}
         </p>
-        <div className="mt-3 divide-y divide-hairline rounded-lg bg-sheet">
+        <div className="mt-3 divide-y divide-hairline rounded-row bg-paper">
           {GUIDES.map((g) => (
             <details key={g} className="group px-4 py-3" data-testid={`widget-guide-${g}`}>
               <summary className="tafel-tap cursor-pointer list-none text-[13px] text-ink flex items-center justify-between" style={jost(500)}>

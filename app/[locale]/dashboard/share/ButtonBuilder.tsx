@@ -169,7 +169,7 @@ export default function ButtonBuilder({
         >
           {labels.previewLabel}
         </div>
-        <div className="rounded-lg border border-hairline bg-sheet p-6 flex items-center justify-center">
+        <div className="rounded-row border border-hairline bg-paper p-6 flex items-center justify-center">
           <a
             href={shareUrl}
             target="_blank"

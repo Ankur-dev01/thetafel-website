@@ -170,10 +170,10 @@ export default function ItemEditDialog({
   }
 
   const labelClass = 'block text-[14px] text-muted mb-1';
-  const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
+
   const inputClass =
     'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
-  const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
+
   const errorClass = 'mt-1 text-[12px] text-danger';
 
   return (
@@ -198,7 +198,7 @@ export default function ItemEditDialog({
 
           <div className="flex-1 overflow-y-auto px-5 pb-4 flex flex-col gap-4">
             <div>
-              <label htmlFor="item-category" className={labelClass} style={labelStyle}>
+              <label htmlFor="item-category" className={`${labelClass} font-semibold`}>
                 {t('field.category')}
               </label>
               <select
@@ -206,8 +206,7 @@ export default function ItemEditDialog({
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 disabled={pending}
-                className={inputClass}
-                style={inputStyle}
+                className={`${inputClass} font-normal`}
               >
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
@@ -219,7 +218,7 @@ export default function ItemEditDialog({
             </div>
 
             <div>
-              <label htmlFor="item-name-nl" className={labelClass} style={labelStyle}>
+              <label htmlFor="item-name-nl" className={`${labelClass} font-semibold`}>
                 {t('field.nameNl')}
               </label>
               <input
@@ -229,14 +228,13 @@ export default function ItemEditDialog({
                 onChange={(e) => setNameNl(e.target.value.slice(0, MAX_ITEM_NAME_LENGTH + 1))}
                 disabled={pending}
                 autoFocus
-                className={inputClass}
-                style={inputStyle}
+                className={`${inputClass} font-normal`}
               />
               {errorFor('name_nl') && <p className={errorClass}>{errorFor('name_nl')}</p>}
             </div>
 
             <div>
-              <label htmlFor="item-name-en" className={labelClass} style={labelStyle}>
+              <label htmlFor="item-name-en" className={`${labelClass} font-semibold`}>
                 {t('field.nameEn.label')}
               </label>
               <input
@@ -245,15 +243,14 @@ export default function ItemEditDialog({
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value.slice(0, MAX_ITEM_NAME_LENGTH + 1))}
                 disabled={pending}
-                className={inputClass}
-                style={inputStyle}
+                className={`${inputClass} font-normal`}
               />
               <p className="mt-1 text-[12px] text-muted">{t('field.nameEn.hint')}</p>
               {errorFor('name_en') && <p className={errorClass}>{errorFor('name_en')}</p>}
             </div>
 
             <div>
-              <label htmlFor="item-description-nl" className={labelClass} style={labelStyle}>
+              <label htmlFor="item-description-nl" className={`${labelClass} font-semibold`}>
                 {t('field.descriptionNl')}
               </label>
               <textarea
@@ -262,8 +259,7 @@ export default function ItemEditDialog({
                 onChange={(e) => setDescriptionNl(e.target.value.slice(0, MAX_DESCRIPTION_LENGTH + 1))}
                 disabled={pending}
                 rows={3}
-                className={inputClass + ' resize-none'}
-                style={inputStyle}
+                className={`${inputClass + ' resize-none'} font-normal`}
               />
               <div className="text-right text-[11px] text-muted mt-1">
                 {descriptionNl.length}/{MAX_DESCRIPTION_LENGTH}
@@ -272,7 +268,7 @@ export default function ItemEditDialog({
             </div>
 
             <div>
-              <label htmlFor="item-description-en" className={labelClass} style={labelStyle}>
+              <label htmlFor="item-description-en" className={`${labelClass} font-semibold`}>
                 {t('field.descriptionEn')}
               </label>
               <textarea
@@ -281,14 +277,13 @@ export default function ItemEditDialog({
                 onChange={(e) => setDescriptionEn(e.target.value.slice(0, MAX_DESCRIPTION_LENGTH + 1))}
                 disabled={pending}
                 rows={2}
-                className={inputClass + ' resize-none'}
-                style={inputStyle}
+                className={`${inputClass + ' resize-none'} font-normal`}
               />
               {errorFor('description_en') && <p className={errorClass}>{errorFor('description_en')}</p>}
             </div>
 
             <div>
-              <label htmlFor="item-price" className={labelClass} style={labelStyle}>
+              <label htmlFor="item-price" className={`${labelClass} font-semibold`}>
                 {t('field.price.label')}
               </label>
               <input
@@ -300,8 +295,7 @@ export default function ItemEditDialog({
                 placeholder={t('field.price.placeholder')}
                 disabled={pending}
                 data-testid="item-price"
-                className={inputClass}
-                style={inputStyle}
+                className={`${inputClass} font-normal`}
               />
               {(errorFor('price_cents') || errorFor('price_not_integer')) && (
                 <p className={errorClass}>{errorFor('price_cents')}</p>
@@ -315,7 +309,7 @@ export default function ItemEditDialog({
             {errorFor('dietary_tags') && <p className={errorClass}>{errorFor('dietary_tags')}</p>}
 
             <div>
-              <span className={labelClass} style={labelStyle}>
+              <span className={`${labelClass} font-semibold`}>
                 {t('field.visibility.title')}
               </span>
               <div className="flex flex-col gap-2">
@@ -328,7 +322,7 @@ export default function ItemEditDialog({
                     data-testid="item-visible-qr"
                     className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-ink" style={inputStyle}>
+                  <span className="text-[14px] text-ink font-normal">
                     {t('field.visibility.qr')}
                   </span>
                 </label>
@@ -341,7 +335,7 @@ export default function ItemEditDialog({
                     data-testid="item-visible-takeaway"
                     className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-ink" style={inputStyle}>
+                  <span className="text-[14px] text-ink font-normal">
                     {t('field.visibility.takeaway')}
                   </span>
                 </label>
@@ -359,7 +353,7 @@ export default function ItemEditDialog({
                   data-testid="item-available"
                   className="w-4 h-4 accent-tf-orange"
                 />
-                <span className="text-[14px] text-ink" style={inputStyle}>
+                <span className="text-[14px] text-ink font-normal">
                   {t('field.available.label')}
                 </span>
               </label>
@@ -367,7 +361,7 @@ export default function ItemEditDialog({
             </div>
 
             <div>
-              <span className={labelClass} style={labelStyle}>
+              <span className={`${labelClass} font-semibold`}>
                 {t('field.photo.title')}
               </span>
               <div className="flex items-center gap-3">
@@ -386,8 +380,7 @@ export default function ItemEditDialog({
                       onClick={() => setPhotoUploadOpen(true)}
                       disabled={pending || photoPending}
                       data-testid="item-photo-replace"
-                      className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
-                      style={labelStyle}
+                      className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
                     >
                       {item.photoUrl ? t('photo.replace') : t('photo.upload.title')}
                     </button>
@@ -397,8 +390,7 @@ export default function ItemEditDialog({
                         onClick={() => setPhotoDeleteOpen(true)}
                         disabled={pending || photoPending}
                         data-testid="item-photo-delete"
-                        className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-danger-bg text-danger disabled:opacity-50"
-                        style={labelStyle}
+                        className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
                       >
                         {t('photo.delete.action')}
                       </button>
@@ -410,8 +402,7 @@ export default function ItemEditDialog({
                       type="button"
                       disabled
                       data-testid="item-photo-replace-stub"
-                      className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-muted opacity-60"
-                      style={labelStyle}
+                      className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-muted opacity-60 font-semibold"
                     >
                       {t('photo.createMode.disabled')}
                     </button>
@@ -462,7 +453,7 @@ export default function ItemEditDialog({
                     data-testid="item-variants-toggle"
                     className="tafel-tap w-full flex items-center justify-between text-left"
                   >
-                    <span className={labelClass + ' mb-0'} style={labelStyle}>
+                    <span className={`${labelClass + ' mb-0'} font-semibold`}>
                       {t('variants.section')} — {item?.variants.length ?? 0}
                     </span>
                     <span className="text-muted text-[12px]">{variantsOpen ? '−' : '+'}</span>
@@ -490,8 +481,7 @@ export default function ItemEditDialog({
                 onClick={() => setDeleteOpen(true)}
                 disabled={pending}
                 data-testid="item-delete-open"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-danger-bg text-danger disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
               >
                 {t('button.delete')}
               </button>
@@ -503,8 +493,7 @@ export default function ItemEditDialog({
                 type="button"
                 onClick={onClose}
                 disabled={pending}
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
               >
                 {t('button.cancel')}
               </button>
@@ -512,8 +501,7 @@ export default function ItemEditDialog({
                 type="submit"
                 disabled={pending}
                 data-testid="item-submit"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
               >
                 {pending ? '…' : mode === 'create' ? t('button.create') : t('button.save')}
               </button>
