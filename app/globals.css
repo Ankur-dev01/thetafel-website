@@ -322,3 +322,57 @@
 .tafel-locale-toggle .tafel-locale-slider[data-position='en'] {
   left: calc(50% + 0px);
 }
+/* ─────────────────────────────────────────────────────────────────────────
+ * Dashboard redesign tokens (Dec 2026). Colours from the Tafel Brandbook 2026;
+ * shapes and type roles from the approved dashboard design direction.
+ * Utilities: bg-ink, bg-charcoal, bg-sheet, bg-tf-orange, text-tf-orange-text,
+ * bg-peach, bg-ochre, bg-sage, text-sage-ink, bg-danger-bg, text-danger,
+ * text-muted, rounded-sheet / rounded-block / rounded-row / rounded-field,
+ * font-mono-num, and the tf-display / tf-num utilities below.
+ * ───────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-ink: #101010;
+  --color-ink-2: #1c1c1c;
+  --color-charcoal: #292929;
+  --color-sheet: #fff6ec;
+  --color-paper: #ffffff;
+  --color-tf-orange: #ff6e0d;
+  --color-tf-orange-deep: #e84f03;
+  --color-tf-orange-text: #b23c03;
+  --color-tf-orange-soft: #ffe7cc;
+  --color-peach: #ffd5a7;
+  --color-ochre: #f9db50;
+  --color-ochre-deep: #d48109;
+  --color-sage: #d5e6c1;
+  --color-sage-ink: #2e5a1e;
+  --color-danger: #b3261e;
+  --color-danger-bg: #f9deda;
+  --color-muted: #6b6158;
+  --color-muted-on-dark: rgba(255, 246, 236, 0.66);
+  --color-hairline: #eee2d0;
+
+  --radius-sheet: 36px;
+  --radius-block: 28px;
+  --radius-row: 22px;
+  --radius-field: 18px;
+
+  --font-mono-num: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+/* Condensed uppercase display face: page titles, card titles, big numbers. */
+@utility tf-display {
+  font-family: var(--font-archivo), 'Archivo Narrow', sans-serif;
+  font-stretch: 62%;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: 0.002em;
+}
+
+/* Tabular mono: times, prices, counts, order codes. */
+@utility tf-num {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
