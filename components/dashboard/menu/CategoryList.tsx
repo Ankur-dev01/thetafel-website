@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { useTranslations } from 'next-intl';
 import CategoryItem from './CategoryItem';
 import type { MenuCategory } from '@/lib/dashboard/queries/menu';
@@ -98,7 +99,7 @@ export default function CategoryList({
   return (
     <div className="flex flex-col gap-3">
       <h2
-        className="text-[14px] text-muted px-1 font-semibold"
+        className="tf-display px-1 text-[28px] text-ink"
       >
         {t('category.list.title')}
       </h2>
@@ -133,7 +134,7 @@ export default function CategoryList({
         onClick={onAdd}
         disabled={pending}
         data-testid="menu-category-add"
-        className="tafel-tap px-3 py-2.5 rounded-lg text-[13px] text-left text-tf-orange-text hover:bg-paper/70 transition-colors disabled:opacity-50 font-semibold"
+        className={buttonClasses({ variant: 'outline', size: 'sm', className: 'self-start disabled:opacity-50' })}
       >
         {t('category.add.label')}
       </button>

@@ -47,14 +47,14 @@ export default function CategoryItem({
       }}
       data-testid={`menu-category-row-${category.id}`}
       className={
-        'font-semibold group flex items-center gap-1 pr-1.5 rounded-lg transition-colors border-l-[3px] ' +
-        (active ? 'bg-paper border-tf-orange' : 'bg-transparent border-transparent hover:bg-paper/70') +
+        'font-medium group flex items-center gap-1 pr-1.5 rounded-full transition-colors ' +
+        (active ? 'bg-ink text-sheet' : 'bg-transparent hover:bg-paper') +
         (dragging ? ' opacity-40' : '') +
         (dragOver ? ' ring-2 ring-tf-orange' : '')
       }
     >
-      <span className="pl-3 py-2.5 cursor-move text-muted/70 flex-shrink-0" aria-hidden="true">
-        <Icon name="drag" size={14} />
+      <span className={'pl-3 py-3 cursor-move flex-shrink-0 ' + (active ? 'text-sheet/50' : 'text-muted/70')} aria-hidden="true">
+        <Icon name="drag" size={16} />
       </span>
 
       <button
@@ -64,10 +64,10 @@ export default function CategoryItem({
         className="tafel-tap flex-1 min-w-0 flex items-center gap-2 py-2.5 text-left"
       >
         <span
-          className={'flex-1 min-w-0 truncate text-[14px] ' + (active ? 'text-ink' : 'text-muted')}
+          className={'flex-1 min-w-0 truncate text-[15px] ' + (active ? 'text-sheet' : 'text-ink')}
         >
           {category.name}
-          <span className="ml-1.5 text-muted font-normal">({category.itemCount})</span>
+          <span className={'tf-num ml-1.5 text-[13px] ' + (active ? 'text-sheet/60' : 'text-muted')}>({category.itemCount})</span>
         </span>
         <CategoryWindowChip windowStart={category.windowStart} windowEnd={category.windowEnd} />
       </button>
@@ -78,7 +78,7 @@ export default function CategoryItem({
         title={t('edit.title')}
         aria-label={t('edit.title')}
         data-testid={`menu-category-edit-${category.id}`}
-        className="tafel-tap p-1.5 rounded text-muted hover:text-ink hover:bg-sheet transition-colors flex-shrink-0"
+        className={'tafel-tap inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-colors ' + (active ? 'text-sheet hover:bg-charcoal' : 'text-muted hover:bg-sheet hover:text-ink')}
       >
         <Icon name="pencil" size={14} aria-hidden="true" />
       </button>

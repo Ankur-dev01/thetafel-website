@@ -229,14 +229,14 @@ export default function MenuClient({ categories, items, unavailableCount, active
   return (
     <div className="flex flex-col gap-4 pt-2">
       {unavailableCount > 0 && (
-        <div className="self-start px-3 py-1.5 rounded-full bg-ochre/30 text-tf-orange-text text-[12px] font-semibold">
+        <div className="self-start rounded-full bg-ochre px-4 py-2 text-[13px] font-semibold text-ink">
           {t('stats.unavailable', { count: unavailableCount })}
         </div>
       )}
 
       <div className="md:hidden flex flex-col gap-3">
         <MenuSearch initialValue={search} />
-        <div className="flex gap-1.5 overflow-x-auto pb-1">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {categories.map((category) => (
             <button
               key={category.id}
@@ -244,12 +244,12 @@ export default function MenuClient({ categories, items, unavailableCount, active
               onClick={() => selectCategory(category.id)}
               data-testid={`menu-category-strip-${category.id}`}
               className={
-                'font-semibold tafel-tap flex-shrink-0 px-3.5 py-2 rounded-full text-[13px] whitespace-nowrap transition-colors ' +
+                'font-medium tafel-tap flex-shrink-0 h-11 px-4 rounded-full text-[15px] whitespace-nowrap transition-colors ' +
                 (category.id === activeCategoryId
-                  ? 'bg-tf-orange text-ink'
+                  ? 'bg-ink text-sheet'
                   : isSearching && matchedCategoryIds.has(category.id)
-                    ? 'bg-ochre/30 text-tf-orange-text'
-                    : 'bg-sheet text-muted')
+                    ? 'bg-ochre text-ink'
+                    : 'bg-paper text-ink')
               }
             >
               {category.name} ({category.itemCount})

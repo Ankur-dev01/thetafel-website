@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { useTranslations } from 'next-intl';
 import ItemCard from './ItemCard';
 import type { MenuItem } from '@/lib/dashboard/queries/menu';
@@ -94,7 +95,7 @@ export default function ItemGrid({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {order.map((item) => (
           <ItemCard
             key={item.id}
@@ -123,7 +124,7 @@ export default function ItemGrid({
         onClick={onAdd}
         disabled={pending}
         data-testid="menu-item-add"
-        className="tafel-tap self-start inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-tf-orange-text disabled:opacity-50 font-semibold"
+        className={buttonClasses({ variant: 'accent', size: 'sm', className: 'self-start disabled:opacity-50' })}
       >
         {t('items.add.label')}
       </button>

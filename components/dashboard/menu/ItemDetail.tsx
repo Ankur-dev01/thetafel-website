@@ -49,7 +49,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
-        <div className="w-full max-w-[200px] aspect-square rounded-row bg-sheet flex items-center justify-center overflow-hidden">
+        <div className="w-full max-w-[220px] aspect-square rounded-block bg-paper flex items-center justify-center overflow-hidden">
           {item.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.photoUrl} alt={t('item.placeholderAlt')} className="w-full h-full object-cover" />
@@ -65,7 +65,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
             {item.name}
           </span>
           <span
-            className="text-[18px] text-ink flex-shrink-0 font-bold"
+            className="tf-num flex-shrink-0 pt-1 text-[20px] text-ink"
           >
             {formatCents(item.priceCents)}
           </span>
@@ -105,7 +105,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
       )}
 
       {!item.available && (
-        <div className="bg-paper rounded-row px-3 py-2.5">
+        <div className="rounded-row bg-ochre/50 px-4 py-3">
           <StatusChip tone="neutral" label={t('detail.unavailable.title')} />
           <p className="mt-1.5 text-[12px] text-muted">{t('detail.unavailable.body')}</p>
         </div>
@@ -138,9 +138,9 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
           </h3>
           <div className="flex flex-col gap-1.5">
             {item.variants.map((variant) => (
-              <div key={variant.id} className="flex items-center justify-between text-[13px] text-ink">
+              <div key={variant.id} className="flex items-center justify-between rounded-row bg-paper px-4 py-3 text-[15px] text-ink">
                 <span className="font-medium">{variant.name}</span>
-                <span className="font-semibold">
+                <span className="tf-num">
                   {variant.priceDeltaCents >= 0 ? '+' : ''}
                   {formatCents(variant.priceDeltaCents)}
                 </span>
@@ -150,11 +150,11 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
         </div>
       )}
 
-      <p className="text-[11px] text-muted">
+      <p className="tf-num text-[12px] text-muted">
         {formatDateTimeShort(item.createdAt, locale)} · {formatDateTimeShort(item.updatedAt, locale)}
       </p>
 
-      <div className="flex flex-wrap gap-2 pt-1 border-t border-hairline">
+      <div className="flex flex-wrap gap-2 border-t border-hairline pt-4">
         <button
           type="button"
           onClick={onEdit}
