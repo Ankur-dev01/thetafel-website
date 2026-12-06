@@ -13,6 +13,8 @@ export type AnalyticsQuery = {
   range?: Exclude<RangePreset, 'custom'> | 'custom';
   from?: string;
   to?: string;
+  /** App language, so dish and category names come back in English when the app is. */
+  locale?: 'nl' | 'en';
 };
 
 export function getAnalytics(opts: AnalyticsQuery = {}): Promise<AnalyticsResponse> {
@@ -21,6 +23,7 @@ export function getAnalytics(opts: AnalyticsQuery = {}): Promise<AnalyticsRespon
       range: opts.range,
       from: opts.range === 'custom' ? opts.from : undefined,
       to: opts.range === 'custom' ? opts.to : undefined,
+      locale: opts.locale === 'en' ? 'en' : undefined,
     },
   });
 }

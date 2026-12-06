@@ -22,6 +22,7 @@ import { EmptyMenu } from './EmptyMenu';
 import { ItemsList } from './ItemsList';
 import { MenuSkeleton } from './MenuSkeleton';
 import { errorMessage } from '@/lib/apiErrors';
+import { localisedName, secondaryName } from '@/lib/localisedName';
 
 export function CategoryDetailScreen() {
   const { semantic } = useTheme();
@@ -30,7 +31,7 @@ export function CategoryDetailScreen() {
   const navigation = useNavigation();
   const menu = useMenu();
   const toast = useToast();
-  const { t } = useT();
+  const { t, i18n } = useT();
   const bottomInset = useBottomContentInset();
 
   const category = useMemo(() => {
@@ -46,8 +47,10 @@ export function CategoryDetailScreen() {
   }, [menu.data, categoryId]);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: category?.name_nl ?? 'Category' });
-  }, [navigation, category]);
+    navigation.setOptions({
+      title: category ? localisedName(category.name_nl, category.name_en, i18n.language) : 'Category',
+    });
+  }, [navigation, category, i18n.language]);
 
   function surface(err: { kind: string; status: number; message: string }, verb: string) {
     if (err.kind === 'UNAUTHENTICATED') {
@@ -125,11 +128,11 @@ export function CategoryDetailScreen() {
                 CATEGORY
               </Text>
               <Text variant="h2" style={{ marginTop: spacing.xs }}>
-                {category.name_nl}
+                {localisedName(category.name_nl, category.name_en, i18n.language)}
               </Text>
-              {category.name_en ? (
+              {secondaryName(category.name_nl, category.name_en, i18n.language) ? (
                 <Text tone="secondary" style={{ marginTop: 2 }}>
-                  {category.name_en}
+                  {secondaryName(category.name_nl, category.name_en, i18n.language)}
                 </Text>
               ) : null}
               <Text tone="muted" variant="caption" style={{ marginTop: spacing.sm }}>

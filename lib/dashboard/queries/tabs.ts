@@ -2,6 +2,7 @@ import 'server-only'
 
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import type { OrderStatus } from '@/lib/orders/transitionOrderStatus'
+import { ORDER_LINE_NAME_EN_EMBED, nameEnFromEmbed } from '@/lib/orders/lineName'
 
 /**
  * Tab query helpers (D3.4). Session client throughout — RLS scopes every
@@ -44,6 +45,8 @@ export type TabOrderItemDetail = {
   line_total_cents: number
   item_notes: string | null
   name_snapshot: string
+  /** English name of the dish, read live from the menu. Null when none. */
+  name_en: string | null
 }
 
 export type TabOrderDetail = {
@@ -180,13 +183,14 @@ export async function getTabById(restaurantId: string, tabId: string): Promise<T
   if (orderIds.length > 0) {
     const { data: itemRows, error: itemsError } = await supabase
       .from('order_items')
-      .select('id, order_id, quantity, unit_price_cents, line_total_cents, item_notes, name_snapshot')
+      .select(`id, order_id, quantity, unit_price_cents, line_total_cents, item_notes, name_snapshot, ${ORDER_LINE_NAME_EN_EMBED}`)
       .in('order_id', orderIds)
       .order('created_at', { ascending: true })
     if (itemsError) throw itemsError
     for (const item of itemRows ?? []) {
       const list = itemsByOrderId.get(item.order_id) ?? []
-      list.push(item as TabOrderItemDetail)
+      const { menu_item, ...rest } = item as Omit<TabOrderItemDetail, 'name_en'> & { menu_item: unknown }
+      list.push({ ...rest, name_en: nameEnFromEmbed(menu_item) })
       itemsByOrderId.set(item.order_id, list)
     }
   }

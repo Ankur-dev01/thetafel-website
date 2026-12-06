@@ -12,6 +12,7 @@ import { sendConsumerEmail } from '@/lib/consumer/email/send'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { resolveRestaurantRecipient } from './resolveRecipient'
 import { renderRestaurantNewOrder } from './templates/newOrder'
+import { ORDER_LINE_NAME_EN_EMBED, nameEnFromEmbed, orderLineName } from '@/lib/orders/lineName'
 
 const TEMPLATE_KEY = 'restaurant.new_order'
 const BASE_URL = 'https://thetafel.nl'
@@ -48,7 +49,7 @@ export async function sendRestaurantNewOrderEmail(orderId: string): Promise<Disp
       admin.from('guests').select('full_name, email, phone').eq('id', order.guest_id).maybeSingle(),
       admin
         .from('order_items')
-        .select('name_snapshot, quantity, line_total_cents')
+        .select(`name_snapshot, quantity, line_total_cents, ${ORDER_LINE_NAME_EN_EMBED}`)
         .eq('order_id', orderId),
     ])
 
@@ -93,7 +94,10 @@ export async function sendRestaurantNewOrderEmail(orderId: string): Promise<Disp
       orderRef: order.order_ref,
       pickupTime: order.pickup_time ?? new Date().toISOString(),
       items: (items ?? []).map((i) => ({
-        name: i.name_snapshot,
+        name: orderLineName(
+          { name_snapshot: i.name_snapshot, name_en: nameEnFromEmbed((i as { menu_item?: unknown }).menu_item) },
+          r.locale,
+        ),
         quantity: i.quantity,
         lineTotalCents: i.line_total_cents,
       })),

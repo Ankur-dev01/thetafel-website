@@ -1643,7 +1643,9 @@
         "action": "Opnieuw laden"
       },
       "anonymisedGuest": "Verwijderde gast",
-      "depositDeduct": "Aanbetaling {amount} — verrekenen met de rekening"
+      "depositDeduct": "Aanbetaling {amount} — verrekenen met de rekening",
+      "timelineParty": "{count, plural, one {# persoon} other {# personen}}",
+      "timelineNoTable": "geen tafel"
     },
     "alerts": {
       "dismiss": "Sluiten"

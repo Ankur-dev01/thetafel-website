@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import type { StatusTone } from './StatusChip';
 
@@ -31,6 +32,7 @@ type AlertStripProps = {
 };
 
 export default function AlertStrip({ alerts }: AlertStripProps) {
+  const closeLabel = useLocale() === 'en' ? 'Close' : 'Sluiten';
   if (alerts.length === 0) return null;
 
   return (
@@ -63,7 +65,7 @@ export default function AlertStrip({ alerts }: AlertStripProps) {
                 type="button"
                 onClick={alert.onDismiss}
                 className="tafel-tap p-1 -m-1 text-[#8c8577] hover:text-[#1e1508] transition-colors"
-                aria-label="Sluiten"
+                aria-label={closeLabel}
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                   <line x1="6" y1="6" x2="18" y2="18" />

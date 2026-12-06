@@ -31,8 +31,8 @@ export default function TimelineRow({ item }: TimelineRowProps) {
 
   if (item.kind === 'booking') {
     const b = item.ref;
-    const subMeta = `${b.party_size} personen · ${b.zone_name ?? '—'} · ${
-      b.table_labels.length > 0 ? b.table_labels.join(', ') : 'geen tafel'
+    const subMeta = `${t('timelineParty', { count: b.party_size })} · ${b.zone_name ?? '—'} · ${
+      b.table_labels.length > 0 ? b.table_labels.join(', ') : t('timelineNoTable')
     }`;
 
     return (

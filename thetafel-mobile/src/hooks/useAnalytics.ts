@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TafelApiError } from '@/api';
 import { getAnalytics } from '@/api/analytics';
+import { useT } from '@/i18n';
 import type { AnalyticsResponse } from '@/types/analytics';
 
 export type AnalyticsRange = '7' | '30' | '90';
@@ -32,6 +33,8 @@ export function useAnalytics(initialRange: AnalyticsRange = '30'): AnalyticsStat
   const [error, setError] = useState<TafelApiError | null>(null);
   const activeReq = useRef(0);
   const hasData = useRef(false);
+  const { i18n } = useT();
+  const locale: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
 
   const load = useCallback(
     async (target: AnalyticsRange, mode: 'initial' | 'refresh' | 'range') => {
@@ -41,7 +44,7 @@ export function useAnalytics(initialRange: AnalyticsRange = '30'): AnalyticsStat
       else setLoading(true);
       setError(null);
       try {
-        const res = await getAnalytics({ range: target });
+        const res = await getAnalytics({ range: target, locale });
         if (reqId !== activeReq.current) return;
         setData(res);
         hasData.current = true;
@@ -64,9 +67,10 @@ export function useAnalytics(initialRange: AnalyticsRange = '30'): AnalyticsStat
         }
       }
     },
-    [],
+    [locale],
   );
 
+  // Re-runs on a range change and on a language switch (load changes with locale).
   useEffect(() => {
     load(range, hasData.current ? 'range' : 'initial');
   }, [range, load]);

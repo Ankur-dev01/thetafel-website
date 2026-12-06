@@ -1,6 +1,7 @@
 import { Dialog } from '@/components/composite';
 import { useT } from '@/i18n';
 import type { MenuItem } from '@/lib/menu/types';
+import { localisedName } from '@/lib/localisedName';
 
 type Props = {
   visible: boolean;
@@ -13,7 +14,7 @@ type Props = {
 // order rows keep their snapshot fields so past receipts stay complete;
 // we still warn the operator this is irreversible.
 export function ItemDeleteConfirm({ visible, item, onDismiss, onConfirm }: Props) {
-  const { t } = useT();
+  const { t, i18n } = useT();
   return (
     <Dialog
       visible={visible}
@@ -21,7 +22,7 @@ export function ItemDeleteConfirm({ visible, item, onDismiss, onConfirm }: Props
       title={t("sheets_more.deleteItem")}
       message={
         item
-          ? `"${item.name_nl}" will be permanently deleted. Its variants are removed with it. Past orders keep their receipt data.`
+          ? `"${localisedName(item.name_nl, item.name_en, i18n.language)}" will be permanently deleted. Its variants are removed with it. Past orders keep their receipt data.`
           : 'This cannot be undone.'
       }
       confirmLabel="Delete"

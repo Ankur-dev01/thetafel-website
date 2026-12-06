@@ -49,6 +49,8 @@ export type OrderLine = {
   id: string;
   quantity: number;
   name_snapshot: string;
+  /** English dish name from the live menu. Absent on older servers; null when none. */
+  name_en?: string | null;
   item_notes: string | null;
   modifiers: unknown;
   unit_price_cents: number;

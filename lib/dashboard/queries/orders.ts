@@ -5,6 +5,7 @@ import { amsterdamDayBoundsUtc, amsterdamCivilDate } from '@/lib/dashboard/date/
 import { ACTIVE_ORDER_STATUSES, TERMINAL_ORDER_STATUSES } from '@/lib/dashboard/format/orderStatus'
 import type { OrderStatus } from '@/lib/orders/transitionOrderStatus'
 import { awaitsTabClose, nextOrderStatus } from '@/lib/orders/nextStatus'
+import { ORDER_LINE_NAME_EN_EMBED, nameEnFromEmbed } from '@/lib/orders/lineName'
 
 /**
  * Order-queue query helpers (D3.1). Session client throughout — RLS scopes
@@ -45,6 +46,8 @@ export type OrderLine = {
   id: string
   quantity: number
   name_snapshot: string
+  /** English name of the dish, read live from the menu. Null when none. */
+  name_en: string | null
   item_notes: string | null
   modifiers: unknown
   unit_price_cents: number
@@ -62,6 +65,8 @@ export type OrderItemDetail = {
   item_notes: string | null
   modifiers: unknown
   name_snapshot: string
+  /** English name of the dish, read live from the menu. Null when none. */
+  name_en: string | null
 }
 
 export type OrderDetailPayload = {
@@ -93,12 +98,12 @@ type OrderListJoinRow = {
   table: { label: string | null } | null
   guest: { full_name: string | null; anonymised_at?: string | null } | null
   order_items: { count: number }[] | null
-  lines: (OrderLine & { created_at: string })[] | null
+  lines: (Omit<OrderLine, 'name_en'> & { created_at: string; menu_item: unknown })[] | null
   tab: { status: string | null } | null
   guest_note: string | null
 }
 
-const ORDER_LINES_SELECT = `lines:order_items(id, quantity, name_snapshot, item_notes, modifiers, unit_price_cents, line_total_cents, created_at)`
+const ORDER_LINES_SELECT = `lines:order_items(id, quantity, name_snapshot, item_notes, modifiers, unit_price_cents, line_total_cents, created_at, ${ORDER_LINE_NAME_EN_EMBED})`
 
 const ORDER_LIST_SELECT = `id, order_ref, order_type, status, payment_status, total_cents, subtotal_cents, vat_cents,
        created_at, pickup_time, table_id, tab_id, guest_id, guest_note,
@@ -115,6 +120,7 @@ function toOrderLines(lines: OrderListJoinRow['lines']): OrderLine[] {
       id: l.id,
       quantity: l.quantity,
       name_snapshot: l.name_snapshot,
+      name_en: nameEnFromEmbed(l.menu_item),
       item_notes: l.item_notes,
       modifiers: l.modifiers,
       unit_price_cents: l.unit_price_cents,
@@ -250,7 +256,7 @@ export async function getOrderById(restaurantId: string, orderId: string): Promi
 
   const { data: itemRows, error: itemsError } = await supabase
     .from('order_items')
-    .select('id, quantity, unit_price_cents, line_total_cents, item_notes, modifiers, name_snapshot')
+    .select(`id, quantity, unit_price_cents, line_total_cents, item_notes, modifiers, name_snapshot, ${ORDER_LINE_NAME_EN_EMBED}`)
     .eq('order_id', orderId)
     .order('created_at', { ascending: true })
   if (itemsError) throw itemsError
@@ -263,6 +269,7 @@ export async function getOrderById(restaurantId: string, orderId: string): Promi
     item_notes: r.item_notes,
     modifiers: r.modifiers,
     name_snapshot: r.name_snapshot,
+    name_en: nameEnFromEmbed((r as { menu_item?: unknown }).menu_item),
   }))
 
   return {
