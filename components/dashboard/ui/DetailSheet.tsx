@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useBodyScrollLock } from '@/lib/dashboard/useBodyScrollLock';
 
 /**
  * DetailSheet — phone full-screen sheet sliding in from the right.
@@ -55,11 +56,12 @@ export default function DetailSheet({
     }
   }, [effectiveOpen]);
 
-  // Prevent body scroll while open; close on Escape; trap Tab inside.
+  // Prevent body scroll while open (counted lock, safe with other overlays).
+  useBodyScrollLock(effectiveOpen);
+
+  // Close on Escape; trap Tab inside.
   useEffect(() => {
     if (!effectiveOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
@@ -84,7 +86,6 @@ export default function DetailSheet({
 
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prev;
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [effectiveOpen, onClose]);

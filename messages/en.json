@@ -2858,7 +2858,9 @@
         "complete": "Complete",
         "cancel": "Cancel order",
         "refund": "Refund",
+        "saving": "Saving…",
         "error": {
+          "network_error": "No connection. Please try again.",
           "invalid_body": "Invalid request.",
           "use_cancel_endpoint": "Use cancel or refund for this.",
           "not_found": "Order not found.",

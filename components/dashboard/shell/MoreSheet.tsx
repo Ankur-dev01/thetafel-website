@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useBodyScrollLock } from '@/lib/dashboard/useBodyScrollLock';
 import { Link } from '@/i18n/routing';
 import type { DashboardNavItem } from '@/lib/dashboard/nav';
 import { NavIcon } from './navIcons';
@@ -20,15 +20,9 @@ type MoreSheetProps = {
 };
 
 export default function MoreSheet({ open, onClose, locale, items }: MoreSheetProps) {
-  // Prevent body scroll while the sheet is open.
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
+  // Prevent body scroll while the sheet is open (counted lock, safe with
+  // the detail panel/sheet).
+  useBodyScrollLock(open);
 
   return (
     <>

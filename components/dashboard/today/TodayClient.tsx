@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { usePolling } from '@/lib/dashboard/usePolling';
+import { useRealtimeRefresh } from '@/lib/dashboard/useRealtimeRefresh';
 import DisconnectedStrip from '@/components/dashboard/ui/DisconnectedStrip';
 import AlertStrip from './AlertStrip';
 import StatTileRow from './StatTileRow';
@@ -10,7 +11,10 @@ import Timeline from './Timeline';
 import OrderQueueSnapshot from './OrderQueueSnapshot';
 import type { TodayPayload } from '@/lib/dashboard/queries/today';
 
-const DEFAULT_POLL_MS = 60_000;
+// Realtime triggers an immediate refetch on any order/booking/tab change;
+// the poll is the safety net, faster while Realtime is down.
+const LIVE_POLL_MS = 60_000;
+const FALLBACK_POLL_MS = 15_000;
 
 type TodayClientProps = {
   initial: TodayPayload;
@@ -31,17 +35,19 @@ export default function TodayClient({
   locale,
   todayAmsterdamCivilDate,
 }: TodayClientProps) {
-  void restaurantId;
 
   // Test-only interval override so the D1.1 Playwright disconnect test
   // doesn't have to wait 3×60s for the backoff sequence. Never active in
   // production — see tests/e2e/dashboard/vandaag.spec.ts.
   const searchParams = useSearchParams();
   const pollMsParam = searchParams.get('pollMs');
+  const live = useRealtimeRefresh(restaurantId, ['orders', 'bookings', 'tabs']);
   const intervalMs =
     process.env.NODE_ENV !== 'production' && pollMsParam
       ? Number(pollMsParam)
-      : DEFAULT_POLL_MS;
+      : live
+        ? LIVE_POLL_MS
+        : FALLBACK_POLL_MS;
 
   const handleData = useCallback((_data: TodayPayload) => {
     // usePolling already stores the latest payload in `data`; nothing extra
@@ -51,6 +57,7 @@ export default function TodayClient({
 
   const { data, isDisconnected, retry } = usePolling<TodayPayload>(fetchTodayPayload, {
     intervalMs,
+    seed: initial,
     onData: handleData,
   });
 
