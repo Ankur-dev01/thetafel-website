@@ -332,10 +332,10 @@ function SuccessToast({
 
   return (
     <div
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-paper rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5 flex items-center gap-3"
+      className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-ink px-5 py-3 text-sheet shadow-[0_10px_30px_rgba(16,16,16,0.25)] flex items-center gap-3"
       data-testid="walkin-success-toast"
     >
-      <span className="text-[13px] text-ink">
+      <span className="text-[13px] text-sheet">
         {result.matchedExistingGuest
           ? t('success.matched', { name, count: result.visitCountBefore })
           : t('success.plain')}
@@ -343,7 +343,7 @@ function SuccessToast({
       <button
         type="button"
         onClick={onViewBooking}
-        className="tafel-tap text-[14px] text-ink underline font-semibold"
+        className="tafel-tap text-[14px] text-sheet underline font-semibold"
       >
         {t('success.viewBooking')}
       </button>

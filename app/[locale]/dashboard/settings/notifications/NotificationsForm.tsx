@@ -193,10 +193,10 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
     <div className="pb-24">
       {savedToast && (
         <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-paper rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-ink px-5 py-3 text-sheet shadow-[0_10px_30px_rgba(16,16,16,0.25)]"
           data-testid="notifications-saved-toast"
         >
-          <span className="text-[13px] text-ink font-light">
+          <span className="text-[13px] text-sheet font-light">
             {labels.saved}
           </span>
         </div>
@@ -239,7 +239,7 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
         <div className="mt-5 space-y-5">{restaurantEvents.map((e) => renderEventRow(e, false))}</div>
       </section>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-sheet border-t border-hairline px-5 py-3 flex justify-end gap-2 z-40">
+      <div className="fixed inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-40 flex justify-end gap-2 rounded-full bg-paper p-2 shadow-[0_10px_30px_rgba(16,16,16,0.18)] ring-1 ring-ink/10 md:inset-x-auto md:bottom-6 md:right-6">
         <button
           type="button"
           onClick={handleCancel}

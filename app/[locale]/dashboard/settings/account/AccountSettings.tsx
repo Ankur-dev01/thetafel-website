@@ -503,7 +503,7 @@ export default function AccountSettings({ locale, initialName, email, language, 
 
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(30,21,8,0.45)] px-5"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/55 backdrop-blur-[2px] px-5"
           onKeyDown={(e) => {
             if (e.key === 'Escape' && !signOutBusy) setConfirmOpen(false)
           }}
