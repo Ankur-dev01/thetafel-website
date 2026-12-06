@@ -1,6 +1,7 @@
 /**
- * SectionHeader — the primary page-title primitive: Raleway 900 title,
- * optional Jost 300 subtitle, optional right-slot for actions.
+ * SectionHeader — the page-title primitive (redesign): condensed uppercase
+ * Archivo title on the cream sheet, optional Jost subtitle, optional
+ * right-slot for actions (wraps under the title on narrow screens).
  */
 
 type SectionHeaderProps = {
@@ -15,24 +16,12 @@ export default function SectionHeader({
   rightSlot,
 }: SectionHeaderProps) {
   return (
-    <div className="flex items-start justify-between gap-4 pt-4 pb-2">
-      <div>
-        <h1
-          className="text-[26px] md:text-[34px] text-[#1e1508] leading-tight"
-          style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
-        >
-          {title}
-        </h1>
-        {subtitle && (
-          <p
-            className="mt-1 text-[14px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {subtitle}
-          </p>
-        )}
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4 pb-3">
+      <div className="min-w-0">
+        <h1 className="tf-display text-[40px] text-ink md:text-[56px]">{title}</h1>
+        {subtitle && <p className="mt-2 text-[15px] text-muted">{subtitle}</p>}
       </div>
-      {rightSlot && <div className="flex-shrink-0 pt-1">{rightSlot}</div>}
+      {rightSlot && <div className="flex-shrink-0">{rightSlot}</div>}
     </div>
   );
 }

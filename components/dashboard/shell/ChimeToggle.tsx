@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Bell } from '@/components/dashboard/icons';
+import Icon from '@/components/dashboard/kit/Icon';
 
 type ChimeToggleProps = {
   enabled: boolean;
@@ -10,8 +10,8 @@ type ChimeToggleProps = {
 
 /**
  * Header bell button — visible only on /dashboard/orders (DashboardHeader
- * decides that). Muted: outline bell, no accent. Enabled: filled bell,
- * amber. The click that enables it is also the user gesture the browser's
+ * decides that). Muted: quiet dark circle. Enabled: Tafel-orange circle
+ * (redesign; the icon set has no filled icons). The click that enables it is also the user gesture the browser's
  * autoplay policy requires — useOrderChime plays a test chime on that same
  * click.
  */
@@ -27,11 +27,11 @@ export default function ChimeToggle({ enabled, onToggle }: ChimeToggleProps) {
       aria-pressed={enabled}
       data-testid="chime-toggle"
       className={
-        'tafel-tap flex items-center justify-center w-8 h-8 rounded-full transition-colors ' +
-        (enabled ? 'bg-amber text-[#1e1508]' : 'bg-[rgba(30,21,8,0.06)] text-[#6f6353]')
+        'tafel-tap flex h-10 w-10 items-center justify-center rounded-full transition-colors md:h-11 md:w-11 ' +
+        (enabled ? 'bg-tf-orange text-ink' : 'bg-ink-2 text-muted-on-dark hover:text-sheet')
       }
     >
-      <Bell width={16} height={16} fill={enabled ? 'currentColor' : 'none'} />
+      <Icon name="bell" size={20} strokeWidth={enabled ? 2.25 : 1.75} />
     </button>
   );
 }

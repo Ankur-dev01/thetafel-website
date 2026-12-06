@@ -4,6 +4,9 @@ import { Link, usePathname } from '@/i18n/routing';
 import LanguageToggle from './LanguageToggle';
 import ChimeToggle from './ChimeToggle';
 import { useChimeEnabledState } from '@/components/dashboard/orders/useOrderChime';
+import Icon from '@/components/dashboard/kit/Icon';
+import { iconButtonClasses } from '@/components/dashboard/kit/IconButton';
+import TafelWordmark from './TafelWordmark';
 
 /**
  * Sticky header row on the cream main pane: restaurant name (small) left,
@@ -36,39 +39,28 @@ export default function DashboardHeader({
   const [chimeEnabled, setChimeEnabled] = useChimeEnabledState();
 
   return (
-    <header className="sticky top-0 z-20 bg-cream/95 backdrop-blur-sm">
-      <div className="flex items-center justify-between gap-4 px-4 md:px-8 py-3">
+    <header className="bg-ink text-sheet">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pb-4 pt-3 md:flex-nowrap md:px-4 md:pr-6 md:py-4">
+        {/* Phone (and the sidebar-less kitchen shell): the logo lives here */}
+        <span className={showLogout ? 'flex-none' : 'flex-none md:hidden'}>
+          <TafelWordmark compact />
+        </span>
+        {/* Restaurant name: own full-width line on phones, left of the controls from md up */}
         <div
-          className="text-[13px] text-[#6f6353] truncate"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          className="tf-display order-last w-full truncate text-[34px] md:order-none md:w-auto md:min-w-0 md:flex-1 md:text-[28px]"
           title={restaurantName}
         >
           {restaurantName}
         </div>
-        <div className="flex items-center gap-3 flex-shrink-0">
+        <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
           <span
-            className={
-              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] uppercase tracking-[0.1em] ' +
-              (paused ? 'bg-[#fcf0d8] text-[#8a5208]' : 'bg-[#eef3e0] text-[#4a7c46]')
-            }
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tf-num inline-flex h-10 items-center gap-2 rounded-full bg-ink-2 px-3.5 text-[13px] text-sheet md:h-11"
+            data-testid="header-status"
           >
             {paused ? (
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <line x1="9" y1="5" x2="9" y2="19" />
-                <line x1="15" y1="5" x2="15" y2="19" />
-              </svg>
+              <Icon name="pause" size={14} strokeWidth={2.5} className="text-ochre" />
             ) : (
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4a7c46]" aria-hidden="true" />
+              <span className="h-[7px] w-[7px] rounded-full bg-[#7bc86c]" aria-hidden="true" />
             )}
             {statusLabel}
           </span>
@@ -77,10 +69,11 @@ export default function DashboardHeader({
           <Link
             href="/dashboard/settings/account"
             data-testid="header-account"
-            className="tafel-tap text-[12px] uppercase tracking-[0.1em] text-[#6f6353] hover:text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            aria-label={locale === 'en' ? 'Account' : 'Account'}
+            title={locale === 'en' ? 'Account' : 'Account'}
+            className={iconButtonClasses('sheet', 44, 'max-md:h-10 max-md:w-10')}
           >
-            {locale === 'en' ? 'Account' : 'Account'}
+            <Icon name="user" size={20} />
           </Link>
           {showLogout && (
             <button
@@ -93,10 +86,10 @@ export default function DashboardHeader({
                   window.location.assign(locale === 'en' ? '/en/login' : '/login');
                 }
               }}
-              className="tafel-tap text-[12px] uppercase tracking-[0.1em] text-[#6f6353] hover:text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap inline-flex h-10 items-center gap-2 rounded-full bg-ink-2 px-3 text-[14px] font-medium text-sheet hover:bg-charcoal sm:px-4 md:h-11"
             >
-              {locale === 'en' ? 'Log out' : 'Uitloggen'}
+              <Icon name="logout" size={18} />
+              <span className="max-sm:sr-only">{locale === 'en' ? 'Log out' : 'Uitloggen'}</span>
             </button>
           )}
         </div>
