@@ -4,16 +4,16 @@ import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recha
 
 /**
  * Brand-styled charts for Insights. Hand-tuned recharts: amber is the single
- * accent (#d4820a), earth (#1e1508) is the secondary series, cream surface, Jost
+ * accent (#ff6e0d), ink (#101010) is the secondary series, cream surface, mono
  * labels, no grid lines, no default library tooltip. Always full width of the
  * container (ResponsiveContainer) so phones never scroll horizontally.
  */
 
-export const AMBER = '#d4820a';
-export const EARTH = '#1e1508';
-const STONE = '#8c8577';
+export const AMBER = '#ff6e0d';
+export const EARTH = '#101010';
+const STONE = '#6b6158';
 
-const tick = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontSize: 11, fill: '#6f6353' } as const;
+const tick = { fontFamily: 'var(--font-plex-mono), ui-monospace, monospace', fontSize: 11, fill: '#6b6158' } as const;
 
 export type BarDatum = { label: string; value: number; value2?: number; tooltipLabel?: string };
 
@@ -27,18 +27,17 @@ function BrandTooltip({
   const d = payload[0].payload as BarDatum;
   return (
     <div
-      className="rounded-[10px] bg-paper px-3 py-2 shadow-[0_8px_24px_rgba(30,21,8,0.16)] border border-hairline"
-      style={{ fontFamily: 'var(--font-jost), Jost, sans-serif' }}
+      className="rounded-[16px] bg-ink px-3.5 py-2.5 text-sheet"
     >
-      <div className="text-[12px] text-ink" style={{ fontWeight: 600 }}>
+      <div className="text-[13px] font-semibold text-sheet">
         {d.tooltipLabel ?? d.label}
       </div>
-      <div className="mt-0.5 text-[12px] text-muted">
-        {names[0]}: <span className="text-ink">{format ? format(d.value) : d.value}</span>
+      <div className="mt-0.5 text-[12px] text-muted-on-dark">
+        {names[0]}: <span className="tf-num text-tf-orange">{format ? format(d.value) : d.value}</span>
       </div>
       {names[1] && d.value2 !== undefined && (
-        <div className="text-[12px] text-muted">
-          {names[1]}: <span className="text-ink">{d.value2}</span>
+        <div className="text-[12px] text-muted-on-dark">
+          {names[1]}: <span className="tf-num text-sheet">{d.value2}</span>
         </div>
       )}
     </div>
@@ -67,11 +66,11 @@ export function BarSeries({
     <div style={{ width: '100%', height }} data-testid={testId} role="img" aria-label={names[0]}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 4, left: -18, bottom: 0 }} barCategoryGap={twoSeries ? '22%' : '28%'}>
-          <XAxis dataKey="label" tick={tick} tickLine={false} axisLine={{ stroke: '#e7ddc9' }} interval={xInterval ?? 'preserveStartEnd'} />
+          <XAxis dataKey="label" tick={tick} tickLine={false} axisLine={{ stroke: '#eee2d0' }} interval={xInterval ?? 'preserveStartEnd'} />
           <YAxis tick={tick} tickLine={false} axisLine={false} allowDecimals={false} width={46} tickFormatter={format} />
-          <Tooltip cursor={{ fill: 'rgba(212,130,10,0.08)' }} content={(p) => <BrandTooltip active={p.active} payload={p.payload} names={names} format={format} />} />
-          <Bar dataKey="value" fill={AMBER} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-          {twoSeries && <Bar dataKey="value2" fill={EARTH} fillOpacity={0.78} radius={[4, 4, 0, 0]} isAnimationActive={false} />}
+          <Tooltip cursor={{ fill: 'rgba(255,110,13,0.1)', radius: 8 }} content={(p) => <BrandTooltip active={p.active} payload={p.payload} names={names} format={format} />} />
+          <Bar dataKey="value" fill={AMBER} radius={[6, 6, 6, 6]} isAnimationActive={false} />
+          {twoSeries && <Bar dataKey="value2" fill={EARTH} radius={[6, 6, 6, 6]} isAnimationActive={false} />}
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -92,14 +91,14 @@ export function RankedBars({
   return (
     <ul className="flex flex-col gap-2" data-testid={testId}>
       {rows.map((r) => (
-        <li key={r.label} className="grid grid-cols-[minmax(0,40%)_1fr_auto] items-center gap-3 text-[13px]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif' }}>
-          <span className="truncate text-ink" style={{ fontWeight: 400 }} title={r.label}>
+        <li key={r.label} className="grid grid-cols-[minmax(0,40%)_1fr_auto] items-center gap-3 text-[14px]">
+          <span className="truncate text-ink" title={r.label}>
             {r.label}
           </span>
-          <span className="h-2.5 rounded-full bg-sheet overflow-hidden" aria-hidden="true">
+          <span className="h-3 overflow-hidden rounded-full bg-sheet" aria-hidden="true">
             <span className="block h-full rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: AMBER }} />
           </span>
-          <span className="text-muted tabular-nums" style={{ fontWeight: 600 }}>
+          <span className="tf-num text-ink">
             {r.display ?? r.value}
             {unit ? ` ${unit}` : ''}
           </span>

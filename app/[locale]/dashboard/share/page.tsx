@@ -126,13 +126,13 @@ export default async function SharePage({
   }
 
   return (
-    <div className="max-w-[640px]">
+    <div className="max-w-[760px]">
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
 
       {/* Card 1 — Website widget */}
-      <section className="mt-6 bg-paper rounded-row p-5" data-testid="share-widget-card">
+      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="share-widget-card">
         <h2
-          className="text-[15px] text-ink font-semibold"
+          className="tf-display text-[28px] text-ink md:text-[32px]"
         >
           {tw('heading')}
         </h2>
@@ -152,9 +152,9 @@ export default async function SharePage({
       </section>
 
       {/* Card 2 — Links + QR codes, one per journey */}
-      <section className="mt-4 bg-paper rounded-row p-5">
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6">
         <h2
-          className="text-[15px] text-ink font-semibold"
+          className="tf-display text-[28px] text-ink md:text-[32px]"
         >
           {t('link.heading')}
         </h2>
@@ -211,16 +211,14 @@ export default async function SharePage({
         )}
       </section>
 
-      <h2
-        className="mt-10 text-[14px] text-tf-orange-text font-semibold"
-      >
+      <h2 className="tf-display mt-10 text-[30px] text-ink md:text-[36px]">
         {t('otherWays')}
       </h2>
 
       {/* Card 3 — Book-now HTML button */}
-      <section className="mt-3 bg-paper rounded-row p-5">
+      <section className="mt-3 bg-paper rounded-block p-5 md:p-6">
         <h2
-          className="text-[15px] text-ink font-semibold"
+          className="tf-display text-[28px] text-ink md:text-[32px]"
         >
           {t('button.heading')}
         </h2>
@@ -247,9 +245,9 @@ export default async function SharePage({
       </section>
 
       {/* Card 4 — iframe embed */}
-      <section className="mt-4 bg-paper rounded-row p-5">
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6">
         <h2
-          className="text-[15px] text-ink font-semibold"
+          className="tf-display text-[28px] text-ink md:text-[32px]"
         >
           {t('iframe.heading')}
         </h2>

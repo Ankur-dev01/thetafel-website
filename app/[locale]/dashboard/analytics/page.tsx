@@ -32,9 +32,9 @@ const muted = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 30
 
 function Card({ title, testId, children, note }: { title: string; testId: string; children: React.ReactNode; note?: string }) {
   return (
-    <section className="mt-4 bg-paper rounded-row p-5" data-testid={testId}>
-      <h2 className="text-[16px] text-ink font-semibold">{title}</h2>
-      {note && <p className="mt-0.5 text-[12px] text-muted font-light">{note}</p>}
+    <section className="mt-4 rounded-block bg-paper p-5 md:p-6" data-testid={testId}>
+      <h2 className="tf-display text-[30px] text-ink md:text-[36px]">{title}</h2>
+      {note && <p className="mt-1 text-[13px] text-muted">{note}</p>}
       <div className="mt-4">{children}</div>
     </section>
   )
@@ -43,8 +43,8 @@ function Card({ title, testId, children, note }: { title: string; testId: string
 function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
     <div className="rounded-row bg-sheet px-4 py-3">
-      <div className="text-[12px] text-muted font-light">{label}</div>
-      <div className="mt-0.5 text-[20px] text-ink font-semibold" data-testid={testId}>{value}</div>
+      <div className="text-[13px] text-muted">{label}</div>
+      <div className="tf-display mt-1 text-[36px] text-ink" data-testid={testId}>{value}</div>
     </div>
   )
 }
@@ -73,7 +73,7 @@ export default async function InsightsPage({
   // Starter: preview only — no restaurant data is queried at all.
   if (!tierAtLeast(tier, 'plus')) {
     return (
-      <div className="max-w-[880px] pb-12">
+      <div className="max-w-[1080px] pb-12">
         {header}
         <InsightsTeaser locale={locale} isOwner={role === 'owner'} />
       </div>
@@ -112,17 +112,17 @@ export default async function InsightsPage({
   }
 
   return (
-    <div className="max-w-[880px] pb-12">
+    <div className="max-w-[1080px] pb-12">
       {header}
       <div className="mt-3">
         <RangePicker preset={range.preset} from={range.from} to={range.to} maxDate={amsterdamCivilDate(new Date())} />
       </div>
-      <p className="mt-2 text-[12px] text-muted font-light" data-testid="insights-range-label">
+      <p className="tf-num mt-3 text-[13px] text-muted" data-testid="insights-range-label">
         {dayFmt.format(asDate(range.from))} – {dayFmt.format(asDate(range.to))} · {t('range.daysCount', { n: range.days })}
       </p>
 
       {noData && (
-        <p className="mt-6 rounded-row bg-sheet px-5 py-6 text-[14px] text-muted font-normal" data-testid="insights-empty">{empty}</p>
+        <p className="mt-6 rounded-block bg-paper px-6 py-8 text-center text-[15px] text-muted" data-testid="insights-empty">{empty}</p>
       )}
 
       {/* 1. Occupancy */}
@@ -142,7 +142,7 @@ export default async function InsightsPage({
               xInterval={labelStep - 1}
               data={occ.days.map((d) => ({ label: dayFmt.format(asDate(d.date)), tooltipLabel: fullFmt.format(asDate(d.date)), value: d.covers, value2: d.bookings }))}
             />
-            <p className="mt-2 text-[11px] text-muted font-light">{t('occupancy.legend')}</p>
+            <p className="mt-2 text-[12px] text-muted font-light">{t('occupancy.legend')}</p>
             {occ.busiestWeekday !== null && (
               <p className="mt-3 text-[15px] text-ink font-semibold" data-testid="occ-weekday">
                 {t('occupancy.busiest', { weekday: weekdayName(occ.busiestWeekday).replace(/^./, (c) => c.toUpperCase()) })}
@@ -169,20 +169,20 @@ export default async function InsightsPage({
             <div className="grid grid-cols-2 gap-2" data-testid="patterns-rates">
               <div className="rounded-row bg-sheet px-4 py-3">
                 <div className="text-[12px] text-muted font-light">{t('patterns.cancellationRate')}</div>
-                <div className="mt-0.5 text-[20px] text-ink font-semibold" data-testid="rate-cancel">{pct(rates.cancellationRate)}</div>
-                <div className="text-[11px] text-muted font-light">{t('patterns.cancelledOf', { n: rates.cancelled, total: rates.total })}</div>
+                <div className="tf-display mt-1 text-[36px] text-ink" data-testid="rate-cancel">{pct(rates.cancellationRate)}</div>
+                <div className="text-[12px] text-muted font-light">{t('patterns.cancelledOf', { n: rates.cancelled, total: rates.total })}</div>
                 {prev && delta(rates.cancellationRate, prev.cancellationRate) && (
-                  <div className="mt-1 text-[11px] text-muted font-normal" data-testid="rate-cancel-delta">
+                  <div className="mt-1 text-[12px] text-muted font-normal" data-testid="rate-cancel-delta">
                     {t('patterns.vsPrevious', { value: delta(rates.cancellationRate, prev.cancellationRate) as string })}
                   </div>
                 )}
               </div>
               <div className="rounded-row bg-sheet px-4 py-3">
                 <div className="text-[12px] text-muted font-light">{t('patterns.noShowRate')}</div>
-                <div className="mt-0.5 text-[20px] text-ink font-semibold" data-testid="rate-noshow">{pct(rates.noShowRate)}</div>
-                <div className="text-[11px] text-muted font-light">{t('patterns.noShowsCount', { n: rates.noShows })}</div>
+                <div className="tf-display mt-1 text-[36px] text-ink" data-testid="rate-noshow">{pct(rates.noShowRate)}</div>
+                <div className="text-[12px] text-muted font-light">{t('patterns.noShowsCount', { n: rates.noShows })}</div>
                 {prev && delta(rates.noShowRate, prev.noShowRate) && (
-                  <div className="mt-1 text-[11px] text-muted font-normal" data-testid="rate-noshow-delta">
+                  <div className="mt-1 text-[12px] text-muted font-normal" data-testid="rate-noshow-delta">
                     {t('patterns.vsPrevious', { value: delta(rates.noShowRate, prev.noShowRate) as string })}
                   </div>
                 )}
@@ -203,7 +203,7 @@ export default async function InsightsPage({
               <Stat label={t('orders.takeaway')} value={nf.format(orders.takeaway)} testId="orders-takeaway" />
               <Stat label={t('orders.aov')} value={orders.averageOrderValueCents === null ? '—' : money(orders.averageOrderValueCents)} testId="orders-aov" />
             </div>
-            <p className="text-[11px] text-muted mb-3 font-light">{t('orders.aovNote', { n: orders.paidOrders })}</p>
+            <p className="text-[12px] text-muted mb-3 font-light">{t('orders.aovNote', { n: orders.paidOrders })}</p>
             <h3 className="text-[14px] text-muted mb-2 font-semibold">{t('orders.hours')}</h3>
             <BarSeries
               testId="chart-hours"

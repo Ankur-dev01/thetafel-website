@@ -9,7 +9,7 @@ export default async function RevenueLocked({ locale, isOwner }: { locale: 'nl' 
   const t = await getTranslations({ locale, namespace: 'dashboard.insights.revenue' });
   return (
     <section className="relative mt-4" data-testid="revenue-locked">
-      <div aria-hidden="true" className="pointer-events-none select-none blur-[5px] opacity-80 bg-paper rounded-row p-5">
+      <div aria-hidden="true" className="pointer-events-none select-none blur-[5px] opacity-80 bg-paper rounded-block p-5 md:p-6">
         <div className="mb-2 inline-block rounded-full bg-ochre/40 px-3 py-1 text-[13px] font-semibold text-tf-orange">
           {t('locked.sample')}
         </div>

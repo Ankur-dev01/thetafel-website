@@ -219,7 +219,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
 function CheckGlyph() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" focusable="false">
-      <circle cx="9" cy="9" r="9" fill="#3f7d3a" />
+      <circle cx="9" cy="9" r="9" fill="#2e5a1e" />
       <path d="M5.2 9.3l2.4 2.4 5.2-5.4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
@@ -228,8 +228,8 @@ function CheckGlyph() {
 function DotGlyph() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" focusable="false">
-      <circle cx="9" cy="9" r="8" stroke="#d4820a" strokeWidth="2" />
-      <circle cx="9" cy="9" r="3" fill="#d4820a" />
+      <circle cx="9" cy="9" r="8" stroke="#e84f03" strokeWidth="2" />
+      <circle cx="9" cy="9" r="3" fill="#e84f03" />
     </svg>
   )
 }
