@@ -28,9 +28,10 @@ export default function StatTileRow({ tiles }: StatTileRowProps) {
   const t = useTranslations('dashboard.today');
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
       <div data-testid="tile-bookings">
         <StatTile
+          tone="orange"
           label={t('tiles.bookings.label')}
           value={tiles.bookings.count}
           delta={{
@@ -42,6 +43,7 @@ export default function StatTileRow({ tiles }: StatTileRowProps) {
       </div>
       <div data-testid="tile-orders">
         <StatTile
+          tone="ink"
           label={t('tiles.orders.label')}
           value={tiles.orders.count}
           delta={{ text: formatCents(tiles.orders.revenue_cents), tone: 'neutral' }}
@@ -50,6 +52,7 @@ export default function StatTileRow({ tiles }: StatTileRowProps) {
       </div>
       <div data-testid="tile-tabs">
         <StatTile
+          tone="paper"
           label={t('tiles.tabs.label')}
           value={tiles.open_tabs.count}
           delta={{ text: formatCents(tiles.open_tabs.total_cents), tone: 'neutral' }}
@@ -58,6 +61,7 @@ export default function StatTileRow({ tiles }: StatTileRowProps) {
       </div>
       <div data-testid="tile-expected">
         <StatTile
+          tone="peach"
           label={t('tiles.expected.label')}
           value={tiles.expected_guests.covers}
           href="/dashboard/bookings?filter=upcoming"

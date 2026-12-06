@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import StatusChip, { type StatusTone } from '@/components/dashboard/ui/StatusChip';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { formatWallClockAmsterdam } from '@/lib/dashboard/format/time';
 import type { TodayBooking, TodayOrder } from '@/lib/dashboard/queries/today';
 
@@ -26,6 +28,11 @@ type TimelineRowProps = {
   item: TimelineItem;
 };
 
+const ROW = 'flex flex-wrap items-center gap-3 rounded-row bg-sheet p-2.5 pr-3 md:flex-nowrap md:gap-4';
+const TIME = 'tf-num flex h-14 w-[72px] flex-shrink-0 items-center justify-center rounded-[16px] bg-paper text-[18px] text-ink';
+const ACTIONS = 'flex basis-full items-center gap-2 pl-[84px] md:basis-auto md:flex-shrink-0 md:pl-0';
+const STUB = buttonClasses({ variant: 'outline', size: 'sm', className: 'flex-shrink-0' });
+
 export default function TimelineRow({ item }: TimelineRowProps) {
   const t = useTranslations('dashboard.today');
 
@@ -36,37 +43,18 @@ export default function TimelineRow({ item }: TimelineRowProps) {
     }`;
 
     return (
-      <div className="bg-white rounded-card p-4 flex items-center gap-4 flex-wrap">
-        <div
-          className="text-lg text-[#1e1508] w-14 flex-shrink-0"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
-        >
-          {formatWallClockAmsterdam(b.slot_time)}
-        </div>
+      <div className={ROW}>
+        <div className={TIME}>{formatWallClockAmsterdam(b.slot_time)}</div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span
-              className="text-[15px] text-[#1e1508] truncate"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
-            >
+            <span className="truncate text-[16px] font-semibold text-ink">
               {b.guest_anonymised ? t('anonymisedGuest') : b.guest_name || '—'}
             </span>
-            {b.source === 'walk_in' && (
-              <StatusChip tone="neutral" label={t('walkinChip')} />
-            )}
+            {b.source === 'walk_in' && <StatusChip tone="neutral" label={t('walkinChip')} />}
           </div>
-          <div
-            className="text-[13px] text-[#6f6353] truncate"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
-          >
-            {subMeta}
-          </div>
+          <div className="truncate text-[14px] text-muted">{subMeta}</div>
           {b.deposit_paid_cents !== null && (
-            <div
-              className="text-[12px] text-[#a86205] mt-0.5"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
-              data-testid="timeline-deposit-deduct"
-            >
+            <div className="mt-0.5 text-[13px] font-medium text-tf-orange-text" data-testid="timeline-deposit-deduct">
               {t('depositDeduct', {
                 amount: new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(
                   b.deposit_paid_cents / 100,
@@ -75,6 +63,7 @@ export default function TimelineRow({ item }: TimelineRowProps) {
             </div>
           )}
         </div>
+        <div className={ACTIONS}>
         <StatusChip tone={BOOKING_STATUS_TONE[b.status]} label={t(`status.booking.${b.status}`)} />
         {b.status === 'confirmed' && (
           <button
@@ -82,12 +71,12 @@ export default function TimelineRow({ item }: TimelineRowProps) {
             disabled
             title={t('action.comingSoonTooltip')}
             data-testid="timeline-mark-attended-stub"
-            className="tafel-tap px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={STUB}
           >
             {t('action.markAttended')}
           </button>
         )}
+        </div>
       </div>
     );
   }
@@ -98,33 +87,23 @@ export default function TimelineRow({ item }: TimelineRowProps) {
     pickupStatus === 'preparing' ? 'preparing' : pickupStatus === 'ready' ? 'ready' : 'received';
 
   return (
-    <div className="bg-white rounded-card p-4 flex items-center gap-4 flex-wrap">
-      <div
-        className="text-lg text-[#1e1508] w-14 flex-shrink-0"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
-      >
+    <div className={ROW}>
+      <div className={`${TIME} relative`}>
         {o.pickup_time ? formatWallClockAmsterdam(o.pickup_time) : '—'}
+        <span className="absolute -right-1.5 -top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-tf-orange text-ink">
+          <Icon name="bag" size={13} strokeWidth={2} />
+        </span>
       </div>
       <div className="min-w-0 flex-1">
-        <div
-          className="text-[15px] text-[#1e1508] truncate"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
-        >
-          Afhaal — {o.order_ref}
-        </div>
-        <div
-          className="text-[13px] text-[#6f6353] truncate"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
-        >
+        <div className="truncate text-[16px] font-semibold text-ink">Afhaal — {o.order_ref}</div>
+        <div className="truncate text-[14px] text-muted">
           {o.guest_anonymised ? t('anonymisedGuest') : o.guest_name ?? '—'}
         </div>
-        <div
-          className="text-[13px] text-[#6f6353] truncate"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
-        >
+        <div className="truncate text-[13px] text-muted">
           Afhaalmoment {o.pickup_time ? formatWallClockAmsterdam(o.pickup_time) : '—'}
         </div>
       </div>
+      <div className={ACTIONS}>
       <StatusChip tone={PICKUP_STATUS_TONE[pickupStatus]} label={t(`status.pickup.${statusKey}`)} />
       {pickupStatus === 'preparing' && (
         <button
@@ -132,8 +111,7 @@ export default function TimelineRow({ item }: TimelineRowProps) {
           disabled
           title={t('action.comingSoonTooltip')}
           data-testid="timeline-mark-ready-stub"
-          className="tafel-tap px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className={STUB}
         >
           {t('action.markReady')}
         </button>
@@ -144,12 +122,12 @@ export default function TimelineRow({ item }: TimelineRowProps) {
           disabled
           title={t('action.comingSoonTooltip')}
           data-testid="timeline-picked-up-stub"
-          className="tafel-tap px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className={STUB}
         >
           {t('action.pickedUp')}
         </button>
       )}
+      </div>
     </div>
   );
 }

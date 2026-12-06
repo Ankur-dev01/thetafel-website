@@ -1,6 +1,7 @@
 /**
- * EmptyState — cream card with an illustration slot, Raleway heading,
- * Jost body, and an optional single action.
+ * EmptyState (redesign) — white rounded block with an optional hand-drawn
+ * illustration, condensed Archivo heading, Jost body and one action.
+ * An empty screen is an invitation to act.
  */
 
 type EmptyStateProps = {
@@ -17,23 +18,11 @@ export default function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="bg-[#f7f2e9] rounded-card px-6 py-10 flex flex-col items-center text-center">
-      {illustration && <div className="mb-4 text-[#c2b594]">{illustration}</div>}
-      <h2
-        className="text-[19px] text-[#1e1508]"
-        style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
-      >
-        {heading}
-      </h2>
-      {body && (
-        <p
-          className="mt-2 text-[14px] text-[#6f6353] leading-relaxed max-w-[380px]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-        >
-          {body}
-        </p>
-      )}
-      {action && <div className="mt-5">{action}</div>}
+    <div className="flex flex-col items-center rounded-block bg-paper px-6 py-10 text-center">
+      {illustration && <div className="mb-5 text-ink">{illustration}</div>}
+      <h2 className="tf-display text-[30px] text-ink md:text-[36px]">{heading}</h2>
+      {body && <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-muted">{body}</p>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }
