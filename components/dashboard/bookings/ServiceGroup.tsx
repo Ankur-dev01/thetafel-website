@@ -14,17 +14,18 @@ export default function ServiceGroup({ groupKey, bookings }: ServiceGroupProps) 
   if (bookings.length === 0) return null;
 
   return (
-    <div>
-      <h2
-        className="text-[14px] text-muted mb-2 font-semibold"
-      >
-        {t(groupKey)}
-      </h2>
-      <div className="flex flex-col gap-2.5">
+    <section className="rounded-block bg-sheet">
+      <div className="mb-3 flex items-end justify-between gap-3 px-1">
+        <h2 className="tf-display text-[30px] md:text-[36px]">{t(groupKey)}</h2>
+        <span className="tf-num mb-1 inline-flex h-8 items-center rounded-full bg-ink px-3 text-[13px] text-sheet">
+          {bookings.length}
+        </span>
+      </div>
+      <div className="flex flex-col gap-2">
         {bookings.map((booking) => (
           <BookingRow key={booking.id} booking={booking} />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

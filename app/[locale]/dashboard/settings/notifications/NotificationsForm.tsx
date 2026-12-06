@@ -249,7 +249,7 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="notifications-cancel"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {labels.cancel}

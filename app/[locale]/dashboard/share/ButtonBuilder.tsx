@@ -117,7 +117,7 @@ export default function ButtonBuilder({
           onChange={(e) => setText(e.target.value)}
           maxLength={40}
           placeholder={labels.textPlaceholder}
-          className="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-[14px] text-ink font-normal"
+          className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink font-normal outline-none transition-colors focus:border-ink"
         />
       </div>
 
@@ -204,7 +204,7 @@ export default function ButtonBuilder({
           value={snippet}
           onFocus={(e) => e.currentTarget.select()}
           rows={4}
-          className="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-[12px] text-ink resize-none"
+          className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[12px] text-ink resize-none outline-none transition-colors focus:border-ink"
           style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 400 }}
         />
         <div className="mt-2">

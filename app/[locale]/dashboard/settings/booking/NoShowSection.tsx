@@ -149,7 +149,7 @@ export default function NoShowSection({
               onChange={(e) => handleAmountChange(e.target.value)}
               disabled={disabled}
               data-testid="booking-prepaid-amount"
-              className="w-28 rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
+              className="w-28 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
               style={bodyStyle}
             />
           </div>

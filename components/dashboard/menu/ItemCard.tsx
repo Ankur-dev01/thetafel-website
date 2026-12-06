@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import StatusChip from '@/components/dashboard/ui/StatusChip';
-import { Plate, EyeOff, Pencil, DragHandle } from '@/components/dashboard/icons';
+import Icon from '@/components/dashboard/kit/Icon';
 import { formatCents } from '@/lib/dashboard/format/money';
 import { splitTags } from '@/lib/dashboard/menu/dietaryTags';
 import DietaryChip from './DietaryChip';
@@ -65,7 +65,7 @@ export default function ItemCard({
       }
     >
       <span className="cursor-move text-muted/70 flex-shrink-0 self-start pt-1" aria-hidden="true">
-        <DragHandle width={14} height={14} />
+        <Icon name="drag" size={14} />
       </span>
 
       <Link href={href} className="tafel-tap flex gap-3 min-w-0 flex-1" data-testid={`menu-item-${item.id}`}>
@@ -82,7 +82,7 @@ export default function ItemCard({
               className="w-full h-full object-cover"
             />
           ) : (
-            <Plate width={24} height={24} className="text-muted/70" aria-hidden="true" />
+            <Icon name="orders" size={24} className="text-muted/70" aria-hidden="true" />
           )}
         </div>
 
@@ -127,7 +127,7 @@ export default function ItemCard({
           data-testid={`menu-item-edit-${item.id}`}
           className="tafel-tap p-1.5 rounded text-muted hover:text-ink hover:bg-sheet transition-colors disabled:opacity-50"
         >
-          <Pencil width={14} height={14} aria-hidden="true" />
+          <Icon name="pencil" size={14} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -140,7 +140,7 @@ export default function ItemCard({
           {item.available ? (
             <StatusChip tone="neutral" label={t('item.toggle86.markOff')} />
           ) : (
-            <StatusChip tone="neutral" icon={<EyeOff width={12} height={12} />} label={t('item.unavailableChip')} />
+            <StatusChip tone="neutral" icon={<Icon name="eyeOff" size={12} />} label={t('item.unavailableChip')} />
           )}
         </button>
       </div>

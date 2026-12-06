@@ -133,7 +133,7 @@ export default function CategoryList({
         onClick={onAdd}
         disabled={pending}
         data-testid="menu-category-add"
-        className="tafel-tap px-3 py-2.5 rounded-lg text-[13px] text-left text-tf-orange-text hover:bg-white/60 transition-colors disabled:opacity-50 font-semibold"
+        className="tafel-tap px-3 py-2.5 rounded-lg text-[13px] text-left text-tf-orange-text hover:bg-paper/70 transition-colors disabled:opacity-50 font-semibold"
       >
         {t('category.add.label')}
       </button>

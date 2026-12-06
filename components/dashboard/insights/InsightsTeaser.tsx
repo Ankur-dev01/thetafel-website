@@ -22,9 +22,9 @@ export default async function InsightsTeaser({ locale, isOwner }: { locale: 'nl'
         <BarSeries data={SAMPLE} names={[t('sampleSeries')]} height={260} twoSeries />
       </div>
       <div className="absolute inset-0 flex items-start justify-center pt-6 px-2">
-        <div className="w-full max-w-[460px] bg-paper rounded-row p-6 shadow-[0_12px_40px_rgba(30,21,8,0.12)]">
+        <div className="w-full max-w-[460px] bg-paper rounded-block p-7 ">
           <p className="text-[13px] text-tf-orange-text font-semibold">{t('badge')}</p>
-          <h2 className="mt-1 text-[22px] text-ink tf-display">{t('title')}</h2>
+          <h2 className="mt-1 text-[30px] md:text-[34px] text-ink tf-display">{t('title')}</h2>
           <p className="mt-1 text-[14px] text-muted font-normal">{t('body')}</p>
           <ul className="mt-4 flex flex-col gap-1.5 text-[14px] text-ink font-normal">
             {features.map((f) => (

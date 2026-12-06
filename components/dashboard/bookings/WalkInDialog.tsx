@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Icon from '@/components/dashboard/kit/Icon';
 import { useTranslations } from 'next-intl';
 import type { BookableZoneOption } from '@/lib/dashboard/bookings/types';
 import { useWalkInCreate, type WalkInResult } from '@/lib/dashboard/actions/bookingActions';
@@ -116,17 +117,17 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
     <>
       {open && (
       <div className="fixed inset-0 z-50 flex items-center justify-center md:p-4">
-        <div className="absolute inset-0 bg-black/40" onClick={pending ? undefined : handleClose} aria-hidden="true" />
+        <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : handleClose} aria-hidden="true" />
         <form
           onSubmit={handleSubmit}
           role="dialog"
           aria-modal="true"
           aria-label={t('dialog.title')}
-          className="relative bg-cream md:bg-white md:rounded-row w-full h-full md:h-auto md:max-w-[560px] md:max-h-[85vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+          className="relative bg-sheet text-ink md:rounded-sheet md:overflow-hidden w-full h-full md:h-auto md:max-w-[560px] md:max-h-[85vh] flex flex-col"
         >
-          <div className="flex items-center justify-between gap-3 px-4 py-3 bg-white/60 md:rounded-t-card">
+          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5 md:px-6">
             <h2
-              className="text-[18px] text-ink tf-display"
+              className="text-[30px] md:text-[34px] text-ink tf-display"
             >
               {t('dialog.title')}
             </h2>
@@ -134,17 +135,14 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
               type="button"
               onClick={handleClose}
               disabled={pending}
-              className="tafel-tap p-2 -m-1 rounded text-ink hover:bg-sheet transition-colors"
+              className="tafel-tap inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-colors hover:bg-charcoal"
               aria-label={locale === 'en' ? 'Close' : 'Sluiten'}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <line x1="6" y1="6" x2="18" y2="18" />
-                <line x1="18" y1="6" x2="6" y2="18" />
-              </svg>
+              <Icon name="close" size={20} />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
+          <div className="flex-1 overflow-y-auto px-5 py-4 md:px-6 flex flex-col gap-4">
             <Field label={t('field.name.label')}>
               <input
                 type="text"
@@ -154,7 +152,7 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
                 onChange={(e) => setFullName(e.target.value.slice(0, MAX_NAME_LENGTH))}
                 placeholder={t('field.name.placeholder')}
                 disabled={pending}
-                className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
+                className="w-full rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink"
               />
             </Field>
 
@@ -167,7 +165,7 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder={t('field.phone.placeholder')}
                 disabled={pending}
-                className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
+                className="w-full rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink"
               />
             </Field>
 
@@ -180,7 +178,7 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
                 value={partySize}
                 onChange={(e) => setPartySize(Number(e.target.value))}
                 disabled={pending}
-                className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
+                className="w-full rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink"
               />
             </Field>
 
@@ -193,7 +191,7 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
                   setTableIds([]);
                 }}
                 disabled={pending}
-                className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
+                className="w-full rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink"
               >
                 {zones.map((zone) => (
                   <option key={zone.id} value={zone.id}>
@@ -208,7 +206,7 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
                 {(selectedZone?.tables ?? []).map((table) => (
                   <label
                     key={table.id}
-                    className="tafel-tap flex items-center gap-2 text-[14px] text-ink px-3 py-2 rounded-lg border border-hairline bg-paper cursor-pointer"
+                    className="tafel-tap flex items-center gap-2 text-[15px] text-ink px-4 py-3 rounded-field border-[1.5px] border-hairline bg-paper cursor-pointer outline-none transition-colors focus:border-ink"
                   >
                     <input
                       type="checkbox"
@@ -235,7 +233,7 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
                 onChange={(e) => setNote(e.target.value.slice(0, MAX_NOTE_LENGTH))}
                 disabled={pending}
                 rows={3}
-                className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper resize-none"
+                className="w-full rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper resize-none outline-none transition-colors focus:border-ink"
               />
               <div className="text-right text-[11px] text-muted mt-1">
                 {note.length}/{MAX_NOTE_LENGTH}
@@ -261,7 +259,7 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
                       value={duration}
                       onChange={(e) => setDuration(Number(e.target.value))}
                       disabled={pending}
-                      className="w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper"
+                      className="w-full rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink"
                     />
                   </Field>
                 </div>
@@ -275,12 +273,12 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
             )}
           </div>
 
-          <div className="px-4 py-3 bg-white/60 flex justify-end gap-2 md:rounded-b-card pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="px-5 py-4 bg-paper border-t border-hairline flex justify-end gap-2 md:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <button
               type="button"
               onClick={handleClose}
               disabled={pending}
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink font-semibold"
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink font-semibold"
             >
               {t('cancel')}
             </button>

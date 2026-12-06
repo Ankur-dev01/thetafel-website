@@ -61,7 +61,7 @@ const fontBody = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight:
 const fontMuted = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 const pill =
-  'tafel-tap inline-flex h-9 items-center justify-center gap-1.5 px-3.5 rounded-full text-[13px] bg-sheet text-ink disabled:opacity-50'
+  'tafel-tap inline-flex h-9 items-center justify-center gap-1.5 px-3.5 rounded-full text-[13px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50'
 
 async function post(url: string, body: unknown): Promise<{ ok: boolean; code?: string; emailSent?: boolean }> {
   try {

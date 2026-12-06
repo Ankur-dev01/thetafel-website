@@ -39,11 +39,11 @@ export default async function GuestsTeaser({ locale, isOwner }: { locale: 'nl' |
       </div>
 
       <div className="absolute inset-0 flex items-start justify-center pt-6 px-2">
-        <div className="w-full max-w-[440px] bg-paper rounded-row p-6 shadow-[0_12px_40px_rgba(30,21,8,0.12)]">
+        <div className="w-full max-w-[440px] bg-paper rounded-block p-7 ">
           <p className="text-[13px] text-tf-orange-text font-semibold">
             {t('badge')}
           </p>
-          <h2 className="mt-1 text-[22px] text-ink tf-display">
+          <h2 className="mt-1 text-[30px] md:text-[34px] text-ink tf-display">
             {t('title')}
           </h2>
           <p className="mt-1 text-[14px] text-muted font-normal">

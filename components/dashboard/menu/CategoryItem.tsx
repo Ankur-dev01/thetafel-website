@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { DragHandle, Pencil } from '@/components/dashboard/icons';
+import Icon from '@/components/dashboard/kit/Icon';
 import CategoryWindowChip from './CategoryWindowChip';
 import type { MenuCategory } from '@/lib/dashboard/queries/menu';
 
@@ -48,13 +48,13 @@ export default function CategoryItem({
       data-testid={`menu-category-row-${category.id}`}
       className={
         'font-semibold group flex items-center gap-1 pr-1.5 rounded-lg transition-colors border-l-[3px] ' +
-        (active ? 'bg-paper border-tf-orange' : 'bg-transparent border-transparent hover:bg-white/60') +
+        (active ? 'bg-paper border-tf-orange' : 'bg-transparent border-transparent hover:bg-paper/70') +
         (dragging ? ' opacity-40' : '') +
         (dragOver ? ' ring-2 ring-tf-orange' : '')
       }
     >
       <span className="pl-3 py-2.5 cursor-move text-muted/70 flex-shrink-0" aria-hidden="true">
-        <DragHandle width={14} height={14} />
+        <Icon name="drag" size={14} />
       </span>
 
       <button
@@ -80,7 +80,7 @@ export default function CategoryItem({
         data-testid={`menu-category-edit-${category.id}`}
         className="tafel-tap p-1.5 rounded text-muted hover:text-ink hover:bg-sheet transition-colors flex-shrink-0"
       >
-        <Pencil width={14} height={14} aria-hidden="true" />
+        <Icon name="pencil" size={14} aria-hidden="true" />
       </button>
     </div>
   );

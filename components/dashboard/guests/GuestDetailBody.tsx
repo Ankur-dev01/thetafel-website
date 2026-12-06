@@ -99,7 +99,7 @@ export default function GuestDetailBody({ guest, locale, canEditNote, canToggleV
     <div className="flex flex-col gap-5" data-testid="guest-detail">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[20px] text-ink break-words tf-display">
+          <h2 className="text-[30px] md:text-[34px] text-ink break-words tf-display">
             {guest.name}
           </h2>
           <p className="mt-0.5 text-[12px] text-muted" style={muted}>

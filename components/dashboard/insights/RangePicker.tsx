@@ -55,7 +55,7 @@ export default function RangePicker({ preset, from, to, maxDate }: Props) {
               />
             </label>
           ))}
-          <button type="submit" className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink" style={label} data-testid="range-apply">
+          <button type="submit" className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink" style={label} data-testid="range-apply">
             {t('apply')}
           </button>
           <span className="text-[11px] text-muted pb-2.5 font-light">

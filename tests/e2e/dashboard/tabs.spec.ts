@@ -316,7 +316,7 @@ test.describe('Tabs page + close flow (D3.4)', () => {
       await signInAsTestOwner(page)
       await page.goto('/dashboard/tabs?filter=stale')
 
-      await expect(page.locator('[data-testid="tabs-filter-stale"]')).toHaveClass(/bg-amber/)
+      await expect(page.locator('[data-testid="tabs-filter-stale"]')).toHaveAttribute('aria-pressed', 'true')
       await expect(page.locator(`[data-testid="tab-card-${seeded.tabId}"]`)).toBeVisible()
     } finally {
       await wipeTestRestaurant()

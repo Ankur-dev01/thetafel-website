@@ -130,7 +130,7 @@ export default function DetailSheet({
             <Icon name="close" size={20} />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-4 md:px-6">{children}</div>
         {footerAction && (
           <div className="border-t border-hairline bg-paper px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {footerAction}

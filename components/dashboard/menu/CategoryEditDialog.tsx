@@ -143,18 +143,18 @@ export default function CategoryEditDialog({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center md:p-4">
-        <div className="absolute inset-0 bg-black/40" onClick={pending ? undefined : onClose} aria-hidden="true" />
+        <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : onClose} aria-hidden="true" />
         <form
           onSubmit={handleSubmit}
           role="dialog"
           aria-modal="true"
           aria-label={mode === 'create' ? t('create.title') : t('edit.title')}
           data-testid="category-edit-dialog"
-          className="relative bg-cream md:bg-white md:rounded-row w-full h-full md:h-auto md:max-w-[520px] md:max-h-[85vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+          className="relative bg-sheet text-ink md:rounded-sheet md:overflow-hidden w-full h-full md:h-auto md:max-w-[520px] md:max-h-[85vh] flex flex-col"
         >
           <div className="px-5 py-4">
             <h2
-              className="text-[19px] text-ink tf-display"
+              className="text-[30px] md:text-[34px] text-ink tf-display"
             >
               {mode === 'create' ? t('create.title') : t('edit.title')}
             </h2>
@@ -289,7 +289,7 @@ export default function CategoryEditDialog({
             )}
           </div>
 
-          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-sheet md:rounded-b-card">
+          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-paper border-t border-hairline">
             {mode === 'edit' && initial && onDelete ? (
               <button
                 type="button"
@@ -309,7 +309,7 @@ export default function CategoryEditDialog({
                 type="button"
                 onClick={onClose}
                 disabled={pending}
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
                 style={labelStyle}
               >
                 {t('button.cancel')}

@@ -376,3 +376,15 @@
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
+
+/* Dashboard form controls: brand-coloured checks and radios, bigger hit area. */
+.tf-dash input[type='checkbox'],
+.tf-dash input[type='radio'] {
+  accent-color: var(--color-tf-orange-deep);
+  width: 18px;
+  height: 18px;
+}
+.tf-dash ::selection {
+  background: var(--color-peach);
+  color: var(--color-ink);
+}

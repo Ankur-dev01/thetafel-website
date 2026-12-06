@@ -261,7 +261,7 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="business-cancel"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {labels.cancel}
@@ -323,7 +323,7 @@ function FieldInput({
         placeholder={placeholder}
         maxLength={maxLength}
         data-testid={testId}
-        className="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-[13px] text-ink"
+        className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[13px] text-ink outline-none transition-colors focus:border-ink"
         style={bodyStyle}
       />
       {error && (

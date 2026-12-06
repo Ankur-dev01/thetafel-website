@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
 import DetailPanel from '@/components/dashboard/ui/DetailPanel';
 import DetailSheet from '@/components/dashboard/ui/DetailSheet';
-import { Plate } from '@/components/dashboard/icons';
+import Illustration from '@/components/dashboard/kit/Illustration';
 import MenuSearch from './MenuSearch';
 import CategoryList from './CategoryList';
 import CategoryEditDialog from './CategoryEditDialog';
@@ -162,7 +162,7 @@ export default function MenuClient({ categories, items, unavailableCount, active
       <div className="flex flex-col gap-4 pt-2">
         <MenuSearch initialValue={search} />
         <EmptyState
-          illustration={<Plate width={48} height={48} />}
+          illustration={<Illustration name="plate" width={170} />}
           heading={t('empty.categories.title')}
           body={t('empty.categories.body')}
           action={

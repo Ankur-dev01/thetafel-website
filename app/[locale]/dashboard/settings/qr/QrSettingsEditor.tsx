@@ -176,7 +176,7 @@ export default function QrSettingsEditor({ initialData }: QrSettingsEditorProps)
               disabled={pending}
               data-testid="qr-accent-color-hex"
               placeholder="#d4820a"
-              className="w-32 rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
+              className="w-32 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
               style={bodyStyle}
             />
           </div>
@@ -235,7 +235,7 @@ export default function QrSettingsEditor({ initialData }: QrSettingsEditorProps)
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="qr-cancel"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {t('actions.cancel')}

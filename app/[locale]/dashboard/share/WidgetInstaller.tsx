@@ -113,7 +113,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
           value={snippet}
           onFocus={(e) => e.currentTarget.select()}
           rows={2}
-          className="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-[12px] text-ink resize-none"
+          className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[12px] text-ink resize-none outline-none transition-colors focus:border-ink"
           style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 400 }}
         />
         <div className="mt-2 flex flex-wrap gap-2">

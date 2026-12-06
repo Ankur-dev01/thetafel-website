@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { useTranslations } from 'next-intl';
 import StatusChip, { type StatusTone } from '@/components/dashboard/ui/StatusChip';
 import { formatWallClockAmsterdam } from '@/lib/dashboard/format/time';
@@ -83,11 +85,9 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
   const canCancel = booking.status === 'pending' || booking.status === 'confirmed' || booking.status === 'attended';
   const canEdit = booking.status === 'pending' || booking.status === 'confirmed';
 
-  const actionButtonClass =
-    'tafel-tap px-3.5 py-2.5 rounded-full text-[14px] transition-colors disabled:cursor-not-allowed disabled:opacity-60';
-  const actionButtonStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-  const activeButtonClass = `${actionButtonClass} bg-sheet text-ink`;
-  const destructiveButtonClass = `${actionButtonClass} bg-sheet text-danger`;
+  const activeButtonClass = buttonClasses({ variant: 'outline', className: 'disabled:opacity-50' });
+  const primaryButtonClass = buttonClasses({ variant: 'accent', className: 'disabled:opacity-50' });
+  const destructiveButtonClass = buttonClasses({ variant: 'danger', className: 'disabled:opacity-50' });
 
   function errorLabel(code: string): string {
     return t(`action.error.${KNOWN_ACTION_ERROR_CODES.has(code) ? code : 'unknown'}`);
@@ -149,9 +149,7 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
   const header = (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3 flex-wrap">
-        <span
-          className="text-[20px] text-ink tf-display"
-        >
+        <span className="tf-num inline-flex h-11 items-center rounded-full bg-ink px-4 text-[18px] text-sheet">
           {formatWallClockAmsterdam(booking.slot_time)}
         </span>
         <StatusChip tone={STATUS_TONE[booking.status]} label={t(`status.${booking.status}`)} />
@@ -159,16 +157,15 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
       </div>
 
       <div>
-        <div
-          className="text-[16px] text-ink font-semibold"
-        >
+        <div className="text-[20px] font-semibold leading-tight text-ink">
           {guestDisplayName}
         </div>
         {!booking.guest_anonymised && booking.guest_phone && (
           <a
             href={`tel:${booking.guest_phone}`}
-            className="tafel-tap text-[13px] text-tf-orange-text underline underline-offset-2 font-medium"
+            className="tafel-tap tf-num mt-1 inline-flex items-center gap-1.5 text-[14px] text-tf-orange-text underline underline-offset-2"
           >
+            <Icon name="phone" size={15} />
             {booking.guest_phone}
           </a>
         )}
@@ -179,39 +176,35 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
   const overviewSection = (
     <div className="flex flex-col gap-4">
       {booking.guest_note && (
-        <p
-          className="text-[13px] text-muted italic leading-relaxed font-normal"
-        >
-          {t('detail.guestNoteFromBooking.title')}: {booking.guest_note}
+        <p className="rounded-block bg-ochre/50 px-4 py-3 text-[15px] leading-relaxed text-ink">
+          <span className="font-semibold">{t('detail.guestNoteFromBooking.title')}:</span> {booking.guest_note}
         </p>
       )}
 
-      <div className="text-[14px] text-ink font-medium">
-        {t('detail.party', { count: booking.party_size })}
-      </div>
-
-      <div>
-        <div
-          className="text-[13px] text-muted mb-1 font-semibold"
-        >
-          {t('detail.zone')} · {t('detail.tables')}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-row bg-paper p-4">
+          <Icon name="guests" size={20} className="text-tf-orange-text" />
+          <div className="mt-2 text-[16px] font-semibold text-ink">{t('detail.party', { count: booking.party_size })}</div>
         </div>
-        <div className="text-[14px] text-ink font-normal">
-          {booking.zone_name ?? '—'} · {booking.table_labels.length > 0 ? booking.table_labels.join(', ') : '—'}
+        <div className="rounded-row bg-paper p-4">
+          <div className="text-[13px] font-medium text-muted">
+            {t('detail.zone')} · {t('detail.tables')}
+          </div>
+          <div className="mt-1 text-[16px] font-semibold text-ink">
+            {booking.zone_name ?? '—'} · {booking.table_labels.length > 0 ? booking.table_labels.join(', ') : '—'}
+          </div>
         </div>
       </div>
 
       {booking.deposit_amount_cents !== null && booking.deposit_amount_cents > 0 && (
-        <div
-          className="text-[14px] text-ink font-medium"
-        >
+        <div className="text-[15px] font-medium text-ink">
           {t('detail.deposit', { amount: currencyFormatter.format(booking.deposit_amount_cents / 100) })}
         </div>
       )}
 
       {showDeductFromBill && (
         <div
-          className="text-[13px] text-tf-orange-text bg-ochre/30 rounded-lg px-3 py-2 font-medium"
+          className="rounded-row bg-peach px-4 py-3 text-[14px] font-medium text-ink"
           data-testid="detail-deposit-deduct"
         >
           {t('detail.deductFromBill', { amount: currencyFormatter.format(depositAmountCents / 100) })}
@@ -233,7 +226,7 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
   const guestSection = <GuestSummary summary={guestSummary} guestNote={guestNote} locale={locale} />;
 
   const actionsRow = (
-    <div className="flex flex-col gap-2 pt-3 border-t border-hairline">
+    <div className="flex flex-col gap-2 border-t border-hairline pt-4">
       <div className="flex flex-wrap gap-2">
         {canMarkAttended && (
           <button
@@ -241,8 +234,7 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
             onClick={handleAttend}
             disabled={actions.pending}
             data-testid="detail-mark-attended"
-            className={activeButtonClass}
-            style={actionButtonStyle}
+            className={primaryButtonClass}
           >
             {t('action.markAttended')}
           </button>
@@ -255,7 +247,6 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
             title={noShowGraceElapsed ? undefined : t('action.tooltip.tooEarly')}
             data-testid="detail-mark-noshow"
             className={activeButtonClass}
-            style={actionButtonStyle}
           >
             {t('action.markNoShow')}
           </button>
@@ -267,7 +258,6 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
             disabled={actions.pending}
             data-testid="detail-cancel"
             className={destructiveButtonClass}
-            style={actionButtonStyle}
           >
             {t('action.cancel')}
           </button>
@@ -279,7 +269,6 @@ export default function BookingDetail({ payload, zones, locale, canRefundDeposit
             disabled={actions.pending}
             data-testid="detail-edit"
             className={activeButtonClass}
-            style={actionButtonStyle}
           >
             {t('action.edit')}
           </button>

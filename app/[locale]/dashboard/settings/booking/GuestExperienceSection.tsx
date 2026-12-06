@@ -132,7 +132,7 @@ function TemplateField({
             onClick={() => insertToken(token)}
             disabled={disabled}
             data-testid={`${id}-chip-${token}`}
-            className="tafel-tap px-2 py-1 rounded-full text-[11px] bg-sheet text-muted disabled:opacity-50"
+            className="tafel-tap px-2 py-1 rounded-full text-[11px] bg-paper ring-1 ring-inset ring-ink/15 text-muted disabled:opacity-50"
             style={bodyStyle}
           >
             {`{${token}}`}

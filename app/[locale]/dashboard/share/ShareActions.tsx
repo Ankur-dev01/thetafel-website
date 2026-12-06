@@ -99,7 +99,7 @@ export default function ShareActions({
           readOnly
           value={shareUrl}
           onFocus={(e) => e.currentTarget.select()}
-          className="flex-1 min-w-0 rounded-lg border border-hairline bg-paper px-3 py-2 text-[14px] text-ink font-normal"
+          className="flex-1 min-w-0 rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink font-normal outline-none transition-colors focus:border-ink"
         />
         <button
           type="button"
@@ -117,7 +117,7 @@ export default function ShareActions({
           onClick={handleDownload}
           disabled={downloading}
           data-testid={`share-download-qr${suffix}`}
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50 font-semibold"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {downloading ? labels.downloading : labels.downloadQr}
         </button>

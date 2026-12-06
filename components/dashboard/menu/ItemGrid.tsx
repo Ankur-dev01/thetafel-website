@@ -123,7 +123,7 @@ export default function ItemGrid({
         onClick={onAdd}
         disabled={pending}
         data-testid="menu-item-add"
-        className="tafel-tap self-start inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-sheet text-tf-orange-text disabled:opacity-50 font-semibold"
+        className="tafel-tap self-start inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-tf-orange-text disabled:opacity-50 font-semibold"
       >
         {t('items.add.label')}
       </button>

@@ -1,8 +1,8 @@
 'use client';
 
+import Icon from '@/components/dashboard/kit/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Plate } from '@/components/dashboard/icons';
 import { useMenuItemActions } from '@/lib/dashboard/actions/menuItemActions';
 
 // Mirrors the server's rules for fast feedback only — the route re-validates
@@ -113,16 +113,16 @@ export default function PhotoUploadDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40" onClick={pending ? undefined : onCancel} aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : onCancel} aria-hidden="true" />
       <div
         role="alertdialog"
         aria-modal="true"
         aria-label={title}
         data-testid="photo-upload-dialog"
-        className="relative bg-paper rounded-row p-5 md:p-6 w-full max-w-[420px] shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+        className="relative bg-sheet text-ink rounded-sheet p-6 md:p-7 w-full max-w-[460px] "
       >
         <h2
-          className="text-[19px] text-ink tf-display"
+          className="text-[30px] md:text-[34px] text-ink tf-display"
         >
           {title}
         </h2>
@@ -137,7 +137,7 @@ export default function PhotoUploadDialog({
               className="w-full h-full object-cover"
             />
           ) : (
-            <Plate width={40} height={40} className="text-muted/70" />
+            <Icon name="orders" size={40} className="text-muted/70" aria-hidden="true" />
           )}
         </div>
 
@@ -166,7 +166,7 @@ export default function PhotoUploadDialog({
             type="button"
             onClick={onCancel}
             disabled={pending}
-            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50 font-semibold"
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
           >
             {t('cancel')}
           </button>

@@ -1,11 +1,11 @@
 'use client';
 
+import Icon from '@/components/dashboard/kit/Icon';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import StatusChip from '@/components/dashboard/ui/StatusChip';
-import { Plate } from '@/components/dashboard/icons';
 import { formatCents } from '@/lib/dashboard/format/money';
 import { formatDateTimeShort } from '@/lib/dashboard/date/amsterdamDay';
 import { splitTags } from '@/lib/dashboard/menu/dietaryTags';
@@ -54,13 +54,13 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.photoUrl} alt={t('item.placeholderAlt')} className="w-full h-full object-cover" />
           ) : (
-            <Plate width={40} height={40} className="text-muted/70" aria-hidden="true" />
+            <Icon name="orders" size={40} className="text-muted/70" aria-hidden="true" />
           )}
         </div>
 
         <div className="flex items-start justify-between gap-2">
           <span
-            className="text-[20px] text-ink tf-display"
+            className="text-[30px] md:text-[34px] text-ink tf-display"
           >
             {item.name}
           </span>
@@ -160,7 +160,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
           onClick={onEdit}
           disabled={pending}
           data-testid="menu-item-detail-edit"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50 font-semibold"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {t('detail.action.edit.label')}
         </button>
@@ -169,7 +169,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
           onClick={onToggle86}
           disabled={pending}
           data-testid="menu-item-detail-toggle86"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50 font-semibold"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {item.available ? t('item.toggle86.markOff') : t('item.toggle86.markOn')}
         </button>
@@ -178,7 +178,7 @@ export default function ItemDetail({ item, locale, onEdit, onToggle86, pending }
           onClick={() => setPhotoUploadOpen(true)}
           disabled={pending || photoPending}
           data-testid="menu-item-photo-replace"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50 font-semibold"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {item.photoUrl ? t('item.photo.replace') : t('item.photo.upload.title')}
         </button>

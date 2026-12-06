@@ -4,3 +4,4 @@ export { default as IconButton, iconButtonClasses, type IconButtonTone } from '.
 export { default as Pill, type PillTone } from './Pill'
 export { default as Segmented } from './Segmented'
 export { default as Illustration, type IllustrationName } from './Illustration'
+export { default as FilterPill, FILTER_ROW } from './FilterPill'

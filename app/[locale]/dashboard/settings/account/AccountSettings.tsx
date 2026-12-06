@@ -501,7 +501,7 @@ export default function AccountSettings({ locale, initialName, email, language, 
           type="button"
           onClick={() => setConfirmOpen(true)}
           data-testid="account-signout-all"
-          className="tafel-tap mt-3 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink"
+          className="tafel-tap mt-3 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink"
           style={fontLabel}
         >
           {labels.signOutButton}
@@ -536,7 +536,7 @@ export default function AccountSettings({ locale, initialName, email, language, 
                 onClick={() => setConfirmOpen(false)}
                 disabled={signOutBusy}
                 data-testid="account-signout-cancel"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
                 style={fontLabel}
               >
                 {labels.cancel}

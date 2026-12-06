@@ -31,7 +31,7 @@ export default function GuestSummary({ summary, guestNote, locale }: GuestSummar
         </h3>
         <div className="flex items-baseline gap-2">
           <span
-            className="text-[36px] leading-none text-ink tf-display"
+            className="tf-display text-[56px] text-ink"
           >
             {summary.visitsCount}
           </span>
@@ -90,7 +90,7 @@ export default function GuestSummary({ summary, guestNote, locale }: GuestSummar
               disabled
               title={t('guestNote.addStubTooltip')}
               data-testid="detail-add-note-stub"
-              className="tafel-tap mt-2 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-sheet text-muted cursor-not-allowed font-semibold"
+              className="tafel-tap mt-2 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-muted cursor-not-allowed font-semibold"
             >
               {t('guestNote.addStub')}
             </button>

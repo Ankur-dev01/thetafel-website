@@ -26,4 +26,4 @@ export const plexMono = IBM_Plex_Mono({
   display: 'swap',
 })
 
-export const dashboardFontClasses = `${archivo.variable} ${plexMono.variable}`
+export const dashboardFontClasses = `${archivo.variable} ${plexMono.variable} tf-dash`

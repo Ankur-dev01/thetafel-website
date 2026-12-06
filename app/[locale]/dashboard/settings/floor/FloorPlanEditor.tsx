@@ -395,7 +395,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
               onClick={() => addTable(zone.id)}
               disabled={pending}
               data-testid={`floor-add-table-${zone.id}`}
-              className="tafel-tap mt-3 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-sheet text-ink disabled:opacity-50"
+              className="tafel-tap mt-3 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
               style={labelStyle}
             >
               {t('addTable')}
@@ -425,7 +425,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="floor-cancel"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {t('actions.cancel')}

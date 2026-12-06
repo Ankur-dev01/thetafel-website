@@ -10,7 +10,8 @@ import DisconnectedStrip from '@/components/dashboard/ui/DisconnectedStrip';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
 import DetailPanel from '@/components/dashboard/ui/DetailPanel';
 import DetailSheet from '@/components/dashboard/ui/DetailSheet';
-import { Chair } from '@/components/dashboard/icons';
+import Illustration from '@/components/dashboard/kit/Illustration';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import FilterChips from './FilterChips';
 import ServiceGroup from './ServiceGroup';
 import BookingDetail from './BookingDetail';
@@ -226,7 +227,7 @@ export default function BookingsClient({
     <div className="flex flex-col gap-4 pt-2">
       {isDisconnected && <DisconnectedStrip onRetry={retry} locale={locale} />}
 
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div className="flex flex-col gap-3">
         <DateNav
           date={parseCivilDate(civilDate)}
           onChange={(d) => pushParams({ date: toCivilDateString(d) })}
@@ -243,17 +244,17 @@ export default function BookingsClient({
       </div>
 
       <div>
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           {!hasAnyGroupedBookings ? (
             bookings.length === 0 ? (
               <EmptyState
-                illustration={<Chair width={48} height={48} />}
+                illustration={<Illustration name="table" width={180} />}
                 heading={t('empty.day')}
                 action={
                   <button
                     type="button"
                     onClick={openWalkIn}
-                    className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
+                    className={buttonClasses({ variant: 'accent' })}
                   >
                     {tWalkin('dialog.title')}
                   </button>
@@ -261,13 +262,13 @@ export default function BookingsClient({
               />
             ) : (
               <EmptyState
-                illustration={<Chair width={48} height={48} />}
+                illustration={<Illustration name="search" width={180} />}
                 heading={t('empty.filter')}
                 action={
                   <button
                     type="button"
                     onClick={() => pushParams({ filter: null })}
-                    className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
+                    className={buttonClasses({ variant: 'accent' })}
                   >
                     {t('empty.showAll')}
                   </button>

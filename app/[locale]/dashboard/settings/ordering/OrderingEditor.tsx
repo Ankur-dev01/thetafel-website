@@ -191,7 +191,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
             onChange={(e) => handleMinOrderChange(e.target.value)}
             disabled={pending}
             data-testid="ordering-min-order"
-            className="w-28 rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
+            className="w-28 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50"
             style={bodyStyle}
           />
           <p className="mt-1 text-[12px] text-muted">{t('config.minOrder.help')}</p>
@@ -240,7 +240,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="ordering-cancel"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-sheet text-ink disabled:opacity-50"
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50"
           style={labelStyle}
         >
           {t('actions.cancel')}

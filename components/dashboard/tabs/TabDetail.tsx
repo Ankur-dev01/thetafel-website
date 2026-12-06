@@ -71,7 +71,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <span
-          className="text-[20px] text-ink tf-display"
+          className="text-[30px] md:text-[34px] text-ink tf-display"
         >
           {t('card.table', { label: tab.table_label ?? '—' })}
         </span>
