@@ -11,6 +11,7 @@ export default function OrdersLayout() {
     <Stack
       screenOptions={stackOptions}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="history" options={{ title: t('orders.history.title') }} />
       <Stack.Screen name="[id]" options={{ title: t('orders.detailTitle') }} />
     </Stack>
   );

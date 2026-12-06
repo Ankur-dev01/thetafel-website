@@ -507,7 +507,16 @@
       "served": "Geserveerd",
       "finishedToday": "Afgehandeld vandaag"
     },
-    "emptyDescription": "Nieuwe bestellingen verschijnen hier meteen."
+    "emptyDescription": "Nieuwe bestellingen verschijnen hier meteen.",
+    "history": {
+      "title": "Eerdere bestellingen",
+      "link": "Eerder",
+      "summaryOne": "{{count}} bestelling · {{revenue}} omzet",
+      "summaryMany": "{{count}} bestellingen · {{revenue}} omzet",
+      "truncated": "Alleen de laatste {{count}} bestellingen van deze dag worden getoond.",
+      "empty": "Geen bestellingen op deze dag",
+      "emptyDescription": "Kies een andere dag met de pijltjes."
+    }
   },
   "bookings_dialog": {
     "cancelTitle": "Reservering annuleren",
@@ -847,7 +856,11 @@
       "refunded": "terugbetaald",
       "unpaid": "onbetaald"
     },
-    "lineItems": "REGELS",
-    "lineItemsDeferred": "Regels, opties en allergenen zijn nog niet beschikbaar in de app. Alleen de echte totalen hierboven worden getoond."
+    "lineItems": "BESTELD",
+    "itemNote": "Notitie: {{note}}",
+    "guestNote": "NOTITIE VAN DE GAST",
+    "noItems": "Geen items bij deze bestelling.",
+    "itemsLoading": "Items laden…",
+    "notFoundHint": "Misschien is de bestelling verwijderd of is de link verouderd."
   }
 }

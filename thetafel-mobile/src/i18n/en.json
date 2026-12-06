@@ -507,7 +507,16 @@
       "served": "Served",
       "finishedToday": "Finished today"
     },
-    "emptyDescription": "When new orders come in, they'll appear here immediately."
+    "emptyDescription": "When new orders come in, they'll appear here immediately.",
+    "history": {
+      "title": "Past orders",
+      "link": "Past orders",
+      "summaryOne": "{{count}} order · {{revenue}} revenue",
+      "summaryMany": "{{count}} orders · {{revenue}} revenue",
+      "truncated": "Only the latest {{count}} orders of this day are shown.",
+      "empty": "No orders on this day",
+      "emptyDescription": "Use the arrows to pick another day."
+    }
   },
   "bookings_dialog": {
     "cancelTitle": "Cancel booking",
@@ -847,7 +856,11 @@
       "refunded": "refunded",
       "unpaid": "unpaid"
     },
-    "lineItems": "LINE ITEMS",
-    "lineItemsDeferred": "Line items, modifiers and allergens are not yet available in the app. Only the real totals above are shown."
+    "lineItems": "ORDERED",
+    "itemNote": "Note: {{note}}",
+    "guestNote": "GUEST NOTE",
+    "noItems": "No items on this order.",
+    "itemsLoading": "Loading items…",
+    "notFoundHint": "It may have been removed, or the link is out of date."
   }
 }

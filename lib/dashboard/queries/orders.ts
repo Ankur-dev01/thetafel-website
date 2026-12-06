@@ -35,6 +35,20 @@ export type OrderListRow = {
   next_status: OrderStatus | null
   /** Served on a still-open tab: finished by closing the tab, not per order. */
   awaits_tab_close: boolean
+  /** What the guest ordered, in the order it was added — so staff can see what to cook without opening the order. */
+  items: OrderLine[]
+  /** Guest's note for the whole order (allergies, "no onions", ...). */
+  guest_note: string | null
+}
+
+export type OrderLine = {
+  id: string
+  quantity: number
+  name_snapshot: string
+  item_notes: string | null
+  modifiers: unknown
+  unit_price_cents: number
+  line_total_cents: number
 }
 
 export type ActiveOrder = OrderListRow
@@ -79,15 +93,34 @@ type OrderListJoinRow = {
   table: { label: string | null } | null
   guest: { full_name: string | null; anonymised_at?: string | null } | null
   order_items: { count: number }[] | null
+  lines: (OrderLine & { created_at: string })[] | null
   tab: { status: string | null } | null
+  guest_note: string | null
 }
 
+const ORDER_LINES_SELECT = `lines:order_items(id, quantity, name_snapshot, item_notes, modifiers, unit_price_cents, line_total_cents, created_at)`
+
 const ORDER_LIST_SELECT = `id, order_ref, order_type, status, payment_status, total_cents, subtotal_cents, vat_cents,
-       created_at, pickup_time, table_id, tab_id, guest_id,
+       created_at, pickup_time, table_id, tab_id, guest_id, guest_note,
        table:restaurant_tables(label),
        guest:guests(full_name, anonymised_at),
        order_items(count),
+       ${ORDER_LINES_SELECT},
        tab:tabs(status)`
+
+function toOrderLines(lines: OrderListJoinRow['lines']): OrderLine[] {
+  return [...(lines ?? [])]
+    .sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0))
+    .map((l) => ({
+      id: l.id,
+      quantity: l.quantity,
+      name_snapshot: l.name_snapshot,
+      item_notes: l.item_notes,
+      modifiers: l.modifiers,
+      unit_price_cents: l.unit_price_cents,
+      line_total_cents: l.line_total_cents,
+    }))
+}
 
 function toOrderListRow(row: OrderListJoinRow): OrderListRow {
   const ctx = { orderType: row.order_type, onOpenTab: row.tab?.status === 'open' }
@@ -111,6 +144,8 @@ function toOrderListRow(row: OrderListJoinRow): OrderListRow {
     item_count: row.order_items?.[0]?.count ?? 0,
     next_status: nextOrderStatus(row.status, ctx),
     awaits_tab_close: awaitsTabClose(row.status, ctx),
+    items: toOrderLines(row.lines),
+    guest_note: row.guest_note ?? null,
   }
 }
 
@@ -147,6 +182,47 @@ export async function getCompletedOrdersToday(restaurantId: string, now: Date): 
   return ((data ?? []) as unknown as OrderListJoinRow[]).map(toOrderListRow)
 }
 
+export type OrderHistoryPayload = {
+  /** Amsterdam civil date shown, YYYY-MM-DD. */
+  date: string
+  orders: OrderListRow[]
+  /** Orders that count toward the day's takings (not cancelled or refunded). */
+  revenue_cents: number
+  /** True when the day had more orders than one page returns. */
+  truncated: boolean
+}
+
+const HISTORY_LIMIT = 500
+
+/**
+ * Every order of one Amsterdam civil day, newest first, whatever its status.
+ * "Of that day" follows the Orders page rule: placed that day, or a takeaway
+ * picked up that day.
+ */
+export async function getOrderHistory(restaurantId: string, civilDate: string): Promise<OrderHistoryPayload> {
+  const supabase = await createSupabaseServerClient()
+  const { startUtc, endUtc } = amsterdamDayBoundsUtc(civilDate)
+
+  const { data, error } = await supabase
+    .from('orders')
+    .select(ORDER_LIST_SELECT)
+    .eq('restaurant_id', restaurantId)
+    .or(
+      `and(created_at.gte.${startUtc},created_at.lt.${endUtc}),and(pickup_time.gte.${startUtc},pickup_time.lt.${endUtc})`,
+    )
+    .order('created_at', { ascending: false })
+    .limit(HISTORY_LIMIT + 1)
+  if (error) throw error
+
+  const rows = ((data ?? []) as unknown as OrderListJoinRow[]).map(toOrderListRow)
+  const orders = rows.slice(0, HISTORY_LIMIT)
+  const revenue_cents = orders
+    .filter((o) => o.status !== 'cancelled' && o.status !== 'refunded')
+    .reduce((sum, o) => sum + o.total_cents, 0)
+
+  return { date: civilDate, orders, revenue_cents, truncated: rows.length > HISTORY_LIMIT }
+}
+
 /** One order, scoped to `restaurantId` explicitly (RLS is the belt, this is the braces), plus its item lines. */
 export async function getOrderById(restaurantId: string, orderId: string): Promise<OrderDetailPayload | null> {
   const supabase = await createSupabaseServerClient()
@@ -159,6 +235,7 @@ export async function getOrderById(restaurantId: string, orderId: string): Promi
        table:restaurant_tables(label),
        guest:guests(full_name, phone, anonymised_at),
        order_items(count),
+       ${ORDER_LINES_SELECT},
        tab:tabs(status)`,
     )
     .eq('restaurant_id', restaurantId)

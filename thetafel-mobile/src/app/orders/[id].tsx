@@ -1,6 +1,6 @@
 // Phase 7 · Order detail.
-// Uses `useOrders()` and finds the order client-side from either the active
-// or completed-today list — there is no GET /api/dashboard/orders/[id]
-// endpoint (line items / modifiers / allergens ship in Phase 7.1).
+// Finds the order in today's list (useOrders); an order from an earlier day
+// (opened from Past orders) is loaded on its own via
+// GET /api/dashboard/orders/[id]. Item lines come with both.
 
 export { OrderDetailScreen as default } from '@/components/orders/OrderDetailScreen';
