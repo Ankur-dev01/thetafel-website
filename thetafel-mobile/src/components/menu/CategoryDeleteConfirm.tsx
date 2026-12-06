@@ -1,6 +1,7 @@
 import { Dialog } from '@/components/composite';
 import { useT } from '@/i18n';
 import type { MenuCategory } from '@/lib/menu/types';
+import { localisedName } from '@/lib/localisedName';
 
 type Props = {
   visible: boolean;
@@ -18,7 +19,7 @@ export function CategoryDeleteConfirm({
   onDismiss,
   onConfirm,
 }: Props) {
-  const { t } = useT();
+  const { t, i18n } = useT();
   return (
     <Dialog
       visible={visible}
@@ -26,7 +27,7 @@ export function CategoryDeleteConfirm({
       title={t("sheets_more.deleteCategory")}
       message={
         category
-          ? `"${category.name_nl}" will be removed. This cannot be undone. If items still belong to this category, the server will block the delete.`
+          ? `"${localisedName(category.name_nl, category.name_en, i18n.language)}" will be removed. This cannot be undone. If items still belong to this category, the server will block the delete.`
           : 'This cannot be undone.'
       }
       confirmLabel="Delete"

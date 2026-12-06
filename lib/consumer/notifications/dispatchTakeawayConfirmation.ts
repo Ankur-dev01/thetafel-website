@@ -8,7 +8,8 @@
 // plaintext token survives after order creation; it's never persisted to
 // the DB, only the hash is).
 //
-// No locale column exists on orders, so this defaults to 'nl' — the
+// No locale column exists on orders: the webhook reads the guest's language
+// from the redirect URL (/en/ prefix) and passes it; otherwise 'nl' — the
 // project's default locale everywhere else localePrefix is 'as-needed'.
 
 import 'server-only'
@@ -17,6 +18,7 @@ import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { renderTakeawayOrderConfirmed } from '../email/templates/takeawayOrderConfirmed'
 import { sendConsumerEmail } from '../email/send'
 import type { EmailLocale } from '../email/layout'
+import { ORDER_LINE_NAME_EN_EMBED, nameEnFromEmbed, orderLineName } from '@/lib/orders/lineName'
 
 export type DispatchResult = {
   ok: boolean
@@ -75,7 +77,7 @@ export async function sendTakeawayOrderConfirmedEmail(
       .maybeSingle(),
     admin
       .from('order_items')
-      .select('name_snapshot, quantity, line_total_cents')
+      .select(`name_snapshot, quantity, line_total_cents, ${ORDER_LINE_NAME_EN_EMBED}`)
       .eq('order_id', orderId),
   ])
 
@@ -114,7 +116,10 @@ export async function sendTakeawayOrderConfirmedEmail(
       orderRef: order.order_ref,
       pickupTime: order.pickup_time ?? new Date().toISOString(),
       items: (items ?? []).map((i) => ({
-        name: i.name_snapshot,
+        name: orderLineName(
+          { name_snapshot: i.name_snapshot, name_en: nameEnFromEmbed((i as { menu_item?: unknown }).menu_item) },
+          locale,
+        ),
         quantity: i.quantity,
         lineTotalCents: i.line_total_cents,
       })),

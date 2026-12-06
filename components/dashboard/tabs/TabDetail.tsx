@@ -11,6 +11,7 @@ import { useTabActions } from '@/lib/dashboard/actions/tabActions';
 import CloseTabDialog from './CloseTabDialog';
 import WriteOffDialog from './WriteOffDialog';
 import type { TabDetailPayload } from '@/lib/dashboard/queries/tabs';
+import { orderLineName } from '@/lib/orders/lineName';
 
 const ERROR_KEYS = new Set(['invalid_body', 'reason_required', 'not_found', 'already_closed', 'rate_limited', 'db_error']);
 
@@ -109,7 +110,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
                 {order.items.map((item) => (
                   <div key={item.id} className="flex items-center justify-between gap-2 text-[13px]">
                     <span className="text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}>
-                      {item.quantity}× {item.name_snapshot}
+                      {item.quantity}× {orderLineName(item, locale)}
                     </span>
                     <span className="text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
                       {formatCents(item.line_total_cents)}

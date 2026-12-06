@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useBodyScrollLock } from '@/lib/dashboard/useBodyScrollLock';
 
@@ -31,6 +32,7 @@ export default function DetailSheet({
   children,
   footerAction,
 }: DetailSheetProps) {
+  const closeLabel = useLocale() === 'en' ? 'Close' : 'Sluiten';
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -124,7 +126,7 @@ export default function DetailSheet({
             onClick={onClose}
             tabIndex={effectiveOpen ? 0 : -1}
             className="tafel-tap p-2 -m-1 rounded text-[#1e1508] hover:bg-[#f0e8d8] transition-colors"
-            aria-label="Sluiten"
+            aria-label={closeLabel}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <line x1="6" y1="6" x2="18" y2="18" />

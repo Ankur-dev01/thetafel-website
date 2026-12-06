@@ -28,6 +28,7 @@ type Action =
   | { type: 'REMOVE'; itemId: string }
   | { type: 'UPDATE_NOTE'; itemId: string; note: string }
   | { type: 'CLEAR' }
+  | { type: 'RENAME'; names: Record<string, string> }
 
 function reducer(state: Cart, action: Action): Cart {
   switch (action.type) {
@@ -70,6 +71,18 @@ function reducer(state: Cart, action: Action): Cart {
     }
     case 'CLEAR':
       return { ...state, lines: [], updatedAt: Date.now() }
+    case 'RENAME': {
+      // Display-only: names follow the page language. Quantities, notes and
+      // the inactivity timer are untouched.
+      let changed = false
+      const lines = state.lines.map((l) => {
+        const name = action.names[l.itemId]
+        if (!name || name === l.name) return l
+        changed = true
+        return { ...l, name }
+      })
+      return changed ? { ...state, lines } : state
+    }
     default:
       return state
   }
@@ -88,6 +101,8 @@ type CartApi = {
   removeLine: (itemId: string) => void
   updateNote: (itemId: string, note: string) => void
   clearCart: () => void
+  /** Re-label cart lines with the menu's names in the current language. */
+  syncNames: (names: Record<string, string>) => void
   getLine: (itemId: string) => CartLine | undefined
   isDrawerOpen: boolean
   openDrawer: () => void
@@ -177,6 +192,9 @@ export function CartProvider({
   const clearCart = useCallback(() => {
     dispatch({ type: 'CLEAR' })
   }, [])
+  const syncNames = useCallback((names: Record<string, string>) => {
+    dispatch({ type: 'RENAME', names })
+  }, [])
   const getLine = useCallback(
     (itemId: string) => cart.lines.find((l) => l.itemId === itemId),
     [cart.lines]
@@ -194,6 +212,7 @@ export function CartProvider({
       removeLine,
       updateNote,
       clearCart,
+      syncNames,
       getLine,
       isDrawerOpen,
       openDrawer: () => setIsDrawerOpen(true),
@@ -208,6 +227,7 @@ export function CartProvider({
       removeLine,
       updateNote,
       clearCart,
+      syncNames,
       getLine,
       isDrawerOpen,
     ]

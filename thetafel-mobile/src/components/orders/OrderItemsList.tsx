@@ -6,6 +6,7 @@ import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { formatEuros } from '@/lib/format';
+import { localisedName } from '@/lib/localisedName';
 import { modifierNames, type OrderLine } from '@/lib/orders/types';
 
 type Props = {
@@ -24,7 +25,7 @@ type Props = {
 export function OrderItemsList({ items, guestNote, large, showPrices }: Props) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
+  const { t, i18n } = useT();
   const nameVariant = large ? 'h3' : 'bodyStrong';
   const note = guestNote?.trim();
 
@@ -40,7 +41,7 @@ export function OrderItemsList({ items, guestNote, large, showPrices }: Props) {
                 {item.quantity}×
               </Text>
               <Text variant={nameVariant} style={styles.name}>
-                {item.name_snapshot}
+                {localisedName(item.name_snapshot, item.name_en, i18n.language)}
               </Text>
               {showPrices ? <Text tone="secondary">{formatEuros(item.line_total_cents)}</Text> : null}
             </View>

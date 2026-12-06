@@ -20,6 +20,8 @@ export type InsightBooking = {
 export type InsightOrderItem = {
   menu_item_id: string | null
   name_snapshot: string
+  /** English dish name from the live menu; null when none. */
+  name_en?: string | null
   quantity: number
   line_total_cents: number
 }
@@ -232,13 +234,14 @@ export type DishRow = { key: string; name: string; quantity: number }
 
 export type TopDishes = { top: DishRow[]; bottom: DishRow[]; distinct: number }
 
-export function computeTopDishes(orders: InsightOrder[]): TopDishes {
+export function computeTopDishes(orders: InsightOrder[], locale: 'nl' | 'en' = 'nl'): TopDishes {
   const map = new Map<string, DishRow>()
   for (const o of orders) {
     if (DEAD.has(o.status)) continue
     for (const it of o.items) {
       const key = it.menu_item_id ?? `name:${it.name_snapshot}`
-      const row = map.get(key) ?? { key, name: it.name_snapshot, quantity: 0 }
+      const name = locale === 'en' && it.name_en ? it.name_en : it.name_snapshot
+      const row = map.get(key) ?? { key, name, quantity: 0 }
       row.quantity += it.quantity
       map.set(key, row)
     }

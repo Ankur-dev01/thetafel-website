@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { formatEuros } from '@/lib/format';
 import { splitTags, type MenuItem } from '@/lib/menu/types';
+import { localisedName, secondaryName } from '@/lib/localisedName';
 
 type Props = {
   item: MenuItem;
@@ -33,7 +34,9 @@ export function ItemRow({
 }: Props) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const primaryName = localisedName(item.name_nl, item.name_en, i18n.language);
+  const otherName = secondaryName(item.name_nl, item.name_en, i18n.language);
   const { allergens, diet } = splitTags(item.dietary_tags);
   const visibleLabel =
     item.visible_qr && item.visible_takeaway
@@ -65,11 +68,11 @@ export function ItemRow({
             )}
             <View style={{ flex: 1 }}>
               <Text variant="bodyStrong" numberOfLines={1}>
-                {item.name_nl}
+                {primaryName}
               </Text>
-              {item.name_en ? (
+              {otherName ? (
                 <Text tone="secondary" variant="caption" numberOfLines={1}>
-                  {item.name_en}
+                  {otherName}
                 </Text>
               ) : null}
               <Text variant="bodyStrong" style={{ marginTop: spacing.xs }}>

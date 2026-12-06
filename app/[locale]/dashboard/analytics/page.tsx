@@ -97,7 +97,7 @@ export default async function InsightsPage({
   const occ = computeOccupancy(data.bookings, range.from, range.to)
   const patterns = computePatterns(data.bookings, data.previousBookings)
   const orders = computeOrders(data.orders)
-  const dishes = computeTopDishes(data.orders)
+  const dishes = computeTopDishes(data.orders, locale)
   const premium = tierAtLeast(tier, 'premium')
   const empty = t('empty')
 

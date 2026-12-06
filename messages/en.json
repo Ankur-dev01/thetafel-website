@@ -1643,7 +1643,9 @@
         "action": "Reload"
       },
       "anonymisedGuest": "Deleted guest",
-      "depositDeduct": "Deposit {amount} — deduct from the bill"
+      "depositDeduct": "Deposit {amount} — deduct from the bill",
+      "timelineParty": "{count, plural, one {# guest} other {# guests}}",
+      "timelineNoTable": "no table"
     },
     "alerts": {
       "dismiss": "Dismiss"

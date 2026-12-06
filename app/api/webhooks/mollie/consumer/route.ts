@@ -208,7 +208,10 @@ async function handlePaid(
     // URL (the plaintext token is never persisted to the DB, only its
     // hash). Skip the email if it's somehow missing rather than guessing.
     if (redirectUrl) {
-      await sendTakeawayOrderConfirmedEmail(order.id, redirectUrl).catch((err) => {
+      // The guest's language is in the URL: English pages live under /en/,
+      // Dutch (the default) has no prefix.
+      const guestLocale = localeFromRedirectUrl(redirectUrl)
+      await sendTakeawayOrderConfirmedEmail(order.id, redirectUrl, guestLocale).catch((err) => {
         console.error('[webhooks/mollie/consumer] confirmation email failed', err)
       })
     } else {
@@ -275,4 +278,13 @@ async function handleFailed(
     orderId: order.id,
     paymentIntentId: intentId,
   }).catch(() => {})
+}
+
+function localeFromRedirectUrl(url: string): 'nl' | 'en' {
+  try {
+    const path = new URL(url).pathname
+    return path === '/en' || path.startsWith('/en/') ? 'en' : 'nl'
+  } catch {
+    return 'nl'
+  }
 }

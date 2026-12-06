@@ -5,6 +5,7 @@ import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { amsterdamCivilDate, amsterdamDayBoundsUtc } from '@/lib/dashboard/date/amsterdamDay'
 import { ORDER_DEAD, depositKept, orderSpend, type DepositIntent } from '@/lib/dashboard/guests/guests'
 import { addDays, daysBetween, type InsightBooking, type InsightOrder } from './compute'
+import { nameEnFromEmbed } from '@/lib/orders/lineName'
 
 /**
  * Insights data access. Everything is read live from this restaurant's own
@@ -110,7 +111,7 @@ type OrderRow = {
   tab_id: string | null
   total_cents: number
   vat_cents: number
-  order_items: { menu_item_id: string | null; name_snapshot: string; quantity: number; line_total_cents: number }[] | null
+  order_items: { menu_item_id: string | null; name_snapshot: string; quantity: number; line_total_cents: number; menu_item?: unknown }[] | null
 }
 
 async function loadOrders(admin: SupabaseClient, restaurantId: string, from: string, to: string): Promise<InsightOrder[]> {
@@ -120,7 +121,7 @@ async function loadOrders(admin: SupabaseClient, restaurantId: string, from: str
     admin
       .from('orders')
       .select(
-        'id, order_type, status, payment_status, created_at, table_id, tab_id, total_cents, vat_cents, order_items(menu_item_id, name_snapshot, quantity, line_total_cents)',
+        'id, order_type, status, payment_status, created_at, table_id, tab_id, total_cents, vat_cents, order_items(menu_item_id, name_snapshot, quantity, line_total_cents, menu_item:menu_items(name_en))',
       )
       .eq('restaurant_id', restaurantId)
       .gte('created_at', startUtc)
@@ -150,6 +151,7 @@ async function loadOrders(admin: SupabaseClient, restaurantId: string, from: str
     items: (r.order_items ?? []).map((i) => ({
       menu_item_id: i.menu_item_id,
       name_snapshot: i.name_snapshot,
+      name_en: nameEnFromEmbed(i.menu_item),
       quantity: i.quantity,
       line_total_cents: i.line_total_cents,
     })),

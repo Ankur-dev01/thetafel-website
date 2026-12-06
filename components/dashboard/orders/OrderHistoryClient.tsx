@@ -9,6 +9,7 @@ import { Plate } from '@/components/dashboard/icons';
 import { getOrderStatusMapping } from '@/lib/dashboard/format/orderStatus';
 import { formatCents } from '@/lib/dashboard/format/money';
 import type { OrderHistoryPayload, OrderListRow } from '@/lib/dashboard/queries/orders';
+import { orderLineName } from '@/lib/orders/lineName';
 
 type Props = {
   history: OrderHistoryPayload;
@@ -156,7 +157,7 @@ function HistoryRow({ order, locale }: { order: OrderListRow; locale: 'nl' | 'en
               <li key={item.id} className="flex flex-col">
                 <div className="flex items-baseline justify-between gap-3 text-[14px] text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}>
                   <span>
-                    {item.quantity}× {item.name_snapshot}
+                    {item.quantity}× {orderLineName(item, locale)}
                   </span>
                   <span className="text-[13px] text-[#6f6353]">{formatCents(item.line_total_cents)}</span>
                 </div>

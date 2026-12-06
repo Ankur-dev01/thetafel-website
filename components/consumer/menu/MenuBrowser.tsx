@@ -8,6 +8,7 @@ import { CategoryChips } from './CategoryChips'
 import { MenuItemCard } from './MenuItemCard'
 import { CartStickyFooter } from './CartStickyFooter'
 import { CartDrawer } from './CartDrawer'
+import { useCart } from '@/lib/cart/CartContext'
 
 type Props = {
   restaurant: PublicRestaurant
@@ -32,6 +33,23 @@ export function MenuBrowser({
     menu.categories[0]?.id ?? null
   )
   const sectionRefs = useRef<Map<string, HTMLElement>>(new Map())
+  const { cart, syncNames } = useCart()
+
+  // The cart is saved in the browser with each dish's name as it was when
+  // added. After a language switch, re-label those lines with this menu's
+  // names so an English page never shows Dutch dish names (and vice versa).
+  const itemNames = useMemo(() => {
+    const names: Record<string, string> = {}
+    for (const category of menu.categories) {
+      for (const item of category.items) names[item.id] = item.name
+    }
+    return names
+  }, [menu])
+  useEffect(() => {
+    if (cart.lines.some((l) => itemNames[l.itemId] && itemNames[l.itemId] !== l.name)) {
+      syncNames(itemNames)
+    }
+  }, [cart.lines, itemNames, syncNames])
 
   useEffect(() => {
     const observer = new IntersectionObserver(

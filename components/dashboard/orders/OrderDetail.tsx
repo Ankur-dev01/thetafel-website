@@ -13,6 +13,7 @@ import type { OrderDetailPayload } from '@/lib/dashboard/queries/orders';
 import type { OrderStatus } from '@/lib/orders/transitionOrderStatus';
 import { orderRefundEligibility } from '@/lib/payments/refundRules';
 import Spinner from '@/components/dashboard/ui/Spinner';
+import { orderLineName } from '@/lib/orders/lineName';
 
 const ERROR_KEYS = new Set([
   'invalid_body',
@@ -159,7 +160,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
                     className="text-[14px] text-[#1e1508]"
                     style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
                   >
-                    {item.quantity}× {item.name_snapshot}
+                    {item.quantity}× {orderLineName(item, locale)}
                   </span>
                   <span
                     className="text-[14px] text-[#1e1508]"

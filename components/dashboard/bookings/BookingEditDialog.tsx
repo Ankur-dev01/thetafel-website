@@ -131,7 +131,7 @@ export default function BookingEditDialog({
             onClick={onClose}
             disabled={pending}
             className="tafel-tap p-2 -m-1 rounded text-[#1e1508] hover:bg-[#f0e8d8] transition-colors"
-            aria-label="Sluiten"
+            aria-label={locale === 'en' ? 'Close' : 'Sluiten'}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <line x1="6" y1="6" x2="18" y2="18" />

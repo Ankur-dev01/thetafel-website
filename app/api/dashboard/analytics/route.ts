@@ -50,11 +50,15 @@ export async function GET(req: NextRequest) {
     to: sp.get('to') ?? undefined,
   })
 
+  // The app sends its current language so dish and category names come back
+  // in English when the app is in English. Dutch stays the default.
+  const locale: 'nl' | 'en' = sp.get('locale') === 'en' ? 'en' : 'nl'
+
   const data = await loadInsightData(restaurantId, range)
   const occupancy = computeOccupancy(data.bookings, range.from, range.to)
   const patterns = computePatterns(data.bookings, data.previousBookings)
   const orders = computeOrders(data.orders)
-  const dishes = computeTopDishes(data.orders)
+  const dishes = computeTopDishes(data.orders, locale)
 
   const isPremium = tierAtLeast(tier, 'premium')
 
@@ -76,11 +80,8 @@ export async function GET(req: NextRequest) {
     )
   }
 
-  // Premium: locale here only drives the category label fallback (nl vs en).
-  // The existing website page passes the request locale; mobile has none at
-  // the HTTP boundary, so we default to 'nl' (the restaurant's primary
-  // language on this backend) and preserve the exact website calculations.
-  const dims = await loadRevenueDims(restaurantId, 'nl')
+  // Premium: locale here only drives the category labels (nl vs en).
+  const dims = await loadRevenueDims(restaurantId, locale)
   const revenue = computeRevenue(data.orders, data.bookings, range.from, range.to)
   const tables = revenueByTable(data.orders, dims.tableLabel, dims.zoneOfTable)
   const perCategory = revenueByCategory(data.orders, dims.categoryOfItem, dims.categoryLabel)
