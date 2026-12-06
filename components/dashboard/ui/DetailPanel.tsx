@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useBodyScrollLock } from '@/lib/dashboard/useBodyScrollLock';
 
 /**
  * DetailPanel — desktop overlay for list+detail pages: a right-side panel
@@ -41,11 +42,11 @@ export default function DetailPanel({
     };
   }, []);
 
-  // Prevent body scroll while open; close on Escape; trap Tab inside.
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+  // Prevent body scroll while open (counted lock, safe with other overlays).
+  useBodyScrollLock(true);
 
+  // Close on Escape; trap Tab inside.
+  useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         onClose();
@@ -69,7 +70,6 @@ export default function DetailPanel({
 
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prev;
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [onClose]);

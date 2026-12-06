@@ -9,7 +9,7 @@ import type { Locator } from '@playwright/test'
 // The action button's own label and a status chip's label can be the
 // literal same string (both "Klaar" — action.markReady vs status.ready), so
 // waiting on visible text is ambiguous. `pending` (useOrderActions) covers
-// the whole fetch+refresh round trip, so asserting disabled-then-enabled is
+// the request and the optimistic "saving" state until fresh data arrives, so asserting disabled-then-enabled is
 // a reliable "the UI has caught up with the new status" signal regardless of
 // copy overlap — asserting disabled first closes the race where the button
 // is still (or already) enabled at the exact instant `.click()` returns.

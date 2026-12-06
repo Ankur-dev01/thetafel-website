@@ -12,6 +12,7 @@ import RefundOrderDialog from './RefundOrderDialog';
 import type { OrderDetailPayload } from '@/lib/dashboard/queries/orders';
 import type { OrderStatus } from '@/lib/orders/transitionOrderStatus';
 import { orderRefundEligibility } from '@/lib/payments/refundRules';
+import Spinner from '@/components/dashboard/ui/Spinner';
 
 const ERROR_KEYS = new Set([
   'invalid_body',
@@ -21,6 +22,7 @@ const ERROR_KEYS = new Set([
   'already_advanced',
   'rate_limited',
   'db_error',
+  'network_error',
   'already_terminal',
   'use_refund',
   'not_completed',
@@ -39,6 +41,7 @@ const REFUND_ERROR_CODES = new Set([
   'not_refundable',
   'rate_limited',
   'db_error',
+  'network_error',
 ]);
 
 const CANCELABLE_STATUSES: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready'];
@@ -52,7 +55,7 @@ function isRefundable(status: OrderStatus, paymentStatus: string, orderType: str
 }
 
 type OrderDetailProps = {
-  payload: OrderDetailPayload;
+  payload: Omit<OrderDetailPayload, 'order'> & { order: OrderDetailPayload['order'] & { syncing?: boolean } };
   locale: 'nl' | 'en';
 };
 
@@ -78,6 +81,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
   const action = nextAction(order);
   const showUnpaid = order.payment_status === 'pending';
   const { advance, cancel, refund, pending, error } = useOrderActions(order.id);
+  const busy = pending || Boolean(order.syncing);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
   const [refundDone, setRefundDone] = useState(false);
@@ -214,23 +218,31 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
 
       <div className="flex flex-col gap-2 pt-1">
         <div className="flex flex-wrap gap-2">
-        {action && (
+        {(action || order.syncing) && (
           <button
             type="button"
-            onClick={() => !pending && advance(action.to)}
-            disabled={pending}
+            onClick={() => !busy && action && advance(action.to)}
+            disabled={busy}
+            aria-busy={busy}
             data-testid="detail-order-next-action"
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
+            className="tafel-tap inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-60 disabled:cursor-wait"
             style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
           >
-            {pending ? '…' : t(`action.${action.key}`)}
+            {busy ? (
+              <>
+                <Spinner />
+                {t('action.saving')}
+              </>
+            ) : (
+              action && t(`action.${action.key}`)
+            )}
           </button>
         )}
         {isCancelable(order.status) && (
           <button
             type="button"
             onClick={() => setCancelOpen(true)}
-            disabled={pending}
+            disabled={busy}
             data-testid="detail-order-cancel"
             className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
             style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
@@ -242,7 +254,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
           <button
             type="button"
             onClick={() => setRefundOpen(true)}
-            disabled={pending}
+            disabled={busy}
             data-testid="detail-order-refund"
             className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
             style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}

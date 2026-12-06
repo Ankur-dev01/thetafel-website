@@ -5,6 +5,7 @@ import { useRouter, usePathname } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { usePolling } from '@/lib/dashboard/usePolling';
+import { useRealtimeRefresh } from '@/lib/dashboard/useRealtimeRefresh';
 import { useTabActions } from '@/lib/dashboard/actions/tabActions';
 import DisconnectedStrip from '@/components/dashboard/ui/DisconnectedStrip';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
@@ -19,11 +20,15 @@ import CloseTabDialog from './CloseTabDialog';
 import WriteOffDialog from './WriteOffDialog';
 import type { TabsPayload, TabDetailPayload, OpenTab } from '@/lib/dashboard/queries/tabs';
 
-const DEFAULT_POLL_MS = 30_000;
+// Realtime pushes changes within about a second; polling is the safety net
+// and speeds up while Realtime is down (same as the Orders page).
+const LIVE_POLL_MS = 30_000;
+const FALLBACK_POLL_MS = 8_000;
 const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
 
 type TabsClientProps = {
   initial: TabsPayload;
+  restaurantId: string;
   locale: 'nl' | 'en';
   initialFilter: TabFilter;
   selectedTab: TabDetailPayload | null;
@@ -80,17 +85,24 @@ function CardActions({ tab, now, locale }: { tab: OpenTab; now: Date; locale: 'n
   );
 }
 
-export default function TabsClient({ initial, locale, initialFilter, selectedTab }: TabsClientProps) {
+export default function TabsClient({ initial, restaurantId, locale, initialFilter, selectedTab }: TabsClientProps) {
   const t = useTranslations('dashboard.tabs');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const pollMsParam = searchParams.get('pollMs');
-  const intervalMs = process.env.NODE_ENV !== 'production' && pollMsParam ? Number(pollMsParam) : DEFAULT_POLL_MS;
+  const live = useRealtimeRefresh(restaurantId, ['tabs', 'orders']);
+  const intervalMs =
+    process.env.NODE_ENV !== 'production' && pollMsParam
+      ? Number(pollMsParam)
+      : live
+        ? LIVE_POLL_MS
+        : FALLBACK_POLL_MS;
 
   const { data, isDisconnected, retry } = usePolling<TabsPayload>(fetchTabsPayload, {
     intervalMs,
+    seed: initial,
     onData: () => {},
   });
 

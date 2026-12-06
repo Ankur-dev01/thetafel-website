@@ -36,7 +36,7 @@ export default async function TabsPage({
   return (
     <>
       <SectionHeader title={t('title')} />
-      <TabsClient initial={payload} locale={locale} initialFilter={filter} selectedTab={selectedTab} />
+      <TabsClient initial={payload} restaurantId={context.restaurant.id} locale={locale} initialFilter={filter} selectedTab={selectedTab} />
     </>
   )
 }

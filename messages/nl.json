@@ -2858,7 +2858,9 @@
         "complete": "Afronden",
         "cancel": "Annuleer bestelling",
         "refund": "Terugbetalen",
+        "saving": "Opslaan…",
         "error": {
+          "network_error": "Geen verbinding. Probeer het opnieuw.",
           "invalid_body": "Ongeldig verzoek.",
           "use_cancel_endpoint": "Gebruik annuleren of terugbetalen voor dit.",
           "not_found": "Bestelling niet gevonden.",
