@@ -2935,7 +2935,17 @@
         },
         "done": "Terugbetaald. De gast krijgt een e-mail (als er een e-mailadres is)."
       },
-      "anonymisedGuest": "Verwijderde gast"
+      "anonymisedGuest": "Verwijderde gast",
+      "history": {
+        "link": "Eerdere bestellingen",
+        "title": "Eerdere bestellingen",
+        "subtitle": "Alle bestellingen per dag, met wat er besteld is.",
+        "backToLive": "Naar live bestellingen",
+        "summary": "{count, plural, =1 {1 bestelling} other {# bestellingen}} · {revenue} omzet",
+        "empty": "Geen bestellingen op deze dag",
+        "truncated": "Alleen de laatste {count} bestellingen van deze dag worden getoond.",
+        "pickup": "afhalen {time}"
+      }
     },
     "tabs": {
       "title": "Open rekeningen",

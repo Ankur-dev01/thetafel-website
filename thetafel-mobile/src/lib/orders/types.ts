@@ -2,8 +2,8 @@
 // and `lib/dashboard/format/orderStatus.ts`. Kept intentionally close to the
 // server contract so the mobile client can consume responses verbatim.
 //
-// Mobile does NOT model OrderDetailPayload / OrderItemDetail — a
-// GET /api/dashboard/orders/[id] endpoint isn't exposed yet (Phase 7.1).
+// Item lines arrive on every list row (`items`) and from
+// GET /api/dashboard/orders/[id] (OrderDetailPayload).
 
 export type OrderStatus =
   | 'pending'
@@ -39,7 +39,48 @@ export type OrderListRow = {
   next_status?: OrderStatus | null;
   /** Served on a still-open tab: finished by closing the tab. */
   awaits_tab_close?: boolean;
+  /** What the guest ordered. Absent only on responses from an older server. */
+  items?: OrderLine[];
+  /** Guest's note for the whole order. */
+  guest_note?: string | null;
 };
+
+export type OrderLine = {
+  id: string;
+  quantity: number;
+  name_snapshot: string;
+  item_notes: string | null;
+  modifiers: unknown;
+  unit_price_cents: number;
+  line_total_cents: number;
+};
+
+export type OrderDetailPayload = {
+  order: OrderListRow & { guest_phone: string | null };
+  items: OrderLine[];
+};
+
+export type OrderHistoryPayload = {
+  /** Restaurant-calendar date, YYYY-MM-DD. */
+  date: string;
+  orders: OrderListRow[];
+  revenue_cents: number;
+  truncated: boolean;
+};
+
+/** Modifier names for display. The column is free-form jsonb (usually empty). */
+export function modifierNames(modifiers: unknown): string[] {
+  if (!Array.isArray(modifiers)) return [];
+  return modifiers
+    .map((m) =>
+      typeof m === 'string'
+        ? m
+        : typeof m === 'object' && m !== null && 'name' in m
+          ? String((m as { name: unknown }).name)
+          : '',
+    )
+    .filter((name) => name.length > 0);
+}
 
 export type OrdersPayload = {
   active: OrderListRow[];

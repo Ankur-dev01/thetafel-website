@@ -1,11 +1,28 @@
 // Typed wrappers for /api/dashboard/orders/*.
-// Contract mirrors thetafel-website-main routes. No new endpoints.
+// Contract mirrors thetafel-website-main routes.
 
 import { api } from './client';
-import type { OrderStatus, OrdersPayload } from '@/lib/orders/types';
+import type {
+  OrderDetailPayload,
+  OrderHistoryPayload,
+  OrderStatus,
+  OrdersPayload,
+} from '@/lib/orders/types';
 
 export function getOrders(): Promise<OrdersPayload> {
   return api.get<OrdersPayload>('/api/dashboard/orders');
+}
+
+// One order with its item lines, any day.
+export function getOrder(id: string): Promise<OrderDetailPayload> {
+  return api.get<OrderDetailPayload>(`/api/dashboard/orders/${encodeURIComponent(id)}`);
+}
+
+// Every order of one restaurant day (YYYY-MM-DD), newest first.
+export function getOrderHistory(date: string): Promise<OrderHistoryPayload> {
+  return api.get<OrderHistoryPayload>(
+    `/api/dashboard/orders/history?date=${encodeURIComponent(date)}`,
+  );
 }
 
 // Advance one legal step. `to` is validated server-side against the

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -120,6 +121,18 @@ export function OrdersScreen() {
                 }`
               : t('orders.subtitle')
           }
+          trailing={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('orders.history.title')}
+              hitSlop={8}
+              onPress={() => router.push('/orders/history')}
+              style={({ pressed }) => [styles.historyBtn, pressed && { opacity: 0.7 }]}>
+              <Text variant="bodyStrong" tone="accent">
+                {t('orders.history.link')}
+              </Text>
+            </Pressable>
+          }
         />
         {orders.data ? (
           <OrderFilterChips value={filter} onChange={setFilter} counts={counts} locale={locale} />
@@ -238,5 +251,11 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   groupTitle: {
     paddingHorizontal: spacing.xs,
+  },
+  historyBtn: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 999,
+    backgroundColor: semantic.bg.muted,
   },
 });

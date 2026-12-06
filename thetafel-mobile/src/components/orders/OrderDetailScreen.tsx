@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   RefreshControl,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { TafelApiError } from '@/api';
+import { getOrder } from '@/api/orders';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
@@ -16,6 +17,8 @@ import { palette, spacing, type Semantic } from '@/design-system';
 import { useCan, useCanAcceptOrders, useCanOpenAppTab } from '@/hooks/useMe';
 import { useTheme } from '@/hooks/use-theme';
 import { useOrders } from '@/hooks/useOrders';
+import { useRestaurantTime } from '@/hooks/useRestaurantTime';
+import { civilDateIn, formatCivilDate } from '@/lib/time/restaurantTime';
 import { useT } from '@/i18n';
 import { formatEuros, formatTime } from '@/lib/format';
 import { orderAlert } from '@/lib/orderAlert';
@@ -33,6 +36,7 @@ import {
 
 import { CancelOrderSheet } from './CancelOrderSheet';
 import { OrderActionsSheet } from './OrderActionsSheet';
+import { OrderItemsList } from './OrderItemsList';
 import { OrderStatusChip } from './OrderStatusChip';
 import { OrdersSkeleton } from './OrdersSkeleton';
 import { RefundOrderSheet } from './RefundOrderSheet';
@@ -53,7 +57,7 @@ export function OrderDetailScreen() {
   const { t } = useT();
   const mayAccept = useCanAcceptOrders();
 
-  const order: OrderListRow | null = useMemo(() => {
+  const listed: OrderListRow | null = useMemo(() => {
     if (!orders.data) return null;
     const found =
       orders.data.active.find((o) => o.id === id) ??
@@ -61,6 +65,32 @@ export function OrderDetailScreen() {
       null;
     return found;
   }, [orders.data, id]);
+
+  // An order from an earlier day (opened from Past orders) is not in today's
+  // list: load it on its own. Also covers a list row from an older server
+  // that has no item lines yet.
+  const [fetched, setFetched] = useState<OrderListRow | null>(null);
+  const [fetchState, setFetchState] = useState<'idle' | 'loading' | 'missing' | 'error'>('idle');
+  const needsFetch = !!orders.data && !!id && (!listed || !listed.items);
+  const loadSingle = useCallback(async () => {
+    if (!id) return;
+    setFetchState('loading');
+    try {
+      const payload = await getOrder(id);
+      setFetched({ ...payload.order, items: payload.items });
+      setFetchState('idle');
+    } catch (err) {
+      setFetchState(err instanceof TafelApiError && err.status === 404 ? 'missing' : 'error');
+    }
+  }, [id]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (needsFetch) void loadSingle();
+  }, [needsFetch, loadSingle]);
+
+  const order: OrderListRow | null =
+    listed && listed.items ? listed : fetched && fetched.id === id ? fetched : listed;
+  const singleLoading = !order && needsFetch && fetchState !== 'missing' && fetchState !== 'error';
 
   const [actionsOpen, setActionsOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -73,6 +103,12 @@ export function OrderDetailScreen() {
 
   // Friendly NL/EN text, never the raw server code (APP-9). When the order on
   // screen was out of date, refresh it so the right buttons show.
+  // A past order isn't in the live list, so the list refresh after an action
+  // doesn't update it: reload it on its own.
+  function afterAction() {
+    if (!listed) void loadSingle();
+  }
+
   function surfaceError(err: TafelApiError) {
     toast.show(t(orderErrorKey(err)), 'error');
     if (isStaleOrderError(err)) void orders.refresh();
@@ -86,8 +122,10 @@ export function OrderDetailScreen() {
     const result = await orders.advance(order.id, to);
     setBusy(null);
     setActionsOpen(false);
-    if (result.ok) toast.show(t('orders_tab.advanced'), 'success');
-    else surfaceError(result.error);
+    if (result.ok) {
+      afterAction();
+      toast.show(t('orders_tab.advanced'), 'success');
+    } else surfaceError(result.error);
   }
 
   async function handleCancel(reason: string | undefined) {
@@ -97,8 +135,10 @@ export function OrderDetailScreen() {
     setBusy(null);
     setCancelOpen(false);
     setActionsOpen(false);
-    if (result.ok) toast.show(t('orders_toasts.orderCancelled'), 'success');
-    else surfaceError(result.error);
+    if (result.ok) {
+      afterAction();
+      toast.show(t('orders_toasts.orderCancelled'), 'success');
+    } else surfaceError(result.error);
   }
 
   async function handleRefund(reason: string | undefined) {
@@ -111,6 +151,7 @@ export function OrderDetailScreen() {
     setRefundOpen(false);
     setActionsOpen(false);
     if (result.ok) {
+      afterAction();
       toast.show(t('orders.refund.title'), 'success');
       return;
     }
@@ -134,16 +175,19 @@ export function OrderDetailScreen() {
         refreshControl={
           <RefreshControl
             refreshing={orders.refreshing}
-            onRefresh={orders.refresh}
+            onRefresh={() => {
+              if (!listed) void loadSingle();
+              void orders.refresh();
+            }}
             tintColor={palette.amber}
             colors={[palette.amber]}
           />
         }>
         {orders.source === 'fixture' ? <DevFixtureBanner /> : null}
 
-        {orders.loading && !orders.data ? (
+        {(orders.loading && !orders.data) || singleLoading ? (
           <OrdersSkeleton />
-        ) : orders.error ? (
+        ) : orders.error && !order ? (
           <Card>
             <ErrorState
               title={t("empty.orderLoadError")}
@@ -155,8 +199,11 @@ export function OrderDetailScreen() {
           <Card>
             <ErrorState
               title={t("empty.orderNotFound")}
-              message="It may have been cancelled or the link is stale."
-              onRetry={orders.refresh}
+              message={fetchState === 'error' ? t('empty.orderLoadError') : t('order_labels.notFoundHint')}
+              onRetry={() => {
+                void loadSingle();
+                void orders.refresh();
+              }}
             />
             <View style={{ height: spacing.md }} />
             <Button
@@ -231,6 +278,10 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
   // APP-11: only roles the route guard lets into Tables get tab links (kitchen
   // doesn't handle bills; a push there would silently do nothing).
   const canOpenTab = useCanOpenAppTab('tables');
+  // A past order shows its date instead of "26 h ago".
+  const { timeZone, today } = useRestaurantTime();
+  const placedDay = civilDateIn(order.created_at, timeZone);
+  const placedToday = placedDay === today;
   const tableOrTab = order.table_label
     ? t('order_labels.table', { label: order.table_label })
     : order.tab_id
@@ -281,13 +332,30 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
 
       <Card>
         <Text variant="overline" tone="muted">
+          {t('order_labels.lineItems')}
+        </Text>
+        <View style={{ marginTop: spacing.sm }}>
+          {order.items && order.items.length > 0 ? (
+            <OrderItemsList items={order.items} guestNote={order.guest_note} showPrices />
+          ) : (
+            <Text tone="secondary" variant="caption">
+              {order.items ? t('order_labels.noItems') : t('order_labels.itemsLoading')}
+            </Text>
+          )}
+        </View>
+      </Card>
+
+      <Card>
+        <Text variant="overline" tone="muted">
           {t('order_labels.when')}
         </Text>
         <Text variant="h3" style={{ marginTop: spacing.xs }}>
           {t('order_labels.placedAt', { time: formatTime(order.created_at, lang) })}
         </Text>
         <Text tone="secondary" variant="caption">
-          {elapsedLabel(order.created_at, undefined, lang)}
+          {placedToday
+            ? elapsedLabel(order.created_at, undefined, lang)
+            : formatCivilDate(placedDay, lang, 'long')}
         </Text>
         {order.pickup_time ? (
           <>
@@ -346,14 +414,6 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
         </Text>
       </Card>
 
-      <Card style={styles.deferredCard}>
-        <Text variant="overline" tone="muted">
-          {t('order_labels.lineItems')}
-        </Text>
-        <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-          {t('order_labels.lineItemsDeferred')}
-        </Text>
-      </Card>
     </>
   );
 }
@@ -396,12 +456,6 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     paddingTop: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: semantic.border.default,
-  },
-  deferredCard: {
-    borderStyle: 'dashed' as const,
-    borderWidth: 1,
-    borderColor: semantic.border.default,
-    backgroundColor: semantic.bg.muted,
   },
   actionBar: {
     position: 'absolute',

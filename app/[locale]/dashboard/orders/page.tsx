@@ -3,6 +3,7 @@ import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext
 import { getOrdersPayload, getOrderById } from '@/lib/dashboard/queries/orders'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import OrdersClient from '@/components/dashboard/orders/OrdersClient'
+import { Link } from '@/i18n/routing'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +35,19 @@ export default async function OrdersPage({
 
   return (
     <>
-      <SectionHeader title={t('title')} />
+      <SectionHeader
+        title={t('title')}
+        rightSlot={
+          <Link
+            href="/dashboard/orders/history"
+            data-testid="orders-history-link"
+            className="tafel-tap inline-flex px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
+            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          >
+            {t('history.link')}
+          </Link>
+        }
+      />
       <OrdersClient
         initial={payload}
         restaurantId={context.restaurant.id}

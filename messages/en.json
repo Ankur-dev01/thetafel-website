@@ -2935,7 +2935,17 @@
         },
         "done": "Refunded. The guest gets an email (if there is an email address)."
       },
-      "anonymisedGuest": "Deleted guest"
+      "anonymisedGuest": "Deleted guest",
+      "history": {
+        "link": "Past orders",
+        "title": "Past orders",
+        "subtitle": "Every order by day, with what was ordered.",
+        "backToLive": "Back to live orders",
+        "summary": "{count, plural, =1 {1 order} other {# orders}} · {revenue} revenue",
+        "empty": "No orders on this day",
+        "truncated": "Only the latest {count} orders of this day are shown.",
+        "pickup": "pickup {time}"
+      }
     },
     "tabs": {
       "title": "Open tabs",

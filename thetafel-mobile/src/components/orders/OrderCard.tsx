@@ -21,6 +21,7 @@ import {
   type OrderStatus,
 } from '@/lib/orders/types';
 
+import { OrderItemsList } from './OrderItemsList';
 import { OrderStatusChip } from './OrderStatusChip';
 
 export type AdvanceResult = { ok: true } | { ok: false; code: string | null };
@@ -106,6 +107,12 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
             </View>
             <OrderStatusChip status={order.status} />
           </View>
+
+          {order.items && order.items.length > 0 ? (
+            <View style={styles.itemsBlock}>
+              <OrderItemsList items={order.items} guestNote={order.guest_note} large={large} />
+            </View>
+          ) : null}
 
           <View style={styles.metaRow}>
             <View style={styles.metaCell}>
@@ -206,6 +213,12 @@ const makeStyles = (semantic: Semantic) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.sm,
+    },
+    itemsBlock: {
+      marginTop: spacing.md,
+      paddingTop: spacing.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: semantic.border.default,
     },
     metaRow: {
       flexDirection: 'row',
