@@ -18,13 +18,14 @@ export function TodayHero({ eyebrow, title, subtitle }: Props) {
         <Text variant="overline" tone="accent">
           {eyebrow}
         </Text>
-        <Text variant="displayL" tone="inverse" style={{ marginTop: spacing.sm }}>
+        {/* The hero sits on a dark backdrop in both themes, so its text is
+            always cream — `tone="inverse"` turns dark grey in dark mode. */}
+        <Text variant="displayL" style={{ marginTop: spacing.sm, color: palette.cream }}>
           {title}
         </Text>
         {subtitle ? (
           <Text
-            tone="inverse"
-            style={{ marginTop: spacing.sm, opacity: 0.85 }}
+            style={{ marginTop: spacing.sm, opacity: 0.85, color: palette.cream }}
             numberOfLines={2}>
             {subtitle}
           </Text>

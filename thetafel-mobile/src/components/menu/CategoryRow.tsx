@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 
 import { Card } from '@/components/composite';
 import { Badge, IconButton, Text } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import type { MenuCategory } from '@/lib/menu/types';
@@ -114,11 +114,11 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   arrow: {
     fontSize: 18,
-    color: palette.earth,
+    color: semantic.text.primary,
     fontFamily: 'Jost_600SemiBold',
   },
   editGlyph: {
     fontSize: 16,
-    color: palette.earth,
+    color: semantic.text.primary,
   },
 });

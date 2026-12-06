@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 
 import { Card } from '@/components/composite';
 import { Badge, IconButton, Text, Toggle } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { formatEuros } from '@/lib/format';
@@ -145,7 +145,7 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   arrow: {
     fontSize: 18,
-    color: palette.earth,
+    color: semantic.text.primary,
     fontFamily: 'Jost_600SemiBold',
   },
   bottom: {
