@@ -1,14 +1,13 @@
 import { useTranslations } from 'next-intl';
-import StatusChip from '@/components/dashboard/ui/StatusChip';
-
-const SUCCESS_TAGS = new Set(['vegan', 'vegetarian']);
+import MenuTag from './MenuTag';
 
 type DietaryChipProps = {
   tag: string;
+  onSheet?: boolean;
 };
 
 /** One diet-tag pill (vegan/vegetarian/halal/kosher/gluten_free) — labels reused from consumer.menu.dietTags. */
-export default function DietaryChip({ tag }: DietaryChipProps) {
+export default function DietaryChip({ tag, onSheet = false }: DietaryChipProps) {
   const t = useTranslations('consumer.menu.dietTags');
   let label: string;
   try {
@@ -16,5 +15,5 @@ export default function DietaryChip({ tag }: DietaryChipProps) {
   } catch {
     label = tag;
   }
-  return <StatusChip tone={SUCCESS_TAGS.has(tag) ? 'success' : 'neutral'} label={label} />;
+  return <MenuTag label={label} onSheet={onSheet} />;
 }

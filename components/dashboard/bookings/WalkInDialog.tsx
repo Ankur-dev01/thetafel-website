@@ -1,7 +1,7 @@
 'use client';
 
+import Modal from '@/components/dashboard/ui/Modal';
 import { useEffect, useMemo, useState } from 'react';
-import Icon from '@/components/dashboard/kit/Icon';
 import { useTranslations } from 'next-intl';
 import type { BookableZoneOption } from '@/lib/dashboard/bookings/types';
 import { useWalkInCreate, type WalkInResult } from '@/lib/dashboard/actions/bookingActions';
@@ -116,33 +116,35 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
   return (
     <>
       {open && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center md:p-4">
-        <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : handleClose} aria-hidden="true" />
-        <form
-          onSubmit={handleSubmit}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('dialog.title')}
-          className="relative bg-sheet text-ink md:rounded-sheet md:overflow-hidden w-full h-full md:h-auto md:max-w-[560px] md:max-h-[85vh] flex flex-col"
-        >
-          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5 md:px-6">
-            <h2
-              className="text-[30px] md:text-[34px] text-ink tf-display"
-            >
-              {t('dialog.title')}
-            </h2>
+      <Modal
+        title={t('dialog.title')}
+        onClose={handleClose}
+        busy={pending}
+        as="form"
+        onSubmit={handleSubmit}
+        tall
+        footer={
+          <div className="ml-auto flex gap-2">
             <button
               type="button"
               onClick={handleClose}
               disabled={pending}
-              className="tafel-tap inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-colors hover:bg-charcoal"
-              aria-label={locale === 'en' ? 'Close' : 'Sluiten'}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink font-semibold disabled:opacity-50"
             >
-              <Icon name="close" size={20} />
+              {t('cancel')}
+            </button>
+            <button
+              type="submit"
+              data-testid="walkin-submit"
+              disabled={!canSubmit}
+              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
+            >
+              {pending ? '…' : t('submit')}
             </button>
           </div>
-
-          <div className="flex-1 overflow-y-auto px-5 py-4 md:px-6 flex flex-col gap-4">
+        }
+      >
+          <div className="flex flex-col gap-5">
             <Field label={t('field.name.label')}>
               <input
                 type="text"
@@ -273,26 +275,7 @@ export default function WalkInDialog({ open, onClose, onViewBooking, zones, loca
             )}
           </div>
 
-          <div className="px-5 py-4 bg-paper border-t border-hairline flex justify-end gap-2 md:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={pending}
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink font-semibold"
-            >
-              {t('cancel')}
-            </button>
-            <button
-              type="submit"
-              data-testid="walkin-submit"
-              disabled={!canSubmit}
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
-            >
-              {pending ? '…' : t('submit')}
-            </button>
-          </div>
-        </form>
-      </div>
+      </Modal>
       )}
 
       {success && (
@@ -354,9 +337,7 @@ function SuccessToast({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label
-        className="block text-[14px] text-muted mb-1 font-semibold"
-      >
+      <label className="mb-2 block text-[14px] font-semibold text-ink">
         {label}
       </label>
       {children}

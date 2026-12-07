@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, type FormEvent, type ReactNode } from 'react'
+import Modal from '@/components/dashboard/ui/Modal'
+import Button from '@/components/dashboard/kit/Button'
 import { useRouter, usePathname } from '@/i18n/routing'
 import {
   DISPLAY_NAME_MAX,
@@ -126,7 +128,7 @@ function Field({
         autoComplete={autoComplete}
         data-testid={testId}
         aria-invalid={error ? true : undefined}
-        className="w-full rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink outline-none focus:border-amber font-normal"
+        className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink outline-none transition-colors focus:border-ink font-normal"
       />
       {error && (
         <span className="block mt-1 text-[12px] text-danger font-normal" role="alert">
@@ -501,50 +503,33 @@ export default function AccountSettings({ locale, initialName, email, language, 
         <StatusLine status={signOutStatus} testId="account-signout-status" />
       </Card>
 
-      {confirmOpen && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/55 backdrop-blur-[2px] px-5"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && !signOutBusy) setConfirmOpen(false)
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="signout-confirm-title"
-            data-testid="account-signout-dialog"
-            className="w-full max-w-[360px] rounded-row bg-paper p-5"
-          >
-            <h3 id="signout-confirm-title" className="text-[16px] text-ink font-semibold">
-              {labels.signOutConfirmTitle}
-            </h3>
-            <p className="mt-2 text-[13px] text-muted leading-relaxed font-normal">
-              {labels.signOutConfirmBody}
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                autoFocus
-                onClick={() => setConfirmOpen(false)}
-                disabled={signOutBusy}
-                data-testid="account-signout-cancel"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
-              >
-                {labels.cancel}
-              </button>
-              <button
-                type="button"
-                onClick={signOutEverywhere}
-                disabled={signOutBusy}
-                data-testid="account-signout-confirm"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
-              >
-                {signOutBusy ? labels.saving : labels.signOutConfirm}
-              </button>
-            </div>
+      <Modal
+        open={confirmOpen}
+        title={labels.signOutConfirmTitle}
+        onClose={() => setConfirmOpen(false)}
+        busy={signOutBusy}
+        size="sm"
+        role="alertdialog"
+        testId="account-signout-dialog"
+        footer={
+          <div className="ml-auto flex gap-2">
+            <Button
+              variant="outline"
+              autoFocus
+              onClick={() => setConfirmOpen(false)}
+              disabled={signOutBusy}
+              data-testid="account-signout-cancel"
+            >
+              {labels.cancel}
+            </Button>
+            <Button variant="accent" onClick={signOutEverywhere} disabled={signOutBusy} data-testid="account-signout-confirm">
+              {signOutBusy ? labels.saving : labels.signOutConfirm}
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <p className="text-[15px] leading-relaxed text-muted">{labels.signOutConfirmBody}</p>
+      </Modal>
     </div>
   )
 }

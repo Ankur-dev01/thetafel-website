@@ -1,6 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { inputClasses, labelClasses } from '@/components/dashboard/kit'
+import CodeBox from './CodeBox'
 
 type Labels = {
   textLabel: string
@@ -19,10 +21,10 @@ type Props = {
   labels: Labels
 }
 
-// 5 preset swatches — amber default, then four common restaurant-brand
+// 5 preset swatches — Tafel orange default, then four common restaurant-brand
 // starting points. Restaurants can go beyond via the native color input.
 const PRESET_COLORS = [
-  '#d4820a', // The Tafel amber (default)
+  '#ff6e0d', // Tafel orange (default)
   '#c2410c', // warm red-orange
   '#065f46', // deep green
   '#1e40af', // blue
@@ -71,7 +73,6 @@ export default function ButtonBuilder({
 }: Props) {
   const [text, setText] = useState(defaultButtonText)
   const [bgColor, setBgColor] = useState<string>(PRESET_COLORS[0])
-  const [copied, setCopied] = useState(false)
 
   const textColor = useMemo(() => pickTextColor(bgColor), [bgColor])
 
@@ -80,96 +81,64 @@ export default function ButtonBuilder({
     return `<a href="${shareUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 24px;background:${bgColor};color:${textColor};text-decoration:none;font-family:sans-serif;font-weight:600;border-radius:9999px;">${safeText}</a>`
   }, [shareUrl, text, bgColor, textColor, defaultButtonText])
 
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(snippet)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      const el = document.getElementById('button-snippet-display') as HTMLTextAreaElement | null
-      if (el) {
-        el.select()
-        try {
-          document.execCommand('copy')
-          setCopied(true)
-          setTimeout(() => setCopied(false), 2000)
-        } catch {
-          // Silent — nothing more we can do
-        }
-      }
-    }
-  }
-
   return (
-    <div className="mt-4 space-y-4">
-      {/* Text input */}
-      <div>
-        <label
-          htmlFor="button-text-input"
-          className="block text-[13px] text-ink mb-1 font-semibold"
-        >
-          {labels.textLabel}
-        </label>
-        <input
-          id="button-text-input"
-          type="text"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={40}
-          placeholder={labels.textPlaceholder}
-          className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink font-normal outline-none transition-colors focus:border-ink"
-        />
-      </div>
-
-      {/* Color picker */}
-      <div>
-        <label
-          className="block text-[13px] text-ink mb-2 font-semibold"
-        >
-          {labels.colorLabel}
-        </label>
-        <div className="flex items-center gap-2 flex-wrap">
-          {PRESET_COLORS.map((color) => {
-            const isActive = color.toLowerCase() === bgColor.toLowerCase()
-            return (
-              <button
-                key={color}
-                type="button"
-                onClick={() => setBgColor(color)}
-                aria-label={color}
-                aria-pressed={isActive}
-                className="w-8 h-8 rounded-full tafel-tap"
-                style={{
-                  background: color,
-                  outline: isActive ? '2px solid #1e1508' : 'none',
-                  outlineOffset: isActive ? '2px' : '0',
-                }}
-              />
-            )
-          })}
-          <label
-            className="ml-2 inline-flex items-center gap-2 text-[12px] text-muted cursor-pointer font-medium"
-          >
-            <input
-              type="color"
-              value={bgColor}
-              onChange={(e) => setBgColor(e.target.value)}
-              className="w-6 h-6 rounded border border-hairline cursor-pointer"
-              aria-label={labels.colorCustomLabel}
-            />
-            {labels.colorCustomLabel}
+    <div className="mt-4 space-y-5">
+      <div className="grid gap-5 md:grid-cols-2">
+        {/* Text input */}
+        <div>
+          <label htmlFor="button-text-input" className={labelClasses}>
+            {labels.textLabel}
           </label>
+          <input
+            id="button-text-input"
+            type="text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={40}
+            placeholder={labels.textPlaceholder}
+            className={inputClasses(false, 'bg-paper')}
+          />
         </div>
+
+        {/* Color picker */}
+        <fieldset>
+          <legend className={labelClasses}>{labels.colorLabel}</legend>
+          <div className="flex h-12 flex-wrap items-center gap-2">
+            {PRESET_COLORS.map((color) => {
+              const isActive = color.toLowerCase() === bgColor.toLowerCase()
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => setBgColor(color)}
+                  aria-label={color}
+                  aria-pressed={isActive}
+                  className={[
+                    'tafel-tap h-9 w-9 cursor-pointer rounded-full ring-offset-2 ring-offset-sheet transition-shadow',
+                    isActive ? 'ring-2 ring-ink' : 'ring-1 ring-ink/10',
+                  ].join(' ')}
+                  style={{ background: color }}
+                />
+              )
+            })}
+            <label className="ml-1 inline-flex h-9 cursor-pointer items-center gap-2 rounded-full bg-paper pl-1.5 pr-3 text-[13px] font-medium text-ink ring-1 ring-inset ring-hairline">
+              <input
+                type="color"
+                value={bgColor}
+                onChange={(e) => setBgColor(e.target.value)}
+                className="h-6 w-6 cursor-pointer rounded-full border-0 bg-transparent p-0"
+                aria-label={labels.colorCustomLabel}
+              />
+              {labels.colorCustomLabel}
+            </label>
+          </div>
+        </fieldset>
       </div>
 
       {/* Live preview */}
       <div>
-        <div
-          className="block text-[13px] text-ink mb-2 font-semibold"
-        >
-          {labels.previewLabel}
-        </div>
-        <div className="rounded-row border border-hairline bg-paper p-6 flex items-center justify-center">
+        <div className={labelClasses}>{labels.previewLabel}</div>
+        <div className="flex items-center justify-center rounded-row bg-paper p-6">
           <a
             href={shareUrl}
             target="_blank"
@@ -190,34 +159,15 @@ export default function ButtonBuilder({
         </div>
       </div>
 
-      {/* Snippet + copy */}
-      <div>
-        <label
-          htmlFor="button-snippet-display"
-          className="block text-[13px] text-ink mb-1 font-semibold"
-        >
-          {labels.snippetLabel}
-        </label>
-        <textarea
-          id="button-snippet-display"
-          readOnly
-          value={snippet}
-          onFocus={(e) => e.currentTarget.select()}
-          rows={4}
-          className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[12px] text-ink resize-none outline-none transition-colors focus:border-ink"
-          style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 400 }}
-        />
-        <div className="mt-2">
-          <button
-            type="button"
-            onClick={handleCopy}
-            data-testid="share-button-copy"
-            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
-          >
-            {copied ? labels.copied : labels.copy}
-          </button>
-        </div>
-      </div>
+      <CodeBox
+        id="button-snippet-display"
+        code={snippet}
+        rows={4}
+        label={labels.snippetLabel}
+        copyLabel={labels.copy}
+        copiedLabel={labels.copied}
+        copyTestId="share-button-copy"
+      />
     </div>
   )
 }

@@ -18,11 +18,8 @@ type HoursDayRowProps = {
   tagDinnerLabel: string;
 };
 
-const labelClass = 'block text-[14px] text-muted mb-1';
-
-const inputClass =
-  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
-
+const timeClass =
+  'tf-num h-11 w-[96px] rounded-[14px] border-[1.5px] border-transparent bg-paper px-2 text-center text-[15px] text-ink outline-none transition-colors focus:border-ink disabled:opacity-50';
 
 export default function HoursDayRow({
   label,
@@ -42,112 +39,117 @@ export default function HoursDayRow({
   const closesNextDay =
     config.enabled && config.openTime !== '' && config.closeTime !== '' && config.closeTime < config.openTime;
 
+  const tags: { key: 'tagBrunch' | 'tagLunch' | 'tagDinner'; label: string; testId: string }[] = [
+    { key: 'tagBrunch', label: tagBrunchLabel, testId: `${testIdPrefix}-tag-brunch` },
+    { key: 'tagLunch', label: tagLunchLabel, testId: `${testIdPrefix}-tag-lunch` },
+    { key: 'tagDinner', label: tagDinnerLabel, testId: `${testIdPrefix}-tag-dinner` },
+  ];
+
   return (
-    <div className="py-3 border-b border-hairline last:border-b-0">
-      <div className="flex items-center gap-3 flex-wrap">
-        <label className="flex items-center gap-2 tafel-tap w-[110px] flex-shrink-0">
+    <div className="border-b border-hairline py-4 last:border-b-0">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        {/* Open/closed switch. The input itself stays a "closed" checkbox
+            (checked = closed); the drawn switch shows ON while open. */}
+        <label className="tafel-tap flex w-[200px] flex-shrink-0 cursor-pointer items-center gap-3">
           <input
             type="checkbox"
             checked={!config.enabled}
             onChange={(e) => onChange({ ...config, enabled: !e.target.checked })}
             disabled={disabled}
             data-testid={`${testIdPrefix}-closed`}
-            className="w-4 h-4 accent-tf-orange"
+            className="peer sr-only"
           />
-          <span className="text-[14px] text-ink font-normal">
-            {label}
+          <span
+            aria-hidden="true"
+            className={[
+              'relative h-8 w-[52px] flex-none rounded-full transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tf-orange',
+              config.enabled ? 'bg-tf-orange' : 'bg-hairline',
+              disabled ? 'opacity-50' : '',
+            ].join(' ')}
+          >
+            <span
+              className={[
+                'absolute top-1 h-6 w-6 rounded-full transition-[left,background-color] duration-200',
+                config.enabled ? 'left-[24px] bg-ink' : 'left-1 bg-paper shadow-sm',
+              ].join(' ')}
+            />
           </span>
+          <span className="tf-display text-[22px] leading-none text-ink">{label}</span>
+          <span className="sr-only">{closedLabel}</span>
         </label>
 
         {config.enabled ? (
           <>
-            <div className="flex items-center gap-2">
-              <div>
-                <label className={`${labelClass} font-semibold`}>
-                  {openLabel}
-                </label>
-                <input
-                  type="time"
-                  value={config.openTime}
-                  onChange={(e) => onChange({ ...config, openTime: e.target.value })}
-                  disabled={disabled}
-                  data-testid={`${testIdPrefix}-open`}
-                  className={`${inputClass} font-normal`}
-                />
-              </div>
-              <div>
-                <label className={`${labelClass} font-semibold`}>
-                  {closeLabel}
-                </label>
-                <input
-                  type="time"
-                  value={config.closeTime}
-                  onChange={(e) => onChange({ ...config, closeTime: e.target.value })}
-                  disabled={disabled}
-                  data-testid={`${testIdPrefix}-close`}
-                  className={`${inputClass} font-normal`}
-                />
-              </div>
+            <div className="flex flex-wrap items-center gap-2 rounded-full bg-sheet p-1.5 pl-4">
+              <label className="sr-only" htmlFor={`${testIdPrefix}-open-input`}>
+                {openLabel}
+              </label>
+              <input
+                id={`${testIdPrefix}-open-input`}
+                type="time"
+                value={config.openTime}
+                onChange={(e) => onChange({ ...config, openTime: e.target.value })}
+                disabled={disabled}
+                data-testid={`${testIdPrefix}-open`}
+                aria-label={openLabel}
+                className={timeClass}
+              />
+              <span className="text-muted" aria-hidden="true">–</span>
+              <label className="sr-only" htmlFor={`${testIdPrefix}-close-input`}>
+                {closeLabel}
+              </label>
+              <input
+                id={`${testIdPrefix}-close-input`}
+                type="time"
+                value={config.closeTime}
+                onChange={(e) => onChange({ ...config, closeTime: e.target.value })}
+                disabled={disabled}
+                data-testid={`${testIdPrefix}-close`}
+                aria-label={closeLabel}
+                className={timeClass}
+              />
               {closesNextDay && (
                 <span
                   data-testid={`${testIdPrefix}-next-day`}
-                  className="text-[13px] text-muted mt-4 font-semibold"
+                  className="tf-num rounded-full bg-ochre px-3 py-1.5 text-[12px] text-ink"
                 >
                   {closesNextDayLabel}
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-3 ml-auto">
-              <label className="flex items-center gap-1.5 tafel-tap">
-                <input
-                  type="checkbox"
-                  checked={config.tagBrunch}
-                  onChange={(e) => onChange({ ...config, tagBrunch: e.target.checked })}
-                  disabled={disabled}
-                  data-testid={`${testIdPrefix}-tag-brunch`}
-                  className="w-4 h-4 accent-tf-orange"
-                />
-                <span className="text-[13px] text-muted font-normal">
-                  {tagBrunchLabel}
-                </span>
-              </label>
-              <label className="flex items-center gap-1.5 tafel-tap">
-                <input
-                  type="checkbox"
-                  checked={config.tagLunch}
-                  onChange={(e) => onChange({ ...config, tagLunch: e.target.checked })}
-                  disabled={disabled}
-                  data-testid={`${testIdPrefix}-tag-lunch`}
-                  className="w-4 h-4 accent-tf-orange"
-                />
-                <span className="text-[13px] text-muted font-normal">
-                  {tagLunchLabel}
-                </span>
-              </label>
-              <label className="flex items-center gap-1.5 tafel-tap">
-                <input
-                  type="checkbox"
-                  checked={config.tagDinner}
-                  onChange={(e) => onChange({ ...config, tagDinner: e.target.checked })}
-                  disabled={disabled}
-                  data-testid={`${testIdPrefix}-tag-dinner`}
-                  className="w-4 h-4 accent-tf-orange"
-                />
-                <span className="text-[13px] text-muted font-normal">
-                  {tagDinnerLabel}
-                </span>
-              </label>
+            <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+              {tags.map((tag) => {
+                const on = config[tag.key];
+                return (
+                  <label
+                    key={tag.key}
+                    className={[
+                      'tafel-tap inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors',
+                      on ? 'bg-ink text-sheet' : 'bg-paper text-ink ring-1 ring-inset ring-hairline hover:ring-ink/40',
+                      disabled ? 'cursor-not-allowed opacity-50' : '',
+                    ].join(' ')}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={(e) => onChange({ ...config, [tag.key]: e.target.checked })}
+                      disabled={disabled}
+                      data-testid={tag.testId}
+                      className="sr-only"
+                    />
+                    {tag.label}
+                  </label>
+                );
+              })}
             </div>
           </>
         ) : (
-          <span className="text-[13px] text-muted font-normal">
-            {closedLabel}
-          </span>
+          <span className="text-[15px] text-muted">{closedLabel}</span>
         )}
       </div>
       {error && (
-        <p className="mt-1 text-[12px] text-danger" data-testid={`${testIdPrefix}-error`}>
+        <p className="mt-2 text-[13px] font-medium text-danger" data-testid={`${testIdPrefix}-error`}>
           {error}
         </p>
       )}

@@ -30,7 +30,7 @@ const ERROR_CODE_KEYS: Record<string, string> = {
 const labelClass = 'block text-[14px] text-muted mb-1';
 
 const selectClass =
-  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
+  'w-full rounded-field border-[1.5px] border-hairline px-4 py-2.5 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink disabled:opacity-50';
 
 export default function OrderingEditor({ initialData }: OrderingEditorProps) {
   const t = useTranslations('dashboard.settings.ordering');
@@ -107,7 +107,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
         </div>
       )}
 
-      <div className="bg-amber/10 border border-tf-orange rounded-row p-5 mb-4" data-testid="ordering-operational-section">
+      <div className="bg-sheet rounded-row p-5 mb-4" data-testid="ordering-operational-section">
         <h3 className="text-[16px] text-ink mb-2 font-semibold">
           {t('operational.sectionTitle')}
         </h3>
@@ -188,7 +188,7 @@ export default function OrderingEditor({ initialData }: OrderingEditorProps) {
             onChange={(e) => handleMinOrderChange(e.target.value)}
             disabled={pending}
             data-testid="ordering-min-order"
-            className="w-28 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50 font-normal"
+            className="w-28 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink disabled:opacity-50 font-normal"
           />
           <p className="mt-1 text-[12px] text-muted">{t('config.minOrder.help')}</p>
         </div>

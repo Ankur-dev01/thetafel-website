@@ -2460,8 +2460,8 @@
       "title": "Website & links",
       "subtitle": "Zet reserveren en afhalen op je eigen website, je social media en je tafels.",
       "link": {
-        "heading": "Jouw links en QR-codes",
-        "description": "Plak deze overal: Instagram-bio, WhatsApp-berichten, Google Bedrijfsprofiel, e-mailhandtekening. Print de QR-codes op menu's, tafelkaartjes of flyers.",
+        "heading": "Links en QR-codes",
+        "description": "Plak deze links in je Instagram-bio, WhatsApp-berichten, Google Bedrijfsprofiel of e-mailhandtekening. Print de QR-codes op menu's, tafelkaartjes of flyers.",
         "copy": "Kopieer",
         "copied": "Gekopieerd!",
         "bookHeading": "Reserveren",
@@ -2488,28 +2488,31 @@
         "copied": "Gekopieerd!"
       },
       "iframe": {
-        "heading": "In je website inbouwen",
-        "description": "Plak deze code op je website. Gasten zien het volledige boekingsscherm zonder je site te verlaten. Hoogte kies je zelf — 720 pixels past op de meeste sites.",
+        "heading": "Reserveringsagenda op één pagina",
+        "description": "Toont de reserveringsagenda zelf in één pagina van je website, bijvoorbeeld een pagina \"Reserveren\". Alleen reserveren, geen afhaal. Gebruik je de widget? Dan heb je dit niet nodig; zet ze niet allebei op dezelfde pagina.",
         "heightLabel": "Hoogte",
         "previewLabel": "Voorbeeld",
         "snippetLabel": "HTML-code",
         "copy": "Kopieer",
-        "copied": "Gekopieerd!"
+        "copied": "Gekopieerd!",
+        "show": "Toon code en voorbeeld",
+        "hide": "Verberg code en voorbeeld",
+        "heightHint": "720 pixels past op de meeste websites."
       },
       "otherWays": "Andere manieren",
       "widget": {
         "heading": "Widget voor je website",
-        "description": "Eén regel code op je website. Gasten zien rechtsonder een Tafel-knop en kunnen reserveren of afhalen bestellen zonder je website te verlaten. Je eigen \"Reserveer\"-knoppen openen dezelfde widget.",
+        "description": "Eén regel code op je website. Gasten krijgen een Tafel-knop rechtsonder en kunnen reserveren of afhaal bestellen zonder je site te verlaten.",
         "statusActive": "Geïnstalleerd op {host}. Laatst gezien: {seenAt}.",
         "statusStale": "Laatst gezien op {host} op {seenAt}. Staat de code nog op je website?",
         "statusNever": "Nog niet gevonden op een website. Zodra de code op je website staat en iemand je website bezoekt, zie je hier een vinkje.",
-        "step1": "1. Kopieer deze code",
+        "step1": "Kopieer deze code",
         "copy": "Kopieer code",
         "copied": "Gekopieerd!",
         "preview": "Probeer de widget",
         "previewError": "De widget kon niet laden. Ververs de pagina en probeer het opnieuw.",
-        "step2": "2. Plak hem op je website",
-        "step2Body": "Plak de code één keer, zodat hij op elke pagina staat: vlak voor '</body>', of in het vak voor eigen code van je websitebouwer. Kies hieronder je websitebouwer.",
+        "step2": "Plak hem op je website",
+        "step2Body": "Plak de code één keer zodat hij op elke pagina staat: vlak voor '</body>', of in het vak voor eigen code van je websitebouwer. Kies je websitebouwer voor de precieze stappen.",
         "guides": {
           "wordpress": {
             "title": "WordPress",
@@ -2532,8 +2535,8 @@
             "body": "Plak de code vlak voor '</body>' in het sjabloon dat elke pagina gebruikt (meestal de footer). Laat je website door iemand anders bouwen? Stuur hem of haar de instructies met de knop hieronder."
           }
         },
-        "step3": "3. Je eigen knoppen (automatisch)",
-        "step3Body": "Heeft je website al een \"Reserveer\"- of \"Bestel\"-knop? Laat die linken naar een van deze links. Met de widget op je website opent de knop dan de widget, zonder nieuw tabblad. Zonder de widget werkt de link gewoon als losse pagina.",
+        "step3": "Je eigen knoppen openen hem ook",
+        "step3Body": "Staat er al een knop \"Reserveer\" of \"Bestel\" op je website? Laat die linken naar je reserveer- of afhaallink onder \"Links en QR-codes\" hieronder. Met de widget geïnstalleerd opent die knop dan de widget in plaats van een nieuwe pagina.",
         "step3Hashes": "Voor webbouwers: een link naar #tafel, #tafel-book of #tafel-takeaway, of data-tafel=\"book\" op een element, opent de widget ook.",
         "linkBook": "Reserveren:",
         "linkTakeaway": "Afhalen:",
@@ -2543,7 +2546,20 @@
         "designerMailIntro": "Hoi, kun je deze code één keer op onze website plaatsen, zodat hij op elke pagina staat (vlak voor '</body>')? Dan kunnen gasten via Tafel reserveren en afhalen bestellen zonder de website te verlaten.",
         "designerMailSteps": "Hebben we al een \"Reserveer\"- of \"Bestel\"-knop? Laat die naar de link hieronder wijzen; met de code op de website opent de knop dan de widget. Een link naar #tafel-book of #tafel-takeaway werkt ook.",
         "installMailSubject": "Graag de Tafel-widget installeren voor {restaurant}",
-        "installMailBody": "Hoi Tafel, kunnen jullie de widget op onze website installeren? Ons Tafel-adres is {slug}. Onze website is: (vul in). We sturen je de toegang via een veilige manier die jullie aangeven."
+        "installMailBody": "Hoi Tafel, kunnen jullie de widget op onze website installeren? Ons Tafel-adres is {slug}. Onze website is: (vul in). We sturen je de toegang via een veilige manier die jullie aangeven.",
+        "recommended": "Aanbevolen",
+        "makeButton": "Nog geen knop? Maak er een",
+        "makeButtonBody": "Kies een tekst en kleur en plak de code waar de knop op je website moet komen. Met de widget geïnstalleerd opent hij de widget; zonder widget opent hij je Tafel-pagina in een nieuw tabblad.",
+        "handoffTitle": "Beheert iemand anders je website?"
+      },
+      "choose": {
+        "heading": "Wat heb je nodig?",
+        "widgetTitle": "Widget",
+        "widgetBody": "Gasten reserveren en bestellen afhaal op je eigen website, zonder die te verlaten. De beste keuze voor de meeste restaurants.",
+        "linksTitle": "Links en QR-codes",
+        "linksBody": "Voor Instagram, WhatsApp, Google en geprinte menu's of tafelkaartjes.",
+        "iframeTitle": "Agenda op één pagina",
+        "iframeBody": "Alleen als je de reserveringsagenda zelf op één pagina wilt tonen, zoals een pagina \"Reserveren\"."
       }
     },
     "placeholder": {
@@ -3029,19 +3045,20 @@
       "title": "Menu",
       "subtitle": "{items} items · {categories} categorieën",
       "stats": {
-        "unavailable": "{count} niet beschikbaar"
+        "unavailable": "{count} uitverkocht"
       },
       "search": {
         "placeholder": "Zoek in menu…",
         "empty": "Niets gevonden voor '{q}'",
-        "clear": "Wis zoekopdracht"
+        "clear": "Wis zoekopdracht",
+        "resultsTitle": "Resultaten voor “{q}”"
       },
       "category": {
         "list": {
           "title": "Categorieën"
         },
         "add": {
-          "label": "+ Categorie toevoegen"
+          "label": "Categorie toevoegen"
         },
         "empty": "Geen items in deze categorie",
         "create": {
@@ -3121,9 +3138,12 @@
       },
       "items": {
         "add": {
-          "label": "+ Item toevoegen",
+          "label": "Gerecht toevoegen",
           "tooltip": "Beschikbaar in D4.3"
-        }
+        },
+        "count": "{count, plural, one {# gerecht} other {# gerechten}}",
+        "allDay": "de hele dag te bestellen",
+        "window": "te bestellen {start}–{end}"
       },
       "empty": {
         "categories": {
@@ -3140,7 +3160,7 @@
         },
         "unavailable": {
           "title": "Momenteel niet beschikbaar",
-          "body": "Deze knop staat op '86'. Zet 'm weer aan om gasten dit item te laten bestellen."
+          "body": "Dit gerecht staat op uitverkocht. Zet het weer aan zodat gasten het kunnen bestellen."
         },
         "modifiers": "Extra keuzes",
         "action": {
@@ -3156,7 +3176,8 @@
             "label": "Foto vervangen",
             "tooltip": "Beschikbaar in D4.4"
           }
-        }
+        },
+        "meta": "Toegevoegd {created} · Laatst gewijzigd {updated}"
       },
       "item": {
         "create": {
@@ -3202,8 +3223,8 @@
             "hint": "Uit zetten om dit item te verbergen."
           },
           "available": {
-            "label": "Beschikbaar (niet ge-86'd)",
-            "hint": "Zet uit om tijdelijk uit te schakelen — bijv. op = op."
+            "label": "Te bestellen",
+            "hint": "Zet uit als het even op is. Gasten kunnen het dan niet bestellen tot je het weer aanzet."
           },
           "photo": {
             "title": "Foto",
@@ -3223,7 +3244,7 @@
           "delta": {
             "placeholder": "+1,50 of -3,00"
           },
-          "add": "+ Toevoegen",
+          "add": "Toevoegen",
           "edit": "Bewerk",
           "save": "Opslaan",
           "cancel": "Annuleer",
@@ -3245,7 +3266,7 @@
           }
         },
         "toggle86": {
-          "markOff": "Zet op 86",
+          "markOff": "Markeer als uitverkocht",
           "markOn": "Weer beschikbaar"
         },
         "reorder": {
@@ -3253,7 +3274,7 @@
             "revert": "Volgorde kon niet worden opgeslagen."
           }
         },
-        "unavailableChip": "86'd",
+        "unavailableChip": "uitverkocht",
         "placeholderAlt": "Menu-item foto",
         "error": {
           "category_id_required": "Kies een categorie.",
@@ -3310,8 +3331,8 @@
           "error": {
             "no_file": "Kies een bestand.",
             "too_large": "Bestand is te groot (max 5 MB).",
-            "bad_mime": "Alleen JPEG, PNG of WebP toegestaan.",
-            "mime_mismatch": "Bestandstype klopt niet.",
+            "bad_mime": "Dit bestand is geen JPG-, PNG- of WebP-foto. Sla het op als JPG of PNG en probeer het opnieuw.",
+            "mime_mismatch": "Dit bestand is geen JPG-, PNG- of WebP-foto. Sla het op als JPG of PNG en probeer het opnieuw.",
             "too_small": "Foto is te klein (minimaal 400×400 pixels).",
             "bad_aspect_ratio": "Foto is te breed of te smal.",
             "corrupt": "Foto lijkt beschadigd.",
@@ -3320,7 +3341,9 @@
             "not_found": "Item niet gevonden.",
             "rate_limited": "Even wachten — te veel acties.",
             "db_error": "Er ging iets mis."
-          }
+          },
+          "choose": "Kies een foto",
+          "dropHint": "of sleep hem hierheen · JPG, PNG of WebP, max 5 MB"
         }
       },
       "variant": {

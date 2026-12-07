@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { Button, inputClasses } from '@/components/dashboard/kit'
+import { useCopy } from './useCopy'
 
 type Props = {
   shareUrl: string
@@ -24,29 +26,8 @@ export default function ShareActions({
   labels,
 }: Props) {
   const suffix = variant ? `-${variant}` : ''
-  const [copied, setCopied] = useState(false)
+  const { copied, copy } = useCopy(shareUrl, `share-url-display${suffix}`)
   const [downloading, setDownloading] = useState(false)
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Fallback: select the input and let the user Cmd/Ctrl+C
-      const el = document.getElementById(`share-url-display${suffix}`) as HTMLInputElement | null
-      if (el) {
-        el.select()
-        try {
-          document.execCommand('copy')
-          setCopied(true)
-          setTimeout(() => setCopied(false), 2000)
-        } catch {
-          // Silent — nothing more we can do
-        }
-      }
-    }
-  }
 
   async function handleDownload() {
     setDownloading(true)
@@ -91,36 +72,35 @@ export default function ShareActions({
   }
 
   return (
-    <div className="mt-4">
-      <div className="flex items-stretch gap-2">
-        <input
-          id={`share-url-display${suffix}`}
-          type="text"
-          readOnly
-          value={shareUrl}
-          onFocus={(e) => e.currentTarget.select()}
-          className="flex-1 min-w-0 rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink font-normal outline-none transition-colors focus:border-ink"
-        />
-        <button
-          type="button"
-          onClick={handleCopy}
+    <div className="space-y-2.5">
+      <input
+        id={`share-url-display${suffix}`}
+        type="text"
+        readOnly
+        value={shareUrl}
+        onFocus={(e) => e.currentTarget.select()}
+        className={inputClasses(false, 'tf-num bg-paper text-[12.5px]')}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="accent"
+          size="sm"
+          icon={copied ? 'check' : 'copy'}
+          onClick={copy}
           data-testid={`share-copy${suffix}`}
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink whitespace-nowrap font-semibold"
         >
           {copied ? labels.copied : labels.copy}
-        </button>
-      </div>
-
-      <div className="mt-3">
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          icon="download"
           onClick={handleDownload}
           disabled={downloading}
           data-testid={`share-download-qr${suffix}`}
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {downloading ? labels.downloading : labels.downloadQr}
-        </button>
+        </Button>
       </div>
     </div>
   )

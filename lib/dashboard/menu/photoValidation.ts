@@ -73,9 +73,12 @@ export async function validatePhoto(buffer: Buffer, declaredMime: string): Promi
     return { ok: false, code: 'bad_mime' }
   }
 
+  // The bytes decide. A declared/actual difference between two allowed types
+  // (a WebP saved with a ".png" name, which browsers then label image/png)
+  // is harmless: the photo is decoded and re-encoded to WebP anyway. Only
+  // content that isn't JPEG/PNG/WebP at all is refused.
   const actualMime = sniffMime(buffer)
   if (!actualMime) return { ok: false, code: 'mime_mismatch' }
-  if (actualMime !== declaredMime) return { ok: false, code: 'mime_mismatch' }
 
   let width: number | undefined
   let height: number | undefined

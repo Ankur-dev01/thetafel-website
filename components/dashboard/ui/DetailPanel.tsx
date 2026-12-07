@@ -5,6 +5,9 @@ import { useEffect, useRef } from 'react';
 import Icon from '@/components/dashboard/kit/Icon';
 import { iconButtonClasses } from '@/components/dashboard/kit/IconButton';
 import { useBodyScrollLock } from '@/lib/dashboard/useBodyScrollLock';
+import { useOverlayStack } from '@/lib/dashboard/overlayStack';
+import OverlayPortal from './OverlayPortal';
+import { useIsDesktop } from '@/lib/dashboard/useIsDesktop';
 
 /**
  * DetailPanel — desktop overlay for list+detail pages: a right-side panel
@@ -24,6 +27,7 @@ type DetailPanelProps = {
   onClose: () => void;
   children: React.ReactNode;
   footerAction?: React.ReactNode;
+  testId?: string;
 };
 
 export default function DetailPanel({
@@ -31,15 +35,32 @@ export default function DetailPanel({
   onClose,
   children,
   footerAction,
+  testId,
+}: DetailPanelProps) {
+  // Desktop only: the phone equivalent is DetailSheet. The portal escapes
+  // the caller's `hidden md:block` wrapper, so the check lives here.
+  if (!useIsDesktop()) return null;
+  return (
+    <DetailPanelBody title={title} onClose={onClose} footerAction={footerAction} testId={testId}>
+      {children}
+    </DetailPanelBody>
+  );
+}
+
+function DetailPanelBody({
+  title,
+  onClose,
+  children,
+  footerAction,
+  testId,
 }: DetailPanelProps) {
   const closeLabel = useLocale() === 'en' ? 'Close' : 'Sluiten';
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   // Focus management: remember the opener, focus the panel, restore on close.
   useEffect(() => {
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
     return () => {
       restoreFocusRef.current?.focus?.();
       restoreFocusRef.current = null;
@@ -48,10 +69,13 @@ export default function DetailPanel({
 
   // Prevent body scroll while open (counted lock, safe with other overlays).
   useBodyScrollLock(true);
+  const isTop = useOverlayStack(true);
 
   // Close on Escape; trap Tab inside.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      // A dialog opened on top of this panel handles its own keys.
+      if (!isTop()) return;
       if (e.key === 'Escape') {
         onClose();
         return;
@@ -76,22 +100,27 @@ export default function DetailPanel({
     return () => {
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, isTop]);
 
   return (
-    <>
+    <OverlayPortal>
       <div
-        className="fixed inset-0 z-40 bg-ink/50 backdrop-blur-[2px]"
+        className="tf-fade-in fixed inset-0 z-40 bg-ink/50 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
       <aside
-        ref={panelRef}
+        ref={(el) => {
+          const first = el && panelRef.current !== el;
+          panelRef.current = el;
+          if (first) el.focus({ preventScroll: true });
+        }}
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-testid={testId}
         tabIndex={-1}
-        className="fixed inset-y-3 right-3 z-50 flex w-[calc(100%-24px)] max-w-[560px] flex-col overflow-hidden rounded-sheet bg-sheet text-ink outline-none"
+        className="tf-panel-in fixed inset-y-3 right-3 z-50 flex w-[calc(100%-24px)] max-w-[560px] flex-col overflow-hidden rounded-sheet bg-sheet text-ink outline-none"
       >
         <div className="flex items-center justify-between gap-3 px-6 pb-3 pt-5">
           <h2 className="tf-display truncate pt-1 text-[32px] text-ink md:text-[36px]">
@@ -109,6 +138,6 @@ export default function DetailPanel({
         <div className="flex-1 overflow-y-auto px-6 pb-6 pt-2">{children}</div>
         {footerAction && <div className="border-t border-hairline bg-paper px-6 py-4">{footerAction}</div>}
       </aside>
-    </>
+    </OverlayPortal>
   );
 }

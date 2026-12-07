@@ -62,7 +62,7 @@ function renderPreview(
 const labelClass = 'block text-[14px] text-muted mb-1';
 
 const textareaClass =
-  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50 min-h-[140px]';
+  'w-full rounded-field border-[1.5px] border-hairline px-4 py-2.5 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink disabled:opacity-50 min-h-[140px]';
 
 function TemplateField({
   id,

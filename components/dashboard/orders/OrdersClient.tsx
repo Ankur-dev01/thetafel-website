@@ -255,13 +255,13 @@ export default function OrdersClient({
 
         {detail && (
           <>
-            <div className="hidden md:block" data-testid="order-detail-desktop">
-              <DetailPanel title={`#${detail.order.order_ref}`} onClose={closeDetail}>
+            <div className="hidden md:block">
+              <DetailPanel testId="order-detail-desktop" title={`#${detail.order.order_ref}`} onClose={closeDetail}>
                 <OrderDetail payload={detail} locale={locale} />
               </DetailPanel>
             </div>
-            <div className="md:hidden" data-testid="order-detail-phone">
-              <DetailSheet open onClose={closeDetail} title={`#${detail.order.order_ref}`}>
+            <div className="md:hidden">
+              <DetailSheet testId="order-detail-phone" open onClose={closeDetail} title={`#${detail.order.order_ref}`}>
                 <OrderDetail payload={detail} locale={locale} />
               </DetailSheet>
             </div>

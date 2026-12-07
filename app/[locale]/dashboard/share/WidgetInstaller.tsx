@@ -1,11 +1,14 @@
 'use client'
 
-// The website widget card on the Share page: the one line of code, whether
-// it's installed (from the widget's own beacon), how to install it on common
-// website builders, a live try-out, and two hand-offs (web designer, Tafel).
+// The website widget card on the Share page: whether it's installed (from the
+// widget's own beacon), the one line of code, how to paste it on common
+// website builders, how the restaurant's own buttons tie in, and two
+// hand-offs (web designer, Tafel).
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button, Icon, buttonClasses } from '@/components/dashboard/kit'
+import CodeBox from './CodeBox'
 
 type Status =
   | { kind: 'never' }
@@ -15,40 +18,21 @@ type Status =
 type Props = {
   snippet: string
   status: Status
-  bookUrl: string | null
-  takeawayUrl: string | null
   designerMailto: string
   installMailto: string
+  /** The "No button yet? Make one" builder, rendered by the page. */
+  buttonBuilder: React.ReactNode
 }
 
 const GUIDES = ['wordpress', 'wix', 'squarespace', 'shopify', 'other'] as const
+type Guide = (typeof GUIDES)[number]
 
-const jost = (weight: number) => ({ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: weight })
-
-export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl, designerMailto, installMailto }: Props) {
+export default function WidgetInstaller({ snippet, status, designerMailto, installMailto, buttonBuilder }: Props) {
   const t = useTranslations('dashboard.share.widget')
-  const [copied, setCopied] = useState(false)
   const [previewError, setPreviewError] = useState(false)
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(snippet)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      const el = document.getElementById('widget-snippet-display') as HTMLTextAreaElement | null
-      if (el) {
-        el.select()
-        try {
-          document.execCommand('copy')
-          setCopied(true)
-          setTimeout(() => setCopied(false), 2000)
-        } catch {
-          // Silent
-        }
-      }
-    }
-  }
+  const [openGuide, setOpenGuide] = useState<Guide | null>(null)
+  const [builderOpen, setBuilderOpen] = useState(false)
+  const baseId = useId()
 
   // Loads the real widget script on this page (without its corner button) and
   // opens it, so the restaurant sees exactly what guests will see.
@@ -81,163 +65,167 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
     document.body.appendChild(el)
   }
 
+  const statusText =
+    status.kind === 'active'
+      ? t('statusActive', { host: status.host, seenAt: status.seenAt })
+      : status.kind === 'stale'
+        ? t('statusStale', { host: status.host, seenAt: status.seenAt })
+        : t('statusNever')
+
   return (
-    <div className="mt-4 space-y-5">
+    <div className="mt-5 space-y-6">
       {/* Installed? */}
       <div
         data-testid="widget-status"
         data-status={status.kind}
-        className="flex items-start gap-3 rounded-lg px-4 py-3"
-        style={{ backgroundColor: status.kind === 'active' ? '#eef6ea' : '#fbf4e6' }}
+        className={[
+          'flex items-start gap-3 rounded-row px-4 py-3.5',
+          status.kind === 'active' ? 'bg-sage text-sage-ink' : status.kind === 'stale' ? 'bg-ochre text-ink' : 'bg-sheet text-ink',
+        ].join(' ')}
       >
-        <span className="mt-[2px] shrink-0" aria-hidden="true">
-          {status.kind === 'active' ? <CheckGlyph /> : <DotGlyph />}
+        <span
+          className={[
+            'mt-px flex h-6 w-6 flex-none items-center justify-center rounded-full',
+            status.kind === 'active' ? 'bg-sage-ink text-sage' : 'bg-ink text-sheet',
+          ].join(' ')}
+          aria-hidden="true"
+        >
+          <Icon name={status.kind === 'active' ? 'check' : status.kind === 'stale' ? 'alert' : 'clock'} size={14} />
         </span>
-        <p className="text-[13px] leading-relaxed text-ink" style={jost(400)}>
-          {status.kind === 'active'
-            ? t('statusActive', { host: status.host, seenAt: status.seenAt })
-            : status.kind === 'stale'
-              ? t('statusStale', { host: status.host, seenAt: status.seenAt })
-              : t('statusNever')}
-        </p>
+        <p className="text-[14px] leading-relaxed">{statusText}</p>
       </div>
 
       {/* Step 1: the code */}
-      <div>
-        <label htmlFor="widget-snippet-display" className="block text-[13px] text-ink mb-1" style={jost(600)}>
-          {t('step1')}
-        </label>
-        <textarea
+      <Step n={1} title={t('step1')}>
+        <CodeBox
           id="widget-snippet-display"
-          readOnly
-          value={snippet}
-          onFocus={(e) => e.currentTarget.select()}
-          rows={2}
-          className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[12px] text-ink resize-none outline-none transition-colors focus:border-ink"
-          style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 400 }}
-        />
-        <div className="mt-2 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleCopy}
-            data-testid="widget-copy"
-            className="tafel-tap cursor-pointer rounded-full bg-tf-orange px-4 py-2 text-[13px] text-white"
-            style={jost(600)}
-          >
-            {copied ? t('copied') : t('copy')}
-          </button>
-          <button
-            type="button"
-            onClick={handlePreview}
-            data-testid="widget-preview"
-            className="tafel-tap cursor-pointer rounded-full border border-tf-orange px-4 py-2 text-[13px] text-tf-orange-text"
-            style={jost(600)}
-          >
+          code={snippet}
+          copyLabel={t('copy')}
+          copiedLabel={t('copied')}
+          copyTestId="widget-copy"
+        >
+          <Button variant="outline" size="sm" icon="eye" onClick={handlePreview} data-testid="widget-preview">
             {t('preview')}
-          </button>
-        </div>
+          </Button>
+        </CodeBox>
         {previewError && (
-          <p className="mt-2 text-[12px] text-red-700" style={jost(400)}>
+          <p role="alert" className="mt-3 rounded-field bg-danger-bg px-4 py-2.5 text-[13px] text-danger">
             {t('previewError')}
           </p>
         )}
-      </div>
+      </Step>
 
       {/* Step 2: where to paste it */}
-      <div>
-        <p className="text-[13px] text-ink" style={jost(600)}>
-          {t('step2')}
-        </p>
-        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={jost(300)}>
-          {t('step2Body')}
-        </p>
-        <div className="mt-3 divide-y divide-hairline rounded-row bg-paper">
-          {GUIDES.map((g) => (
-            <details key={g} className="group px-4 py-3" data-testid={`widget-guide-${g}`}>
-              <summary className="tafel-tap cursor-pointer list-none text-[13px] text-ink flex items-center justify-between" style={jost(500)}>
-                {t(`guides.${g}.title`)}
-                <span className="text-tf-orange-text transition-transform group-open:rotate-90" aria-hidden="true">
-                  <ChevronGlyph />
-                </span>
-              </summary>
-              <p className="mt-2 text-[13px] text-muted leading-relaxed" style={jost(300)}>
-                {t(`guides.${g}.body`)}
-              </p>
-            </details>
-          ))}
-        </div>
-      </div>
+      <Step n={2} title={t('step2')}>
+        <p className="text-[14px] leading-relaxed text-muted">{t('step2Body')}</p>
+        <ul className="mt-3 overflow-hidden rounded-row bg-sheet">
+          {GUIDES.map((g, i) => {
+            const open = openGuide === g
+            const panelId = `${baseId}-guide-${g}`
+            return (
+              <li key={g} className={i > 0 ? 'border-t border-hairline' : ''} data-testid={`widget-guide-${g}`} data-open={open}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={panelId}
+                  onClick={() => setOpenGuide(open ? null : g)}
+                  className="tafel-tap flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left text-[15px] font-medium text-ink transition-colors hover:bg-paper/60"
+                >
+                  {t(`guides.${g}.title`)}
+                  <span
+                    className={[
+                      'flex h-8 w-8 flex-none items-center justify-center rounded-full transition-[transform,background-color] duration-200',
+                      open ? 'rotate-180 bg-ink text-sheet' : 'bg-paper text-ink',
+                    ].join(' ')}
+                    aria-hidden="true"
+                  >
+                    <Icon name="chev" size={16} />
+                  </span>
+                </button>
+                {open && (
+                  <p id={panelId} className="tf-fade-in px-4 pb-4 text-[14px] leading-relaxed text-muted">
+                    {t(`guides.${g}.body`)}
+                  </p>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </Step>
 
       {/* Step 3: their own buttons */}
-      <div>
-        <p className="text-[13px] text-ink" style={jost(600)}>
-          {t('step3')}
-        </p>
-        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={jost(300)}>
-          {t('step3Body')}
-        </p>
-        <ul className="mt-2 space-y-1 text-[12px] text-ink" style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
-          {bookUrl && (
-            <li>
-              <span style={jost(500)}>{t('linkBook')}</span> {bookUrl}
-            </li>
+      <Step n={3} title={t('step3')}>
+        <p className="text-[14px] leading-relaxed text-muted">{t('step3Body')}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-muted">{t('step3Hashes')}</p>
+
+        <div className="mt-4 rounded-row bg-sheet">
+          <button
+            type="button"
+            aria-expanded={builderOpen}
+            aria-controls={`${baseId}-builder`}
+            onClick={() => setBuilderOpen((v) => !v)}
+            data-testid="widget-button-builder-toggle"
+            className="tafel-tap flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left text-[15px] font-semibold text-ink"
+          >
+            <span className="flex items-center gap-3">
+              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-tf-orange text-ink" aria-hidden="true">
+                <Icon name="plus" size={16} />
+              </span>
+              {t('makeButton')}
+            </span>
+            <span
+              className={[
+                'flex h-8 w-8 flex-none items-center justify-center rounded-full transition-[transform,background-color] duration-200',
+                builderOpen ? 'rotate-180 bg-ink text-sheet' : 'bg-paper text-ink',
+              ].join(' ')}
+              aria-hidden="true"
+            >
+              <Icon name="chev" size={16} />
+            </span>
+          </button>
+          {builderOpen && (
+            <div id={`${baseId}-builder`} className="tf-fade-in px-4 pb-5">
+              <p className="text-[14px] leading-relaxed text-muted">{t('makeButtonBody')}</p>
+              {buttonBuilder}
+            </div>
           )}
-          {takeawayUrl && (
-            <li>
-              <span style={jost(500)}>{t('linkTakeaway')}</span> {takeawayUrl}
-            </li>
-          )}
-        </ul>
-        <p className="mt-2 text-[12px] text-muted leading-relaxed" style={jost(300)}>
-          {t('step3Hashes')}
-        </p>
-      </div>
+        </div>
+      </Step>
 
       {/* Hand-offs */}
-      <div className="flex flex-wrap gap-2 pt-1">
-        <a
-          href={designerMailto}
-          data-testid="widget-mail-designer"
-          className="rounded-full border border-hairline bg-paper px-4 py-2 text-[13px] text-ink"
-          style={jost(500)}
-        >
-          {t('sendToDesigner')}
-        </a>
-        <a
-          href={installMailto}
-          data-testid="widget-mail-install"
-          className="rounded-full border border-hairline bg-paper px-4 py-2 text-[13px] text-ink"
-          style={jost(500)}
-        >
-          {t('installForMe')}
-        </a>
+      <div className="rounded-row bg-sheet p-4">
+        <p className="text-[14px] font-semibold text-ink">{t('handoffTitle')}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href={designerMailto} data-testid="widget-mail-designer" className={buttonClasses({ variant: 'outline', size: 'sm' })}>
+            <Icon name="mail" size={16} />
+            {t('sendToDesigner')}
+          </a>
+          <a href={installMailto} data-testid="widget-mail-install" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+            <Icon name="settings" size={16} />
+            {t('installForMe')}
+          </a>
+        </div>
       </div>
     </div>
   )
 }
 
-function CheckGlyph() {
+function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" focusable="false">
-      <circle cx="9" cy="9" r="9" fill="#2e5a1e" />
-      <path d="M5.2 9.3l2.4 2.4 5.2-5.4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function DotGlyph() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" focusable="false">
-      <circle cx="9" cy="9" r="8" stroke="#e84f03" strokeWidth="2" />
-      <circle cx="9" cy="9" r="3" fill="#e84f03" />
-    </svg>
-  )
-}
-
-function ChevronGlyph() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" focusable="false">
-      <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <div className="flex gap-3 md:gap-4">
+      <span
+        className="tf-num mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-ink text-[13px] font-medium text-sheet"
+        aria-hidden="true"
+      >
+        {n}
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="mb-3 pt-1 text-[16px] font-semibold text-ink">
+          <span className="sr-only">{n}. </span>
+          {title}
+        </h3>
+        {children}
+      </div>
+    </div>
   )
 }

@@ -1,7 +1,5 @@
-import { getTranslations } from 'next-intl/server'
 import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext'
 import { getMenuCategories, getMenuPayload, getMenuItemDetail } from '@/lib/dashboard/queries/menu'
-import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import MenuClient from '@/components/dashboard/menu/MenuClient'
 
 export const dynamic = 'force-dynamic'
@@ -44,11 +42,8 @@ export default async function MenuPage({
     sp.item ? getMenuItemDetail(context.restaurant.id, sp.item, locale) : Promise.resolve(null),
   ])
 
-  const t = await getTranslations('dashboard.menu')
-
   return (
     <>
-      <SectionHeader title={t('title')} subtitle={t('subtitle', { items: payload.totals.items, categories: payload.totals.categories })} />
       <MenuClient
         categories={payload.categories}
         items={payload.items}

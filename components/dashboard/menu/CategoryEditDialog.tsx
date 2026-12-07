@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import CategoryDeleteConfirm from './CategoryDeleteConfirm';
+import Button from '@/components/dashboard/kit/Button';
+import { Field, CheckRow, Section, inputClasses, errorClasses, hintClasses } from '@/components/dashboard/kit/Field';
+import Modal from '@/components/dashboard/ui/Modal';
 import {
   normalizeCategoryPatch,
   validateCategoryPatch,
@@ -133,193 +136,125 @@ export default function CategoryEditDialog({
     }
   }
 
-  const labelClass = 'block text-[14px] text-muted mb-1';
-
-  const inputClass =
-    'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
-
-  const errorClass = 'mt-1 text-[12px] text-danger';
+  const title = mode === 'create' ? t('create.title') : t('edit.title');
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center md:p-4">
-        <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : onClose} aria-hidden="true" />
-        <form
-          onSubmit={handleSubmit}
-          role="dialog"
-          aria-modal="true"
-          aria-label={mode === 'create' ? t('create.title') : t('edit.title')}
-          data-testid="category-edit-dialog"
-          className="relative bg-sheet text-ink md:rounded-sheet md:overflow-hidden w-full h-full md:h-auto md:max-w-[520px] md:max-h-[85vh] flex flex-col"
-        >
-          <div className="px-5 py-4">
-            <h2
-              className="text-[30px] md:text-[34px] text-ink tf-display"
-            >
-              {mode === 'create' ? t('create.title') : t('edit.title')}
-            </h2>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-5 pb-4 flex flex-col gap-4">
-            <div>
-              <label htmlFor="category-name-nl" className={`${labelClass} font-semibold`}>
-                {t('field.nameNl.label')}
-              </label>
-              <input
-                id="category-name-nl"
-                type="text"
-                value={nameNl}
-                onChange={(e) => setNameNl(e.target.value.slice(0, MAX_NAME_LENGTH + 1))}
-                placeholder={t('field.nameNl.placeholder')}
-                disabled={pending}
-                autoFocus
-                className={`${inputClass} font-normal`}
-              />
-              {errorFor('name_nl') && <p className={errorClass}>{errorFor('name_nl')}</p>}
-            </div>
-
-            <div>
-              <label htmlFor="category-name-en" className={`${labelClass} font-semibold`}>
-                {t('field.nameEn.label')}
-              </label>
-              <input
-                id="category-name-en"
-                type="text"
-                value={nameEn}
-                onChange={(e) => setNameEn(e.target.value.slice(0, MAX_NAME_LENGTH + 1))}
-                placeholder={t('field.nameEn.placeholder')}
-                disabled={pending}
-                className={`${inputClass} font-normal`}
-              />
-              <p className="mt-1 text-[12px] text-muted">{t('field.nameEn.hint')}</p>
-              {errorFor('name_en') && <p className={errorClass}>{errorFor('name_en')}</p>}
-            </div>
-
-            <div>
-              <label className="flex items-center gap-2 tafel-tap">
-                <input
-                  type="checkbox"
-                  checked={windowOpen}
-                  onChange={(e) => setWindowOpen(e.target.checked)}
-                  disabled={pending}
-                  data-testid="category-window-toggle"
-                  className="w-4 h-4 accent-tf-orange"
-                />
-                <span className="text-[14px] text-ink font-normal">
-                  {t('field.window.toggle')}
-                </span>
-              </label>
-              {windowOpen && (
-                <div className="mt-2 flex gap-3">
-                  <div className="flex-1">
-                    <label htmlFor="category-window-start" className={`${labelClass} font-semibold`}>
-                      {t('field.window.start')}
-                    </label>
-                    <input
-                      id="category-window-start"
-                      type="time"
-                      value={windowStart}
-                      onChange={(e) => setWindowStart(e.target.value)}
-                      disabled={pending}
-                      className={`${inputClass} font-normal`}
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <label htmlFor="category-window-end" className={`${labelClass} font-semibold`}>
-                      {t('field.window.end')}
-                    </label>
-                    <input
-                      id="category-window-end"
-                      type="time"
-                      value={windowEnd}
-                      onChange={(e) => setWindowEnd(e.target.value)}
-                      disabled={pending}
-                      className={`${inputClass} font-normal`}
-                    />
-                  </div>
-                </div>
-              )}
-              <p className="mt-1 text-[12px] text-muted">{t('field.window.hint')}</p>
-              {errorFor('window') && <p className={errorClass}>{errorFor('window')}</p>}
-            </div>
-
-            <div>
-              <span className={`${labelClass} font-semibold`}>
-                {t('field.visibility.title')}
-              </span>
-              <div className="flex flex-col gap-2">
-                <label className="flex items-center gap-2 tafel-tap">
-                  <input
-                    type="checkbox"
-                    checked={visibleQr}
-                    onChange={(e) => setVisibleQr(e.target.checked)}
-                    disabled={pending}
-                    data-testid="category-visible-qr"
-                    className="w-4 h-4 accent-tf-orange"
-                  />
-                  <span className="text-[14px] text-ink font-normal">
-                    {t('field.visibility.qr')}
-                  </span>
-                </label>
-                <label className="flex items-center gap-2 tafel-tap">
-                  <input
-                    type="checkbox"
-                    checked={visibleTakeaway}
-                    onChange={(e) => setVisibleTakeaway(e.target.checked)}
-                    disabled={pending}
-                    data-testid="category-visible-takeaway"
-                    className="w-4 h-4 accent-tf-orange"
-                  />
-                  <span className="text-[14px] text-ink font-normal">
-                    {t('field.visibility.takeaway')}
-                  </span>
-                </label>
-              </div>
-              <p className="mt-1 text-[12px] text-muted">{t('field.visibility.hint')}</p>
-            </div>
-
-            {formError && (
-              <p className="text-[13px] text-danger" data-testid="category-form-error">
-                {t(`error.${formError}`)}
-              </p>
-            )}
-          </div>
-
-          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-paper border-t border-hairline">
-            {mode === 'edit' && initial && onDelete ? (
-              <button
-                type="button"
-                onClick={() => setDeleteOpen(true)}
-                disabled={pending}
-                data-testid="category-delete-open"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
-              >
+      <Modal
+        title={title}
+        onClose={onClose}
+        busy={pending}
+        size="sm"
+        as="form"
+        onSubmit={handleSubmit}
+        testId="category-edit-dialog"
+        footer={
+          <>
+            {mode === 'edit' && initial && onDelete && (
+              <Button variant="danger" icon="trash" onClick={() => setDeleteOpen(true)} disabled={pending} data-testid="category-delete-open">
                 {t('button.delete')}
-              </button>
-            ) : (
-              <span />
+              </Button>
             )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={pending}
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
-              >
+            <div className="ml-auto flex gap-2">
+              <Button variant="outline" onClick={onClose} disabled={pending}>
                 {t('button.cancel')}
-              </button>
-              <button
-                type="submit"
-                disabled={pending}
-                data-testid="category-submit"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
-              >
+              </Button>
+              <Button type="submit" variant="accent" disabled={pending} data-testid="category-submit">
                 {pending ? '…' : mode === 'create' ? t('button.create') : t('button.save')}
-              </button>
+              </Button>
             </div>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-6">
+          <Field label={t('field.nameNl.label')} htmlFor="category-name-nl" error={errorFor('name_nl')}>
+            <input
+              id="category-name-nl"
+              type="text"
+              value={nameNl}
+              onChange={(e) => setNameNl(e.target.value.slice(0, MAX_NAME_LENGTH + 1))}
+              placeholder={t('field.nameNl.placeholder')}
+              disabled={pending}
+              autoFocus
+              className={inputClasses(Boolean(errorFor('name_nl')))}
+            />
+          </Field>
+
+          <Field label={t('field.nameEn.label')} htmlFor="category-name-en" hint={t('field.nameEn.hint')} error={errorFor('name_en')}>
+            <input
+              id="category-name-en"
+              type="text"
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value.slice(0, MAX_NAME_LENGTH + 1))}
+              placeholder={t('field.nameEn.placeholder')}
+              disabled={pending}
+              className={inputClasses(Boolean(errorFor('name_en')))}
+            />
+          </Field>
+
+          <div className="flex flex-col gap-3">
+            <CheckRow
+              checked={windowOpen}
+              onChange={setWindowOpen}
+              disabled={pending}
+              testId="category-window-toggle"
+              title={t('field.window.toggle')}
+              hint={t('field.window.hint')}
+            />
+            {windowOpen && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t('field.window.start')} htmlFor="category-window-start">
+                  <input
+                    id="category-window-start"
+                    type="time"
+                    value={windowStart}
+                    onChange={(e) => setWindowStart(e.target.value)}
+                    disabled={pending}
+                    className={inputClasses(Boolean(errorFor('window')), 'tf-num')}
+                  />
+                </Field>
+                <Field label={t('field.window.end')} htmlFor="category-window-end">
+                  <input
+                    id="category-window-end"
+                    type="time"
+                    value={windowEnd}
+                    onChange={(e) => setWindowEnd(e.target.value)}
+                    disabled={pending}
+                    className={inputClasses(Boolean(errorFor('window')), 'tf-num')}
+                  />
+                </Field>
+              </div>
+            )}
+            {errorFor('window') && <p className={errorClasses}>{errorFor('window')}</p>}
           </div>
-        </form>
-      </div>
+
+          <Section title={t('field.visibility.title')}>
+            <div className="flex flex-col gap-2">
+              <CheckRow
+                checked={visibleQr}
+                onChange={setVisibleQr}
+                disabled={pending}
+                testId="category-visible-qr"
+                title={t('field.visibility.qr')}
+              />
+              <CheckRow
+                checked={visibleTakeaway}
+                onChange={setVisibleTakeaway}
+                disabled={pending}
+                testId="category-visible-takeaway"
+                title={t('field.visibility.takeaway')}
+              />
+            </div>
+            <p className={hintClasses + ' -mt-2'}>{t('field.visibility.hint')}</p>
+          </Section>
+
+          {formError && (
+            <p className="rounded-row bg-danger-bg px-4 py-3 text-[14px] font-medium text-danger" data-testid="category-form-error">
+              {t(`error.${formError}`)}
+            </p>
+          )}
+        </div>
+      </Modal>
 
       {mode === 'edit' && initial && onDelete && (
         <CategoryDeleteConfirm

@@ -3,12 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
-import StatusChip from '@/components/dashboard/ui/StatusChip';
+import { iconButtonClasses } from '@/components/dashboard/kit/IconButton';
 import Icon from '@/components/dashboard/kit/Icon';
 import { formatCents } from '@/lib/dashboard/format/money';
 import { splitTags } from '@/lib/dashboard/menu/dietaryTags';
 import DietaryChip from './DietaryChip';
 import AllergenChip from './AllergenChip';
+import MenuPhoto from './MenuPhoto';
 import type { MenuItem } from '@/lib/dashboard/queries/menu';
 
 type ItemCardProps = {
@@ -16,6 +17,8 @@ type ItemCardProps = {
   onEdit: () => void;
   onToggle86: () => void;
   pending: boolean;
+  /** Reorder only works inside one category (not in search results). */
+  draggable?: boolean;
   dragging: boolean;
   dragOver: boolean;
   onDragStart: () => void;
@@ -29,6 +32,7 @@ export default function ItemCard({
   onEdit,
   onToggle86,
   pending,
+  draggable = true,
   dragging,
   dragOver,
   onDragStart,
@@ -47,8 +51,8 @@ export default function ItemCard({
   const { allergens, diet } = splitTags(item.dietaryTags);
 
   return (
-    <div
-      draggable
+    <article
+      draggable={draggable}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
@@ -57,57 +61,62 @@ export default function ItemCard({
         onDrop();
       }}
       data-testid={`menu-item-row-${item.id}`}
+      data-available={item.available ? 'true' : 'false'}
       className={
-        'bg-paper rounded-block p-3 pr-4 flex gap-3 transition-colors ' +
-        (item.available ? '' : 'opacity-60 ') +
+        'group relative flex flex-col gap-3 rounded-block bg-paper p-2.5 transition-[box-shadow,opacity] ' +
         (dragging ? 'opacity-40 ' : '') +
-        (dragOver ? 'ring-2 ring-tf-orange' : '')
+        (dragOver ? 'ring-2 ring-tf-orange ' : '') +
+        (draggable ? 'cursor-grab active:cursor-grabbing' : '')
       }
     >
-      <span className="flex-shrink-0 cursor-move self-center text-muted/70" aria-hidden="true">
-        <Icon name="drag" size={18} />
-      </span>
-
-      <Link href={href} className="tafel-tap flex gap-3 min-w-0 flex-1" data-testid={`menu-item-${item.id}`}>
-        <div className="h-[76px] w-[76px] rounded-[18px] bg-sheet flex-shrink-0 flex items-center justify-center overflow-hidden">
+      <Link href={href} className="tafel-tap flex flex-col gap-3" data-testid={`menu-item-${item.id}`}>
+        <div className="relative">
           {/* Thumb first: a 60-item grid pulls 400px renditions instead of
               1200px ones. Falls back to the full image for rows uploaded
               before D4.4, which have no thumb. */}
-          {item.photoThumbUrl ?? item.photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={item.photoThumbUrl ?? item.photoUrl!}
-              alt={t('item.placeholderAlt')}
-              loading="lazy"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <Icon name="orders" size={24} className="text-muted/70" aria-hidden="true" />
+          <MenuPhoto
+            src={item.photoThumbUrl ?? item.photoUrl}
+            alt={item.name}
+            lazy
+            iconSize={34}
+            className={'h-[150px] w-full rounded-[20px] bg-sheet ' + (item.available ? '' : 'opacity-55 grayscale')}
+          />
+          {!item.available && (
+            <span className="tf-num absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1.5 text-[12px] text-sheet backdrop-blur-sm">
+              <Icon name="eyeOff" size={13} />
+              {t('item.unavailableChip')}
+            </span>
           )}
         </div>
-
-        <div className="min-w-0 flex-1 flex flex-col gap-1">
-          <span className="text-[16px] font-semibold leading-snug text-ink">{item.name}</span>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="tf-num mr-1 text-[15px] text-ink">{formatCents(item.priceCents)}</span>
-            {diet.map((tag) => (
-              <DietaryChip key={tag} tag={tag} />
-            ))}
-            {allergens.map((code) => (
-              <AllergenChip key={code} code={code} />
-            ))}
+        <div className="flex flex-col gap-2 px-2">
+          <div className="flex items-start justify-between gap-2.5">
+            <h3 className="text-[18px] font-semibold leading-tight text-ink">{item.name}</h3>
+            <span className="tf-num flex-none whitespace-nowrap pt-0.5 text-[16px] font-semibold text-ink">{formatCents(item.priceCents)}</span>
           </div>
-
-          {item.description && (
-            <p className="truncate text-[13px] text-muted">
-              {item.description}
-            </p>
-          )}
+          {item.description && <p className="line-clamp-2 text-[14px] leading-snug text-muted">{item.description}</p>}
         </div>
       </Link>
 
-      <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+      <div className="flex flex-wrap items-center gap-1.5 px-2 pb-1.5">
+        {diet.map((tag) => (
+          <DietaryChip key={tag} tag={tag} />
+        ))}
+        {allergens.map((code) => (
+          <AllergenChip key={code} code={code} />
+        ))}
+        <span className="flex-1" />
+        <button
+          type="button"
+          onClick={onToggle86}
+          disabled={pending}
+          data-testid={`menu-item-toggle86-${item.id}`}
+          aria-pressed={!item.available}
+          title={item.available ? t('item.toggle86.markOff') : t('item.toggle86.markOn')}
+          aria-label={item.available ? t('item.toggle86.markOff') : t('item.toggle86.markOn')}
+          className={iconButtonClasses(item.available ? 'sheet' : 'ink', 36, 'h-[38px] w-[38px]')}
+        >
+          <Icon name={item.available ? 'eye' : 'eyeOff'} size={16} aria-hidden="true" />
+        </button>
         <button
           type="button"
           onClick={onEdit}
@@ -115,25 +124,11 @@ export default function ItemCard({
           title={t('item.edit.title')}
           aria-label={t('item.edit.title')}
           data-testid={`menu-item-edit-${item.id}`}
-          className="tafel-tap inline-flex h-9 w-9 items-center justify-center rounded-full bg-sheet text-ink transition-colors hover:bg-ink hover:text-sheet disabled:opacity-50"
+          className={iconButtonClasses('sheet', 36, 'h-[38px] w-[38px] hover:bg-ink hover:text-sheet')}
         >
           <Icon name="pencil" size={16} aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          onClick={onToggle86}
-          disabled={pending}
-          data-testid={`menu-item-toggle86-${item.id}`}
-          aria-pressed={!item.available}
-          className="tafel-tap disabled:opacity-50"
-        >
-          {item.available ? (
-            <StatusChip tone="neutral" label={t('item.toggle86.markOff')} />
-          ) : (
-            <StatusChip tone="neutral" icon={<Icon name="eyeOff" size={12} />} label={t('item.unavailableChip')} />
-          )}
-        </button>
       </div>
-    </div>
+    </article>
   );
 }

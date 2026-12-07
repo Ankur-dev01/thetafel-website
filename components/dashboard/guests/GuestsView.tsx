@@ -137,7 +137,7 @@ export default function GuestsView({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('searchPlaceholder')}
               data-testid="guests-search"
-              className="w-full rounded-full border border-hairline bg-paper pl-11 pr-4 py-3.5 text-[16px] text-ink outline-none focus:border-amber font-normal"
+              className="w-full rounded-full border-[1.5px] border-ink bg-paper pl-12 pr-4 h-14 text-[16px] text-ink outline-none focus:ring-4 focus:ring-tf-orange/20 font-normal"
             />
           </label>
           {canExport && <GuestExportButton />}

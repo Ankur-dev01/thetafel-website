@@ -26,7 +26,7 @@ type BookingRulesSectionProps = {
 const labelClass = 'block text-[14px] text-muted mb-1';
 
 const selectClass =
-  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
+  'w-full rounded-field border-[1.5px] border-hairline px-4 py-2.5 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink disabled:opacity-50';
 
 export default function BookingRulesSection({
   minLeadTimeMinutes,
@@ -157,7 +157,7 @@ export default function BookingRulesSection({
               onChange={(e) => onChangeMaxGuestsPerSlot(Number(e.target.value))}
               disabled={disabled}
               data-testid="booking-max-guests-per-slot-value"
-              className="w-20 rounded-lg border border-hairline px-2 py-1.5 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50 font-normal"
+              className="tf-num w-24 rounded-field border-[1.5px] border-hairline px-3 py-2 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink disabled:opacity-50 font-normal"
             />
           )}
         </div>

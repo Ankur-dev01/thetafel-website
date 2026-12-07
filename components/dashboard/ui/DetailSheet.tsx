@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/dashboard/kit/Icon';
 import { iconButtonClasses } from '@/components/dashboard/kit/IconButton';
 import { useBodyScrollLock } from '@/lib/dashboard/useBodyScrollLock';
+import { useOverlayStack } from '@/lib/dashboard/overlayStack';
+import OverlayPortal from './OverlayPortal';
 
 /**
  * DetailSheet — phone full-screen sheet sliding in from the right.
@@ -25,6 +27,7 @@ type DetailSheetProps = {
   title: string;
   children: React.ReactNode;
   footerAction?: React.ReactNode;
+  testId?: string;
 };
 
 export default function DetailSheet({
@@ -33,6 +36,7 @@ export default function DetailSheet({
   title,
   children,
   footerAction,
+  testId,
 }: DetailSheetProps) {
   const closeLabel = useLocale() === 'en' ? 'Close' : 'Sluiten';
   const panelRef = useRef<HTMLDivElement>(null);
@@ -62,12 +66,14 @@ export default function DetailSheet({
 
   // Prevent body scroll while open (counted lock, safe with other overlays).
   useBodyScrollLock(effectiveOpen);
+  const isTop = useOverlayStack(effectiveOpen);
 
   // Close on Escape; trap Tab inside.
   useEffect(() => {
     if (!effectiveOpen) return;
 
     function onKeyDown(e: KeyboardEvent) {
+      if (!isTop()) return;
       if (e.key === 'Escape') {
         onClose();
         return;
@@ -92,10 +98,10 @@ export default function DetailSheet({
     return () => {
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [effectiveOpen, onClose]);
+  }, [effectiveOpen, onClose, isTop]);
 
   return (
-    <>
+    <OverlayPortal>
       <div
         className={
           'fixed inset-0 bg-ink/50 z-40 transition-opacity duration-200 ' +
@@ -110,6 +116,7 @@ export default function DetailSheet({
         aria-modal="true"
         aria-label={title}
         aria-hidden={!effectiveOpen}
+        data-testid={testId}
         tabIndex={-1}
         className={
           'fixed inset-y-0 right-0 z-50 w-full max-w-[480px] bg-sheet text-ink flex flex-col outline-none transition-transform duration-200 ' +
@@ -137,6 +144,6 @@ export default function DetailSheet({
           </div>
         )}
       </div>
-    </>
+    </OverlayPortal>
   );
 }

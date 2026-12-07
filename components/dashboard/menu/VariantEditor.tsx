@@ -2,6 +2,10 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Icon from '@/components/dashboard/kit/Icon';
+import Button from '@/components/dashboard/kit/Button';
+import { iconButtonClasses } from '@/components/dashboard/kit/IconButton';
+import { inputClasses } from '@/components/dashboard/kit/Field';
 import { useMenuVariantActions } from '@/lib/dashboard/actions/menuVariantActions';
 import {
   parseDeltaInput,
@@ -85,18 +89,18 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
     }
   }
 
-  const inputClass =
-    'w-full rounded-lg border border-hairline px-2.5 py-1.5 text-[13px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
-  const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
-  const smallBtn = 'tafel-tap px-2.5 py-1.5 rounded-full text-[13px] disabled:opacity-50';
-
+  const field = (extra = '') => inputClasses(false, `h-11 ${extra}`);
 
   return (
     <div className="flex flex-col gap-2" data-testid="variant-editor">
-      {variants.length === 0 && <p className="text-[12px] text-muted">{t('empty')}</p>}
+      {variants.length === 0 && <p className="text-[13px] text-muted">{t('empty')}</p>}
 
       {variants.map((variant) => (
-        <div key={variant.id} className="flex items-center gap-2" data-testid={`variant-row-${variant.id}`}>
+        <div
+          key={variant.id}
+          className="flex flex-wrap items-center gap-2 rounded-row bg-paper p-2 pl-4"
+          data-testid={`variant-row-${variant.id}`}
+        >
           {editingId === variant.id ? (
             <>
               <input
@@ -104,69 +108,60 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
                 onChange={(e) => setEditName(e.target.value.slice(0, MAX_VARIANT_NAME_LENGTH + 1))}
                 disabled={actions.pending}
                 aria-label={t('name.placeholder')}
-                className={`${inputClass + ' flex-1'} font-normal`}
+                className={field('min-w-[140px] flex-1')}
               />
               <input
                 value={editDelta}
                 onChange={(e) => setEditDelta(e.target.value)}
                 disabled={actions.pending}
                 aria-label={t('delta.placeholder')}
-                className={`${inputClass + ' w-24'} font-normal`}
+                inputMode="decimal"
+                className={field('tf-num w-28')}
               />
-              <button
-                type="button"
-                onClick={() => handleSaveEdit(variant.id)}
-                disabled={actions.pending}
-                data-testid={`variant-save-${variant.id}`}
-                className={`${smallBtn + ' bg-tf-orange text-ink'} font-semibold`}
-              >
+              <Button size="sm" variant="accent" onClick={() => handleSaveEdit(variant.id)} disabled={actions.pending} data-testid={`variant-save-${variant.id}`}>
                 {t('save')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditingId(null)}
-                disabled={actions.pending}
-                className={`${smallBtn + ' bg-sheet text-ink'} font-semibold`}
-              >
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setEditingId(null)} disabled={actions.pending}>
                 {t('cancel')}
-              </button>
+              </Button>
             </>
           ) : (
             <>
-              <span className="flex-1 min-w-0 truncate text-[13px] text-ink" style={{ ...inputStyle, fontWeight: 500 }}>
-                {variant.name}
-              </span>
-              <span className="text-[13px] text-ink whitespace-nowrap" style={{ ...inputStyle, fontWeight: 600 }}>
-                {formatDelta(variant.priceDeltaCents)}
-              </span>
+              <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">{variant.name}</span>
+              <span className="tf-num whitespace-nowrap text-[14px] text-ink">{formatDelta(variant.priceDeltaCents)}</span>
               <button
                 type="button"
                 onClick={() => startEdit(variant)}
                 disabled={actions.pending}
                 data-testid={`variant-edit-${variant.id}`}
-                className={`${smallBtn + ' bg-sheet text-ink'} font-semibold`}
+                aria-label={t('edit')}
+                title={t('edit')}
+                className={iconButtonClasses('sheet', 36)}
               >
-                {t('edit')}
+                <Icon name="pencil" size={16} />
               </button>
               {confirmDeleteId === variant.id ? (
-                <button
-                  type="button"
+                <Button
+                  size="sm"
+                  variant="danger"
                   onClick={() => handleDelete(variant.id)}
                   disabled={actions.pending}
                   data-testid={`variant-delete-confirm-${variant.id}`}
-                  className={`${smallBtn + ' bg-danger text-sheet'} font-semibold`}
+                  className="bg-danger! text-sheet!"
                 >
                   {t('delete')}
-                </button>
+                </Button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteId(variant.id)}
                   disabled={actions.pending}
                   data-testid={`variant-delete-${variant.id}`}
-                  className={`${smallBtn + ' bg-danger-bg text-danger'} font-semibold`}
+                  aria-label={t('delete')}
+                  title={t('delete')}
+                  className={iconButtonClasses('sheet', 36, 'text-danger hover:bg-danger-bg')}
                 >
-                  {t('delete')}
+                  <Icon name="trash" size={16} />
                 </button>
               )}
             </>
@@ -175,41 +170,36 @@ export default function VariantEditor({ itemId, variants, onChanged }: VariantEd
       ))}
 
       {editErrors.length > 0 && (
-        <p className="text-[12px] text-danger" data-testid="variant-edit-error">
+        <p className="text-[13px] font-medium text-danger" data-testid="variant-edit-error">
           {errorLabel(editErrors, 'name_nl') ?? errorLabel(editErrors, 'price_delta_cents')}
         </p>
       )}
 
-      <div className="flex items-center gap-2 pt-1 border-t border-hairline">
+      <div className="mt-1 flex flex-wrap items-center gap-2">
         <input
           value={newName}
           onChange={(e) => setNewName(e.target.value.slice(0, MAX_VARIANT_NAME_LENGTH + 1))}
           placeholder={t('name.placeholder')}
           disabled={actions.pending}
           data-testid="variant-new-name"
-          className={`${inputClass + ' flex-1'} font-normal`}
+          className={field('min-w-[160px] flex-1')}
         />
         <input
           value={newDelta}
           onChange={(e) => setNewDelta(e.target.value)}
           placeholder={t('delta.placeholder')}
           disabled={actions.pending}
+          inputMode="decimal"
           data-testid="variant-new-delta"
-          className={`${inputClass + ' w-32'} font-normal`}
+          className={field('tf-num w-40')}
         />
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={actions.pending}
-          data-testid="variant-add"
-          className={`${smallBtn + ' bg-tf-orange text-ink whitespace-nowrap'} font-semibold`}
-        >
+        <Button size="md" variant="primary" icon="plus" onClick={handleAdd} disabled={actions.pending} data-testid="variant-add" className="h-11">
           {t('add')}
-        </button>
+        </Button>
       </div>
 
       {addErrors.length > 0 && (
-        <p className="text-[12px] text-danger" data-testid="variant-add-error">
+        <p className="text-[13px] font-medium text-danger" data-testid="variant-add-error">
           {errorLabel(addErrors, 'name_nl') ?? errorLabel(addErrors, 'price_delta_cents')}
         </p>
       )}

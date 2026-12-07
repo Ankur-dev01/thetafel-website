@@ -34,7 +34,7 @@ type FloorTableRowProps = {
 const labelClass = 'block text-[14px] text-muted mb-1';
 
 const inputClass =
-  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
+  'w-full rounded-field border-[1.5px] border-hairline px-4 py-2.5 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink disabled:opacity-50';
 
 
 export default function FloorTableRow({
@@ -83,7 +83,7 @@ export default function FloorTableRow({
       }}
       data-testid={testIdPrefix}
       className={
-        'py-3 border-b border-hairline last:border-b-0 rounded-lg px-1 transition-colors' +
+        'py-3 border-b border-hairline last:border-b-0 rounded-row px-1 transition-colors' +
         (dragging ? ' opacity-40' : '') +
         (dragOver ? ' ring-2 ring-tf-orange' : '')
       }
