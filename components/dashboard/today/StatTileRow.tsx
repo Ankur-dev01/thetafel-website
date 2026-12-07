@@ -28,7 +28,7 @@ export default function StatTileRow({ tiles }: StatTileRowProps) {
   const t = useTranslations('dashboard.today');
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+    <div className="tf-stagger grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
       <div data-testid="tile-bookings">
         <StatTile
           tone="orange"

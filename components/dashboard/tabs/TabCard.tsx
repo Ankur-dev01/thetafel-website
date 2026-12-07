@@ -44,7 +44,7 @@ export default function TabCard({ tab, now, locale, onSettle, onWriteOff }: TabC
   }
 
   return (
-    <Link href={href} className="tafel-tap group block h-full rounded-block" data-testid={`tab-card-${tab.id}`}>
+    <Link href={href} className="tf-lift group block h-full rounded-block" data-testid={`tab-card-${tab.id}`}>
       <div className="flex h-full flex-col gap-3 rounded-block bg-paper p-4 md:p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">

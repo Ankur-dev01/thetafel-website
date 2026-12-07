@@ -213,7 +213,7 @@ export default function OrdersClient({
           body={t('empty.active.body')}
         />
       ) : (
-        <div className="grid gap-3 xl:grid-cols-2">
+        <div className="tf-stagger grid gap-3 xl:grid-cols-2">
           {filteredActive.map((order) => (
             <OrderCard key={order.id} order={order} now={now} locale={locale} />
           ))}

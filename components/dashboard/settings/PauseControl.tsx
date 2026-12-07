@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Link } from '@/i18n/routing';
 import { useTranslations, useLocale } from 'next-intl';
 import ConfirmDialog from '@/components/dashboard/ui/ConfirmDialog';
+import Icon from '@/components/dashboard/kit/Icon';
 import { pauseRestaurant, resumeRestaurant } from '@/lib/dashboard/actions/pauseResume';
 
 type PauseControlProps = {
@@ -68,74 +69,61 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
       }).format(new Date(initialPausedAt))
     : '';
 
+  // Banner: live = ink with a sage check disc and an ochre pause button;
+  // paused / billing / ended = ochre (needs attention) with an ink action.
+  const dark = state === 'live';
+  const title =
+    state === 'live'
+      ? t('status.live.title')
+      : state === 'paused'
+        ? t('status.paused.title', { when: formattedPausedAt })
+        : t(`status.${state}.title`);
+  const body = t(`status.${state}.body`);
+  const actionCls =
+    'tafel-tap inline-flex h-12 flex-none items-center justify-center gap-2 self-start rounded-full px-6 text-[15px] font-semibold md:self-center ' +
+    (dark ? 'bg-ochre text-ink hover:bg-[#ffe680]' : 'bg-ink text-sheet hover:bg-charcoal');
+
   return (
-    <div className={`rounded-block p-5 md:p-6 ${state === 'live' ? 'bg-sage' : 'bg-ochre'}`}>
+    <div
+      className={`flex flex-col gap-5 rounded-block p-5 md:flex-row md:items-center md:gap-6 md:p-6 ${
+        dark ? 'bg-ink text-sheet' : 'bg-ochre text-ink'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`hidden h-16 w-16 flex-none items-center justify-center rounded-[20px] md:inline-flex ${
+          dark ? 'bg-sage text-sage-ink' : 'bg-ink text-ochre'
+        }`}
+      >
+        <Icon name={state === 'live' ? 'check' : 'pause'} size={28} strokeWidth={2.25} />
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <h3 className={`tf-display text-[30px] md:text-[36px] ${dark ? 'text-sheet' : 'text-ink'}`}>{title}</h3>
+        <p className={`mt-1.5 max-w-[62ch] text-[15px] leading-relaxed ${dark ? 'text-sheet/75' : 'text-ink/75'}`}>
+          {body}
+        </p>
+        {error && <div className="mt-3 text-[13px] font-medium text-danger">{error}</div>}
+      </div>
+
       {state === 'live' && (
-        <>
-          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
-            {t('status.live.title')}
-          </h3>
-          <p
-            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
-          >
-            {t('status.live.body')}
-          </p>
-          <button
-            type="button"
-            onClick={() => setConfirmOpen(true)}
-            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
-          >
-            {t('status.live.action')}
-          </button>
-        </>
+        <button type="button" onClick={() => setConfirmOpen(true)} className={actionCls}>
+          <Icon name="pause" size={16} strokeWidth={2.25} />
+          {t('status.live.action')}
+        </button>
       )}
 
       {state === 'paused' && (
-        <>
-          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
-            {t('status.paused.title', { when: formattedPausedAt })}
-          </h3>
-          <p
-            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
-          >
-            {t('status.paused.body')}
-          </p>
-          <button
-            type="button"
-            onClick={handleResume}
-            disabled={pending}
-            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
-          >
-            {pending ? '…' : t('status.paused.action')}
-          </button>
-        </>
+        <button type="button" onClick={handleResume} disabled={pending} className={actionCls}>
+          <Icon name="play" size={16} strokeWidth={2.25} />
+          {pending ? '…' : t('status.paused.action')}
+        </button>
       )}
 
       {(state === 'billing' || state === 'ended') && (
-        <>
-          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
-            {t(`status.${state}.title`)}
-          </h3>
-          <p
-            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
-          >
-            {t(`status.${state}.body`)}
-          </p>
-          <Link
-            href="/dashboard/settings/billing"
-            className="tafel-tap inline-block mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
-          >
-            {t(`status.${state}.action`)}
-          </Link>
-        </>
-      )}
-
-      {error && (
-        <div
-          className="mt-3 text-[12px] text-danger font-medium"
-        >
-          {error}
-        </div>
+        <Link href="/dashboard/settings/billing" className={actionCls}>
+          {t(`status.${state}.action`)}
+        </Link>
       )}
 
       <ConfirmDialog

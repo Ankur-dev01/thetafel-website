@@ -79,7 +79,7 @@ export default function StatTile({ label, value, delta, href, tone = 'paper' }: 
 
   if (href) {
     return (
-      <Link href={href} className="tafel-tap group block h-full rounded-block">
+      <Link href={href} className="tf-lift group block h-full rounded-block">
         {body}
       </Link>
     );

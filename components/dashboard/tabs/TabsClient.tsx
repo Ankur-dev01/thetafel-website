@@ -145,7 +145,7 @@ export default function TabsClient({ initial, restaurantId, locale, initialFilte
       <TabFilterChips value={initialFilter} onChange={pushFilter} counts={counts} />
 
       <div>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="tf-stagger grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filteredTabs.length === 0 ? (
             <div className="md:col-span-2 xl:col-span-3">
               <EmptyState illustration={<Illustration name="receipt" width={170} />} heading={t('empty.title')} body={t('empty.body')} />

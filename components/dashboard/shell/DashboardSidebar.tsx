@@ -1,7 +1,9 @@
 'use client';
 
 import { Link, usePathname } from '@/i18n/routing';
-import type { DashboardNavItem } from '@/lib/dashboard/nav';
+import { useTranslations } from 'next-intl';
+import type { DashboardNavItem, StaffRole } from '@/lib/dashboard/nav';
+import Icon from '@/components/dashboard/kit/Icon';
 import { activeNavKey } from '@/lib/dashboard/nav';
 import { NavIcon } from './navIcons';
 import SupportLink from './SupportLink';
@@ -17,16 +19,28 @@ import TafelWordmark from './TafelWordmark';
 type DashboardSidebarProps = {
   locale: 'nl' | 'en';
   restaurantName: string;
+  staffRole: StaffRole;
   items: DashboardNavItem[];
 };
+
+/** Two-letter monogram for the account disc: "Brasserie Noord" → "BN", "OTS" → "OT". */
+function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '·';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
 
 export default function DashboardSidebar({
   locale,
   restaurantName,
+  staffRole,
   items,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
   const active = activeNavKey(pathname || '/');
+  const tRoles = useTranslations('dashboard.settings.staff.roles');
+  const logoutLabel = locale === 'en' ? 'Log out' : 'Uitloggen';
 
   return (
     <div className="flex h-full flex-col gap-7 px-3 py-5 min-[1100px]:px-4">
@@ -80,14 +94,47 @@ export default function DashboardSidebar({
         </ul>
       </nav>
 
-      {/* Restaurant + support — quiet card at the bottom */}
-      <div className="flex flex-col gap-2 min-[1100px]:rounded-[24px] min-[1100px]:bg-ink-2 min-[1100px]:p-4">
-        <div className="hidden min-[1100px]:block">
-          <div className="truncate text-[14px] font-semibold text-sheet" title={restaurantName}>
-            {restaurantName}
-          </div>
+      {/* Support line + account card (initials, restaurant, role, log out) */}
+      <div className="flex flex-col gap-3">
+        <div className="min-[1100px]:px-3">
+          <SupportLink locale={locale} variant="sidebar" />
         </div>
-        <SupportLink locale={locale} variant="sidebar" />
+        <div
+          className="flex flex-col items-center gap-2 min-[1100px]:flex-row min-[1100px]:gap-3 min-[1100px]:rounded-full min-[1100px]:bg-ink-2 min-[1100px]:p-1.5 min-[1100px]:pr-2"
+          data-testid="sidebar-account"
+        >
+          <span
+            aria-hidden="true"
+            title={restaurantName}
+            className="tf-display inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-peach text-[18px] text-ink"
+          >
+            {initialsOf(restaurantName)}
+          </span>
+          <span className="hidden min-w-0 flex-1 min-[1100px]:block">
+            <span className="block truncate text-[14px] font-semibold leading-tight text-sheet" title={restaurantName}>
+              {restaurantName}
+            </span>
+            <span className="block truncate text-[12px] leading-tight text-muted-on-dark">
+              {tRoles(staffRole)}
+            </span>
+          </span>
+          <button
+            type="button"
+            title={logoutLabel}
+            aria-label={logoutLabel}
+            data-testid="sidebar-logout"
+            onClick={async () => {
+              try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+              } finally {
+                window.location.assign(locale === 'en' ? '/en/login' : '/login');
+              }
+            }}
+            className="tafel-tap inline-flex h-9 w-9 flex-none items-center justify-center rounded-full text-muted-on-dark hover:bg-ink hover:text-sheet"
+          >
+            <Icon name="logout" size={18} />
+          </button>
+        </div>
       </div>
     </div>
   );
