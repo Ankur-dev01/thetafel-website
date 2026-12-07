@@ -19,6 +19,8 @@ import {
   type SubscriptionTier,
 } from '@/lib/pricing/subscription'
 import { syncMollieMandate } from '@/lib/billing/tierChange'
+import { readUpgradeMetadata } from '@/lib/billing/upgrade'
+import { applyPaidUpgrade } from '@/lib/billing/upgradePaid'
 import {
   handleMandateRevokedEvent,
   handleRecurringPayment,
@@ -79,6 +81,19 @@ async function processPaymentStatusChange(
   newStatus: DomainPaymentStatus
 ): Promise<void> {
   if (newStatus === 'paid') {
+    // Dashboard upgrade (Starter → Plus/Premium, first month paid). Runs BEFORE the
+    // row is marked paid: if it throws, the payment stays pending and Mollie's
+    // retry runs it again. No verification refund, no onboarding step changes.
+    const upgrade = readUpgradeMetadata(molliePayment.metadata)
+    if (upgrade) {
+      await applyPaidUpgrade(admin, paymentRow, upgrade)
+      await admin.from('payments').update({
+        status: 'paid',
+        paid_at: new Date().toISOString(),
+      }).eq('id', paymentRow.id)
+      return
+    }
+
     await admin.from('payments').update({
       status: 'paid',
       paid_at: new Date().toISOString(),

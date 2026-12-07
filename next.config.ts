@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     '/api/v1/restaurants/qr/generate': ['./lib/qr/fonts/**'],
     '/api/consumer/privacy/data-request/verify': ['./lib/consumer/privacy/fonts/**'],
     '/api/consumer/privacy/data-deletion/verify': ['./lib/consumer/privacy/fonts/**'],
+    // PDFs that read the same bundled fonts from disk at runtime.
+    '/api/dashboard/billing/receipt/[paymentId]': ['./lib/consumer/privacy/fonts/**'],
+    '/api/dashboard/reports/monthly': ['./lib/consumer/privacy/fonts/**'],
   },
   experimental: {
     staleTimes: {
