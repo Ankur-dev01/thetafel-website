@@ -2383,7 +2383,46 @@
           "keep": "Keep subscription",
           "errorGeneric": "Couldn't cancel. Nothing was changed. Please try again later.",
           "errorMollie": "We couldn't stop your subscription at Mollie. Nothing was changed. Please try again later or email hello@thetafel.nl.",
-          "errorAlready": "This subscription is already cancelled."
+          "errorAlready": "This subscription is already cancelled.",
+          "sectionTitle": "Cancel",
+          "sectionBody": "You can cancel at any time. Your plan runs until the end of the billing period."
+        },
+        "plans": {
+          "current": "Current plan",
+          "title": "Plans",
+          "subtitle": "Compare the plans and switch whenever you like.",
+          "yourPlan": "Your plan",
+          "currentNote": "This is your current plan.",
+          "upgradeTo": "Upgrade to {plan}",
+          "downgrade": "Email us to move down",
+          "downgradeSubject": "Move back to {plan}",
+          "starterLimit": "Up to {limit} bookings per month. Plus and Premium have unlimited bookings.",
+          "nextCharge": "Next charge: {date}",
+          "paymentIssue": "A payment is outstanding. Update your payment method to keep going.",
+          "footnote": "Prices per month. Upgrading happens right away. Moving to a lower plan is arranged by email, at the end of your billing period."
+        },
+        "upgrade": {
+          "title": "Upgrade to {plan}?",
+          "bodyCheckout": "You pay the first month of {plan} ({price}) now through Mollie, with iDEAL or card. After that we charge {price} every month. You get the extra features as soon as the payment comes through.",
+          "bodySwitch": "You get the {plan} features right away. From your next monthly charge you pay {price} a month. Nothing extra is charged now.",
+          "bodySwitchTrial": "You get the {plan} features right away. Your free trial carries on as before. After it you pay {price} a month.",
+          "confirmCheckout": "Pay {price} and upgrade",
+          "confirmSwitch": "Yes, upgrade",
+          "working": "Working…",
+          "keep": "Cancel",
+          "switched": "You're now on {plan}",
+          "returnPaid": "Done! You're now on {plan}. Your receipt is below.",
+          "returnPending": "We're waiting for your payment to be confirmed. This usually takes a few seconds…",
+          "returnFailed": "The payment didn't go through. Nothing has changed on your plan.",
+          "errors": {
+            "generic": "The upgrade didn't work. Nothing has changed. Please try again later.",
+            "not_an_upgrade": "You're already on this plan or a higher one.",
+            "cancelled": "Your plan has been cancelled. Email hello@thetafel.nl if you'd like to switch.",
+            "payment_issue": "A payment is still outstanding. Sort that out first, or email hello@thetafel.nl.",
+            "mollie_failed": "Mollie couldn't change your plan right now. Nothing has changed. Please try again in a few minutes.",
+            "checkout_failed": "We couldn't set up the payment. Please try again in a minute.",
+            "rate_limited": "Slow down a little. Please try again in a minute."
+          }
         }
       },
       "staff": {
@@ -3541,6 +3580,15 @@
         },
         "cta": "Upgrade your plan",
         "askOwner": "Ask the owner to upgrade."
+      },
+      "report": {
+        "title": "Monthly report",
+        "bodyPlus": "Download a month as a PDF to read or print, or as a CSV for Excel or your accountant. It covers bookings, guests, no-shows, orders and your best-selling dishes, broken down per day.",
+        "bodyPremium": "Download a month as a PDF to read or print, or as a CSV for Excel or your accountant. It covers bookings, guests, no-shows, orders, revenue with VAT and your best-selling dishes, broken down per day.",
+        "month": "Month",
+        "soFar": "so far",
+        "pdf": "PDF",
+        "csv": "CSV (Excel)"
       }
     }
   },

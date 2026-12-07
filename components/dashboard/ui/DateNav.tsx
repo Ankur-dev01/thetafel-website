@@ -1,7 +1,8 @@
 'use client';
 
 /**
- * DateNav — day-navigator strip for Bookings and Insights.
+ * DateNav — day-navigator strip for Bookings and Past orders. Tapping the day label opens a month
+ * calendar (CalendarPopover) to jump straight to any date within min/max.
  * Locale-aware label: "vandaag" / "morgen" / "za 25 jul" (Dutch default).
  *
  * Hydration-safe by construction: "today" is the Europe/Amsterdam civil date, never the runtime's own
@@ -14,7 +15,9 @@
  * Date for a civil day, read back through the local getters.
  */
 
+import { useState } from 'react';
 import { amsterdamCivilDate } from '@/lib/dashboard/date/amsterdamDay';
+import CalendarPopover from './CalendarPopover';
 import Icon from '@/components/dashboard/kit/Icon';
 import { buttonClasses } from '@/components/dashboard/kit/Button';
 
@@ -90,12 +93,13 @@ export default function DateNav({
   const prevDisabled = min ? civilOf(addDays(current, -1)) < civilOf(startOfDay(min)) : false;
   const nextDisabled = max ? civilOf(addDays(current, 1)) > civilOf(startOfDay(max)) : false;
   const isToday = currentCivil === todayCivil;
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const arrowClass =
     'tafel-tap inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-sheet transition-colors hover:bg-charcoal disabled:bg-ink/15 disabled:text-ink/40';
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="relative flex items-center gap-2">
       <div className="flex items-center gap-1 rounded-full bg-paper p-1">
       <button
         type="button"
@@ -107,11 +111,18 @@ export default function DateNav({
         <Icon name="chevL" size={18} />
       </button>
 
-      <span
-        className="min-w-[124px] px-2 text-center text-[16px] font-semibold text-ink first-letter:uppercase"
+      <button
+        type="button"
+        onClick={() => setCalendarOpen((o) => !o)}
+        aria-haspopup="dialog"
+        aria-expanded={calendarOpen}
+        aria-label={locale === 'nl' ? 'Kies een datum' : 'Pick a date'}
+        data-testid="date-nav-calendar"
+        className="tafel-tap inline-flex min-w-[124px] items-center justify-center gap-2 rounded-full px-3 py-2 text-[16px] font-semibold text-ink transition-colors hover:bg-sheet"
       >
-        {dayLabel(currentCivil, todayCivil, locale)}
-      </span>
+        <Icon name="today" size={17} />
+        <span className="first-letter:uppercase">{dayLabel(currentCivil, todayCivil, locale)}</span>
+      </button>
 
       <button
         type="button"
@@ -123,6 +134,21 @@ export default function DateNav({
         <Icon name="chevR" size={18} />
       </button>
       </div>
+
+      {calendarOpen && (
+        <CalendarPopover
+          value={currentCivil}
+          today={todayCivil}
+          min={min ? civilOf(startOfDay(min)) : undefined}
+          max={max ? civilOf(startOfDay(max)) : undefined}
+          locale={locale}
+          onClose={() => setCalendarOpen(false)}
+          onPick={(c) => {
+            setCalendarOpen(false);
+            if (c !== currentCivil) onChange(localDateFromCivil(c));
+          }}
+        />
+      )}
 
       {!isToday && (
         <button

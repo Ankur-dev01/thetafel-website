@@ -23,6 +23,8 @@ import RevenueSection from '@/components/dashboard/insights/RevenueSection'
 import RevenueLocked from '@/components/dashboard/insights/RevenueLocked'
 import RangePicker from '@/components/dashboard/insights/RangePicker'
 import { BarSeries, RankedBars } from '@/components/dashboard/insights/Charts'
+import MonthlyReportCard from '@/components/dashboard/insights/MonthlyReportCard'
+import { reportMonths } from '@/lib/dashboard/reports/monthlyReport'
 
 export const dynamic = 'force-dynamic'
 
@@ -120,6 +122,12 @@ export default async function InsightsPage({
       <p className="tf-num mt-3 text-[13px] text-muted" data-testid="insights-range-label">
         {dayFmt.format(asDate(range.from))} – {dayFmt.format(asDate(range.to))} · {t('range.daysCount', { n: range.days })}
       </p>
+
+      <MonthlyReportCard
+        months={reportMonths(amsterdamCivilDate(new Date()))}
+        locale={locale}
+        revenueIncluded={tierAtLeast(tier, 'premium')}
+      />
 
       {noData && (
         <p className="mt-6 rounded-block bg-paper px-6 py-8 text-center text-[15px] text-muted" data-testid="insights-empty">{empty}</p>

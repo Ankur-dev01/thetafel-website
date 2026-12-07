@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { usePolling } from '@/lib/dashboard/usePolling';
 import DateNav from '@/components/dashboard/ui/DateNav';
+import { BOOKINGS_DAYS_AHEAD, BOOKINGS_DAYS_BACK } from '@/lib/dashboard/date/amsterdamDay';
 import DisconnectedStrip from '@/components/dashboard/ui/DisconnectedStrip';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
 import DetailPanel from '@/components/dashboard/ui/DetailPanel';
@@ -173,12 +174,12 @@ export default function BookingsClient({
 
   const minDate = useMemo(() => {
     const d = parseCivilDate(today);
-    d.setDate(d.getDate() - 30);
+    d.setDate(d.getDate() - BOOKINGS_DAYS_BACK);
     return d;
   }, [today]);
   const maxDate = useMemo(() => {
     const d = parseCivilDate(today);
-    d.setDate(d.getDate() + 90);
+    d.setDate(d.getDate() + BOOKINGS_DAYS_AHEAD);
     return d;
   }, [today]);
 

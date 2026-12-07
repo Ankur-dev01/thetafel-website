@@ -90,8 +90,13 @@ export function amsterdamDayBoundsUtc(civilDate: string): { startUtc: string; en
 /**
  * Parses a `?date=` query param into a validated "YYYY-MM-DD" civil date.
  * Returns null for anything malformed, non-existent (e.g. Feb 30), or
- * outside [today-30d, today+90d] — callers redirect to today on null.
+ * outside [today-730d, today+365d] — callers redirect to today on null. Two years back so owners can
+ * look up any past day from the calendar (same window as Past orders).
  */
+/** How far back / ahead the Bookings day view may go. */
+export const BOOKINGS_DAYS_BACK = 730
+export const BOOKINGS_DAYS_AHEAD = 365
+
 export function parseCivilDateParam(
   raw: string | undefined | null,
   now: Date = new Date()
@@ -112,9 +117,9 @@ export function parseCivilDateParam(
   const today = amsterdamCivilDate(now)
   const todayUtc = new Date(`${today}T00:00:00Z`)
   const minUtc = new Date(todayUtc)
-  minUtc.setUTCDate(minUtc.getUTCDate() - 30)
+  minUtc.setUTCDate(minUtc.getUTCDate() - BOOKINGS_DAYS_BACK)
   const maxUtc = new Date(todayUtc)
-  maxUtc.setUTCDate(maxUtc.getUTCDate() + 90)
+  maxUtc.setUTCDate(maxUtc.getUTCDate() + BOOKINGS_DAYS_AHEAD)
 
   if (asUtc < minUtc || asUtc > maxUtc) return null
 

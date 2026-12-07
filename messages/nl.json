@@ -2383,7 +2383,46 @@
           "keep": "Niet opzeggen",
           "errorGeneric": "Opzeggen is niet gelukt. Er is niets gewijzigd. Probeer het later opnieuw.",
           "errorMollie": "We konden je abonnement niet stopzetten bij Mollie. Er is niets gewijzigd. Probeer het later opnieuw of mail hello@thetafel.nl.",
-          "errorAlready": "Dit abonnement is al opgezegd."
+          "errorAlready": "Dit abonnement is al opgezegd.",
+          "sectionTitle": "Opzeggen",
+          "sectionBody": "Je kunt op elk moment opzeggen. Je abonnement loopt door tot het einde van de betaalperiode."
+        },
+        "plans": {
+          "current": "Huidig abonnement",
+          "title": "Abonnementen",
+          "subtitle": "Vergelijk de abonnementen en stap over wanneer je wilt.",
+          "yourPlan": "Jouw abonnement",
+          "currentNote": "Dit is je huidige abonnement.",
+          "upgradeTo": "Overstappen naar {plan}",
+          "downgrade": "Mail ons om terug te gaan",
+          "downgradeSubject": "Terug naar {plan}",
+          "starterLimit": "Tot {limit} reserveringen per maand. Met Plus of Premium heb je onbeperkt reserveringen.",
+          "nextCharge": "Volgende afschrijving: {date}",
+          "paymentIssue": "Er staat een betaling open. Werk je betaalmethode bij om door te gaan.",
+          "footnote": "Prijzen per maand. Overstappen naar een hoger abonnement gaat direct. Terug naar een lager abonnement regelen we voor je per mail, aan het einde van je betaalperiode."
+        },
+        "upgrade": {
+          "title": "Overstappen naar {plan}?",
+          "bodyCheckout": "Je betaalt nu de eerste maand van {plan} ({price}) via Mollie, met iDEAL of kaart. Daarna schrijven we elke maand {price} af. Je krijgt de extra functies zodra de betaling binnen is.",
+          "bodySwitch": "Je krijgt de functies van {plan} meteen. Vanaf je volgende maandelijkse afschrijving betaal je {price} per maand. Er wordt nu niets extra afgeschreven.",
+          "bodySwitchTrial": "Je krijgt de functies van {plan} meteen. Je proefperiode loopt gewoon door. Daarna betaal je {price} per maand.",
+          "confirmCheckout": "Betaal {price} en stap over",
+          "confirmSwitch": "Ja, stap over",
+          "working": "Bezig…",
+          "keep": "Annuleren",
+          "switched": "Je zit nu op {plan}",
+          "returnPaid": "Gelukt! Je zit nu op {plan}. Je betaalbewijs staat hieronder.",
+          "returnPending": "We wachten op de bevestiging van je betaling. Dit duurt meestal een paar seconden…",
+          "returnFailed": "De betaling is niet gelukt. Er is niets veranderd aan je abonnement.",
+          "errors": {
+            "generic": "Overstappen is niet gelukt. Er is niets veranderd. Probeer het later opnieuw.",
+            "not_an_upgrade": "Je zit al op dit abonnement of hoger.",
+            "cancelled": "Je abonnement is opgezegd. Mail hello@thetafel.nl als je wilt overstappen.",
+            "payment_issue": "Er staat nog een betaling open. Los die eerst op, of mail hello@thetafel.nl.",
+            "mollie_failed": "Mollie kon je abonnement nu niet aanpassen. Er is niets veranderd. Probeer het over een paar minuten opnieuw.",
+            "checkout_failed": "We konden de betaling niet klaarzetten. Probeer het over een minuut opnieuw.",
+            "rate_limited": "Even rustig aan. Probeer het over een minuut opnieuw."
+          }
         }
       },
       "staff": {
@@ -3541,6 +3580,15 @@
         },
         "cta": "Upgrade je abonnement",
         "askOwner": "Vraag de eigenaar om te upgraden."
+      },
+      "report": {
+        "title": "Maandrapport",
+        "bodyPlus": "Download een maand als PDF om te lezen of te printen, of als CSV voor Excel of je boekhouder. Met reserveringen, gasten, no-shows, bestellingen en je best verkochte gerechten, per dag uitgesplitst.",
+        "bodyPremium": "Download een maand als PDF om te lezen of te printen, of als CSV voor Excel of je boekhouder. Met reserveringen, gasten, no-shows, bestellingen, omzet met btw en je best verkochte gerechten, per dag uitgesplitst.",
+        "month": "Maand",
+        "soFar": "tot nu toe",
+        "pdf": "PDF",
+        "csv": "CSV (Excel)"
       }
     }
   },
