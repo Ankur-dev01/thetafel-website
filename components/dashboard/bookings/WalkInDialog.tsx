@@ -2,7 +2,6 @@
 
 import Modal from '@/components/dashboard/ui/Modal';
 import { useEffect, useMemo, useState } from 'react';
-import Icon from '@/components/dashboard/kit/Icon';
 import { useTranslations } from 'next-intl';
 import type { BookableZoneOption } from '@/lib/dashboard/bookings/types';
 import { useWalkInCreate, type WalkInResult } from '@/lib/dashboard/actions/bookingActions';

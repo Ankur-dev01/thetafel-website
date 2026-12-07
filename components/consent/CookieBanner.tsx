@@ -120,7 +120,11 @@ export default function CookieBanner() {
     dismiss()
   }
 
-  const visible = !isEmbed && (reopened || (!hasStoredConsent && !dismissedThisSession))
+  // The restaurant dashboard never prompts by itself: the banner sat on top of
+  // dashboard dialogs and sheets. No choice there means no analytics (the
+  // safe default); the cookie-settings link can still reopen it.
+  const isDashboard = /^(?:\/en)?\/dashboard(?:\/|$)/.test(pathname ?? '')
+  const visible = !isEmbed && (reopened || (!hasStoredConsent && !dismissedThisSession && !isDashboard))
   if (!visible && !leaving) return null
 
   const privacyHref = locale === 'en' ? '/en/privacybeleid' : '/privacybeleid'
