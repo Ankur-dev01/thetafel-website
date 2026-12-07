@@ -128,7 +128,7 @@ export default async function PaymentsSettingsPage({
           data-testid="payments-mollie-broken-alert"
           className="mt-4 rounded-row bg-danger-bg p-3 text-[13px] text-danger font-normal"
         >
-          {t('onlinePaymentAlert')}
+          {info.state === 'not_connected' ? t('onlinePaymentNotConnected') : t('onlinePaymentAlert')}
         </p>
       )}
 

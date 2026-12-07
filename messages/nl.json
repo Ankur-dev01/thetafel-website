@@ -1955,7 +1955,8 @@
             "guests": "Gasten kunnen nog niet vooruitbetalen bij afhalen en QR-bestellingen. Verbind Mollie om betalingen te ontvangen."
           }
         },
-        "onlinePaymentAlert": "Verbinding met Mollie is verbroken — betalingen werken niet."
+        "onlinePaymentAlert": "Verbinding met Mollie is verbroken — betalingen werken niet.",
+        "onlinePaymentNotConnected": "Mollie is nog niet verbonden, dus gasten kunnen niet afhalen of online betalen."
       },
       "floor": {
         "title": "Plattegrond",
@@ -2100,6 +2101,12 @@
         "title": "Bestellen & afhalen",
         "subtitle": "Instellingen voor je afhaalservice.",
         "back": "Terug naar instellingen",
+        "mollieRequired": {
+          "title": "Gasten kunnen nog niet bestellen",
+          "bodyOwner": "Afhalen wordt altijd online betaald. Tot je Mollie-account is verbonden, zien gasten “online bestellen is tijdelijk niet beschikbaar”.",
+          "bodyStaff": "Afhalen wordt altijd online betaald. Tot de eigenaar Mollie verbindt onder Instellingen, Betalingen, zien gasten “online bestellen is tijdelijk niet beschikbaar”.",
+          "cta": "Mollie verbinden"
+        },
         "disabledCard": {
           "title": "Afhalen is niet actief",
           "body": "Deze service is uitgeschakeld. Wil je afhalen aanbieden? Neem contact met ons op om het aan te zetten."

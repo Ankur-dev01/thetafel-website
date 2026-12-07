@@ -71,6 +71,20 @@ async function checkMollieBroken(
     // Owner email (max 1 per 24h, deduped inside) only for a connection that existed and broke.
     if (broken) after(() => notifyMollieBrokenOnce(restaurantId))
 
+    // Never connected is not "broken": say what the owner has to do, and what guests see meanwhile.
+    if (!broken) {
+      return {
+        id: 'mollie_broken',
+        priority: 1,
+        tone: 'danger',
+        label_nl: 'Mollie is nog niet verbonden, dus gasten kunnen niet afhalen of online betalen.',
+        label_en: "Mollie is not connected yet, so guests can't order takeaway or pay online.",
+        action_href: '/dashboard/settings/payments',
+        action_label_nl: 'Mollie verbinden',
+        action_label_en: 'Connect Mollie',
+      }
+    }
+
     return {
       id: 'mollie_broken',
       priority: 1,
