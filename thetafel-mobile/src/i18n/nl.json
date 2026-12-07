@@ -435,6 +435,44 @@
       "emptyFilteredTitle": "Niets gevonden",
       "emptyFilteredBody": "Probeer een andere zoekterm of status.",
       "errorBody": "Controleer je verbinding en probeer het opnieuw."
+    },
+    "filter": "Filter",
+    "groups": {
+      "brunch": "Brunch",
+      "lunch": "Lunch",
+      "dinner": "Diner",
+      "other": "Overig"
+    },
+    "card": {
+      "anonymous": "Anonieme gast",
+      "noTable": "Geen tafel",
+      "deposit": "Aanbetaling {{amount}} · {{state}}"
+    },
+    "detail": {
+      "when": "Wanneer",
+      "where": "Waar",
+      "note": "Notitie van de gast",
+      "deposit": "Aanbetaling",
+      "message": "Bericht",
+      "notFoundBody": "Mogelijk is hij geannuleerd, naar een andere dag verplaatst, of is de link verlopen.",
+      "noDeposit": "Geen aanbetaling nodig voor deze reservering.",
+      "depositPaid": "Betaald",
+      "depositPending": "In afwachting",
+      "depositNone": "Niet nodig",
+      "duration": "{{count}} min",
+      "table": "Tafel {{tables}}",
+      "noZone": "Geen zone"
+    },
+    "qr": {
+      "slugMissing": "Reserveringslink nog niet beschikbaar: de openbare link van je restaurant is nog niet geladen. Trek omlaag om te verversen.",
+      "helper": "Scan of tik om de bevestigingspagina van deze reservering te openen.",
+      "ref": "Ref {{ref}}",
+      "renderFailed": "De QR-afbeelding kon nog niet worden gemaakt. Probeer het opnieuw.",
+      "dialogTitle": "Reserverings-QR delen",
+      "a11yShare": "Reserveringslink delen",
+      "a11yOpen": "Reserveringslink openen",
+      "a11yCopy": "Reserveringslink kopiëren",
+      "a11yQr": "Reserverings-QR downloaden of delen"
     }
   },
   "auth": {

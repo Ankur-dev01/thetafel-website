@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
-import { Card } from '@/components/composite';
-import { Badge, StatusChip, Text, type Status } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { Pill, PressableScale, TimeTile } from '@/components/kit';
+import { StatusChip, Text, type Status } from '@/components/primitives';
+import { radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { useT } from '@/i18n';
@@ -26,6 +26,9 @@ type Props = {
   onPress: () => void;
 };
 
+// Redesign: a booking is a white row card — mono time tile on the left,
+// guest + meta in the middle, status pill on the right. Cancelled and
+// no-show rows dim their time so the live service stands out.
 export function BookingCard({ booking, now, onPress }: Props) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
@@ -33,101 +36,115 @@ export function BookingCard({ booking, now, onPress }: Props) {
   const { locale } = useRestaurantTime();
   const mins = minutesUntil(booking.slot_time, now);
   const guestLabel = booking.guest_anonymised
-    ? 'Anonymous guest'
-    : booking.guest_name || 'Guest';
+    ? t('bookings.card.anonymous')
+    : booking.guest_name || t('today_upcoming.guest');
   const source = BOOKING_SOURCE_LABELS[booking.source][locale];
   const tables = booking.table_labels.length
-    ? `Table ${booking.table_labels.join(', ')}`
-    : 'No table';
+    ? t('today_upcoming.table', { tables: booking.table_labels.join(', ') })
+    : t('bookings.card.noTable');
   const zone = booking.zone_name ?? '';
-  const showRelative =
-    booking.status === 'pending' || booking.status === 'confirmed';
+  const live = booking.status === 'pending' || booking.status === 'confirmed';
+  const dim = booking.status === 'cancelled' || booking.status === 'no_show';
 
   return (
-    <Pressable onPress={onPress} accessibilityRole="button">
-      {({ pressed }) => (
-        <Card padding="md" style={pressed ? styles.pressed : undefined}>
-          <View style={styles.headerRow}>
-            <View style={styles.timeCol}>
-              <Text variant="h2">{formatTime(booking.slot_time)}</Text>
-              {showRelative ? (
-                <Text variant="caption" tone="muted">
-                  {relativeMinutes(mins, locale)}
-                </Text>
-              ) : null}
-            </View>
-            <View style={styles.rightCol}>
-              <StatusChip status={STATUS_MAP[booking.status]} />
-              {booking.deposit_state === 'pending' ? (
-                <View style={{ marginTop: spacing.xs }}>
-                  <Badge label={t("misc_fields.depositPending")} tone="neutral" />
-                </View>
-              ) : null}
-            </View>
-          </View>
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${formatTime(booking.slot_time)} ${guestLabel}`}
+      scaleTo={0.985}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: pressed ? semantic.bg.muted : semantic.bg.elevated },
+      ]}>
+      <View style={styles.headerRow}>
+        <TimeTile time={formatTime(booking.slot_time)} dim={dim} />
+        <View style={styles.main}>
+          <Text variant="bodyStrong" numberOfLines={1} style={dim ? { color: semantic.text.muted } : null}>
+            {guestLabel}
+          </Text>
+          <Text tone="muted" variant="caption" numberOfLines={1}>
+            {t('today_upcoming.covers', { count: booking.party_size })} · {tables}
+            {zone ? ` · ${zone}` : ''}
+          </Text>
+          <Text tone="muted" variant="caption" numberOfLines={1}>
+            {source}
+            {live ? ` · ${relativeMinutes(mins, locale)}` : ''}
+          </Text>
+        </View>
+        <View style={styles.rightCol}>
+          <StatusChip status={STATUS_MAP[booking.status]} />
+          {booking.deposit_state === 'pending' ? (
+            <Pill tone="attention" size="sm" icon="euro">
+              {t('misc_fields.depositPending')}
+            </Pill>
+          ) : null}
+        </View>
+      </View>
 
-          <View style={styles.body}>
-            <Text variant="bodyStrong" numberOfLines={1}>
-              {guestLabel}
-            </Text>
-            <Text tone="secondary" variant="caption" numberOfLines={1}>
-              {booking.party_size} covers · {tables}
-              {zone ? ` · ${zone}` : ''} · {source}
-            </Text>
-            {booking.guest_note ? (
-              <View style={styles.noteWrap}>
-                <View style={styles.noteBar} />
-                <Text tone="secondary" variant="caption" numberOfLines={2} style={{ flex: 1 }}>
-                  {booking.guest_note}
-                </Text>
-              </View>
-            ) : null}
-            {booking.deposit ? (
-              <DepositChip deposit={booking.deposit} locale={locale} />
-            ) : booking.deposit_amount_cents ? (
-              <Text tone="muted" variant="caption">
-                Deposit {formatEuros(booking.deposit_amount_cents)} ·{' '}
-                {booking.deposit_state}
+      {booking.guest_note || booking.deposit || booking.deposit_amount_cents ? (
+        <View style={styles.extra}>
+          {booking.guest_note ? (
+            <View style={styles.note}>
+              <View style={styles.noteBar} />
+              <Text tone="secondary" variant="caption" numberOfLines={2} style={{ flex: 1 }}>
+                {booking.guest_note}
               </Text>
-            ) : null}
-          </View>
-        </Card>
-      )}
-    </Pressable>
+            </View>
+          ) : null}
+          {booking.deposit ? (
+            <DepositChip deposit={booking.deposit} locale={locale} />
+          ) : booking.deposit_amount_cents ? (
+            <Text tone="muted" variant="caption">
+              {t('bookings.card.deposit', {
+                amount: formatEuros(booking.deposit_amount_cents),
+                state: t(`orders.deposit.${booking.deposit_state}`, { defaultValue: String(booking.deposit_state) }),
+              })}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+    </PressableScale>
   );
 }
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
-  pressed: {
-    backgroundColor: semantic.bg.muted,
+  card: {
+    borderRadius: radius.row,
+    padding: spacing.sm,
+    paddingRight: spacing.md,
+    borderWidth: 1,
+    borderColor: semantic.border.default,
   },
   headerRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: spacing.md,
   },
-  timeCol: {
-    minWidth: 68,
+  main: {
+    flex: 1,
+    gap: 2,
   },
   rightCol: {
     alignItems: 'flex-end',
     gap: spacing.xs,
   },
-  body: {
+  extra: {
     marginTop: spacing.sm,
-    gap: spacing.xs,
+    marginLeft: 64 + spacing.md,
+    gap: spacing.sm,
   },
-  noteWrap: {
+  note: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginTop: spacing.xs,
     alignItems: 'flex-start',
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    backgroundColor: semantic.accent.secondaryTint,
   },
   noteBar: {
     width: 3,
     borderRadius: 2,
     alignSelf: 'stretch',
-    backgroundColor: palette.amber,
+    backgroundColor: semantic.accent.primary,
   },
 });

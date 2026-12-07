@@ -90,11 +90,13 @@ export function OrdersPreview({ orders, openTabs }: Props) {
     <Card variant="ink" padding="sm" style={isDark && { borderWidth: 1, borderColor: semantic.border.default }}>
       <View style={styles.header}>
         <View style={styles.sectionHeader}>
-          <Text variant="h2" style={{ color: '#fff6ec', flex: 1 }}>
-            {t('inline_text.activeOrders')}
-          </Text>
-          {/* Counts the active orders this card is about (not every order of the day). */}
-          <Text style={styles.count}>{t('today_orders.total', { count: needing.length })}</Text>
+          <View style={{ flex: 1 }}>
+            <Text variant="h2" style={{ color: '#fff6ec' }} numberOfLines={1}>
+              {t('inline_text.activeOrders')}
+            </Text>
+            {/* Counts the active orders this card is about (not every order of the day). */}
+            <Text style={[styles.count, { marginTop: 2 }]}>{t('today_orders.total', { count: needing.length })}</Text>
+          </View>
           <IconButton icon="arrow" variant="light" size={44} accessibilityLabel={t('today_labels.seeAllOrders')} onPress={() => router.push('/orders')} />
         </View>
       </View>
@@ -148,7 +150,7 @@ const makeStyles = (_semantic: Semantic) => StyleSheet.create({
   },
   sectionHeader: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: spacing.md,
     alignItems: 'center',
   },
   count: { color: 'rgba(255,246,236,0.62)', fontFamily: fontFamily.monoMedium, fontSize: 12, lineHeight: 16 },

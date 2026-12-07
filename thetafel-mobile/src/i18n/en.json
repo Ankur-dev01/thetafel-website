@@ -435,6 +435,44 @@
       "emptyFilteredTitle": "Nothing found",
       "emptyFilteredBody": "Try a different search or status.",
       "errorBody": "Check your connection and try again."
+    },
+    "filter": "Filter",
+    "groups": {
+      "brunch": "Brunch",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "other": "Other"
+    },
+    "card": {
+      "anonymous": "Anonymous guest",
+      "noTable": "No table",
+      "deposit": "Deposit {{amount}} · {{state}}"
+    },
+    "detail": {
+      "when": "When",
+      "where": "Where",
+      "note": "Guest note",
+      "deposit": "Deposit",
+      "message": "Message",
+      "notFoundBody": "It may have been cancelled, moved to another day, or the link is stale.",
+      "noDeposit": "No deposit required for this booking.",
+      "depositPaid": "Paid",
+      "depositPending": "Pending",
+      "depositNone": "Not required",
+      "duration": "{{count}} min",
+      "table": "Table {{tables}}",
+      "noZone": "No zone"
+    },
+    "qr": {
+      "slugMissing": "Booking link not available yet: your restaurant’s public link hasn’t loaded. Pull to refresh.",
+      "helper": "Scan or tap to open this booking’s confirmation page.",
+      "ref": "Ref {{ref}}",
+      "renderFailed": "Couldn’t render the QR image just yet. Try again.",
+      "dialogTitle": "Share booking QR",
+      "a11yShare": "Share booking link",
+      "a11yOpen": "Open booking link",
+      "a11yCopy": "Copy booking link",
+      "a11yQr": "Download or share booking QR"
     }
   },
   "auth": {

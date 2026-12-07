@@ -137,7 +137,7 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
               </Text>
               <View style={styles.iconLine}>
                 <Icon name="clock" size={large ? 18 : 15} color={semantic.text.muted} />
-                <Text variant={metaVariant} style={{ flexShrink: 1 }}>{elapsedLabel(order.created_at, now, lang)}</Text>
+                <Text variant={metaVariant} style={[{ flexShrink: 1 }, large ? { fontSize: 18 } : null]} numberOfLines={1} adjustsFontSizeToFit>{elapsedLabel(order.created_at, now, lang)}</Text>
               </View>
             </View>
             <View style={styles.metaCell}>

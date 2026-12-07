@@ -42,21 +42,21 @@ export function AlertsCard({ alerts, locale: localeProp }: Props) {
   const sorted = [...alerts].sort((a, b) => a.priority - b.priority);
 
   return (
-    // Redesign: alerts live on the ochre "needs attention" block, like the
-    // web Today banner — ink text, ink icon tiles, mono count bubble.
-    <Card variant="attention" padding="none">
+    // Redesign: alerts sit on the ochre "needs attention" block. Kept
+    // minimal: a quiet header, then one calm row per alert (text + round
+    // arrow), separated by space instead of icon tiles and rules.
+    <Card variant="attention" padding="none" style={styles.card}>
       <View style={styles.header}>
-        <Text variant="h2" style={{ color: '#101010', flex: 1 }}>{t('common.needsAttention')}</Text>
+        <Text style={styles.headerText}>{t('common.needsAttention')}</Text>
         <View style={styles.count}>
           <Text style={styles.countText}>{alerts.length}</Text>
         </View>
       </View>
-      {sorted.map((alert, i) => (
-        <View key={alert.id + i}>
-          <AlertRow alert={alert} locale={locale} />
-          {i < sorted.length - 1 ? <View style={styles.divider} /> : null}
-        </View>
-      ))}
+      <View style={styles.list}>
+        {sorted.map((alert, i) => (
+          <AlertRow key={alert.id + i} alert={alert} locale={locale} />
+        ))}
+      </View>
     </Card>
   );
 }
@@ -71,70 +71,105 @@ function AlertRow({ alert, locale }: { alert: DashboardAlert; locale: 'nl' | 'en
   // (route guard) — show the alert without the link instead.
   const tab = appTabForHref(alert.action_href);
   const canOpen = useCanOpenAppTab(tab);
+  const danger = alert.tone === 'danger';
 
   return (
     <PressableScale
       accessibilityRole={canOpen ? 'button' : undefined}
-      accessibilityLabel={label}
+      accessibilityLabel={canOpen ? `${label}. ${actionLabel}` : label}
       disabled={!canOpen}
-      scaleTo={0.985}
+      scaleTo={0.98}
       onPress={() => router.push(`/${tab}`)}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: 'rgba(16,16,16,0.06)' }]}>
-      <View style={[styles.tag, { backgroundColor: alert.tone === 'danger' ? '#b3261e' : '#101010', opacity: alert.tone === 'neutral' ? 0.72 : 1 }]}>
-        <Icon name={alert.tone === 'danger' ? 'alert' : 'clock'} size={18} color="#f9db50" strokeWidth={2} />
-      </View>
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: pressed ? 'rgba(255,255,255,0.62)' : 'rgba(255,255,255,0.42)' },
+      ]}>
+      {danger ? <View style={styles.dangerDot} /> : null}
       <View style={styles.body}>
-        <Text variant="bodyStrong" numberOfLines={3} style={{ color: '#101010' }}>
+        <Text style={styles.label} numberOfLines={2}>
           {label}
         </Text>
         {canOpen ? (
-          <View style={styles.action}>
-            <Text style={styles.actionText}>{actionLabel}</Text>
-            <Icon name="arrow" size={15} color="#101010" strokeWidth={2.1} />
-          </View>
+          <Text style={styles.actionText} numberOfLines={1}>
+            {actionLabel}
+          </Text>
         ) : null}
       </View>
+      {canOpen ? (
+        <View style={styles.go}>
+          <Icon name="arrow" size={16} color="#f9db50" strokeWidth={2.2} />
+        </View>
+      ) : null}
     </PressableScale>
   );
 }
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
+  card: {
+    padding: spacing.sm,
+    paddingBottom: spacing.sm,
+  },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
     paddingBottom: spacing.md,
+  },
+  headerText: {
+    flex: 1,
+    color: '#101010',
+    fontFamily: fontFamily.display,
+    fontSize: 22,
+    lineHeight: 24,
+    textTransform: 'uppercase',
+  },
+  list: {
+    gap: 6,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    marginHorizontal: spacing.sm,
-    borderRadius: 18,
-    paddingHorizontal: spacing.md,
+    borderRadius: 20,
+    paddingLeft: spacing.base,
+    paddingRight: spacing.sm,
     paddingVertical: spacing.md,
+    minHeight: 64,
   },
-  tag: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
+  dangerDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#b3261e',
+  },
+  body: {
+    flex: 1,
+    gap: 2,
+  },
+  label: {
+    color: '#101010',
+    fontFamily: fontFamily.bodyMedium,
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  actionText: {
+    color: 'rgba(16,16,16,0.6)',
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+    lineHeight: 17,
+  },
+  go: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#101010',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  actionText: { color: '#101010', fontFamily: fontFamily.bodySemibold, fontSize: 14, lineHeight: 18, textDecorationLine: 'underline' },
-  count: { minWidth: 28, height: 28, paddingHorizontal: 8, borderRadius: 14, backgroundColor: '#101010', alignItems: 'center', justifyContent: 'center' },
-  countText: { color: '#f9db50', fontFamily: fontFamily.monoSemibold, fontSize: 13, lineHeight: 16 },
+  count: { minWidth: 26, height: 26, paddingHorizontal: 7, borderRadius: 13, backgroundColor: '#101010', alignItems: 'center', justifyContent: 'center' },
+  countText: { color: '#f9db50', fontFamily: fontFamily.monoSemibold, fontSize: 12, lineHeight: 15 },
   clear: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   disc: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  body: {
-    flex: 1,
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(16,16,16,0.16)',
-    marginHorizontal: spacing.base,
-  },
 });

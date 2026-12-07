@@ -76,7 +76,7 @@ function Tile({
   }[tone];
   return (
     <Animated.View entering={FadeInDown.delay(60 * index).duration(360)} style={[styles.tile, { backgroundColor: c.bg }]}>
-      <Text numberOfLines={1} style={[styles.label, { color: c.fg }]}>
+      <Text numberOfLines={2} style={[styles.label, { color: c.fg }]}>
         {label}
       </Text>
       <Text variant="displayXL" style={{ color: c.fg, marginTop: spacing.lg }} numberOfLines={1} adjustsFontSizeToFit>
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     padding: spacing.base,
     paddingTop: spacing.base,
   },
-  label: { fontFamily: fontFamily.bodyMedium, fontSize: 14, lineHeight: 18 },
+  label: { fontFamily: fontFamily.bodyMedium, fontSize: 14, lineHeight: 18, minHeight: 36 },
   pill: { alignSelf: 'flex-start', marginTop: spacing.sm, paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 999 },
   pillText: { fontFamily: fontFamily.monoMedium, fontSize: 12, lineHeight: 15 },
 });

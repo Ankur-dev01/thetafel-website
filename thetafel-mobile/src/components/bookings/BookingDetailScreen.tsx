@@ -3,7 +3,6 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import {
   Linking,
   Platform,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -12,7 +11,10 @@ import {
 
 import { retryDepositRefund } from '@/api/bookings';
 import { TafelApiError } from '@/api/client';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+
 import { Card, ErrorState, useToast } from '@/components/composite';
+import { Icon, Pill } from '@/components/kit';
 import { useCan } from '@/hooks/useMe';
 import i18n, { useT } from '@/i18n';
 import { DepositChip } from './DepositChip';
@@ -22,7 +24,7 @@ import {
   Text,
   type Status,
 } from '@/components/primitives';
-import { fontFamily, palette, spacing, type Semantic } from '@/design-system';
+import { fontFamily, motion, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useBookingDetail } from '@/hooks/useBookingDetail';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
@@ -97,8 +99,8 @@ export function BookingDetailScreen() {
   }
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: 'Booking' });
-  }, [navigation]);
+    navigation.setOptions({ title: t('bookings.detailTitle') });
+  }, [navigation, t]);
 
   function surfaceError(err: { kind: string; message: string }, verb: string) {
     const msg = errorMessage(err, t);
@@ -150,8 +152,9 @@ export function BookingDetailScreen() {
           <RefreshControl
             refreshing={bookings.refreshing}
             onRefresh={bookings.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {bookings.loading && !booking ? (
@@ -168,7 +171,7 @@ export function BookingDetailScreen() {
           <Card>
             <ErrorState
               title={t("errors_detail.bookingNotFound")}
-              message="It may have been cancelled, moved to another day, or the link is stale."
+              message={t('bookings.detail.notFoundBody')}
               onRetry={bookings.refresh}
             />
             <View style={{ height: spacing.md }} />
@@ -193,6 +196,7 @@ export function BookingDetailScreen() {
         <View style={styles.actionBar}>
           <Button
             label={t("labels.actions")}
+            icon="more"
             onPress={() => setActions(true)}
             fullWidth
             size="lg"
@@ -248,45 +252,58 @@ function BookingDetailBody({
   retryingDepositRefund: boolean;
   onRetryDepositRefund: () => void;
 }) {
-  const { semantic } = useTheme();
+  const { semantic, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const status = BOOKING_STATUS_LABELS[booking.status].en;
-  const source = BOOKING_SOURCE_LABELS[booking.source].en;
-  const tables = booking.table_labels.length
-    ? booking.table_labels.join(', ')
-    : '—';
-  const zone = booking.zone_name ?? '—';
+  const { t } = useT();
   const { timeZone, locale } = useRestaurantTime();
+  const status = BOOKING_STATUS_LABELS[booking.status][locale];
+  const source = BOOKING_SOURCE_LABELS[booking.source][locale];
+  const tables = booking.table_labels.length
+    ? t('bookings.detail.table', { tables: booking.table_labels.join(', ') })
+    : t('bookings.card.noTable');
+  const zone = booking.zone_name ?? t('bookings.detail.noZone');
   // Instant arithmetic (not local-clock setMinutes) so a DST change on the
   // phone can never shift the end time.
   const durationEnd = new Date(
     new Date(booking.slot_time).getTime() + booking.duration_minutes * 60_000,
   );
+  const guestName = booking.guest_anonymised
+    ? t('bookings.card.anonymous')
+    : booking.guest_name || t('today_upcoming.guest');
 
   return (
     <>
-      <Card>
-        <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text variant="overline" tone="accent">
-              {source.toUpperCase()}
-            </Text>
-            <Text variant="h1" style={{ marginTop: spacing.xs }}>
-              {booking.guest_anonymised ? 'Anonymous guest' : booking.guest_name || 'Guest'}
-            </Text>
-            <Text tone="secondary" style={{ marginTop: spacing.xs }}>
-              {status} · {booking.party_size} covers
-            </Text>
-          </View>
+      {/* Hero: ink block in both themes, like the Today greeting. */}
+      <Animated.View
+        entering={FadeInDown.duration(motion.enter)}
+        style={[styles.hero, isDark && styles.heroDarkEdge]}>
+        <View style={styles.heroTop}>
+          <Text style={styles.heroEyebrow}>{source}</Text>
           <StatusChip status={STATUS_CHIP[booking.status]} />
+        </View>
+        <Text variant="displayL" style={styles.heroName} numberOfLines={2}>
+          {guestName}
+        </Text>
+        <View style={styles.heroMeta}>
+          <Pill tone="onShell" icon="guests">
+            {t('today_upcoming.covers', { count: booking.party_size })}
+          </Pill>
+          <Pill tone="onShell" num icon="clock">
+            {formatTime(booking.slot_time)}
+          </Pill>
+          <Text style={styles.heroStatus}>{status}</Text>
         </View>
         {booking.guest_phone ? (
           <View style={styles.phoneRow}>
-            <Text tone="muted" variant="caption">
+            <Icon name="phone" size={18} color="rgba(255,246,236,0.72)" />
+            <Text style={styles.phoneText} numberOfLines={1}>
               {booking.guest_phone}
             </Text>
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label={t('bookings.detail.message')}
+              icon="mail"
+              variant="light"
+              size="sm"
               onPress={() =>
                 Linking.openURL(
                   Platform.OS === 'ios'
@@ -294,57 +311,67 @@ function BookingDetailBody({
                     : `sms:${booking.guest_phone}?body=`,
                 )
               }
-              hitSlop={8}
-              style={styles.phoneAction}>
-              <Text tone="accent" variant="caption">
-                Message ›
-              </Text>
-            </Pressable>
+            />
           </View>
         ) : null}
-      </Card>
+      </Animated.View>
 
-      <Card>
-        <Text variant="overline" tone="muted">
-          WHEN
-        </Text>
-        <Text variant="h2" style={{ marginTop: spacing.xs }}>
-          {formatTime(booking.slot_time)} → {formatTime(durationEnd.toISOString())}
-        </Text>
-        <Text tone="secondary" variant="caption">
-          {formatDateIn(booking.slot_time, timeZone, locale, 'long')}{' '}
-          · {booking.duration_minutes} min
-        </Text>
-      </Card>
-
-      <Card>
-        <Text variant="overline" tone="muted">
-          WHERE
-        </Text>
-        <Text variant="h3" style={{ marginTop: spacing.xs }}>
-          {zone}
-        </Text>
-        <Text tone="secondary" variant="caption">
-          Table {tables}
-        </Text>
-      </Card>
+      <View style={styles.twoUp}>
+        <Card style={styles.half}>
+          <View style={styles.label}>
+            <Icon name="clock" size={16} color={semantic.text.muted} />
+            <Text variant="overline" tone="muted">{t('bookings.detail.when')}</Text>
+          </View>
+          <Text variant="numL" style={{ marginTop: spacing.sm }}>
+            {formatTime(booking.slot_time)}
+          </Text>
+          <View style={styles.until}>
+            <Icon name="arrow" size={14} color={semantic.text.muted} />
+            <Text variant="num" tone="secondary">{formatTime(durationEnd.toISOString())}</Text>
+          </View>
+          <Text tone="muted" variant="caption" style={{ marginTop: spacing.xs }}>
+            {formatDateIn(booking.slot_time, timeZone, locale, 'long')}
+          </Text>
+          <Text tone="muted" variant="caption">
+            {t('bookings.detail.duration', { count: booking.duration_minutes })}
+          </Text>
+        </Card>
+        <Card style={styles.half}>
+          <View style={styles.label}>
+            <Icon name="table" size={16} color={semantic.text.muted} />
+            <Text variant="overline" tone="muted">{t('bookings.detail.where')}</Text>
+          </View>
+          <Text variant="h2" style={{ marginTop: spacing.sm }} numberOfLines={2}>
+            {zone}
+          </Text>
+          <Text tone="secondary" style={{ marginTop: spacing.xs }}>
+            {tables}
+          </Text>
+        </Card>
+      </View>
 
       {booking.guest_note ? (
-        <Card>
-          <Text variant="overline" tone="muted">
-            NOTE
+        <Card variant="attention">
+          <View style={styles.label}>
+            <Icon name="note" size={16} color={semantic.tone.attention.fg} />
+            <Text variant="overline" style={{ color: semantic.tone.attention.fg }}>
+              {t('bookings.detail.note')}
+            </Text>
+          </View>
+          <Text style={{ marginTop: spacing.sm, color: semantic.tone.attention.fg }}>
+            {booking.guest_note}
           </Text>
-          <Text style={{ marginTop: spacing.xs }}>{booking.guest_note}</Text>
         </Card>
       ) : null}
 
       <Card>
-        <Text variant="overline" tone="muted">
-          DEPOSIT
-        </Text>
+        <View style={styles.label}>
+          <Icon name="euro" size={16} color={semantic.text.muted} />
+          <Text variant="overline" tone="muted">{t('bookings.detail.deposit')}</Text>
+        </View>
         {booking.deposit ? (
           <View style={{ marginTop: spacing.sm }}>
-            <Text variant="h3" style={{ marginBottom: spacing.xs }}>
+            <Text variant="numL" style={{ marginBottom: spacing.sm }}>
               {formatEuros(booking.deposit.amount_cents)}
             </Text>
             <DepositChip
@@ -360,23 +387,23 @@ function BookingDetailBody({
           </View>
         ) : booking.deposit_amount_cents ? (
           <>
-            <Text variant="h3" style={{ marginTop: spacing.xs }}>
+            <Text variant="numL" style={{ marginTop: spacing.sm }}>
               {formatEuros(booking.deposit_amount_cents)}
             </Text>
             <Text tone="secondary" variant="caption">
               {booking.deposit_state === 'paid'
-                ? 'Paid'
+                ? t('bookings.detail.depositPaid')
                 : booking.deposit_state === 'pending'
-                  ? 'Pending'
-                  : 'Not required'}
+                  ? t('bookings.detail.depositPending')
+                  : t('bookings.detail.depositNone')}
               {booking.deposit_intent_status
                 ? ` · ${booking.deposit_intent_status}`
                 : ''}
             </Text>
           </>
         ) : (
-          <Text tone="secondary" style={{ marginTop: spacing.xs }}>
-            No deposit required for this booking.
+          <Text tone="secondary" style={{ marginTop: spacing.sm }}>
+            {t('bookings.detail.noDeposit')}
           </Text>
         )}
       </Card>
@@ -388,23 +415,22 @@ function BookingDetailBody({
         />
       ) : (
         <Card>
-          <Text variant="overline" tone="muted">
-            BOOKING LINK
-          </Text>
+          <View style={styles.label}>
+            <Icon name="link" size={16} color={semantic.text.muted} />
+            <Text variant="overline" tone="muted">{t('bookings.bookingLink.overline')}</Text>
+          </View>
           <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-            Booking link not available for this booking.
+            {t('bookings.bookingLink.notAvailable')}
           </Text>
         </Card>
       )}
 
-      <Card style={styles.deferredCard}>
+      <Card variant="well">
         <Text variant="overline" tone="muted">
-          MORE DETAIL
+          {t('bookings.stub.moreDetail')}
         </Text>
         <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-          Guest history, delivery timeline and Assign Table are not yet
-          available on mobile — the server does not currently expose a
-          booking-detail endpoint for this app.
+          {t('bookings.stub.moreDetailBody')}
         </Text>
       </Card>
     </>
@@ -418,46 +444,83 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   body: {
     padding: spacing.lg,
-    paddingBottom: 120,
-    gap: spacing.lg,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    paddingBottom: 140,
     gap: spacing.md,
+  },
+  hero: {
+    borderRadius: radius.block,
+    backgroundColor: '#101010',
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
+  heroDarkEdge: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,246,236,0.08)',
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  heroEyebrow: {
+    color: '#ff8d34',
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  heroName: {
+    color: '#fff6ec',
+  },
+  heroMeta: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  heroStatus: {
+    color: 'rgba(255,246,236,0.6)',
+    fontFamily: fontFamily.body,
+    fontSize: 14,
   },
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: spacing.md,
+    gap: spacing.sm,
+    marginTop: spacing.xs,
     paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: semantic.border.default,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,246,236,0.12)',
   },
-  phoneAction: {
-    paddingVertical: 2,
+  phoneText: {
+    flex: 1,
+    color: '#fff6ec',
+    fontFamily: fontFamily.mono,
+    fontSize: 15,
   },
-  deferredCard: {
-    borderStyle: 'dashed' as const,
-    borderWidth: 1,
-    borderColor: semantic.border.default,
-    backgroundColor: semantic.bg.muted,
+  twoUp: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  half: {
+    flex: 1,
+  },
+  label: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  until: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   actionBar: {
     position: 'absolute',
     left: spacing.lg,
     right: spacing.lg,
     bottom: spacing.xl,
-    padding: 0,
-    shadowColor: palette.earth,
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
   },
 });
-
-// silence unused import warning if fontFamily is not directly used
-void fontFamily;

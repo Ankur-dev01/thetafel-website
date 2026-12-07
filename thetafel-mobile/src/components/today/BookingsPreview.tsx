@@ -96,10 +96,14 @@ export function BookingsPreview({ bookings, nowIso, tomorrowCount }: Props) {
               <Text tone="muted" variant="caption" numberOfLines={1}>
                 {t('today_upcoming.covers', { count: b.party_size })}
                 {b.table_labels.length ? ` · ${t('today_upcoming.table', { tables: b.table_labels.join(', ') })}` : ''}
-                {` · ${relativeMinutes(minutesUntil(b.slot_time, now), locale)}`}
               </Text>
+              <View style={styles.statusLine}>
+                <StatusChip status={STATUS_MAP[b.status]} />
+                <Text tone="muted" variant="caption" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {relativeMinutes(minutesUntil(b.slot_time, now), locale)}
+                </Text>
+              </View>
             </View>
-            <StatusChip status={STATUS_MAP[b.status]} />
           </PressableScale>
         ))}
       </View>
@@ -131,5 +135,11 @@ const makeStyles = (_semantic: Semantic) => StyleSheet.create({
   },
   footer: {
     paddingTop: spacing.sm,
+  },
+  statusLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: 4,
   },
 });

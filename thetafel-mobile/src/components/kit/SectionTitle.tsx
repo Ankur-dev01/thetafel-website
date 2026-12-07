@@ -22,16 +22,19 @@ type Props = {
 export function SectionTitle({ title, count, countLabel, onSeeAll, seeAllLabel, trailing, style }: Props) {
   return (
     <View style={[styles.row, style]}>
-      <Text variant="h2" style={{ flexShrink: 1 }} numberOfLines={2}>
-        {title}
-      </Text>
-      {typeof count === 'number' ? <Badge count={count} tone="neutral" style={{ alignSelf: 'center' }} /> : null}
-      {countLabel ? (
-        <Text tone="muted" variant="numS" numberOfLines={1}>
-          {countLabel}
-        </Text>
-      ) : null}
-      <View style={{ flex: 1 }} />
+      <View style={styles.titleCol}>
+        <View style={styles.titleRow}>
+          <Text variant="h2" style={{ flexShrink: 1 }} numberOfLines={2}>
+            {title}
+          </Text>
+          {typeof count === 'number' ? <Badge count={count} tone="neutral" style={{ alignSelf: 'center' }} /> : null}
+        </View>
+        {countLabel ? (
+          <Text tone="muted" variant="numS" numberOfLines={1} style={{ marginTop: 2 }}>
+            {countLabel}
+          </Text>
+        ) : null}
+      </View>
       {trailing}
       {onSeeAll ? (
         <IconButton icon="arrow" variant="filled" size={44} accessibilityLabel={seeAllLabel ?? title} onPress={onSeeAll} />
@@ -41,5 +44,7 @@ export function SectionTitle({ title, count, countLabel, onSeeAll, seeAllLabel, 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
+  titleCol: { flex: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

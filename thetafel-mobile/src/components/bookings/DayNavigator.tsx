@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Text } from '@/components/primitives';
+import { Icon, PressableScale } from '@/components/kit';
+import { IconButton, Text } from '@/components/primitives';
 import { fontFamily, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
@@ -15,6 +17,8 @@ type Props = {
 
 // All day maths happen on the RESTAURANT's calendar (APP-8): "Today" is the
 // restaurant's today, not the phone's, and labels use the app language.
+// Redesign: a white day card with round arrow buttons either side, the day
+// in condensed caps and the full date in mono below.
 export function DayNavigator({ civilDate, onChange }: Props) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
@@ -23,95 +27,86 @@ export function DayNavigator({ civilDate, onChange }: Props) {
   const isToday = civilDate === today;
   const rel = relativeDay(civilDate, today);
   const label = rel ? t(`bookings.day.${rel}`) : formatCivilDate(civilDate, locale, 'short');
+  const backLabel = t('bookings.day.backToToday').replace(/^←\s*/, '');
   return (
-    <View style={styles.wrap}>
-      <Arrow
-        direction="prev"
-        label={t('bookings.day.previous')}
-        onPress={() => onChange(addDays(civilDate, -1))}
-      />
-      <View style={styles.center}>
-        <Text variant="h2" numberOfLines={1}>
-          {label}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {formatCivilDate(civilDate, locale, 'long')}
-        </Text>
-        {!isToday ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => onChange(today)}
-            hitSlop={8}
-            style={styles.todayBtn}>
-            <Text tone="accent" variant="caption">
-              {t('bookings.day.backToToday')}
-            </Text>
-          </Pressable>
-        ) : null}
+    <View style={styles.outer}>
+      <View style={styles.wrap}>
+        <IconButton
+          icon="chevL"
+          variant="filled"
+          accessibilityLabel={t('bookings.day.previous')}
+          onPress={() => onChange(addDays(civilDate, -1))}
+        />
+        <Animated.View key={civilDate} entering={FadeIn.duration(220)} style={styles.center}>
+          <Text variant="h2" numberOfLines={1}>
+            {label}
+          </Text>
+          <Text style={styles.date} numberOfLines={1}>
+            {formatCivilDate(civilDate, locale, 'long')}
+          </Text>
+        </Animated.View>
+        <IconButton
+          icon="chevR"
+          variant="filled"
+          accessibilityLabel={t('bookings.day.next')}
+          onPress={() => onChange(addDays(civilDate, 1))}
+        />
       </View>
-      <Arrow
-        direction="next"
-        label={t('bookings.day.next')}
-        onPress={() => onChange(addDays(civilDate, 1))}
-      />
+      {!isToday ? (
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={backLabel}
+          onPress={() => onChange(today)}
+          hitSlop={8}
+          style={({ pressed }) => [styles.todayBtn, pressed && { backgroundColor: semantic.ink.pressed }]}>
+          <Icon name="today" size={15} color={semantic.ink.fg} />
+          <Text style={[styles.todayText, { color: semantic.ink.fg }]}>{backLabel}</Text>
+        </PressableScale>
+      ) : null}
     </View>
   );
 }
 
-function Arrow({
-  direction,
-  label,
-  onPress,
-}: {
-  direction: 'prev' | 'next';
-  label: string;
-  onPress: () => void;
-}) {
-  const { semantic } = useTheme();
-  const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={12}
-      style={({ pressed }) => [
-        styles.arrow,
-        pressed && { backgroundColor: semantic.bg.subtle },
-      ]}>
-      <Text style={styles.arrowGlyph}>{direction === 'prev' ? '‹' : '›'}</Text>
-    </Pressable>
-  );
-}
-
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
+  outer: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   wrap: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    padding: spacing.sm,
+    borderRadius: radius.row,
+    backgroundColor: semantic.bg.elevated,
+    borderWidth: 1,
+    borderColor: semantic.border.default,
   },
   center: {
     flex: 1,
     alignItems: 'center',
   },
-  arrow: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: semantic.bg.muted,
-  },
-  arrowGlyph: {
-    fontSize: 24,
-    lineHeight: 28,
-    color: semantic.text.primary,
-    fontFamily: fontFamily.bodySemibold,
+  date: {
+    fontFamily: fontFamily.mono,
+    fontSize: 12,
+    lineHeight: 16,
+    color: semantic.text.muted,
+    marginTop: 2,
   },
   todayBtn: {
-    marginTop: spacing.xs,
-    paddingVertical: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.md,
+    height: 34,
+    borderRadius: radius.pill,
+    backgroundColor: semantic.ink.bg,
+  },
+  todayText: {
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 13,
   },
 });
