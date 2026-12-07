@@ -39,8 +39,8 @@ export function CancelOrderSheet({
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
         <Input
-          label={`Reason (optional, max ${MAX})`}
-          placeholder="e.g. Kitchen closed, item out of stock"
+          label={t('sheet_text.cancelReason', { max: MAX })}
+          placeholder={t('sheet_text.cancelPlaceholder')}
           value={reason}
           onChangeText={(t) => setReason(t.slice(0, MAX))}
           multiline
@@ -59,7 +59,7 @@ export function CancelOrderSheet({
             style={{ flex: 1 }}
           />
           <Button
-            label={submitting ? 'Cancelling…' : 'Cancel order'}
+            label={submitting ? t('sheet_text.cancelling') : t('sheet_text.cancelOrder')}
             variant="destructive"
             onPress={() => {
               const trimmed = reason.trim();

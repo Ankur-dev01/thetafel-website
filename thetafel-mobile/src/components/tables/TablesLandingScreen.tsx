@@ -1,12 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Tabs as SegmentedTabs } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useTables } from '@/hooks/useTables';
 import { useTabs } from '@/hooks/useTabs';
@@ -54,9 +53,8 @@ export function TablesLandingScreen() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
+      <View style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow={t('shell.eyebrow')}
           title={t('tables.title')}
           subtitle={
             activeFetchedAt
@@ -69,7 +67,7 @@ export function TablesLandingScreen() {
         <View style={styles.pillRow}>
           <SegmentedTabs items={SEGMENTS} value={segment} onChange={setSegment} />
         </View>
-      </SafeAreaView>
+      </View>
 
       <ScrollView
         contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
@@ -78,8 +76,9 @@ export function TablesLandingScreen() {
           <RefreshControl
             refreshing={activeRefreshing}
             onRefresh={activeRefresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {tabs.source === 'fixture' ? <DevFixtureBanner /> : null}

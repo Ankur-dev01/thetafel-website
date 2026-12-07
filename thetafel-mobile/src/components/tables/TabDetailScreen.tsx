@@ -36,8 +36,8 @@ export function TabDetailScreen() {
   const { t } = useT();
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: 'Tab' });
-  }, [navigation]);
+    navigation.setOptions({ title: t('tables.tabDetailTitle') });
+  }, [navigation, t]);
 
   const tab: OpenTab | null = useMemo(() => {
     if (!tabs.data) return null;

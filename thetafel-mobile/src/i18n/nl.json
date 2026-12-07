@@ -473,6 +473,11 @@
       "a11yOpen": "Reserveringslink openen",
       "a11yCopy": "Reserveringslink kopiëren",
       "a11yQr": "Reserverings-QR downloaden of delen"
+    },
+    "filterSheet": {
+      "status": "Status",
+      "source": "Bron",
+      "deposit": "Aanbetaling"
     }
   },
   "auth": {
@@ -577,7 +582,8 @@
     "noShowSubmitting": "Bezig…"
   },
   "tables": {
-    "title": "Tafels"
+    "title": "Tafels",
+    "tabDetailTitle": "Rekening"
   },
   "share": {
     "title": "Deel je reserveringspagina",
@@ -910,5 +916,30 @@
     "offlineBody": "Maak opnieuw verbinding om de nieuwste gegevens te laden.",
     "genericTitle": "Er ging iets mis",
     "genericBody": "Probeer het opnieuw. Blijft het misgaan, neem dan contact op met support."
+  },
+  "sheet_text": {
+    "amountToSettle": "Af te rekenen",
+    "settleNote": "Hier wordt niets afgeschreven. De betaalcontrole loopt apart.",
+    "settling": "Afrekenen…",
+    "settle": "Afrekenen",
+    "writeOffReason": "Reden (verplicht, max {{max}})",
+    "writeOffPlaceholder": "bijv. Weggelopen, item gratis, besluit manager",
+    "writeOffRequired": "Een reden is verplicht om af te boeken.",
+    "cancelReason": "Reden (optioneel, max {{max}})",
+    "cancelPlaceholder": "bijv. Keuken dicht, item op",
+    "cancelling": "Annuleren…",
+    "cancelOrder": "Bestelling annuleren"
+  },
+  "tabs_ui": {
+    "table": "Tafel {{label}}",
+    "noTable": "Geen tafel",
+    "orders": "Bestellingen",
+    "guests": "Gasten",
+    "total": "Totaal",
+    "open": "Open",
+    "noStaleTitle": "Geen oude rekeningen",
+    "noStaleBody": "Niets staat langer dan vier uur open.",
+    "noOpenTitle": "Geen open rekeningen",
+    "noOpenBody": "Zodra een gast een rekening opent, verschijnt die hier."
   }
 }

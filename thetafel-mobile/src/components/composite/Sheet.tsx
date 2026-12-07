@@ -29,10 +29,12 @@ export function Sheet({ visible, onDismiss, title, subtitle, children, size = 'h
   const reduced = useReducedMotion();
   const progress = useSharedValue(0);
   const [mounted, setMounted] = useState(visible);
+  // Mount as soon as it opens (state derived during render, not in an effect);
+  // unmounting waits for the slide-out animation below.
+  if (visible && !mounted) setMounted(true);
 
   useEffect(() => {
     if (visible) {
-      setMounted(true);
       progress.value = reduced ? withTiming(1, { duration: 0 }) : withSpring(1, motion.spring.settle);
     } else if (mounted) {
       progress.value = withTiming(0, { duration: reduced ? 0 : 220, easing: Easing.in(Easing.cubic) }, (done) => {

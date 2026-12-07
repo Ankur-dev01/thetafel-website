@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { MeSettingsRow, MeTier } from '@/api/me';
 import { Card, ListRow, useToast } from '@/components/composite';
@@ -97,13 +96,12 @@ export default function SettingsHome() {
 
   return (
     <View style={[styles.root, { backgroundColor: semantic.bg.default }]}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
+      <View style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow={t('shell.eyebrow')}
           title={t('settings.title')}
           subtitle={t('settings.subtitle')}
         />
-      </SafeAreaView>
+      </View>
       <ScrollView
         contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
         showsVerticalScrollIndicator={false}>

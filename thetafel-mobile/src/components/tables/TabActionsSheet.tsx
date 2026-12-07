@@ -32,6 +32,8 @@ export function TabActionsSheet({
       <View style={{ gap: spacing.md }}>
         <Button
           label={t("tabs_fields.settlePaidAtTable")}
+          icon="check"
+          size="lg"
           onPress={onSettle}
           disabled={disabled}
           fullWidth
@@ -39,6 +41,8 @@ export function TabActionsSheet({
         <Button
           label={t("tabs_fields.writeOff")}
           variant="destructive"
+          icon="trash"
+          size="lg"
           onPress={onWriteOff}
           disabled={disabled}
           fullWidth

@@ -7,7 +7,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, ErrorState } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
@@ -41,8 +40,8 @@ export function GuestListScreen() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
-        <ScreenHeader showBack eyebrow={t('shell.eyebrow')} title={t('guests.title')} subtitle={subtitle} />
+      <View style={{ backgroundColor: semantic.bg.default }}>
+        <ScreenHeader showBack title={t('guests.title')} subtitle={subtitle} />
         <View style={styles.searchWrap}>
           <Input
             placeholder={t("misc_fields.guestSearchPlaceholder")}
@@ -54,7 +53,7 @@ export function GuestListScreen() {
             maxLength={80}
           />
         </View>
-      </SafeAreaView>
+      </View>
 
       {g.error ? (
         <View style={styles.body}>

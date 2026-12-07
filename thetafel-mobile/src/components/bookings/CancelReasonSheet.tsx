@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Sheet } from '@/components/composite';
+import { Notice, Sheet } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 import { formatMoneyCents, useT } from '@/i18n';
 import type { DepositObject } from '@/lib/bookings/types';
 
@@ -58,13 +58,11 @@ export function CancelReasonSheet({
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
         {hasPaidDeposit ? (
-          <Card style={styles.notice}>
-            <Text>
-              {t('bookings_dialog.cancelPaidDeposit', {
+          <Notice tone="attention" icon="euro">
+            {t('bookings_dialog.cancelPaidDeposit', {
                 amount: formatMoneyCents(deposit!.amount_cents),
               })}
-            </Text>
-          </Card>
+          </Notice>
         ) : null}
         <Input
           label={t('bookings_dialog.cancelReasonLabel', { max: MAX_REASON })}
@@ -100,9 +98,6 @@ export function CancelReasonSheet({
 }
 
 const styles = StyleSheet.create({
-  notice: {
-    backgroundColor: palette.amberLight,
-  },
   actions: {
     flexDirection: 'row',
     gap: spacing.md,

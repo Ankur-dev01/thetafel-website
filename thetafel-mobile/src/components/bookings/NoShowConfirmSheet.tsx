@@ -7,9 +7,9 @@
 
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Sheet } from '@/components/composite';
-import { Button, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { Notice, Sheet } from '@/components/composite';
+import { Button } from '@/components/primitives';
+import { spacing } from '@/design-system';
 import { formatMoneyCents, useT } from '@/i18n';
 import type { DepositObject } from '@/lib/bookings/types';
 
@@ -40,13 +40,11 @@ export function NoShowConfirmSheet({
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
         {hasPaidDeposit ? (
-          <Card style={styles.notice}>
-            <Text>
-              {t('bookings_dialog.noShowPaidDeposit', {
+          <Notice tone="attention" icon="euro">
+            {t('bookings_dialog.noShowPaidDeposit', {
                 amount: formatMoneyCents(deposit!.amount_cents),
               })}
-            </Text>
-          </Card>
+          </Notice>
         ) : null}
         <View style={styles.actions}>
           <Button
@@ -70,9 +68,6 @@ export function NoShowConfirmSheet({
 }
 
 const styles = StyleSheet.create({
-  notice: {
-    backgroundColor: palette.amberLight,
-  },
   actions: {
     flexDirection: 'row',
     gap: spacing.md,

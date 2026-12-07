@@ -235,6 +235,7 @@ export function BookingsScreen() {
         onDismiss={() => setFilterSheet(false)}
         value={sheetFilters}
         onApply={setSheetFilters}
+        locale={locale}
       />
 
       <WalkInSheet

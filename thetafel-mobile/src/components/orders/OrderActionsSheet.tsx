@@ -61,6 +61,8 @@ export function OrderActionsSheet({
         {nextStatus && advanceLabel ? (
           <Button
             label={submitting === 'advance' ? t('common.working') : advanceLabel}
+            icon="arrow"
+            size="lg"
             onPress={onAdvance}
             loading={submitting === 'advance'}
             fullWidth
@@ -71,6 +73,8 @@ export function OrderActionsSheet({
           <Button
             label={t("orders_fields.cancelOrder")}
             variant="destructive"
+            icon="close"
+            size="lg"
             onPress={onCancel}
             disabled={submitting !== null}
             fullWidth
@@ -81,6 +85,8 @@ export function OrderActionsSheet({
           <Button
             label={t("orders_fields.refund")}
             variant="secondary"
+            icon="refund"
+            size="lg"
             onPress={onRefund}
             disabled={submitting !== null}
             fullWidth

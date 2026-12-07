@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Sheet } from '@/components/composite';
-import { Button, Checkbox, Text } from '@/components/primitives';
+import { Sheet } from '@/components/composite';
+import { FilterPill } from '@/components/kit';
+import { Button, Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
 import { useT } from '@/i18n';
 import {
@@ -54,7 +55,7 @@ export function BookingFilterSheet({
   onDismiss,
   value,
   onApply,
-  locale = 'en',
+  locale = 'nl',
 }: Props) {
   const { t } = useT();
   const [draft, setDraft] = useState<BookingFilterState>(value);
@@ -75,74 +76,63 @@ export function BookingFilterSheet({
 
   return (
     <Sheet visible={visible} onDismiss={onDismiss} title={t("sheets_more.filterBookings")} size="full">
-      <View style={{ gap: spacing.lg }}>
-        <Card>
-          <Text variant="overline" tone="muted">
-            STATUS
-          </Text>
-          <View style={styles.stack}>
-            {ALL_STATUSES.map((s) => (
-              <Checkbox
-                key={s}
-                value={draft.statuses.includes(s)}
-                onValueChange={() => setDraft((d) => ({ ...d, statuses: toggle(d.statuses, s) }))}
-                label={BOOKING_STATUS_LABELS[s][locale]}
-              />
-            ))}
-          </View>
-        </Card>
-
-        <Card>
-          <Text variant="overline" tone="muted">
-            SOURCE
-          </Text>
-          <View style={styles.stack}>
-            {ALL_SOURCES.map((s) => (
-              <Checkbox
-                key={s}
-                value={draft.sources.includes(s)}
-                onValueChange={() => setDraft((d) => ({ ...d, sources: toggle(d.sources, s) }))}
-                label={BOOKING_SOURCE_LABELS[s][locale]}
-              />
-            ))}
-          </View>
-        </Card>
-
-        <Card>
-          <Text variant="overline" tone="muted">
-            DEPOSIT
-          </Text>
-          <View style={styles.stack}>
-            <Checkbox
-              value={draft.deposit === null}
-              onValueChange={() => setDraft((d) => ({ ...d, deposit: null }))}
-              label={t("misc_fields.filterAny")}
+      <View style={{ gap: spacing.xl }}>
+        <Group label={t('bookings.filterSheet.status')}>
+          {ALL_STATUSES.map((s) => (
+            <FilterPill
+              key={s}
+              label={BOOKING_STATUS_LABELS[s][locale]}
+              active={draft.statuses.includes(s)}
+              onPress={() => setDraft((d) => ({ ...d, statuses: toggle(d.statuses, s) }))}
             />
-            {DEPOSIT_OPTIONS.map((opt) => (
-              <Checkbox
-                key={opt.value}
-                value={draft.deposit === opt.value}
-                onValueChange={() =>
-                  setDraft((d) => ({
-                    ...d,
-                    deposit: d.deposit === opt.value ? null : opt.value,
-                  }))
-                }
-                label={t(opt.labelKey)}
-              />
-            ))}
-          </View>
-        </Card>
+          ))}
+        </Group>
+
+        <Group label={t('bookings.filterSheet.source')}>
+          {ALL_SOURCES.map((s) => (
+            <FilterPill
+              key={s}
+              label={BOOKING_SOURCE_LABELS[s][locale]}
+              active={draft.sources.includes(s)}
+              onPress={() => setDraft((d) => ({ ...d, sources: toggle(d.sources, s) }))}
+            />
+          ))}
+        </Group>
+
+        <Group label={t('bookings.filterSheet.deposit')}>
+          <FilterPill
+            label={t('misc_fields.filterAny')}
+            active={draft.deposit === null}
+            onPress={() => setDraft((d) => ({ ...d, deposit: null }))}
+          />
+          {DEPOSIT_OPTIONS.map((opt) => (
+            <FilterPill
+              key={opt.value}
+              label={t(opt.labelKey)}
+              active={draft.deposit === opt.value}
+              onPress={() =>
+                setDraft((d) => ({
+                  ...d,
+                  deposit: d.deposit === opt.value ? null : opt.value,
+                }))
+              }
+            />
+          ))}
+        </Group>
 
         <View style={styles.actions}>
           <Button
             label={t("labels.reset")}
-            variant="ghost"
+            variant="secondary"
+            icon="refresh"
+            size="lg"
             onPress={() => setDraft(EMPTY_FILTERS)}
             style={{ flex: 1 }}
           />
           <Button
             label={t("misc_fields.filterApply")}
+            icon="check"
+            size="lg"
             onPress={() => {
               onApply(draft);
               onDismiss();
@@ -152,6 +142,17 @@ export function BookingFilterSheet({
         </View>
       </View>
     </Sheet>
+  );
+}
+
+function Group({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View>
+      <Text variant="overline" tone="muted">
+        {label}
+      </Text>
+      <View style={styles.wrap}>{children}</View>
+    </View>
   );
 }
 
@@ -167,8 +168,10 @@ export function applySheetFilters<
 }
 
 const styles = StyleSheet.create({
-  stack: {
-    marginTop: spacing.sm,
+  wrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: spacing.md,
     gap: spacing.sm,
   },
   actions: {
