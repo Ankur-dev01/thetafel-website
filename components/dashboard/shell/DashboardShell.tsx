@@ -79,6 +79,7 @@ export default function DashboardShell({
         <DashboardSidebar
           locale={locale}
           restaurantName={restaurantName}
+          staffRole={staff.role}
           items={items}
         />
       }

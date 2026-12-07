@@ -31,7 +31,7 @@ export default function SettingsFrame({ locale, links, children }: SettingsFrame
   if (isHub) return <>{children}</>;
 
   return (
-    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-10 2xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="xl:grid xl:grid-cols-[minmax(0,700px)_300px] xl:gap-12 2xl:grid-cols-[minmax(0,780px)_320px] 2xl:gap-16">
       <div className="min-w-0">{children}</div>
 
       <aside className="hidden xl:block" aria-label={t('title')}>

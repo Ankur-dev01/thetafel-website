@@ -99,7 +99,7 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
       </span>
 
       <div className="min-w-0 flex-1">
-        <h3 className="tf-display text-[30px] md:text-[36px]">{title}</h3>
+        <h3 className={`tf-display text-[30px] md:text-[36px] ${dark ? 'text-sheet' : 'text-ink'}`}>{title}</h3>
         <p className={`mt-1.5 max-w-[62ch] text-[15px] leading-relaxed ${dark ? 'text-sheet/75' : 'text-ink/75'}`}>
           {body}
         </p>

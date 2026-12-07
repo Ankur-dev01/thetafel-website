@@ -74,7 +74,7 @@ export default function OrderCard({ order, now, locale }: OrderCardProps) {
         : order.guest_name || '—';
 
   return (
-    <Link href={href} className="tafel-tap group block rounded-block" data-testid={`order-card-${order.id}`}>
+    <Link href={href} className="tf-lift group block rounded-block" data-testid={`order-card-${order.id}`}>
       <div className={`flex h-full flex-col gap-3 rounded-block bg-paper p-4 ${order.syncing ? 'opacity-80' : ''}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
