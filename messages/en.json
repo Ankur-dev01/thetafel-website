@@ -1314,10 +1314,12 @@
       "party_label": "How many people?",
       "prev_month": "Previous month",
       "next_month": "Next month",
-      "closed_day": "Closed"
+      "closed_day": "Closed",
+      "today": "Today"
     },
     "r2": {
       "edit_summary": "Edit",
+      "heading": "Pick a time",
       "section_morning": "Morning",
       "section_lunch": "Lunch",
       "section_dinner": "Dinner",

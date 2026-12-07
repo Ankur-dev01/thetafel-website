@@ -7,9 +7,11 @@
 
 'use client';
 
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import type { AvailabilitySlot } from '@/lib/booking/types';
+import { CupIcon, MoonIcon, SunIcon } from './GuestIcons';
+import s from './guest.module.css';
 
 interface Props {
   slots: AvailabilitySlot[];
@@ -36,45 +38,34 @@ export function SlotGrid({ slots, selectedInstant, onSelect }: Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <Section title={t('section_morning')} slots={morning} selectedInstant={selectedInstant} onSelect={onSelect} />
-      <Section title={t('section_lunch')} slots={lunch} selectedInstant={selectedInstant} onSelect={onSelect} />
-      <Section title={t('section_dinner')} slots={dinner} selectedInstant={selectedInstant} onSelect={onSelect} />
+    <div className={s.slotSections}>
+      <Section title={t('section_morning')} icon={<CupIcon size={17} />} slots={morning} selectedInstant={selectedInstant} onSelect={onSelect} />
+      <Section title={t('section_lunch')} icon={<SunIcon size={17} />} slots={lunch} selectedInstant={selectedInstant} onSelect={onSelect} />
+      <Section title={t('section_dinner')} icon={<MoonIcon size={17} />} evening slots={dinner} selectedInstant={selectedInstant} onSelect={onSelect} />
     </div>
   );
 }
 
 interface SectionProps {
   title: string;
+  icon: ReactNode;
+  evening?: boolean;
   slots: AvailabilitySlot[];
   selectedInstant: string | null;
   onSelect: (slot: AvailabilitySlot) => void;
 }
 
-function Section({ title, slots, selectedInstant, onSelect }: SectionProps) {
+function Section({ title, icon, evening, slots, selectedInstant, onSelect }: SectionProps) {
   if (slots.length === 0) return null;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <h3
-        style={{
-          fontSize: 10,
-          fontFamily: 'var(--font-jost), sans-serif',
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: 'rgba(15, 13, 8, 0.45)',
-          margin: 0,
-        }}
-      >
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <h3 className={s.slotHead}>
+        <span className={`${s.slotHeadIcon} ${evening ? s.slotHeadIconEvening : ''}`} aria-hidden="true">
+          {icon}
+        </span>
         {title}
       </h3>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 8,
-        }}
-      >
+      <div className={s.slotGrid}>
         {slots.map((slot) => (
           <SlotButton
             key={slot.instant}
@@ -98,75 +89,19 @@ function SlotButton({
   onSelect: (slot: AvailabilitySlot) => void;
 }) {
   const t = useTranslations('booking.r2');
-  const [hovered, setHovered] = useState(false);
   const showHint = slot.remainingTables < LOW_CAPACITY_THRESHOLD;
-
-  let bg: string;
-  let color: string;
-  let border: string;
-  if (isSelected) {
-    bg = 'var(--amber, #d4820a)';
-    color = '#fff';
-    border = '1px solid transparent';
-  } else if (hovered) {
-    bg = 'rgba(15, 13, 8, 0.08)';
-    color = 'var(--night, #0f0d08)';
-    border = '1px solid rgba(15, 13, 8, 0.12)';
-  } else {
-    bg = 'rgba(15, 13, 8, 0.04)';
-    color = 'var(--night, #0f0d08)';
-    border = '1px solid rgba(156, 139, 106, 0.18)';
-  }
 
   return (
     <button
       type="button"
       onClick={() => onSelect(slot)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       aria-pressed={isSelected}
-      style={{
-        minHeight: 60,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 2,
-        borderRadius: 8,
-        border,
-        background: bg,
-        color,
-        cursor: 'pointer',
-        padding: '8px 4px',
-        transition: 'background 0.1s ease, border-color 0.1s ease',
-      }}
+      className={`${s.slot} ${isSelected ? s.slotSelected : ''}`}
     >
-      <span
-        style={{
-          fontSize: 15,
-          fontFamily: 'var(--font-jost), sans-serif',
-          fontWeight: isSelected ? 600 : 400,
-          lineHeight: 1,
-        }}
-      >
-        {slot.time}
-      </span>
+      <span className={s.slotTime}>{slot.time}</span>
       {/* Reserved space for hint — always rendered to prevent grid jump */}
-      <span
-        aria-hidden={!showHint}
-        style={{
-          fontSize: 9,
-          fontFamily: 'var(--font-jost), sans-serif',
-          fontWeight: 600,
-          letterSpacing: '0.07em',
-          textTransform: 'uppercase',
-          color: isSelected ? 'rgba(255,255,255,0.75)' : 'var(--amber, #d4820a)',
-          lineHeight: 1,
-          minHeight: 11,
-          opacity: showHint ? 1 : 0,
-        }}
-      >
-        {showHint ? t('tables_left', { count: slot.remainingTables }) : ' '}
+      <span aria-hidden={!showHint} className={`${s.slotHint} ${showHint ? '' : s.slotHintHidden}`}>
+        {showHint ? t('tables_left', { count: slot.remainingTables }) : ' '}
       </span>
     </button>
   );

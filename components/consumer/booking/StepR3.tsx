@@ -8,6 +8,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { PinIcon } from './GuestIcons';
+import s from './guest.module.css';
 import { useTranslations } from 'next-intl';
 import { useBookingFlow } from '@/lib/booking/state';
 import type { ConsumerZone } from '@/lib/booking/zones';
@@ -46,26 +48,15 @@ export function StepR3({ zones }: Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <h2
-        style={{
-          fontFamily: 'var(--font-raleway), serif',
-          fontWeight: 900,
-          fontSize: 'clamp(18px, 3vw, 22px)',
-          color: 'var(--night, #0f0d08)',
-          margin: 0,
-        }}
-      >
+    <div className={s.section} style={{ gap: 20 }}>
+      <h2 className={s.sectionTitle}>
+        <span className={s.stepBadge} aria-hidden="true">
+          <PinIcon size={17} />
+        </span>
         {t('heading')}
       </h2>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-          gap: 12,
-        }}
-      >
+      <div className={s.options}>
         {availableZones.map((zone) => (
           <ZoneCard
             key={zone.id}
@@ -96,69 +87,18 @@ function ZoneCard({
   selected: boolean;
   onClick: () => void;
 }) {
-  const [hovered, setHovered] = useState(false);
-
-  let bg: string;
-  let color: string;
-  let border: string;
-  if (selected) {
-    bg = 'var(--amber, #d4820a)';
-    color = '#fff';
-    border = '1px solid transparent';
-  } else if (hovered) {
-    bg = 'rgba(15, 13, 8, 0.08)';
-    color = 'var(--night, #0f0d08)';
-    border = '1px solid rgba(15, 13, 8, 0.12)';
-  } else {
-    bg = 'rgba(15, 13, 8, 0.04)';
-    color = 'var(--night, #0f0d08)';
-    border = '1px solid rgba(156, 139, 106, 0.2)';
-  }
-
   return (
     <button
       type="button"
       onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       aria-pressed={selected}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        gap: 4,
-        padding: '16px 20px',
-        borderRadius: 8,
-        border,
-        background: bg,
-        color,
-        cursor: 'pointer',
-        textAlign: 'left',
-        transition: 'background 0.1s ease, border-color 0.1s ease',
-      }}
+      className={`${s.option} ${selected ? s.optionSelected : ''}`}
     >
-      <span
-        style={{
-          fontFamily: 'var(--font-raleway), serif',
-          fontWeight: 900,
-          fontSize: 16,
-          lineHeight: 1.2,
-          color: selected ? '#fff' : 'var(--night, #0f0d08)',
-        }}
-      >
-        {label}
+      <span className={s.radio} aria-hidden="true" />
+      <span className={s.optionText}>
+        <span className={s.optionLabel}>{label}</span>
+        {hint ? <span className={s.optionHint}>{hint}</span> : null}
       </span>
-      {hint ? (
-        <span
-          style={{
-            fontSize: 11,
-            fontFamily: 'var(--font-jost), sans-serif',
-            color: selected ? 'rgba(255,255,255,0.75)' : 'rgba(15, 13, 8, 0.5)',
-          }}
-        >
-          {hint}
-        </span>
-      ) : null}
     </button>
   );
 }

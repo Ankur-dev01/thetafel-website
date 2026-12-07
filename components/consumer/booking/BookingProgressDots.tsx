@@ -1,7 +1,10 @@
 // components/consumer/booking/BookingProgressDots.tsx
 //
-// Row of N dots. Past + current dots are amber-filled; future dots are
-// translucent night. Inline styles match the codebase convention.
+// Segmented progress bar: one rounded segment per VISIBLE step. Past and
+// current segments fill with brand orange. (File name kept for history; it
+// used to be a row of dots.)
+
+import s from './guest.module.css';
 
 interface Props {
   current: number; // 1-indexed
@@ -11,7 +14,7 @@ interface Props {
 export function BookingProgressDots({ current, total }: Props) {
   return (
     <div
-      style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+      className={s.progressBar}
       role="progressbar"
       aria-valuemin={1}
       aria-valuemax={total}
@@ -19,20 +22,11 @@ export function BookingProgressDots({ current, total }: Props) {
     >
       {Array.from({ length: total }, (_, i) => {
         const idx = i + 1;
-        const isFilled = idx <= current;
         return (
           <span
             key={idx}
             aria-hidden="true"
-            style={{
-              display: 'block',
-              width: 9,
-              height: 9,
-              borderRadius: '50%',
-              backgroundColor: isFilled ? 'var(--amber)' : 'rgba(15, 13, 8, 0.15)',
-              transition: 'background-color 0.2s ease',
-              flexShrink: 0,
-            }}
+            className={`${s.progressSeg} ${idx <= current ? s.progressSegDone : ''}`}
           />
         );
       })}

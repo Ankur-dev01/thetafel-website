@@ -17,6 +17,8 @@ import { useTranslations } from 'next-intl';
 import type { BookingConfig, GuestDraft } from '@/lib/booking/types';
 import { useBookingFlow } from '@/lib/booking/state';
 import { validateGuestFields } from '@/lib/booking/guestValidation';
+import { SparkIcon } from './GuestIcons';
+import s from './guest.module.css';
 
 interface Props {
   config: BookingConfig;
@@ -25,10 +27,6 @@ interface Props {
 type RequiredField = 'name' | 'email' | 'phone';
 type AnyField = RequiredField | 'note' | 'allergies' | 'occasion' | 'requests';
 
-const ERROR_RED = '#b91c1c';
-const BORDER_DEFAULT = 'rgba(15, 13, 8, 0.15)';
-const BORDER_ERROR = '#b91c1c';
-const BORDER_FOCUS_AMBER = 'var(--amber, #d4820a)';
 
 export function StepR4({ config }: Props) {
   const t = useTranslations('booking.r4');
@@ -60,20 +58,15 @@ export function StepR4({ config }: Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <h2
-        style={{
-          fontFamily: 'var(--font-raleway), serif',
-          fontWeight: 900,
-          fontSize: 'clamp(18px, 3vw, 22px)',
-          color: 'var(--night, #0f0d08)',
-          margin: 0,
-        }}
-      >
+    <div className={s.section} style={{ gap: 22 }}>
+      <h2 className={s.sectionTitle}>
+        <span className={s.stepBadge} aria-hidden="true">
+          <SparkIcon size={17} />
+        </span>
         {t('heading')}
       </h2>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div className={s.fields}>
         <TextField
           label={t('name_label')}
           required
@@ -85,31 +78,33 @@ export function StepR4({ config }: Props) {
           autoComplete="name"
         />
 
-        <TextField
-          label={t('email_label')}
-          required
-          name="email"
-          type="email"
-          value={guest.email}
-          onChange={(v) => updateGuest({ email: v })}
-          onBlur={() => markTouched('email')}
-          error={showError('email') ? t('errors.email_invalid') : undefined}
-          autoComplete="email"
-          inputMode="email"
-        />
+        <div className={s.fieldRow}>
+          <TextField
+            label={t('email_label')}
+            required
+            name="email"
+            type="email"
+            value={guest.email}
+            onChange={(v) => updateGuest({ email: v })}
+            onBlur={() => markTouched('email')}
+            error={showError('email') ? t('errors.email_invalid') : undefined}
+            autoComplete="email"
+            inputMode="email"
+          />
 
-        <TextField
-          label={t('phone_label')}
-          required
-          name="phone"
-          type="tel"
-          value={guest.phone}
-          onChange={(v) => updateGuest({ phone: v })}
-          onBlur={() => markTouched('phone')}
-          error={showError('phone') ? t('errors.phone_invalid') : undefined}
-          autoComplete="tel"
-          inputMode="tel"
-        />
+          <TextField
+            label={t('phone_label')}
+            required
+            name="phone"
+            type="tel"
+            value={guest.phone}
+            onChange={(v) => updateGuest({ phone: v })}
+            onBlur={() => markTouched('phone')}
+            error={showError('phone') ? t('errors.phone_invalid') : undefined}
+            autoComplete="tel"
+            inputMode="tel"
+          />
+        </div>
 
         {config.questionAllergies && (
           <TextAreaField
@@ -154,47 +149,16 @@ export function StepR4({ config }: Props) {
         />
 
         {/* Marketing consent */}
-        <label
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 10,
-            cursor: 'pointer',
-            paddingTop: 4,
-          }}
-        >
+        <label className={s.check}>
           <input
             type="checkbox"
             checked={marketingConsent}
             onChange={(e) => updateDraft({ marketingConsent: e.target.checked })}
-            style={{
-              marginTop: 2,
-              width: 16,
-              height: 16,
-              accentColor: 'var(--amber, #d4820a)',
-              cursor: 'pointer',
-              flexShrink: 0,
-            }}
+            className={s.checkInput}
           />
-          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span
-              style={{
-                fontSize: 14,
-                fontFamily: 'var(--font-jost), sans-serif',
-                color: 'var(--night, #0f0d08)',
-              }}
-            >
-              {t('marketing_label')}
-            </span>
-            <span
-              style={{
-                fontSize: 11,
-                fontFamily: 'var(--font-jost), sans-serif',
-                color: 'rgba(15, 13, 8, 0.5)',
-              }}
-            >
-              {t('marketing_hint')}
-            </span>
+          <span className={s.checkText}>
+            <span className={s.checkLabel}>{t('marketing_label')}</span>
+            <span className={s.checkHint}>{t('marketing_hint')}</span>
           </span>
         </label>
       </div>
@@ -231,27 +195,14 @@ function TextField({
   autoComplete,
   inputMode,
 }: TextFieldProps) {
-  const [focused, setFocused] = useState(false);
   const id = `field-${name}`;
   const hasError = Boolean(error);
 
-  const borderColor = hasError ? BORDER_ERROR : focused ? BORDER_FOCUS_AMBER : BORDER_DEFAULT;
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label
-        htmlFor={id}
-        style={{
-          fontSize: 10,
-          fontFamily: 'var(--font-jost), sans-serif',
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: 'rgba(15, 13, 8, 0.6)',
-        }}
-      >
+    <div className={s.field}>
+      <label htmlFor={id} className={s.label}>
         {label}
-        {required ? <span aria-hidden="true"> *</span> : null}
+        {required ? <span aria-hidden="true" className={s.labelReq}> *</span> : null}
       </label>
       <input
         id={id}
@@ -259,39 +210,16 @@ function TextField({
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={() => { setFocused(false); onBlur?.(); }}
-        onFocus={() => setFocused(true)}
+        onBlur={() => onBlur?.()}
         autoComplete={autoComplete}
         inputMode={inputMode}
         aria-required={required || undefined}
         aria-invalid={hasError || undefined}
         aria-describedby={hasError ? `${id}-error` : undefined}
-        style={{
-          height: 44,
-          borderRadius: 6,
-          border: `1px solid ${borderColor}`,
-          background: '#fff',
-          padding: '0 12px',
-          fontSize: 14,
-          fontFamily: 'var(--font-jost), sans-serif',
-          color: 'var(--night, #0f0d08)',
-          outline: 'none',
-          transition: 'border-color 0.15s ease',
-          width: '100%',
-          boxSizing: 'border-box',
-        }}
+        className={`${s.input} ${hasError ? s.inputError : ''}`}
       />
       {hasError ? (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          style={{
-            fontSize: 11,
-            fontFamily: 'var(--font-jost), sans-serif',
-            color: ERROR_RED,
-            margin: 0,
-          }}
-        >
+        <p id={`${id}-error`} role="alert" className={s.fieldError}>
           {error}
         </p>
       ) : null}
@@ -309,22 +237,11 @@ interface TextAreaFieldProps {
 }
 
 function TextAreaField({ label, name, value, onChange, placeholder, maxLength }: TextAreaFieldProps) {
-  const [focused, setFocused] = useState(false);
   const id = `field-${name}`;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label
-        htmlFor={id}
-        style={{
-          fontSize: 10,
-          fontFamily: 'var(--font-jost), sans-serif',
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: 'rgba(15, 13, 8, 0.6)',
-        }}
-      >
+    <div className={s.field}>
+      <label htmlFor={id} className={s.label}>
         {label}
       </label>
       <textarea
@@ -332,25 +249,10 @@ function TextAreaField({ label, name, value, onChange, placeholder, maxLength }:
         name={name}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
         placeholder={placeholder}
         maxLength={maxLength}
         rows={3}
-        style={{
-          borderRadius: 6,
-          border: `1px solid ${focused ? BORDER_FOCUS_AMBER : BORDER_DEFAULT}`,
-          background: '#fff',
-          padding: '10px 12px',
-          fontSize: 14,
-          fontFamily: 'var(--font-jost), sans-serif',
-          color: 'var(--night, #0f0d08)',
-          outline: 'none',
-          resize: 'vertical',
-          transition: 'border-color 0.15s ease',
-          width: '100%',
-          boxSizing: 'border-box',
-        }}
+        className={s.textarea}
       />
     </div>
   );

@@ -13,6 +13,8 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ChevronLeftIcon, ChevronRightIcon } from './GuestIcons';
+import s from './guest.module.css';
 
 interface Props {
   /** YYYY-MM-DD or null. */
@@ -48,7 +50,6 @@ export function DatePicker({
   locale,
 }: Props) {
   const t = useTranslations('booking.r1');
-  const [hoveredDate, setHoveredDate] = useState<string | null>(null);
 
   const [visibleYM, setVisibleYM] = useState<{ year: number; month: number }>(() => {
     const [y, m] = minDate.split('-').map(Number);
@@ -66,10 +67,14 @@ export function DatePicker({
 
   const dayHeaders = useMemo(() => buildIsoDayHeaders(locale), [locale]);
 
-  const cells = useMemo(
-    () => buildMonthGrid(visibleYM, minDate, maxDate, openDaysOfWeek),
-    [visibleYM, minDate, maxDate, openDaysOfWeek],
-  );
+  const cells = useMemo(() => {
+    const all = buildMonthGrid(visibleYM, minDate, maxDate, openDaysOfWeek);
+    // Drop trailing weeks that hold no day of this month (purely visual:
+    // avoids an empty sixth row under short months).
+    let end = all.length;
+    while (end > 7 && all.slice(end - 7, end).every((c) => !c.inMonth)) end -= 7;
+    return all.slice(0, end);
+  }, [visibleYM, minDate, maxDate, openDaysOfWeek]);
 
   const canPrev = isMonthAfter(visibleYM, monthOf(minDate));
   const canNext = isMonthBefore(visibleYM, monthOf(maxDate));
@@ -81,45 +86,20 @@ export function DatePicker({
     });
   }
 
-  const navBtnStyle = (disabled: boolean): React.CSSProperties => ({
-    width: 32,
-    height: 32,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: '50%',
-    border: 'none',
-    background: 'transparent',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    color: disabled ? 'rgba(15, 13, 8, 0.2)' : 'rgba(15, 13, 8, 0.6)',
-    padding: 0,
-    transition: 'background 0.1s ease, color 0.1s ease',
-  });
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className={s.cal}>
       {/* Month navigation */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+      <div className={s.calHead}>
         <button
           type="button"
           onClick={() => canPrev && step(-1)}
           disabled={!canPrev}
           aria-label={t('prev_month')}
-          style={navBtnStyle(!canPrev)}
+          className={s.iconBtn}
         >
-          <ChevronIcon direction="left" />
+          <ChevronLeftIcon size={18} />
         </button>
-        <div
-          aria-live="polite"
-          style={{
-            fontFamily: 'var(--font-raleway), serif',
-            fontWeight: 900,
-            fontSize: 15,
-            color: 'var(--night, #0f0d08)',
-            textTransform: 'capitalize',
-            letterSpacing: '-0.01em',
-          }}
-        >
+        <div aria-live="polite" className={s.calMonth}>
           {monthLabel}
         </div>
         <button
@@ -127,118 +107,76 @@ export function DatePicker({
           onClick={() => canNext && step(1)}
           disabled={!canNext}
           aria-label={t('next_month')}
-          style={navBtnStyle(!canNext)}
+          className={s.iconBtn}
         >
-          <ChevronIcon direction="right" />
+          <ChevronRightIcon size={18} />
         </button>
       </div>
 
       {/* Day headers (Mon..Sun) */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(7, 1fr)',
-          gap: 4,
-          textAlign: 'center',
-        }}
-      >
+      <div className={s.calGrid}>
         {dayHeaders.map((label, i) => (
-          <div
-            key={i}
-            style={{
-              fontSize: 10,
-              fontFamily: 'var(--font-jost), sans-serif',
-              fontWeight: 600,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: 'rgba(15, 13, 8, 0.35)',
-              padding: '4px 0',
-            }}
-          >
-            {label}
+          <div key={i} className={`${s.calDow} ${i >= 5 ? s.calDowWeekend : ''}`}>
+            {label.replace(/\.$/, '')}
           </div>
         ))}
       </div>
 
       {/* Day grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+      <div className={s.calGrid}>
         {cells.map((cell) => {
           if (!cell.inMonth) {
-            return <div key={cell.date} aria-hidden="true" style={{ height: 40 }} />;
+            return <div key={cell.date} aria-hidden="true" className={s.dayEmpty} />;
           }
 
           const isSelected = cell.date === selectedDate;
-          const isHovered = cell.date === hoveredDate && cell.isSelectable;
           const day = Number(cell.date.slice(-2));
 
           if (cell.isSelectable) {
-            let bg = 'transparent';
-            let color = 'var(--night, #0f0d08)';
-            let border = '1px solid transparent';
-
-            if (isSelected) {
-              bg = 'var(--amber, #d4820a)';
-              color = '#fff';
-              border = '1px solid transparent';
-            } else if (cell.isToday) {
-              bg = isHovered ? 'rgba(212, 130, 10, 0.1)' : 'transparent';
-              border = '1px solid rgba(212, 130, 10, 0.5)';
-            } else if (isHovered) {
-              bg = 'rgba(15, 13, 8, 0.05)';
-            }
-
+            const cls = [s.day, cell.isToday ? s.dayToday : '', isSelected ? s.daySelected : '']
+              .filter(Boolean)
+              .join(' ');
             return (
               <button
                 key={cell.date}
                 type="button"
                 onClick={() => onSelect(cell.date)}
-                onMouseEnter={() => setHoveredDate(cell.date)}
-                onMouseLeave={() => setHoveredDate(null)}
                 aria-pressed={isSelected}
-                style={{
-                  height: 40,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 6,
-                  border,
-                  background: bg,
-                  color,
-                  fontSize: 14,
-                  fontFamily: 'var(--font-jost), sans-serif',
-                  fontWeight: isSelected ? 600 : 400,
-                  cursor: 'pointer',
-                  transition: 'background 0.1s ease, border-color 0.1s ease',
-                  padding: 0,
-                }}
+                className={cls}
               >
                 {day}
               </button>
             );
           }
 
+          // Closed weekday inside the bookable window gets a strike; past
+          // and beyond-window days are simply muted.
+          const showClosed = cell.isClosed && !cell.isPast && !cell.isFuture;
           return (
             <div
               key={cell.date}
               aria-disabled="true"
               title={cell.isClosed ? t('closed_day') : undefined}
-              style={{
-                height: 40,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: 6,
-                fontSize: 14,
-                fontFamily: 'var(--font-jost), sans-serif',
-                color: 'rgba(15, 13, 8, 0.2)',
-                cursor: 'not-allowed',
-                userSelect: 'none',
-              }}
+              className={`${s.dayDisabled} ${showClosed ? s.dayClosed : ''}`}
             >
               {day}
             </div>
           );
         })}
+      </div>
+
+      {/* Legend */}
+      <div className={s.calLegend} aria-hidden="true">
+        <span className={s.calLegendItem}>
+          <span className={s.legendToday} />
+          {t('today')}
+        </span>
+        {openDaysOfWeek.length < 7 && (
+          <span className={s.calLegendItem}>
+            <span className={s.legendClosed} />
+            {t('closed_day')}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -312,22 +250,4 @@ function isMonthAfter(a: { year: number; month: number }, b: { year: number; mon
 
 function isMonthBefore(a: { year: number; month: number }, b: { year: number; month: number }) {
   return a.year < b.year || (a.year === b.year && a.month < b.month);
-}
-
-function ChevronIcon({ direction }: { direction: 'left' | 'right' }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {direction === 'left' ? <path d="M15 18l-6-6 6-6" /> : <path d="M9 6l6 6-6 6" />}
-    </svg>
-  );
 }
