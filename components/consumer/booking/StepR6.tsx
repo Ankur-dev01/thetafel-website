@@ -30,6 +30,7 @@ interface ErrorDetail {
 export function StepR6({ config, zones }: Props) {
   const t = useTranslations('booking.r6');
   const td = useTranslations('booking.r5');
+  const tShared = useTranslations('booking.shared');
   const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -241,7 +242,16 @@ export function StepR6({ config, zones }: Props) {
           <span className={s.ticketWhen}>{slotLabel}</span>
         </div>
         <div className={s.ticketRows}>
-          <SummaryRow label={t('summary_party')} value={String(draft.partySize ?? '')} />
+          <SummaryRow
+            label={t('summary_party')}
+            value={
+              draft.partySize == null
+                ? ''
+                : draft.partySize === 1
+                  ? tShared('guests_one', { count: 1 })
+                  : tShared('guests_other', { count: draft.partySize })
+            }
+          />
           <SummaryRow label={t('summary_zone')} value={zoneLabel} />
           <SummaryRow label={t('summary_name')} value={draft.guest.name} />
           <SummaryRow label={t('summary_phone')} value={draft.guest.phone} />

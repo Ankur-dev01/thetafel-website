@@ -420,16 +420,17 @@
 }
 
 .dayEmpty {
+  width: 100%;
+  max-width: 48px;
   aspect-ratio: 1 / 1;
-  max-height: 52px;
 }
 
 .day {
   position: relative;
   aspect-ratio: 1 / 1;
-  max-height: 52px;
   width: 100%;
-  margin: 0 auto;
+  max-width: 48px;
+  justify-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -464,7 +465,9 @@
 .dayDisabled {
   position: relative;
   aspect-ratio: 1 / 1;
-  max-height: 52px;
+  width: 100%;
+  max-width: 48px;
+  justify-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -473,14 +476,10 @@
   cursor: not-allowed;
   user-select: none;
 }
-.dayClosed::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: rgba(16, 16, 16, 0.18);
-  transform: rotate(-45deg);
+.dayClosed {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(16, 16, 16, 0.3);
 }
 
 .calLegend {
@@ -515,7 +514,6 @@
   width: 12px;
   height: 1.5px;
   background: rgba(16, 16, 16, 0.3);
-  transform: rotate(-45deg);
 }
 
 /* ----------------------------------------------------------- party chips */
