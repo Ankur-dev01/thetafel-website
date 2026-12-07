@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { buttonClasses } from '@/components/dashboard/kit';
 import HoursDayRow from '@/components/dashboard/settings/HoursDayRow';
 import { useHoursActions } from '@/lib/dashboard/actions/hoursActions';
 import { PER_SERVICE_SCOPES } from '@/lib/dashboard/settings/hoursValidation';
@@ -120,7 +121,7 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
   function renderCard(scope: ServiceScope) {
     return (
       <div key={scope} className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid={`hours-card-${scope}`}>
-        <h3 className="text-[16px] text-ink mb-1 font-semibold">
+        <h3 className="tf-display text-[28px] md:text-[34px] text-ink mb-2">
           {t(`cards.${scope}`)}
         </h3>
         <div>
@@ -173,7 +174,6 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
             onChange={(e) => handleOverrideToggle(e.target.checked)}
             disabled={pending}
             data-testid="hours-override-toggle"
-            className="w-4 h-4 accent-tf-orange"
           />
           <span className="text-[14px] text-ink font-semibold">
             {t('perServiceOverride.label')}
@@ -198,7 +198,7 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="hours-cancel"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
+          className={buttonClasses({ variant: 'outline' })}
         >
           {t('actions.cancel')}
         </button>
@@ -207,7 +207,7 @@ export default function HoursEditor({ initialData }: { initialData: HoursEditorI
           onClick={handleSave}
           disabled={!canSave}
           data-testid="hours-save"
-          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
+          className={buttonClasses({ variant: 'accent' })}
         >
           {pending ? t('actions.saving') : t('actions.save')}
         </button>

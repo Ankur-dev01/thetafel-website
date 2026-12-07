@@ -137,7 +137,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                     disabled={busy !== null || !m.active}
                     onChange={(e) => run(`role-${m.id}`, '/api/dashboard/staff/member', { memberId: m.id, action: 'role', role: e.target.value })}
                     data-testid="staff-role-select"
-                    className="rounded-[10px] border border-hairline bg-sheet px-2 py-1.5 text-[13px] text-ink font-normal"
+                    className="rounded-full border-[1.5px] border-hairline bg-paper px-3 py-1.5 text-[13px] text-ink outline-none focus:border-ink font-normal"
                   >
                     {m.assignableRoles.map((r) => (
                       <option key={r} value={r}>{labels.roles[r]}</option>
@@ -216,7 +216,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 data-testid="staff-invite-email"
-                className="w-full rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink outline-none focus:border-amber font-normal"
+                className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink outline-none transition-colors focus:border-ink font-normal"
               />
             </label>
             <label className="block">
@@ -225,7 +225,7 @@ export default function StaffManager({ members, invites, invitableRoles, labels 
                 value={role}
                 onChange={(e) => setRole(e.target.value as InvRole)}
                 data-testid="staff-invite-role"
-                className="rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink font-normal"
+                className="rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink outline-none focus:border-ink font-normal"
               >
                 {invitableRoles.map((r) => (
                   <option key={r} value={r}>{labels.roles[r]}</option>

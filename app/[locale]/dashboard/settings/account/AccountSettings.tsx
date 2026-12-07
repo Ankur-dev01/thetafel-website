@@ -128,7 +128,7 @@ function Field({
         autoComplete={autoComplete}
         data-testid={testId}
         aria-invalid={error ? true : undefined}
-        className="w-full rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink outline-none focus:border-amber font-normal"
+        className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink outline-none transition-colors focus:border-ink font-normal"
       />
       {error && (
         <span className="block mt-1 text-[12px] text-danger font-normal" role="alert">

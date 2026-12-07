@@ -50,7 +50,7 @@ export default function CancelDialog({
 
       {depositState === 'paid' && depositAmountCents !== null && (
         <div
-          className="flex flex-col gap-1 text-[13px] text-tf-orange-text bg-ochre/30 rounded-lg px-3 py-2"
+          className="flex flex-col gap-1 text-[13px] text-ink bg-ochre rounded-field px-4 py-3"
           data-testid="cancel-dialog-deposit"
         >
           <p>{t('deposit.paid', { amount: currencyFormatter.format(depositAmountCents / 100) })}</p>
@@ -59,7 +59,7 @@ export default function CancelDialog({
         </div>
       )}
       {depositState === 'pending' && (
-        <p className="text-[13px] text-tf-orange-text bg-ochre/30 rounded-lg px-3 py-2">{t('deposit.pending')}</p>
+        <p className="text-[13px] text-ink bg-ochre rounded-field px-4 py-3">{t('deposit.pending')}</p>
       )}
 
       <div>
@@ -75,7 +75,7 @@ export default function CancelDialog({
           onChange={(e) => setReason(e.target.value.slice(0, MAX_REASON_LENGTH))}
           disabled={pending}
           rows={3}
-          className="w-full rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper resize-none focus:outline-none focus:ring-2 focus:ring-amber font-normal"
+          className="w-full rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper resize-none outline-none transition-colors focus:border-ink font-normal"
         />
         <div className="text-right text-[11px] text-muted mt-1">
           {reason.length}/{MAX_REASON_LENGTH}

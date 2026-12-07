@@ -137,7 +137,7 @@ export default function SlugCard({ currentSlug, cooldownEndsAt: initialCooldown,
       >
         {labels.label}
       </label>
-      <div className="mt-1 flex items-stretch overflow-hidden rounded-lg border border-hairline focus-within:border-tf-orange">
+      <div className="mt-1 flex items-stretch overflow-hidden rounded-field border-[1.5px] border-hairline transition-colors focus-within:border-ink">
         <span className="flex items-center bg-sheet px-3 text-[13px] text-muted font-normal">
           {labels.prefix}
         </span>

@@ -29,7 +29,7 @@ const ERROR_CODE_KEYS: Record<string, string> = {
 const labelClass = 'block text-[14px] text-muted mb-1';
 
 const selectClass =
-  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
+  'w-full rounded-field border-[1.5px] border-hairline px-4 py-2.5 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink disabled:opacity-50';
 
 export default function QrSettingsEditor({ initialData }: QrSettingsEditorProps) {
   const t = useTranslations('dashboard.settings.qr');
@@ -174,7 +174,7 @@ export default function QrSettingsEditor({ initialData }: QrSettingsEditorProps)
               disabled={pending}
               data-testid="qr-accent-color-hex"
               placeholder="#d4820a"
-              className="w-32 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50 font-normal"
+              className="w-32 rounded-field border-[1.5px] border-hairline px-4 py-3 text-[15px] text-ink bg-paper outline-none transition-colors focus:border-ink disabled:opacity-50 font-normal"
             />
           </div>
           <p className="mt-1 text-[12px] text-muted">{t('config.accentColor.help')}</p>
