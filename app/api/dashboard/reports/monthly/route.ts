@@ -1,4 +1,4 @@
-// GET /api/dashboard/reports/monthly?month=YYYY-MM&format=pdf|csv&locale=nl|en
+// GET /api/dashboard/reports/monthly?month=YYYY-MM&format=pdf|xlsx (csv accepted as an old alias of xlsx)&locale=nl|en
 // Monthly restaurant report from Insights. Same gate as the Insights page:
 // owner + manager ('insights.read'), Plus and up. Revenue lines are Premium only.
 
@@ -11,7 +11,8 @@ import { amsterdamCivilDate } from '@/lib/dashboard/date/amsterdamDay'
 import { loadInsightData } from '@/lib/dashboard/insights/queries'
 import { daysBetween } from '@/lib/dashboard/insights/compute'
 import { buildMonthlyReport, isReportableMonth, monthBounds } from '@/lib/dashboard/reports/monthlyReport'
-import { buildMonthlyReportCsv } from '@/lib/dashboard/reports/monthlyReportCsv'
+import { buildMonthlyReportSheet } from '@/lib/dashboard/reports/monthlyReportSheet'
+import { buildXlsx, XLSX_CONTENT_TYPE } from '@/lib/export/xlsx'
 import { renderMonthlyReportPdf } from '@/lib/dashboard/reports/monthlyReportPdf'
 
 export const runtime = 'nodejs'
@@ -36,7 +37,8 @@ export async function GET(req: NextRequest) {
 
   const sp = req.nextUrl.searchParams
   const locale: 'nl' | 'en' = sp.get('locale') === 'en' ? 'en' : 'nl'
-  const format = sp.get('format') === 'csv' ? 'csv' : 'pdf'
+  const rawFormat = sp.get('format')
+  const format = rawFormat === 'xlsx' || rawFormat === 'csv' ? 'xlsx' : 'pdf'
   const today = amsterdamCivilDate(new Date())
   const month = sp.get('month') ?? today.slice(0, 7)
   if (!isReportableMonth(month, today)) {
@@ -78,12 +80,12 @@ export async function GET(req: NextRequest) {
 
   const base = `${locale === 'en' ? 'monthly-report' : 'maandrapport'}-${slugify(restaurantName)}-${month}`
 
-  if (format === 'csv') {
-    return new NextResponse(buildMonthlyReportCsv(report, locale, includeRevenue), {
+  if (format === 'xlsx') {
+    return new NextResponse(Buffer.from(buildXlsx(buildMonthlyReportSheet(report, locale, includeRevenue))), {
       status: 200,
       headers: {
-        'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${base}.csv"`,
+        'Content-Type': XLSX_CONTENT_TYPE,
+        'Content-Disposition': `attachment; filename="${base}.xlsx"`,
         'Cache-Control': 'private, no-store',
       },
     })

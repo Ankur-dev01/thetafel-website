@@ -211,15 +211,6 @@ export default function QrSettingsEditor({ initialData }: QrSettingsEditorProps)
         <p className="mt-[-2px] ml-6 text-[12px] text-muted">{t('config.payAtTable.help')}</p>
       </div>
 
-      <div className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="qr-codes-placeholder">
-        <h3 className="text-[16px] text-ink mb-1.5 font-semibold">
-          {t('codes.sectionTitle')}
-        </h3>
-        <p className="text-[13px] text-muted font-normal">
-          {t('codes.comingSoonBody')}
-        </p>
-      </div>
-
       {displayedErrorCode && (
         <p className="text-[13px] text-danger" data-testid="qr-form-error">
           {t(ERROR_CODE_KEYS[displayedErrorCode] ?? 'errors.saveFailed')}

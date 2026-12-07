@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import FloorTableRow from '@/components/dashboard/settings/FloorTableRow';
+import TableQrModal, { type TableQrModalTable } from '@/components/dashboard/qr/TableQrModal';
 import { useFloorPlanActions } from '@/lib/dashboard/actions/floorPlanActions';
 import {
   MAX_SEATS,
@@ -23,7 +24,8 @@ type EditableTable = {
   seats: number;
   isBookable: boolean;
   isQrEnabled: boolean;
-  qrImagePath: string | null;
+  /** The table has a QR link (every saved table does; see lib/qr/token.ts). */
+  hasQrCode: boolean;
 };
 
 type Baseline = {
@@ -53,7 +55,7 @@ function tablesFromInitial(zones: FloorZone[], tablesByZone: Record<string, Floo
         seats: table.seats,
         isBookable: table.isBookable,
         isQrEnabled: table.isQrEnabled,
-        qrImagePath: table.qrImagePath,
+        hasQrCode: table.qrToken !== null,
       });
     }
   }
@@ -76,12 +78,14 @@ function newTableRow(zoneId: string): EditableTable {
     seats: 2,
     isBookable: true,
     isQrEnabled: false,
-    qrImagePath: null,
+    hasQrCode: false,
   };
 }
 
 export default function FloorPlanEditor({ initialData }: { initialData: FloorPlanInitialData }) {
   const t = useTranslations('dashboard.settings.floor');
+  const tq = useTranslations('dashboard.settings.qr.codes');
+  const [qrTable, setQrTable] = useState<TableQrModalTable | null>(null);
   const { pending, saveFloorPlan } = useFloorPlanActions();
 
   const [baseline, setBaseline] = useState<Baseline>({
@@ -271,7 +275,8 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
     if (result.ok) {
       const filledTables = tables.map((t) => {
         const idx = newTableClientIds.indexOf(t.clientId);
-        return idx >= 0 && result.addedIds[idx] ? { ...t, id: result.addedIds[idx] } : t;
+        // A saved new table gets its QR link on the server straight away.
+        return idx >= 0 && result.addedIds[idx] ? { ...t, id: result.addedIds[idx], hasQrCode: true } : t;
       });
       setTables(filledTables);
       setBaseline({ zones: cloneZones(zones), tables: cloneTables(filledTables) });
@@ -353,7 +358,14 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
                   seats={table.seats}
                   isBookable={table.isBookable}
                   isQrEnabled={table.isQrEnabled}
-                  qrImagePath={table.qrImagePath}
+                  onViewQr={
+                    table.id && table.hasQrCode
+                      ? () => {
+                          const zoneName = zones.find((z) => z.id === table.zoneId)?.name ?? null;
+                          setQrTable({ id: table.id as string, label: table.label, zoneName, isQrEnabled: table.isQrEnabled });
+                        }
+                      : null
+                  }
                   onChangeLabel={(v) => updateTable(table.clientId, { label: v })}
                   onChangeSeats={(v) => updateTable(table.clientId, { seats: v })}
                   onChangeBookable={(v) => updateTable(table.clientId, { isBookable: v })}
@@ -381,7 +393,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
                   capacityLabel={t('row.capacityLabel')}
                   bookableLabel={t('row.bookableLabel')}
                   qrLabel={t('row.qrLabel')}
-                  qrNotGenerated={t('row.qrNotGenerated')}
+                  qrViewLabel={tq('view')}
                   deleteLabel={t('row.delete')}
                 />
               ))}
@@ -435,6 +447,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
           {pending ? t('actions.saving') : t('actions.save')}
         </button>
       </div>
+      {qrTable && <TableQrModal table={qrTable} onClose={() => setQrTable(null)} />}
     </div>
   );
 }

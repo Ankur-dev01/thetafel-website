@@ -1,7 +1,9 @@
-// Pure checks for the transaction-fee month views, CSV and statement window (no browser, DB or Mollie).
+// Pure checks for the transaction-fee month views, Excel download and statement window (no browser, DB or Mollie).
 import { test, expect } from '@playwright/test'
 import { addMonths, amsterdamMonthOf, monthRange, rowTouchesMonth, summariseFees, type FeeRow } from '../../../lib/fees/summary'
-import { buildFeeCsv } from '../../../lib/fees/csv'
+import { buildFeeSheet } from '../../../lib/fees/exportSheet'
+import { buildXlsx } from '../../../lib/export/xlsx'
+import { strFromU8, unzipSync } from 'fflate'
 import { isStatementWindow } from '../../../lib/fees/sendFeeStatements.window'
 
 const row = (over: Partial<FeeRow>): FeeRow => ({
@@ -54,22 +56,26 @@ test.describe('summariseFees', () => {
   })
 })
 
-test.describe('fee CSV', () => {
+test.describe('fee Excel download', () => {
   const labels = {
-    date: 'Datum', order: 'Bestelling', base: 'Bestelbedrag', fee: 'Kosten', credited: 'Gecrediteerd', status: 'Status',
-    statuses: { collected: 'Ingehouden' },
+    sheet: 'Transactiekosten', date: 'Datum', order: 'Bestelling', base: 'Bestelbedrag', fee: 'Kosten', credited: 'Gecrediteerd',
+    status: 'Status', total: 'Totaal', statuses: { collected: 'Ingehouden' },
   }
-  test('BOM, semicolons, decimal comma, CRLF', () => {
-    const csv = buildFeeCsv([{ ...row({}), order_ref: 'PU-AB12CD34' }], '2026-09', labels)
-    expect(csv.startsWith('﻿')).toBe(true)
-    const lines = csv.slice(1).split('\r\n')
-    expect(lines[0]).toBe('Datum;Bestelling;Bestelbedrag;Kosten;Gecrediteerd;Status')
-    expect(lines[1]).toBe('2026-09-10;PU-AB12CD34;40,00;2,00;0,00;Ingehouden')
+  test('typed columns: a real date, euros as numbers, a totals row', () => {
+    const sheet = buildFeeSheet([{ ...row({}), order_ref: 'PU-AB12CD34' }], '2026-09', labels, 'nl')
+    expect(sheet.columns.map((c) => c.header)).toEqual(['Datum', 'Bestelling', 'Bestelbedrag', 'Kosten', 'Gecrediteerd', 'Status'])
+    expect(sheet.columns.map((c) => c.kind)).toEqual(['date', 'text', 'money', 'money', 'money', 'text'])
+    expect(sheet.rows[0]).toEqual(['2026-09-10', 'PU-AB12CD34', 4000, 200, 0, 'Ingehouden'])
+    expect(sheet.totals).toEqual(['Totaal', null, 4000, 200, 0, null])
+    const xml = strFromU8(unzipSync(buildXlsx(sheet))['xl/worksheets/sheet1.xml'])
+    expect(xml).toContain('<c r="C2" s="2"><v>40</v></c>')
   })
-  test('formula injection is neutralised', () => {
-    const csv = buildFeeCsv([{ ...row({}), order_ref: '=HYPERLINK("http://x")' }], '2026-09', labels)
-    expect(csv).toContain("'=HYPERLINK")
-    expect(csv).not.toMatch(/;=HYPERLINK/)
+  test('a formula-looking order ref stays plain text', () => {
+    const sheet = buildFeeSheet([{ ...row({}), order_ref: '=HYPERLINK("http://x")' }], '2026-09', labels, 'nl')
+    const xml = strFromU8(unzipSync(buildXlsx(sheet))['xl/worksheets/sheet1.xml'])
+    expect(xml).toContain('t="inlineStr"')
+    expect(xml).toContain('=HYPERLINK(&quot;http://x&quot;)')
+    expect(xml).not.toContain('<f>')
   })
 })
 

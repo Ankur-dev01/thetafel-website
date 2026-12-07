@@ -1,24 +1,25 @@
 // GET /api/dashboard/billing/fees/export?month=YYYY-MM&locale=nl|en   (settings.billing.fees: owner only)
-// CSV of the platform fee ledger for one month. Same style as the guest export.
+// Excel (.xlsx) of the platform fee ledger for one month. Same style as the guest export.
 
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { resolveFeatureContext, NO_STORE } from '@/lib/dashboard/guests/guard'
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit'
 import { loadMonthFees } from '@/lib/fees/query'
-import { buildFeeCsv, type FeeCsvLabels } from '@/lib/fees/csv'
+import { buildFeeSheet, type FeeExportLabels } from '@/lib/fees/exportSheet'
+import { buildXlsx, XLSX_CONTENT_TYPE } from '@/lib/export/xlsx'
 import { amsterdamMonthOf, MONTH_RE } from '@/lib/fees/summary'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const LABELS: Record<'nl' | 'en', FeeCsvLabels> = {
+const LABELS: Record<'nl' | 'en', FeeExportLabels> = {
   nl: {
-    date: 'Datum', order: 'Bestelling', base: 'Bestelbedrag (EUR)', fee: 'Kosten (EUR)', credited: 'Gecrediteerd (EUR)', status: 'Status',
+    sheet: 'Transactiekosten', date: 'Datum', order: 'Bestelling', base: 'Bestelbedrag', fee: 'Kosten', credited: 'Gecrediteerd', status: 'Status', total: 'Totaal',
     statuses: { collected: 'Ingehouden', owed_to_restaurant: 'Gecrediteerd', reversed: 'Teruggedraaid', partially_reversed: 'Deels gecrediteerd' },
   },
   en: {
-    date: 'Date', order: 'Order', base: 'Order amount (EUR)', fee: 'Fee (EUR)', credited: 'Credited back (EUR)', status: 'Status',
+    sheet: 'Transaction fees', date: 'Date', order: 'Order', base: 'Order amount', fee: 'Fee', credited: 'Credited back', status: 'Status', total: 'Total',
     statuses: { collected: 'Collected', owed_to_restaurant: 'Credited back', reversed: 'Reversed', partially_reversed: 'Partly credited back' },
   },
 }
@@ -36,7 +37,7 @@ export async function GET(req: NextRequest) {
 
   const admin = await createSupabaseServerClientAdmin()
   const { rows } = await loadMonthFees(admin, restaurantId, rawMonth)
-  const csv = buildFeeCsv(rows, rawMonth, LABELS[locale])
+  const file = buildXlsx(buildFeeSheet(rows, rawMonth, LABELS[locale], locale))
 
   await dashboardAudit({
     restaurantId,
@@ -45,11 +46,11 @@ export async function GET(req: NextRequest) {
     eventData: { month: rawMonth, rows: rows.length },
   })
 
-  return new NextResponse(csv, {
+  return new NextResponse(Buffer.from(file), {
     status: 200,
     headers: {
-      'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="transactiekosten-${rawMonth}.csv"`,
+      'Content-Type': XLSX_CONTENT_TYPE,
+      'Content-Disposition': `attachment; filename="${locale === 'en' ? 'transaction-fees' : 'transactiekosten'}-${rawMonth}.xlsx"`,
       'X-Row-Count': String(rows.length),
       'Access-Control-Expose-Headers': 'X-Row-Count, Content-Disposition',
       'Cache-Control': 'private, no-store',

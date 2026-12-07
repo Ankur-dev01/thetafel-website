@@ -15,7 +15,7 @@ type Props = {
 
 /**
  * "Maandrapport" — pick a month and download it as PDF (to read or print) or
- * CSV (for Excel or the accountant). Plain links to the report route, so the
+ * Excel (for the spreadsheet or the accountant). Plain links to the report route, so the
  * browser handles the download and nothing heavy loads with the page.
  */
 export default function MonthlyReportCard({ months, locale, revenueIncluded }: Props) {
@@ -32,7 +32,7 @@ export default function MonthlyReportCard({ months, locale, revenueIncluded }: P
     return s.charAt(0).toUpperCase() + s.slice(1);
   };
 
-  const href = (format: 'pdf' | 'csv') =>
+  const href = (format: 'pdf' | 'xlsx') =>
     `/api/dashboard/reports/monthly?month=${month}&format=${format}&locale=${locale}`;
 
   return (
@@ -73,13 +73,13 @@ export default function MonthlyReportCard({ months, locale, revenueIncluded }: P
             {t('pdf')}
           </a>
           <a
-            href={href('csv')}
+            href={href('xlsx')}
             download
-            data-testid="report-download-csv"
+            data-testid="report-download-xlsx"
             className={buttonClasses({ variant: 'light', size: 'sm' })}
           >
             <Icon name="download" size={18} />
-            {t('csv')}
+            {t('xlsx')}
           </a>
         </div>
       </div>

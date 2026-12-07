@@ -9,10 +9,11 @@ import { OrderSubmit } from '@/components/consumer/qr/OrderSubmit'
 import { buildRestaurantMetadata } from '@/lib/consumer/metadata'
 import { resolveBrandTokens } from '@/lib/consumer/brandTokens'
 import type { PayMode } from '@/lib/qr/payModesForRestaurant'
+import { QR_TOKEN_RE } from '@/lib/qr/token'
 
 export const revalidate = 60
 
-const TOKEN_RE = /^[A-Za-z0-9_-]{20,32}$/
+const TOKEN_RE = QR_TOKEN_RE
 const VALID_MODES: PayMode[] = ['pay_now', 'pay_at_table']
 
 export async function generateMetadata({

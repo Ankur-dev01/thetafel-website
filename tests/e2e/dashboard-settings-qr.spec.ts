@@ -32,7 +32,7 @@ test.describe('Settings — QR ordering editor (D5.5)', () => {
     await expect(page.locator('[data-testid="qr-accent-color-hex"]')).toHaveValue('#d4820a')
     await expect(page.locator('[data-testid="qr-pay-now"]')).toBeChecked()
     await expect(page.locator('[data-testid="qr-pay-at-table"]')).toBeChecked()
-    await expect(page.locator('[data-testid="qr-codes-placeholder"]')).toBeVisible()
+    await expect(page.locator('[data-testid="qr-codes-section"]')).toBeVisible()
   })
 
   test('T2: change auto-accept off, item notes off, accent colour, save, reload, persists', async ({ page }) => {

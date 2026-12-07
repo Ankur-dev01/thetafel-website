@@ -11,10 +11,11 @@ import { MenuBrowser } from '@/components/consumer/menu/MenuBrowser'
 import { buildRestaurantMetadata } from '@/lib/consumer/metadata'
 import { auditLog } from '@/lib/consumer/audit'
 import { resolveBrandTokens } from '@/lib/consumer/brandTokens'
+import { QR_TOKEN_RE } from '@/lib/qr/token'
 
 export const revalidate = 60
 
-const TOKEN_RE = /^[A-Za-z0-9_-]{20,32}$/
+const TOKEN_RE = QR_TOKEN_RE
 
 export async function generateMetadata({
   params,
