@@ -12,6 +12,8 @@ import { latestBookableDate } from '@/lib/booking/types';
 import { useBookingFlow } from '@/lib/booking/state';
 import { DatePicker } from './DatePicker';
 import { PartySizeSelector } from './PartySizeSelector';
+import { CalendarIcon, GuestsIcon } from './GuestIcons';
+import s from './guest.module.css';
 
 interface Props {
   config: BookingConfig;
@@ -36,18 +38,13 @@ export function StepR1({ config, openDaysOfWeek }: Props) {
   }, [draft.date, draft.partySize, config.maxPartySizeOnline, setCanContinue]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+    <div className={s.stack}>
       {/* Date section */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h2
-          style={{
-            fontFamily: 'var(--font-raleway), serif',
-            fontWeight: 900,
-            fontSize: 'clamp(18px, 3vw, 22px)',
-            color: 'var(--night, #0f0d08)',
-            margin: 0,
-          }}
-        >
+      <div className={s.section}>
+        <h2 className={s.sectionTitle}>
+          <span className={s.stepBadge} aria-hidden="true">
+            <CalendarIcon size={17} />
+          </span>
           {t('date_label')}
         </h2>
         <DatePicker
@@ -60,20 +57,14 @@ export function StepR1({ config, openDaysOfWeek }: Props) {
         />
       </div>
 
-      {/* Divider */}
-      <div style={{ height: 1, backgroundColor: 'rgba(156, 139, 106, 0.15)' }} />
+      <hr className={s.divider} />
 
       {/* Party size section */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h2
-          style={{
-            fontFamily: 'var(--font-raleway), serif',
-            fontWeight: 900,
-            fontSize: 'clamp(18px, 3vw, 22px)',
-            color: 'var(--night, #0f0d08)',
-            margin: 0,
-          }}
-        >
+      <div className={s.section}>
+        <h2 className={s.sectionTitle}>
+          <span className={s.stepBadge} aria-hidden="true">
+            <GuestsIcon size={17} />
+          </span>
           {t('party_label')}
         </h2>
         <PartySizeSelector

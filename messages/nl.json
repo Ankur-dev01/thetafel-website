@@ -1314,10 +1314,12 @@
       "party_label": "Met hoeveel mensen?",
       "prev_month": "Vorige maand",
       "next_month": "Volgende maand",
-      "closed_day": "Gesloten"
+      "closed_day": "Gesloten",
+      "today": "Vandaag"
     },
     "r2": {
       "edit_summary": "Wijzig",
+      "heading": "Kies een tijd",
       "section_morning": "Ochtend",
       "section_lunch": "Lunch",
       "section_dinner": "Diner",
