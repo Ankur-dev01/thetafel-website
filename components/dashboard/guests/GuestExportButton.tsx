@@ -22,7 +22,7 @@ export default function GuestExportButton() {
         setToast({ ok: false, text: t('export.error') });
       } else {
         const rows = Number(res.headers.get('X-Row-Count') ?? '0');
-        const filename = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'gasten.csv';
+        const filename = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'gasten.xlsx';
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');

@@ -7,8 +7,9 @@ import { ensureRoleAccounts, signInAs, TEST_ROLES } from '../fixtures/role-accou
 import { seedOrders, cleanupSeededOrderGuests } from '../fixtures/seed-orders'
 import { openAdminSession } from '../fixtures/admin-fixtures'
 import { addMonths, amsterdamMonthOf } from '../../../lib/fees/summary'
+import { strFromU8, unzipSync } from 'fflate'
 
-// FEE-1 U3: the owner-only "Transactiekosten" section, the CSV export and the admin fee card.
+// FEE-1 U3: the owner-only "Transactiekosten" section, the Excel export and the admin fee card.
 // Ledger rows are seeded directly (no Mollie involved).
 
 const SHOTS = 'test-results/fee1'
@@ -108,19 +109,21 @@ test.describe('transaction fees view', () => {
     await expect(page.getByTestId('fees-empty')).toHaveText('No transaction fees this month yet.')
   })
 
-  test('CSV export: BOM, semicolons, both rows, audited', async ({ page }) => {
+  test('Excel export: real columns, both rows, audited', async ({ page }) => {
     await signInAsTestOwner(page)
     const month = amsterdamMonthOf(new Date())
     const res = await page.request.get(`/api/dashboard/billing/fees/export?month=${month}&locale=nl`)
     expect(res.status()).toBe(200)
-    expect(res.headers()['content-type']).toContain('text/csv')
-    const text = await res.text()
-    expect(text.charCodeAt(0)).toBe(0xfeff)
-    const lines = text.slice(1).trim().split('\r\n')
-    expect(lines[0]).toBe('Datum;Bestelling;Bestelbedrag (EUR);Kosten (EUR);Gecrediteerd (EUR);Status')
-    expect(lines).toHaveLength(3)
-    expect(lines.join('\n')).toContain(';40,00;2,00;0,00;Ingehouden')
-    expect(lines.join('\n')).toContain(';37,00;1,85;1,85;Gecrediteerd')
+    expect(res.headers()['content-type']).toContain('spreadsheetml')
+    expect(res.headers()['content-disposition']).toContain('.xlsx')
+    const files = unzipSync(new Uint8Array(await res.body()))
+    const xml = strFromU8(files['xl/worksheets/sheet1.xml'])
+    for (const h of ['Datum', 'Bestelling', 'Bestelbedrag', 'Kosten', 'Gecrediteerd', 'Status']) expect(xml).toContain(`>${h}<`)
+    expect(xml).toContain('>Ingehouden<')
+    expect(xml).toContain('>Gecrediteerd<')
+    expect(xml).toContain('<v>40</v>')
+    expect(xml).toContain('<v>1.85</v>')
+    expect(xml).toContain('>Totaal<')
     const bad = await page.request.get('/api/dashboard/billing/fees/export?month=2026-13')
     expect(bad.status()).toBe(400)
   })

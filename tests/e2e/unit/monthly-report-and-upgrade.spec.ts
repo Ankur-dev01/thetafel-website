@@ -6,7 +6,7 @@ import {
   monthBounds,
   reportMonths,
 } from '../../../lib/dashboard/reports/monthlyReport'
-import { buildMonthlyReportCsv } from '../../../lib/dashboard/reports/monthlyReportCsv'
+import { buildMonthlyReportSheet } from '../../../lib/dashboard/reports/monthlyReportSheet'
 import { addOneMonth, isUpgrade, planUpgrade, readUpgradeMetadata } from '../../../lib/billing/upgrade'
 import type { InsightBooking, InsightOrder } from '../../../lib/dashboard/insights/compute'
 
@@ -86,12 +86,14 @@ test.describe('buildMonthlyReport', () => {
     expect(r.days.find((d) => d.date === '2026-11-10')!.revenueCents).toBe(4000)
   })
 
-  test('CSV has a header, one row per day and a totals row', () => {
+  test('Excel sheet has a header, one row per day and a totals row', () => {
     const r = buildMonthlyReport({ month: '2026-11', civilToday: '2026-12-07', bookings, orders, locale: 'nl', includeRevenue: true })
-    const lines = buildMonthlyReportCsv(r, 'nl', true).replace(/^﻿/, '').trim().split('\r\n')
-    expect(lines).toHaveLength(32)
-    expect(lines[0]).toContain('Reserveringen')
-    expect(lines[31]).toBe('Totaal;2;6;1;1;2;80,00')
+    const sheet = buildMonthlyReportSheet(r, 'nl', true)
+    expect(sheet.columns.map((c) => c.header)).toContain('Reserveringen')
+    expect(sheet.columns[0].kind).toBe('date')
+    expect(sheet.rows).toHaveLength(30)
+    expect(sheet.rows[0][0]).toBe('2026-11-01')
+    expect(sheet.totals).toEqual(['Totaal', 2, 6, 1, 1, 2, 8000])
   })
 })
 

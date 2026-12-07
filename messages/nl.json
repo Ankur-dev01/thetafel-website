@@ -1971,7 +1971,6 @@
           "bookableHelp": "Reserveerbaar: gasten kunnen voor deze tafel reserveren.",
           "qrLabel": "QR bestellen actief",
           "qrHelp": "Als je dit uitzet, werkt de fysieke QR-code op deze tafel niet meer voor gasten.",
-          "qrNotGenerated": "QR-code nog niet gegenereerd.",
           "delete": "Verwijderen",
           "deleteConfirm": "Weet je zeker dat je '{name}' wilt verwijderen?"
         },
@@ -2198,8 +2197,24 @@
           }
         },
         "codes": {
-          "sectionTitle": "QR-codes",
-          "comingSoonBody": "Beheer je QR-codes per tafel — komt in de volgende update."
+          "sectionTitle": "Tafel-QR-codes",
+          "description": "Elke tafel heeft een eigen QR-code. Gasten scannen hem om aan tafel te bestellen. Download of print de code en zet hem op de tafel.",
+          "downloadAll": "Alles downloaden (ZIP)",
+          "empty": "Je hebt nog geen tafels. Voeg ze toe bij Plattegrond, dan verschijnen hun QR-codes hier.",
+          "noCode": "Nog geen QR-code",
+          "openAria": "QR-code van tafel {table} bekijken",
+          "statusOn": "QR-bestellen aan",
+          "statusOff": "QR-bestellen staat uit",
+          "statusOffShort": "Bestellen uit",
+          "modalTitle": "Tafel {table}",
+          "imageAlt": "QR-code voor tafel {table}",
+          "downloadPng": "Download PNG",
+          "print": "Printen",
+          "loading": "QR-code laden…",
+          "loadFailed": "De QR-code kon niet worden geladen. Probeer het opnieuw.",
+          "helpOn": "Gasten die deze code scannen, openen het menu van deze tafel en bestellen direct.",
+          "helpOff": "Deze code werkt pas voor gasten als je QR-bestellen voor deze tafel aanzet bij Plattegrond.",
+          "view": "QR-code bekijken"
         },
         "actions": {
           "save": "Opslaan",
@@ -2348,7 +2363,7 @@
           "fee": "Kosten",
           "status": "Status",
           "empty": "Nog geen transactiekosten deze maand.",
-          "export": "Download CSV",
+          "export": "Download Excel",
           "statuses": {
             "collected": "Ingehouden",
             "owed_to_restaurant": "Gecrediteerd",
@@ -3483,7 +3498,7 @@
           "history": "Volledige bezoekgeschiedenis",
           "spend": "Totaal besteed per gast",
           "notes": "Privé-notities per gast",
-          "export": "Export van je gastenlijst (CSV)",
+          "export": "Export van je gastenlijst (Excel)",
           "vip": "VIP-markering (Premium)"
         },
         "cta": "Upgrade je abonnement",
@@ -3606,12 +3621,12 @@
       },
       "report": {
         "title": "Maandrapport",
-        "bodyPlus": "Download een maand als PDF om te lezen of te printen, of als CSV voor Excel of je boekhouder. Met reserveringen, gasten, no-shows, bestellingen en je best verkochte gerechten, per dag uitgesplitst.",
-        "bodyPremium": "Download een maand als PDF om te lezen of te printen, of als CSV voor Excel of je boekhouder. Met reserveringen, gasten, no-shows, bestellingen, omzet met btw en je best verkochte gerechten, per dag uitgesplitst.",
+        "bodyPlus": "Download een maand als PDF om te lezen of te printen, of als Excel-bestand voor je administratie of je boekhouder. Met reserveringen, gasten, no-shows, bestellingen en je best verkochte gerechten, per dag uitgesplitst.",
+        "bodyPremium": "Download een maand als PDF om te lezen of te printen, of als Excel-bestand voor je administratie of je boekhouder. Met reserveringen, gasten, no-shows, bestellingen, omzet met btw en je best verkochte gerechten, per dag uitgesplitst.",
         "month": "Maand",
         "soFar": "tot nu toe",
         "pdf": "PDF",
-        "csv": "CSV (Excel)"
+        "xlsx": "Excel"
       }
     }
   },

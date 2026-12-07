@@ -17,7 +17,7 @@
 // convention onboarding's draft route already established.
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { randomUUID } from 'node:crypto';
+import { makeQrToken } from '@/lib/qr/token';
 import { createSupabaseServerClient, createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
@@ -180,11 +180,14 @@ export async function POST(req: NextRequest) {
       label: table.label.trim(),
       seats: table.seats,
       is_bookable: table.is_bookable,
-      // No printed QR code exists yet for a dashboard-added table — force
-      // off regardless of what the client sent, so a restaurant can't think
-      // guests can scan a code that was never generated.
+      // A new table starts with QR ordering off, regardless of what the client
+      // sent, so a restaurant can't think guests can scan a code it hasn't
+      // printed yet. Its QR code exists straight away (Settings > QR), and the
+      // owner switches ordering on once it's on the table.
       is_qr_enabled: false,
-      qr_token: randomUUID(),
+      // Same 22-character token as onboarding. (A UUID used to go here, which
+      // the QR pages rejected; see lib/qr/token.ts.)
+      qr_token: makeQrToken(),
       qr_image_path: null,
     }));
     const { data: inserted, error } = await admin.from('restaurant_tables').insert(insertRows).select('id');
