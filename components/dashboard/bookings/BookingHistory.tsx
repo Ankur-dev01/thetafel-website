@@ -49,14 +49,12 @@ export default function BookingHistory({ history, locale }: BookingHistoryProps)
     return (
       <div>
         <h3
-          className="text-[13px] uppercase tracking-[0.1em] text-[#8c8577] mb-1.5"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="text-[14px] text-muted mb-1.5 font-semibold"
         >
           {t('history.title')}
         </h3>
         <p
-          className="text-[13px] text-[#8c8577]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+          className="text-[13px] text-muted font-light"
         >
           {t('history.empty')}
         </p>
@@ -88,8 +86,7 @@ export default function BookingHistory({ history, locale }: BookingHistoryProps)
   return (
     <div>
       <h3
-        className="text-[13px] uppercase tracking-[0.1em] text-[#8c8577] mb-1.5"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="text-[14px] text-muted mb-1.5 font-semibold"
       >
         {t('history.title')}
       </h3>
@@ -97,8 +94,7 @@ export default function BookingHistory({ history, locale }: BookingHistoryProps)
         {groups.map((group) => (
           <div key={group.dayLabel}>
             <div
-              className="text-[11px] uppercase tracking-[0.08em] text-[#a89a7d] mb-1"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="text-[13px] text-muted mb-1 font-semibold"
             >
               {group.dayLabel}
             </div>
@@ -118,22 +114,19 @@ export default function BookingHistory({ history, locale }: BookingHistoryProps)
                 return (
                   <div key={entry.id} className="flex items-start gap-3">
                     <div
-                      className="text-[13px] text-[#8c8577] w-11 flex-shrink-0 pt-0.5"
-                      style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+                      className="text-[13px] text-muted w-11 flex-shrink-0 pt-0.5 font-medium"
                     >
                       {formatWallClockAmsterdam(entry.at)}
                     </div>
                     <div className="min-w-0">
                       <div
-                        className="text-[13px] text-[#1e1508]"
-                        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+                        className="text-[13px] text-ink font-medium"
                       >
                         {label}
                       </div>
                       {entry.source === 'dashboard' && entry.actorDisplayName && (
                         <div
-                          className="text-[12px] text-[#8c8577]"
-                          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+                          className="text-[12px] text-muted font-normal"
                         >
                           {entry.actorDisplayName}
                         </div>

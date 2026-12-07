@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
-import StatusChip from '@/components/dashboard/ui/StatusChip';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { formatCents } from '@/lib/dashboard/format/money';
 import { formatElapsedHoursMinutes } from '@/lib/dashboard/format/time';
 import type { OpenTab } from '@/lib/dashboard/queries/tabs';
@@ -43,40 +44,41 @@ export default function TabCard({ tab, now, locale, onSettle, onWriteOff }: TabC
   }
 
   return (
-    <Link href={href} className="tafel-tap block" data-testid={`tab-card-${tab.id}`}>
-      <div className="bg-white rounded-card p-4 flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
+    <Link href={href} className="tafel-tap group block h-full rounded-block" data-testid={`tab-card-${tab.id}`}>
+      <div className="flex h-full flex-col gap-3 rounded-block bg-paper p-4 md:p-5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              aria-hidden
+              className={`inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full ${isStale ? 'bg-ochre text-ink' : 'bg-sheet text-ink'}`}
+            >
+              <Icon name="table" size={20} />
+            </span>
+            <span className="truncate text-[18px] font-semibold text-ink">
+              {t('card.table', { label: tab.table_label ?? '—' })}
+            </span>
+          </div>
           <span
-            className="text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={`tf-num inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] ${isStale ? 'bg-ochre text-ink' : 'bg-sheet text-ink'}`}
           >
-            {t('card.table', { label: tab.table_label ?? '—' })}
+            <Icon name="clock" size={14} />
+            {elapsed}
           </span>
-          <StatusChip tone={isStale ? 'warning' : 'neutral'} label={elapsed} />
         </div>
 
-        <div
-          className="text-[13px] text-[#6f6353]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
-        >
+        <div className="text-[14px] text-muted">
           {t('card.orders', { count: tab.order_count })} ·{' '}
           {tab.guest_count === 0 ? t('card.guestsUnknown') : t('card.guests', { count: tab.guest_count })}
         </div>
 
-        <div
-          className="text-[20px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
-        >
-          {formatCents(tab.total_cents)}
-        </div>
+        <div className="tf-display mt-auto text-[44px] text-ink">{formatCents(tab.total_cents)}</div>
 
-        <div className="flex gap-2 pt-1">
+        <div className="flex gap-2">
           <button
             type="button"
             onClick={handleSettleClick}
             data-testid={`tab-settle-${tab.id}`}
-            className="tafel-tap flex-1 px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={buttonClasses({ variant: 'accent', size: 'sm', className: 'flex-1' })}
           >
             {t('action.settle')}
           </button>
@@ -84,8 +86,7 @@ export default function TabCard({ tab, now, locale, onSettle, onWriteOff }: TabC
             type="button"
             onClick={handleWriteOffClick}
             data-testid={`tab-writeoff-${tab.id}`}
-            className="tafel-tap flex-1 px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className={buttonClasses({ variant: 'danger', size: 'sm', className: 'flex-1' })}
           >
             {t('action.writeOff')}
           </button>

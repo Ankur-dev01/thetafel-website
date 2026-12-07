@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { Pause } from '@/components/dashboard/icons';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { resumeRestaurant } from '@/lib/dashboard/actions/pauseResume';
 
 type PauseBannerProps = {
@@ -37,47 +38,31 @@ export default function PauseBanner({ pausedAt, pauseReason, canResume = true }:
   };
 
   return (
-    <div className="max-md:sticky max-md:top-0 max-md:z-10 bg-[#fcf0d8] rounded-card p-4 md:p-5 flex items-center gap-4">
-      <Pause className="w-5 h-5 text-[#a86205] flex-shrink-0" />
-      <div className="flex-1 min-w-0">
-        <div
-          className="text-[14px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
-          {t(`${ns}.title`)}
-        </div>
-        <div
-          className="text-[13px] text-[#6f6353] mt-0.5"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
-        >
-          {t(`${ns}.body`)}
-        </div>
-        {error && (
-          <div
-            className="text-[12px] text-[#b3422f] mt-1"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
-          >
-            {error}
-          </div>
-        )}
+    <div className="max-md:sticky max-md:top-0 max-md:z-10 flex flex-wrap items-center gap-4 rounded-block bg-ochre p-4 md:flex-nowrap md:p-5">
+      <span className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-ink text-ochre">
+        <Icon name="pause" size={22} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="text-[17px] font-semibold leading-snug text-ink">{t(`${ns}.title`)}</div>
+        <div className="mt-0.5 text-[14px] text-ink/75">{t(`${ns}.body`)}</div>
+        {error && <div className="mt-1 text-[13px] font-medium text-danger">{error}</div>}
       </div>
       {pauseReason === 'manual' ? (
-        canResume ? <button
-          type="button"
-          onClick={handleResume}
-          disabled={pending}
-          className="tafel-tap flex-shrink-0 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
-          {pending ? '…' : t(`${ns}.action`)}
-        </button> : null
+        canResume ? (
+          <button
+            type="button"
+            onClick={handleResume}
+            disabled={pending}
+            className={buttonClasses({ variant: 'primary', className: 'flex-shrink-0' })}
+          >
+            <Icon name="play" size={18} />
+            {pending ? '…' : t(`${ns}.action`)}
+          </button>
+        ) : null
       ) : (
-        <Link
-          href="/dashboard/settings/billing"
-          className="tafel-tap flex-shrink-0 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
+        <Link href="/dashboard/settings/billing" className={buttonClasses({ variant: 'primary', className: 'flex-shrink-0' })}>
           {t(`${ns}.action`)}
+          <Icon name="arrow" size={18} />
         </Link>
       )}
     </div>

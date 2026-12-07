@@ -11,7 +11,7 @@ import DisconnectedStrip from '@/components/dashboard/ui/DisconnectedStrip';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
 import DetailPanel from '@/components/dashboard/ui/DetailPanel';
 import DetailSheet from '@/components/dashboard/ui/DetailSheet';
-import { Receipt } from '@/components/dashboard/icons';
+import Illustration from '@/components/dashboard/kit/Illustration';
 import StatTileRow from './StatTileRow';
 import TabFilterChips, { type TabFilter } from './TabFilterChips';
 import TabCard from './TabCard';
@@ -145,9 +145,11 @@ export default function TabsClient({ initial, restaurantId, locale, initialFilte
       <TabFilterChips value={initialFilter} onChange={pushFilter} counts={counts} />
 
       <div>
-        <div className="flex flex-col gap-2.5">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filteredTabs.length === 0 ? (
-            <EmptyState illustration={<Receipt width={48} height={48} />} heading={t('empty.title')} body={t('empty.body')} />
+            <div className="md:col-span-2 xl:col-span-3">
+              <EmptyState illustration={<Illustration name="receipt" width={170} />} heading={t('empty.title')} body={t('empty.body')} />
+            </div>
           ) : (
             filteredTabs.map((tab) => <CardActions key={tab.id} tab={tab} now={now} locale={locale} />)
           )}

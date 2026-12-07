@@ -18,8 +18,7 @@ export default function VatPicker({ value, onChange, tags, disabled }: VatPicker
   return (
     <div>
       <span
-        className="block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="block text-[14px] text-muted mb-1 font-semibold"
       >
         {t('label')}
       </span>
@@ -29,7 +28,7 @@ export default function VatPicker({ value, onChange, tags, disabled }: VatPicker
             key={option.value}
             className={
               'tafel-tap flex-1 flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer transition-colors ' +
-              (value === option.value ? 'border-amber bg-[#fdf3e0]' : 'border-[#e7ddc9] bg-white')
+              (value === option.value ? 'border-tf-orange bg-ochre/30' : 'border-hairline bg-paper')
             }
           >
             <input
@@ -40,16 +39,16 @@ export default function VatPicker({ value, onChange, tags, disabled }: VatPicker
               onChange={() => onChange(option.value)}
               disabled={disabled}
               data-testid={`vat-option-${option.value}`}
-              className="w-4 h-4 accent-amber"
+              className="w-4 h-4 accent-tf-orange"
             />
-            <span className="text-[14px] text-[#1e1508]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}>
+            <span className="text-[14px] text-ink font-medium">
               {t(`option.${option.labelKey}`)}
             </span>
           </label>
         ))}
       </div>
       {mismatch && (
-        <p className="mt-1.5 text-[12px] text-[#a86205]" data-testid="vat-alcohol-warning">
+        <p className="mt-1.5 text-[12px] text-tf-orange-text" data-testid="vat-alcohol-warning">
           {t('warning.alcohol')}
         </p>
       )}

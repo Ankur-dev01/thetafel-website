@@ -5,11 +5,13 @@ import type { DashboardNavItem } from '@/lib/dashboard/nav';
 import { activeNavKey } from '@/lib/dashboard/nav';
 import { NavIcon } from './navIcons';
 import SupportLink from './SupportLink';
+import TafelWordmark from './TafelWordmark';
 
 /**
- * Desktop sidebar (≥ 768px). Dark tone matching onboarding's sidebar.
- * Between 768px and 1100px it collapses to a 64px icon rail (labels hidden,
- * native tooltips via title=). At ≥ 1100px the full 240px sidebar renders.
+ * Desktop sidebar (≥ 768px) on the dark Tafel shell (redesign).
+ * 768–1100px: 72px rail of round icon buttons (labels as native tooltips).
+ * ≥ 1100px: 248px sidebar, each item a pill; the active one is a full
+ * Tafel-orange pill with its icon in an ink circle.
  */
 
 type DashboardSidebarProps = {
@@ -26,40 +28,12 @@ export default function DashboardSidebar({
   const pathname = usePathname();
   const active = activeNavKey(pathname || '/');
 
-  const t = {
-    nl: { eyebrow: 'RESTAURANT' },
-    en: { eyebrow: 'RESTAURANT' },
-  }[locale];
-
   return (
-    <div className="flex flex-col h-full py-6 px-3 min-[1100px]:px-6 gap-6">
-      {/* Wordmark */}
-      <div className="px-2 min-[1100px]:px-0">
-        <div
-          className="text-[11px] tracking-[0.18em] text-amber leading-none"
-          style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
-        >
-          THE
-        </div>
-        <div
-          className="text-[22px] min-[1100px]:text-[28px] text-[#fdfaf5] leading-none mt-1"
-          style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
-        >
-          T<span className="hidden min-[1100px]:inline">afel</span>
-        </div>
-        <div
-          className="hidden min-[1100px]:block text-[9px] tracking-[0.22em] text-[#9c8b6a] mt-3 uppercase"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
-          {t.eyebrow}
-        </div>
-        <div
-          className="hidden min-[1100px]:block text-[13px] text-[#fdfaf5]/90 mt-1 truncate"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          title={restaurantName}
-        >
-          {restaurantName}
-        </div>
+    <div className="flex h-full flex-col gap-7 px-3 py-5 min-[1100px]:px-4">
+      {/* Logo */}
+      <div className="flex h-11 items-center justify-center min-[1100px]:justify-start min-[1100px]:px-3">
+        <TafelWordmark compact className="min-[1100px]:hidden" />
+        <TafelWordmark className="hidden min-[1100px]:inline-flex" />
       </div>
 
       {/* Nav */}
@@ -75,19 +49,27 @@ export default function DashboardSidebar({
                   title={label}
                   aria-current={isActive ? 'page' : undefined}
                   className={
-                    'tafel-tap flex items-center gap-3 py-2.5 px-2 min-[1100px]:px-3 rounded transition-colors border-l-2 ' +
+                    'tafel-tap flex h-12 items-center gap-3 rounded-full p-1.5 transition-colors ' +
+                    'justify-center min-[1100px]:justify-start ' +
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tf-orange ' +
                     (isActive
-                      ? 'border-amber text-amber bg-white/5'
-                      : 'border-transparent text-[#fdfaf5]/70 hover:text-[#fdfaf5] hover:bg-white/5')
+                      ? 'bg-tf-orange text-ink'
+                      : 'text-muted-on-dark hover:bg-ink-2 hover:text-sheet')
                   }
                 >
-                  <NavIcon icon={item.icon} className="flex-shrink-0" />
                   <span
-                    className="hidden min-[1100px]:inline text-[13px] leading-snug"
-                    style={{
-                      fontFamily: 'var(--font-jost), Jost, sans-serif',
-                      fontWeight: isActive ? 600 : 500,
-                    }}
+                    className={
+                      'inline-flex h-9 w-9 flex-none items-center justify-center rounded-full ' +
+                      (isActive ? 'bg-ink text-tf-orange' : '')
+                    }
+                  >
+                    <NavIcon icon={item.icon} size={19} />
+                  </span>
+                  <span
+                    className={
+                      'hidden truncate pr-3 text-[15px] leading-snug min-[1100px]:inline ' +
+                      (isActive ? 'font-semibold' : 'font-medium')
+                    }
                   >
                     {label}
                   </span>
@@ -98,8 +80,15 @@ export default function DashboardSidebar({
         </ul>
       </nav>
 
-      {/* Support link — quiet, always present (full text ≥1100px, "?" on the icon rail) */}
-      <SupportLink locale={locale} variant="sidebar" />
+      {/* Restaurant + support — quiet card at the bottom */}
+      <div className="flex flex-col gap-2 min-[1100px]:rounded-[24px] min-[1100px]:bg-ink-2 min-[1100px]:p-4">
+        <div className="hidden min-[1100px]:block">
+          <div className="truncate text-[14px] font-semibold text-sheet" title={restaurantName}>
+            {restaurantName}
+          </div>
+        </div>
+        <SupportLink locale={locale} variant="sidebar" />
+      </div>
     </div>
   );
 }

@@ -19,9 +19,6 @@ type Row = {
   created_at: string
 }
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const
-const mutedStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 const KNOWN_REASONS = ['upcoming_booking', 'active_order', 'payment_in_flight'] as const
 
@@ -97,8 +94,7 @@ export default async function PrivacySettingsPage({
     <div className="max-w-[640px]">
       <Link
         href="/dashboard/settings"
-        className="text-[12px] uppercase tracking-[0.08em] text-[#8c8577]"
-        style={labelStyle}
+        className="text-[14px] text-muted font-semibold"
       >
         &larr; {t('back')}
       </Link>
@@ -106,25 +102,25 @@ export default async function PrivacySettingsPage({
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
 
       {/* Copy pending legal review. */}
-      <section className="mt-6 bg-white rounded-card p-5" data-testid="privacy-explainer">
-        <p className="text-[14px] text-[#1e1508] leading-relaxed" style={bodyStyle}>
+      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="privacy-explainer">
+        <p className="text-[14px] text-ink leading-relaxed font-normal">
           {t('explainer')}
         </p>
       </section>
 
-      <section className="mt-4 bg-white rounded-card p-5" data-testid="privacy-requests">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="privacy-requests">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {t('requestsTitle')}
         </h2>
 
         {rows.length === 0 ? (
-          <p className="mt-3 text-[13px] text-[#6f6353]" style={mutedStyle} data-testid="privacy-empty">
+          <p className="mt-3 text-[13px] text-muted font-light" data-testid="privacy-empty">
             {t('empty')}
           </p>
         ) : (
           <table className="mt-4 w-full text-[13px]">
             <thead>
-              <tr className="text-left text-[12px] text-[#8c8577] uppercase tracking-[0.06em]">
+              <tr className="text-left text-[12px] text-muted">
                 <th className="py-2 font-medium">{t('columns.date')}</th>
                 <th className="py-2 font-medium">{t('columns.type')}</th>
                 <th className="py-2 font-medium">{t('columns.status')}</th>
@@ -133,11 +129,11 @@ export default async function PrivacySettingsPage({
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-[#f0e8d6] align-top" data-testid="privacy-row">
-                  <td className="py-2 pr-2 text-[#6f6353] whitespace-nowrap">{fmt.format(new Date(r.created_at))}</td>
-                  <td className="py-2 pr-2 text-[#1e1508]">{typeLabel(r.event_type)}</td>
-                  <td className="py-2 pr-2 text-[#1e1508]">{statusLabel(r)}</td>
-                  <td className="py-2 text-[#6f6353]">{r.event_data?.requestReference ?? '—'}</td>
+                <tr key={r.id} className="border-t border-hairline align-top" data-testid="privacy-row">
+                  <td className="py-2 pr-2 text-muted whitespace-nowrap">{fmt.format(new Date(r.created_at))}</td>
+                  <td className="py-2 pr-2 text-ink">{typeLabel(r.event_type)}</td>
+                  <td className="py-2 pr-2 text-ink">{statusLabel(r)}</td>
+                  <td className="py-2 text-muted">{r.event_data?.requestReference ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -147,17 +143,17 @@ export default async function PrivacySettingsPage({
         {totalPages > 1 && (
           <nav className="mt-4 flex items-center justify-between text-[13px]" aria-label={t('pagination')}>
             {page > 1 ? (
-              <Link href={pageHref(page - 1)} className="text-amber underline underline-offset-2">
+              <Link href={pageHref(page - 1)} className="text-tf-orange-text underline underline-offset-2">
                 &larr; {t('prev')}
               </Link>
             ) : (
               <span />
             )}
-            <span className="text-[#6f6353]" style={mutedStyle}>
+            <span className="text-muted font-light">
               {page} / {totalPages}
             </span>
             {page < totalPages ? (
-              <Link href={pageHref(page + 1)} className="text-amber underline underline-offset-2">
+              <Link href={pageHref(page + 1)} className="text-tf-orange-text underline underline-offset-2">
                 {t('next')} &rarr;
               </Link>
             ) : (

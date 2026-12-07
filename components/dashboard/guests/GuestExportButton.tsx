@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
+import Icon from '@/components/dashboard/kit/Icon';
 import { useLocale, useTranslations } from 'next-intl';
 
 export default function GuestExportButton() {
@@ -45,17 +47,16 @@ export default function GuestExportButton() {
         onClick={run}
         disabled={busy}
         data-testid="guests-export"
-        className="tafel-tap shrink-0 px-4 py-3 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className={buttonClasses({ variant: 'primary', size: 'lg', className: 'shrink-0 disabled:opacity-50' })}
       >
+        <Icon name="download" size={18} />
         {busy ? t('export.working') : t('export.button')}
       </button>
       {toast && (
         <span
           role={toast.ok ? 'status' : 'alert'}
           data-testid="guests-export-toast"
-          className={`text-[13px] ${toast.ok ? 'text-[#2f6b3d]' : 'text-[#b3422f]'}`}
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+          className={`text-[13px] ${toast.ok ? 'text-sage-ink' : 'text-danger'} font-normal`}
         >
           {toast.text}
         </span>

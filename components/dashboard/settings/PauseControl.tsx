@@ -69,26 +69,21 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
     : '';
 
   return (
-    <div className="bg-white rounded-card p-5">
+    <div className={`rounded-block p-5 md:p-6 ${state === 'live' ? 'bg-sage' : 'bg-ochre'}`}>
       {state === 'live' && (
         <>
-          <h3
-            className="text-[16px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
+          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
             {t('status.live.title')}
           </h3>
           <p
-            className="mt-1.5 text-[14px] text-[#6f6353] leading-relaxed"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
           >
             {t('status.live.body')}
           </p>
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
-            className="tafel-tap mt-4 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
           >
             {t('status.live.action')}
           </button>
@@ -97,15 +92,11 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
 
       {state === 'paused' && (
         <>
-          <h3
-            className="text-[16px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
+          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
             {t('status.paused.title', { when: formattedPausedAt })}
           </h3>
           <p
-            className="mt-1.5 text-[14px] text-[#6f6353] leading-relaxed"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
           >
             {t('status.paused.body')}
           </p>
@@ -113,8 +104,7 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
             type="button"
             onClick={handleResume}
             disabled={pending}
-            className="tafel-tap mt-4 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
           >
             {pending ? '…' : t('status.paused.action')}
           </button>
@@ -123,22 +113,17 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
 
       {(state === 'billing' || state === 'ended') && (
         <>
-          <h3
-            className="text-[16px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
+          <h3 className="tf-display text-[30px] text-ink md:text-[36px]">
             {t(`status.${state}.title`)}
           </h3>
           <p
-            className="mt-1.5 text-[14px] text-[#6f6353] leading-relaxed"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+            className="mt-1.5 text-[15px] leading-relaxed text-ink/75"
           >
             {t(`status.${state}.body`)}
           </p>
           <Link
             href="/dashboard/settings/billing"
-            className="tafel-tap inline-block mt-4 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap inline-block mt-4 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-ink text-sheet font-semibold"
           >
             {t(`status.${state}.action`)}
           </Link>
@@ -147,8 +132,7 @@ export default function PauseControl({ initialPausedAt, initialPauseReason }: Pa
 
       {error && (
         <div
-          className="mt-3 text-[12px] text-[#b3422f]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          className="mt-3 text-[12px] text-danger font-medium"
         >
           {error}
         </div>

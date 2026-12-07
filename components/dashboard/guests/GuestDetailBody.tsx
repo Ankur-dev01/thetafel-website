@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import type { GuestDetail } from '@/lib/dashboard/guests/guests';
 
-const label = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
 const body = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
 const muted = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const;
 
@@ -30,8 +30,8 @@ export function VipStar({ filled, size = 16 }: { filled: boolean; size?: number 
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"
-        fill={filled ? '#d4820a' : 'none'}
-        stroke={filled ? '#d4820a' : '#c2b594'}
+        fill={filled ? '#ff6e0d' : 'none'}
+        stroke={filled ? '#e84f03' : '#6b6158'}
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
@@ -99,10 +99,10 @@ export default function GuestDetailBody({ guest, locale, canEditNote, canToggleV
     <div className="flex flex-col gap-5" data-testid="guest-detail">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[20px] text-[#1e1508] break-words" style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}>
+          <h2 className="text-[30px] md:text-[34px] text-ink break-words tf-display">
             {guest.name}
           </h2>
-          <p className="mt-0.5 text-[12px] text-[#8c8577]" style={muted}>
+          <p className="mt-0.5 text-[12px] text-muted font-light">
             {t('detail.customerSince', { date: formatDate(guest.customerSince, locale) })}
           </p>
         </div>
@@ -114,36 +114,35 @@ export default function GuestDetailBody({ guest, locale, canEditNote, canToggleV
               disabled={vipBusy}
               aria-pressed={guest.vip}
               data-testid="guest-vip-toggle"
-              className="tafel-tap flex items-center gap-1.5 rounded-full border border-[#e7ddc9] px-3 py-1.5 text-[11px] uppercase tracking-[0.08em] text-[#1e1508] disabled:opacity-50"
-              style={label}
+              className={buttonClasses({ variant: 'outline', size: 'sm', className: 'disabled:opacity-50' })}
             >
               <VipStar filled={guest.vip} size={14} />
               {guest.vip ? t('detail.vipOn') : t('detail.vipOff')}
             </button>
           ) : guest.vip ? (
-            <span className="flex items-center gap-1 text-[11px] uppercase tracking-[0.08em] text-[#a86205]" style={label}>
+            <span className="flex items-center gap-1 text-[13px] text-tf-orange-text font-semibold">
               <VipStar filled size={14} /> VIP
             </span>
           ) : null)}
       </div>
 
       <section>
-        <h3 className="text-[11px] uppercase tracking-[0.1em] text-[#8c8577]" style={label}>{t('detail.contact')}</h3>
-        <dl className="mt-2 grid grid-cols-[110px_1fr] gap-y-1.5 text-[13px]">
-          <dt className="text-[#6f6353]" style={muted}>{t('detail.email')}</dt>
-          <dd className="text-[#1e1508] break-all" style={body}>
+        <h3 className="text-[13px] text-muted font-semibold">{t('detail.contact')}</h3>
+        <dl className="mt-2 grid grid-cols-[120px_1fr] gap-y-2 rounded-row bg-paper p-4 text-[14px]">
+          <dt className="text-muted font-light">{t('detail.email')}</dt>
+          <dd className="text-ink break-all font-normal">
             {guest.email ? <a className="underline underline-offset-2" href={`mailto:${guest.email}`}>{guest.email}</a> : '—'}
           </dd>
-          <dt className="text-[#6f6353]" style={muted}>{t('detail.phone')}</dt>
-          <dd className="text-[#1e1508]" style={body}>
+          <dt className="text-muted font-light">{t('detail.phone')}</dt>
+          <dd className="text-ink font-normal">
             {guest.phone ? <a className="underline underline-offset-2" href={`tel:${guest.phone}`}>{guest.phone}</a> : '—'}
           </dd>
-          <dt className="text-[#6f6353]" style={muted}>{t('detail.consent')}</dt>
-          <dd className="text-[#1e1508]" style={body} data-testid="guest-consent">
+          <dt className="text-muted font-light">{t('detail.consent')}</dt>
+          <dd className="text-ink font-normal" data-testid="guest-consent">
             {guest.marketingConsent
               ? t('detail.consentYes', { date: formatDate(guest.marketingConsentAt, locale) })
               : t('detail.consentNo')}
-            <span className="block text-[11px] text-[#8c8577]" style={muted}>{t('detail.consentHint')}</span>
+            <span className="block text-[12px] text-muted font-light">{t('detail.consentHint')}</span>
           </dd>
         </dl>
       </section>
@@ -154,12 +153,12 @@ export default function GuestDetailBody({ guest, locale, canEditNote, canToggleV
           [t('detail.lastVisit'), formatDate(guest.lastVisit, locale)],
           [t('detail.spend'), formatMoney(guest.spend.totalCents, locale)],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-card bg-[#f7f2e9] px-3 py-2.5">
-            <div className="text-[11px] text-[#8c8577]" style={muted}>{k}</div>
-            <div className="mt-0.5 text-[15px] text-[#1e1508]" style={label} data-testid={k === t('detail.spend') ? 'guest-spend' : undefined}>{v}</div>
+          <div key={k} className="rounded-row bg-paper px-4 py-3">
+            <div className="text-[13px] text-muted">{k}</div>
+            <div className="tf-display mt-1 text-[28px] text-ink" data-testid={k === t('detail.spend') ? 'guest-spend' : undefined}>{v}</div>
           </div>
         ))}
-        <p className="col-span-3 text-[11px] text-[#8c8577] leading-snug" style={muted}>
+        <p className="col-span-3 text-[12px] text-muted leading-snug font-light">
           {t('detail.spendExplainer', {
             orders: formatMoney(guest.spend.ordersCents, locale),
             deposits: formatMoney(guest.spend.depositsCents, locale),
@@ -168,7 +167,7 @@ export default function GuestDetailBody({ guest, locale, canEditNote, canToggleV
       </section>
 
       <section>
-        <h3 className="text-[11px] uppercase tracking-[0.1em] text-[#8c8577]" style={label}>{t('detail.notes')}</h3>
+        <h3 className="text-[13px] text-muted font-semibold">{t('detail.notes')}</h3>
         {canEditNote ? (
           <>
             <textarea
@@ -181,58 +180,56 @@ export default function GuestDetailBody({ guest, locale, canEditNote, canToggleV
               rows={4}
               placeholder={t('detail.notePlaceholder')}
               data-testid="guest-note"
-              className="mt-2 w-full rounded-[10px] border border-[#e7ddc9] bg-[#fdfaf5] px-3 py-2 text-[14px] text-[#1e1508] outline-none focus:border-amber"
-              style={body}
+              className="mt-2 w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink outline-none transition-colors focus:border-ink"
             />
             <div className="mt-1 flex items-center justify-between gap-2">
-              <span className="text-[11px] text-[#8c8577]" style={muted}>{note.length}/{NOTE_MAX}</span>
+              <span className="text-[12px] text-muted font-light">{note.length}/{NOTE_MAX}</span>
               <button
                 type="button"
                 onClick={saveNote}
                 disabled={!dirty || saving}
                 data-testid="guest-note-save"
-                className="tafel-tap px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-                style={label}
+                className={buttonClasses({ variant: 'accent', size: 'sm', className: 'disabled:opacity-50' })}
               >
                 {saving ? t('detail.saving') : t('detail.saveNote')}
               </button>
             </div>
             {status && (
-              <p role={status.ok ? 'status' : 'alert'} className={`mt-1 text-[12px] ${status.ok ? 'text-[#2f6b3d]' : 'text-[#b3422f]'}`} style={body} data-testid="guest-note-status">
+              <p role={status.ok ? 'status' : 'alert'} className={`mt-1 text-[12px] ${status.ok ? 'text-sage-ink' : 'text-danger'} font-normal`} data-testid="guest-note-status">
                 {status.text}
               </p>
             )}
           </>
         ) : (
-          <p className="mt-2 text-[14px] text-[#1e1508] whitespace-pre-wrap" style={body} data-testid="guest-note-readonly">
+          <p className="mt-2 text-[14px] text-ink whitespace-pre-wrap font-normal" data-testid="guest-note-readonly">
             {guest.note || '—'}
           </p>
         )}
-        <p className="mt-2 text-[11px] text-[#8c8577] leading-snug" style={muted} data-testid="guest-note-hint">
+        <p className="mt-2 text-[12px] text-muted leading-snug font-light" data-testid="guest-note-hint">
           {t('detail.noteHint')}
         </p>
       </section>
 
       <section>
-        <h3 className="text-[11px] uppercase tracking-[0.1em] text-[#8c8577]" style={label}>{t('detail.history')}</h3>
-        <ul className="mt-2 divide-y divide-[#f0e8d6]" data-testid="guest-history">
+        <h3 className="text-[13px] text-muted font-semibold">{t('detail.history')}</h3>
+        <ul className="mt-2 divide-y divide-hairline rounded-row bg-paper px-4" data-testid="guest-history">
           {guest.history.map((h) => (
-            <li key={`${h.kind}-${h.id}`} className="py-2 flex items-center justify-between gap-3 text-[13px]">
+            <li key={`${h.kind}-${h.id}`} className="py-3 flex items-center justify-between gap-3 text-[13px]">
               <div className="min-w-0">
-                <div className="text-[#1e1508]" style={body}>
+                <div className="text-ink font-normal">
                   {h.kind === 'booking'
                     ? t('detail.historyBooking', { count: h.partySize })
                     : h.orderType === 'qr'
                       ? t('detail.historyQr')
                       : t('detail.historyTakeaway')}
-                  <span className="ml-2 text-[11px] text-[#8c8577]" style={muted}>{h.ref}</span>
+                  <span className="ml-2 text-[12px] text-muted font-light">{h.ref}</span>
                 </div>
-                <div className="text-[12px] text-[#8c8577]" style={muted}>{formatDate(h.date, locale, true)}</div>
+                <div className="text-[12px] text-muted font-light">{formatDate(h.date, locale, true)}</div>
               </div>
               <div className="text-right shrink-0">
-                <div className="text-[12px] text-[#6f6353]" style={label}>{statusLabel(h.kind, h.status)}</div>
+                <div className="text-[12px] text-muted font-semibold">{statusLabel(h.kind, h.status)}</div>
                 {h.kind === 'order' && (
-                  <div className="text-[12px] text-[#1e1508]" style={body}>{formatMoney(h.totalCents, locale)}</div>
+                  <div className="tf-num text-[13px] text-ink">{formatMoney(h.totalCents, locale)}</div>
                 )}
               </div>
             </li>

@@ -23,7 +23,7 @@ export default function CloseTabDialog({ open, onCancel, onConfirm, pending, tot
   const body = (
     <div className="flex flex-col gap-3">
       <p>{t('body', { amount: currencyFormatter.format(totalCents / 100) })}</p>
-      <p className="text-[13px] text-[#8c8577]">{t('warning')}</p>
+      <p className="text-[13px] text-muted">{t('warning')}</p>
     </div>
   );
 

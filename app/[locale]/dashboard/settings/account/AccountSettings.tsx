@@ -61,9 +61,6 @@ type Props = {
   labels: Labels
 }
 
-const fontLabel = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const fontBody = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const
-const fontMuted = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 type Status = { kind: 'idle' } | { kind: 'ok'; message: string } | { kind: 'error'; message: string }
 
@@ -88,8 +85,8 @@ async function postJson(url: string, body: unknown): Promise<{ ok: boolean; stat
 
 function Card({ title, testId, children }: { title: string; testId: string; children: ReactNode }) {
   return (
-    <section className="mt-4 bg-white rounded-card p-5" data-testid={testId}>
-      <h2 className="text-[15px] text-[#1e1508]" style={fontLabel}>
+    <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid={testId}>
+      <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
         {title}
       </h2>
       <div className="mt-4">{children}</div>
@@ -118,7 +115,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-[12px] text-[#6f6353] mb-1" style={fontLabel}>
+      <span className="block text-[12px] text-muted mb-1 font-semibold">
         {label}
       </span>
       <input
@@ -129,11 +126,10 @@ function Field({
         autoComplete={autoComplete}
         data-testid={testId}
         aria-invalid={error ? true : undefined}
-        className="w-full rounded-[10px] border border-[#e7ddc9] bg-[#fdfaf5] px-3 py-2.5 text-[14px] text-[#1e1508] outline-none focus:border-amber"
-        style={fontBody}
+        className="w-full rounded-[10px] border border-hairline bg-sheet px-3 py-2.5 text-[14px] text-ink outline-none focus:border-amber font-normal"
       />
       {error && (
-        <span className="block mt-1 text-[12px] text-[#b3422f]" style={fontBody} role="alert">
+        <span className="block mt-1 text-[12px] text-danger font-normal" role="alert">
           {error}
         </span>
       )}
@@ -159,8 +155,7 @@ function SaveButton({
       type="submit"
       disabled={disabled || busy}
       data-testid={testId}
-      className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-      style={fontLabel}
+      className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
     >
       {busy ? busyLabel : label}
     </button>
@@ -173,8 +168,7 @@ function StatusLine({ status, testId }: { status: Status; testId: string }) {
     <p
       role={status.kind === 'error' ? 'alert' : 'status'}
       data-testid={testId}
-      className={`mt-3 text-[13px] ${status.kind === 'error' ? 'text-[#b3422f]' : 'text-[#2f6b3d]'}`}
-      style={fontBody}
+      className={`mt-3 text-[13px] ${status.kind === 'error' ? 'text-danger' : 'text-sage-ink'} font-normal`}
     >
       {status.message}
     </p>
@@ -379,9 +373,9 @@ export default function AccountSettings({ locale, initialName, email, language, 
       </Card>
 
       <Card title={labels.emailTitle} testId="account-email-card">
-        <p className="text-[13px] text-[#6f6353]" style={fontMuted}>
+        <p className="text-[13px] text-muted font-light">
           {labels.currentEmail}{' '}
-          <strong className="text-[#1e1508]" style={fontLabel} data-testid="account-current-email">
+          <strong className="text-ink font-semibold" data-testid="account-current-email">
             {email}
           </strong>
         </p>
@@ -409,9 +403,9 @@ export default function AccountSettings({ locale, initialName, email, language, 
           </div>
         </form>
         <StatusLine status={emailStatus} testId="account-email-status" />
-        <p className="mt-3 text-[12px] text-[#6f6353] leading-relaxed" style={fontMuted}>
+        <p className="mt-3 text-[12px] text-muted leading-relaxed font-light">
           {labels.emailBusinessNote}{' '}
-          <a href={businessHref} className="text-amber underline underline-offset-2">
+          <a href={businessHref} className="text-tf-orange-text underline underline-offset-2">
             {labels.emailBusinessLink}
           </a>
         </p>
@@ -479,11 +473,10 @@ export default function AccountSettings({ locale, initialName, email, language, 
                 disabled={langBusy !== null}
                 aria-pressed={active}
                 data-testid={`account-language-${option}`}
-                className={
-                  'tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] disabled:opacity-60 ' +
-                  (active ? 'bg-amber text-[#1e1508]' : 'bg-[#f5ede0] text-[#1e1508]')
-                }
-                style={fontLabel}
+                className={`${
+                  'tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] disabled:opacity-60 ' +
+                  (active ? 'bg-tf-orange text-ink' : 'bg-sheet text-ink')
+                } font-semibold`}
               >
                 {option === 'nl' ? labels.languageNl : labels.languageEn}
               </button>
@@ -494,15 +487,14 @@ export default function AccountSettings({ locale, initialName, email, language, 
       </Card>
 
       <Card title={labels.signOutTitle} testId="account-signout-card">
-        <p className="text-[13px] text-[#6f6353] leading-relaxed" style={fontMuted}>
+        <p className="text-[13px] text-muted leading-relaxed font-light">
           {labels.signOutDescription}
         </p>
         <button
           type="button"
           onClick={() => setConfirmOpen(true)}
           data-testid="account-signout-all"
-          className="tafel-tap mt-3 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508]"
-          style={fontLabel}
+          className="tafel-tap mt-3 inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink font-semibold"
         >
           {labels.signOutButton}
         </button>
@@ -511,7 +503,7 @@ export default function AccountSettings({ locale, initialName, email, language, 
 
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(30,21,8,0.45)] px-5"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/55 backdrop-blur-[2px] px-5"
           onKeyDown={(e) => {
             if (e.key === 'Escape' && !signOutBusy) setConfirmOpen(false)
           }}
@@ -521,12 +513,12 @@ export default function AccountSettings({ locale, initialName, email, language, 
             aria-modal="true"
             aria-labelledby="signout-confirm-title"
             data-testid="account-signout-dialog"
-            className="w-full max-w-[360px] rounded-card bg-white p-5"
+            className="w-full max-w-[360px] rounded-row bg-paper p-5"
           >
-            <h3 id="signout-confirm-title" className="text-[16px] text-[#1e1508]" style={fontLabel}>
+            <h3 id="signout-confirm-title" className="text-[16px] text-ink font-semibold">
               {labels.signOutConfirmTitle}
             </h3>
-            <p className="mt-2 text-[13px] text-[#6f6353] leading-relaxed" style={fontBody}>
+            <p className="mt-2 text-[13px] text-muted leading-relaxed font-normal">
               {labels.signOutConfirmBody}
             </p>
             <div className="mt-5 flex justify-end gap-2">
@@ -536,8 +528,7 @@ export default function AccountSettings({ locale, initialName, email, language, 
                 onClick={() => setConfirmOpen(false)}
                 disabled={signOutBusy}
                 data-testid="account-signout-cancel"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-                style={fontLabel}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
               >
                 {labels.cancel}
               </button>
@@ -546,8 +537,7 @@ export default function AccountSettings({ locale, initialName, email, language, 
                 onClick={signOutEverywhere}
                 disabled={signOutBusy}
                 data-testid="account-signout-confirm"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-                style={fontLabel}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
               >
                 {signOutBusy ? labels.saving : labels.signOutConfirm}
               </button>

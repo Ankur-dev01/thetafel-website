@@ -59,11 +59,10 @@ function renderPreview(
   return renderConfirmationTemplate(template, vars);
 }
 
-const labelClass = 'block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1';
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
+const labelClass = 'block text-[14px] text-muted mb-1';
+
 const textareaClass =
-  'w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50 min-h-[140px]';
+  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50 min-h-[140px]';
 
 function TemplateField({
   id,
@@ -111,7 +110,7 @@ function TemplateField({
 
   return (
     <div className="mb-4">
-      <label htmlFor={id} className={labelClass} style={labelStyle}>
+      <label htmlFor={id} className={`${labelClass} font-semibold`}>
         {label}
       </label>
       <textarea
@@ -121,8 +120,7 @@ function TemplateField({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         data-testid={`${id}-textarea`}
-        className={textareaClass}
-        style={bodyStyle}
+        className={`${textareaClass} font-normal`}
       />
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {KNOWN_PLACEHOLDERS.map((token) => (
@@ -132,23 +130,21 @@ function TemplateField({
             onClick={() => insertToken(token)}
             disabled={disabled}
             data-testid={`${id}-chip-${token}`}
-            className="tafel-tap px-2 py-1 rounded-full text-[11px] bg-[#f5ede0] text-[#6f6353] disabled:opacity-50"
-            style={bodyStyle}
+            className="tafel-tap px-2 py-1 rounded-full text-[11px] bg-paper ring-1 ring-inset ring-ink/15 text-muted disabled:opacity-50 font-normal"
           >
             {`{${token}}`}
           </button>
         ))}
       </div>
-      <p className="mt-1 text-[11px] text-[#8c8577]">{placeholdersLabel}</p>
-      <p className="mt-1 text-[11px] text-[#8c8577]">{messagePreviewHelp}</p>
+      <p className="mt-1 text-[11px] text-muted">{placeholdersLabel}</p>
+      <p className="mt-1 text-[11px] text-muted">{messagePreviewHelp}</p>
 
-      <div className="mt-2 rounded-lg bg-[#f7f2e9] p-3">
-        <p className={labelClass} style={labelStyle}>
+      <div className="mt-2 rounded-row bg-paper p-3">
+        <p className={`${labelClass} font-semibold`}>
           {previewLabel}
         </p>
         <p
-          className="text-[13px] text-[#1e1508] whitespace-pre-wrap"
-          style={bodyStyle}
+          className="text-[13px] text-ink whitespace-pre-wrap font-normal"
           data-testid={`${id}-preview`}
         >
           {renderPreview(value, restaurantName, locale, sampleDate)}
@@ -184,12 +180,12 @@ export default function GuestExperienceSection({
   );
 
   return (
-    <div className="bg-white rounded-card p-5 mb-4" data-testid="booking-guest-section">
-      <h3 className="text-[16px] text-[#1e1508] mb-3" style={labelStyle}>
+    <div className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="booking-guest-section">
+      <h3 className="text-[16px] text-ink mb-3 font-semibold">
         {t('sectionTitle')}
       </h3>
 
-      <p className="text-[12px] text-[#8c8577] mb-3">{t('template.help')}</p>
+      <p className="text-[12px] text-muted mb-3">{t('template.help')}</p>
 
       <TemplateField
         id="booking-template-nl"
@@ -219,7 +215,7 @@ export default function GuestExperienceSection({
       />
 
       <div className="mt-2">
-        <span className={labelClass} style={labelStyle}>
+        <span className={`${labelClass} font-semibold`}>
           {t('questions.label')}
         </span>
         <div className="flex flex-col gap-2">
@@ -230,9 +226,9 @@ export default function GuestExperienceSection({
               onChange={(e) => onChangeQuestionAllergies(e.target.checked)}
               disabled={disabled}
               data-testid="booking-question-allergies"
-              className="w-4 h-4 accent-amber"
+              className="w-4 h-4 accent-tf-orange"
             />
-            <span className="text-[14px] text-[#1e1508]" style={bodyStyle}>
+            <span className="text-[14px] text-ink font-normal">
               {t('questions.allergies')}
             </span>
           </label>
@@ -243,9 +239,9 @@ export default function GuestExperienceSection({
               onChange={(e) => onChangeQuestionOccasion(e.target.checked)}
               disabled={disabled}
               data-testid="booking-question-occasion"
-              className="w-4 h-4 accent-amber"
+              className="w-4 h-4 accent-tf-orange"
             />
-            <span className="text-[14px] text-[#1e1508]" style={bodyStyle}>
+            <span className="text-[14px] text-ink font-normal">
               {t('questions.occasion')}
             </span>
           </label>
@@ -256,9 +252,9 @@ export default function GuestExperienceSection({
               onChange={(e) => onChangeQuestionRequests(e.target.checked)}
               disabled={disabled}
               data-testid="booking-question-requests"
-              className="w-4 h-4 accent-amber"
+              className="w-4 h-4 accent-tf-orange"
             />
-            <span className="text-[14px] text-[#1e1508]" style={bodyStyle}>
+            <span className="text-[14px] text-ink font-normal">
               {t('questions.requests')}
             </span>
           </label>

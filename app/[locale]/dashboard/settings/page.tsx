@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/routing'
 import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext'
 import { canViewPath } from '@/lib/dashboard/permissions'
+import Icon from '@/components/dashboard/kit/Icon'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import PauseControl from '@/components/dashboard/settings/PauseControl'
 
@@ -17,14 +18,11 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
   const t = await getTranslations('dashboard.settings')
 
   return (
-    <div className="max-w-[640px]">
+    <div className="max-w-[760px]">
       <SectionHeader title={t('title')} />
 
       <div className="mt-2">
-        <h2
-          className="text-[13px] uppercase tracking-[0.12em] text-[#8c8577] mb-2"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
+        <h2 className="tf-display mb-3 text-[28px] text-ink md:text-[32px]">
           {t('status.title')}
         </h2>
         <PauseControl
@@ -39,19 +37,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-8">
         <Link
           href="/dashboard/settings/business"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.business')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="door" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.businessDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.business')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.businessDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -61,19 +61,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/hours"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.hours')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="hours" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.hoursDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.hours')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.hoursDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -83,19 +85,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/floor"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.floor')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="floor" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.floorDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.floor')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.floorDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -105,19 +109,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/booking"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.booking')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="bookings" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.bookingDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.booking')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.bookingDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -127,19 +133,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/ordering"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.ordering')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="orders" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.orderingDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.ordering')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.orderingDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -149,19 +157,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/qr"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.qr')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="qr" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.qrDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.qr')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.qrDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -171,19 +181,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/branding"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.branding')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="brush" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.brandingDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.branding')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.brandingDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -193,19 +205,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/notifications"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.notifications')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="bell" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.notificationsDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.notifications')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.notificationsDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -215,19 +229,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/payments"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.payments')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="card" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.paymentsDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.payments')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.paymentsDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -237,19 +253,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/account"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.account')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="user" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.accountDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.account')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.accountDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -259,19 +277,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/privacy"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.privacy')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="shield" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.privacyDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.privacy')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.privacyDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -281,19 +301,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/billing"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.billing')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="invoice" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.billingDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.billing')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.billingDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>
@@ -303,19 +325,21 @@ export default async function SettingsPage({ params }: { params: Promise<Params>
       <div className="mt-2">
         <Link
           href="/dashboard/settings/staff"
-          className="block bg-white rounded-card p-4 tafel-tap"
+          className="tafel-tap group flex items-center gap-4 rounded-row bg-paper p-3 pr-4 transition-colors hover:bg-paper/70"
         >
-          <span
-            className="block text-[15px] text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-          >
-            {t('hub.links.staff')}
+          <span aria-hidden="true" className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink transition-colors group-hover:bg-tf-orange">
+            <Icon name="team" size={22} />
           </span>
-          <span
-            className="block mt-0.5 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-          >
-            {t('hub.links.staffDesc')}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">
+              {t('hub.links.staff')}
+            </span>
+            <span className="mt-0.5 block text-[14px] text-muted">
+              {t('hub.links.staffDesc')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-sheet transition-transform group-hover:-rotate-45">
+            <Icon name="arrow" size={16} />
           </span>
         </Link>
       </div>

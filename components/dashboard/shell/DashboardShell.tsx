@@ -16,6 +16,7 @@ import SupportLink from './SupportLink';
 import DashboardHeader from './DashboardHeader';
 import BillingPastDueBanner from './BillingPastDueBanner';
 import StaffLanguageSync from './StaffLanguageSync';
+import { dashboardFontClasses } from '@/components/dashboard/kit/fonts';
 
 type DashboardShellProps = {
   locale: 'nl' | 'en';
@@ -54,7 +55,7 @@ export default function DashboardShell({
 
   if (staff.role === 'kitchen') {
     return (
-      <div className="min-h-screen bg-cream text-[#1e1508]" data-testid="kitchen-shell">
+      <div className={`${dashboardFontClasses} min-h-screen bg-ink text-ink`} data-testid="kitchen-shell">
         {languageSync}
         <DashboardHeader
           locale={locale}
@@ -62,7 +63,7 @@ export default function DashboardShell({
           paused={restaurant.paused_at !== null}
           showLogout
         />
-        <main className="px-4 md:px-8 pb-10">
+        <main className="min-h-[calc(100vh-76px)] bg-sheet px-4 pb-10 pt-2 max-md:rounded-t-[32px] md:mx-3 md:mb-3 md:rounded-sheet md:px-7 md:pt-4">
           {banner}
           {children}
           <SupportLink locale={locale} variant="footer" />
@@ -72,6 +73,7 @@ export default function DashboardShell({
   }
 
   return (
+    <div className={dashboardFontClasses}>
     <MobileShellWrapper
       sidebar={
         <DashboardSidebar
@@ -93,5 +95,6 @@ export default function DashboardShell({
       {banner}
       {children}
     </MobileShellWrapper>
+    </div>
   );
 }

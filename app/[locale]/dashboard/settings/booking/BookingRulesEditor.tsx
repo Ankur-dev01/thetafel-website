@@ -27,8 +27,6 @@ const ERROR_CODE_KEYS: Record<string, string> = {
   unknown_error: 'errors.saveFailed',
 };
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
 
 export default function BookingRulesEditor({ initialData, restaurantName }: BookingRulesEditorProps) {
   const t = useTranslations('dashboard.settings.booking');
@@ -78,10 +76,10 @@ export default function BookingRulesEditor({ initialData, restaurantName }: Book
     <div className="pb-24">
       {savedToast && (
         <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-white rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-ink px-5 py-3 text-sheet shadow-[0_10px_30px_rgba(16,16,16,0.25)]"
           data-testid="booking-saved-toast"
         >
-          <span className="text-[13px] text-[#1e1508]" style={bodyStyle}>
+          <span className="text-[13px] text-sheet font-normal">
             {t('savedToast')}
           </span>
         </div>
@@ -142,21 +140,20 @@ export default function BookingRulesEditor({ initialData, restaurantName }: Book
       />
 
       {displayedError && (
-        <p className="text-[13px] text-[#b3422f]" data-testid="booking-form-error">
+        <p className="text-[13px] text-danger" data-testid="booking-form-error">
           {displayedError.code === 'template_unknown_placeholder'
             ? t('errors.templateUnknownPlaceholder', { placeholder: displayedError.token ?? '?' })
             : t(ERROR_CODE_KEYS[displayedError.code] ?? 'errors.saveFailed')}
         </p>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 bg-[#f7f2e9] border-t border-[#e7ddc9] px-5 py-3 flex justify-end gap-2 z-40">
+      <div className="fixed inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-40 flex justify-end gap-2 rounded-full bg-paper p-2 shadow-[0_10px_30px_rgba(16,16,16,0.18)] ring-1 ring-ink/10 md:inset-x-auto md:bottom-6 md:right-6">
         <button
           type="button"
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="booking-cancel"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {t('actions.cancel')}
         </button>
@@ -165,8 +162,7 @@ export default function BookingRulesEditor({ initialData, restaurantName }: Book
           onClick={handleSave}
           disabled={!canSave}
           data-testid="booking-save"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
         >
           {pending ? t('actions.saving') : t('actions.save')}
         </button>

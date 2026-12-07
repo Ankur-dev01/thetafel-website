@@ -31,11 +31,11 @@ type FloorTableRowProps = {
   deleteLabel: string;
 };
 
-const labelClass = 'block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1';
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
+const labelClass = 'block text-[14px] text-muted mb-1';
+
 const inputClass =
-  'w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
-const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
+  'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
+
 
 export default function FloorTableRow({
   label,
@@ -83,14 +83,14 @@ export default function FloorTableRow({
       }}
       data-testid={testIdPrefix}
       className={
-        'py-3 border-b border-[#f0e8d8] last:border-b-0 rounded-lg px-1 transition-colors' +
+        'py-3 border-b border-hairline last:border-b-0 rounded-lg px-1 transition-colors' +
         (dragging ? ' opacity-40' : '') +
-        (dragOver ? ' ring-2 ring-amber' : '')
+        (dragOver ? ' ring-2 ring-tf-orange' : '')
       }
     >
       <div className="flex items-end gap-3 flex-wrap">
         <div className="w-[140px]">
-          <label className={labelClass} style={labelStyle}>
+          <label className={`${labelClass} font-semibold`}>
             {nameLabel}
           </label>
           <input
@@ -100,12 +100,11 @@ export default function FloorTableRow({
             onChange={(e) => onChangeLabel(e.target.value)}
             disabled={disabled}
             data-testid={`${testIdPrefix}-label`}
-            className={inputClass}
-            style={inputStyle}
+            className={`${inputClass} font-normal`}
           />
         </div>
         <div className="w-[90px]">
-          <label className={labelClass} style={labelStyle}>
+          <label className={`${labelClass} font-semibold`}>
             {capacityLabel}
           </label>
           <input
@@ -116,8 +115,7 @@ export default function FloorTableRow({
             onChange={(e) => onChangeSeats(Number(e.target.value))}
             disabled={disabled}
             data-testid={`${testIdPrefix}-seats`}
-            className={inputClass}
-            style={inputStyle}
+            className={`${inputClass} font-normal`}
           />
         </div>
 
@@ -128,9 +126,9 @@ export default function FloorTableRow({
             onChange={(e) => onChangeBookable(e.target.checked)}
             disabled={disabled}
             data-testid={`${testIdPrefix}-bookable`}
-            className="w-4 h-4 accent-amber"
+            className="w-4 h-4 accent-tf-orange"
           />
-          <span className="text-[13px] text-[#6f6353]" style={inputStyle}>
+          <span className="text-[13px] text-muted font-normal">
             {bookableLabel}
           </span>
         </label>
@@ -143,14 +141,14 @@ export default function FloorTableRow({
               onChange={(e) => onChangeQrEnabled(e.target.checked)}
               disabled={disabled}
               data-testid={`${testIdPrefix}-qr-enabled`}
-              className="w-4 h-4 accent-amber"
+              className="w-4 h-4 accent-tf-orange"
             />
-            <span className="text-[13px] text-[#6f6353]" style={inputStyle}>
+            <span className="text-[13px] text-muted font-normal">
               {qrLabel}
             </span>
           </label>
           {qrImagePath === null && (
-            <p className="mt-0.5 text-[11px] text-[#8c8577]" data-testid={`${testIdPrefix}-qr-not-generated`}>
+            <p className="mt-0.5 text-[11px] text-muted" data-testid={`${testIdPrefix}-qr-not-generated`}>
               {qrNotGenerated}
             </p>
           )}
@@ -161,14 +159,13 @@ export default function FloorTableRow({
           onClick={handleDelete}
           disabled={disabled}
           data-testid={`${testIdPrefix}-delete`}
-          className="tafel-tap ml-auto mb-2 px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.06em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap ml-auto mb-2 px-3 py-1.5 rounded-full text-[13px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
         >
           {deleteLabel}
         </button>
       </div>
       {error && (
-        <p className="mt-1 text-[12px] text-[#b3422f]" data-testid={`${testIdPrefix}-error`}>
+        <p className="mt-1 text-[12px] text-danger" data-testid={`${testIdPrefix}-error`}>
           {error}
         </p>
       )}

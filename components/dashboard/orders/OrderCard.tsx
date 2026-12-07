@@ -10,6 +10,19 @@ import { formatCents } from '@/lib/dashboard/format/money';
 import { useOrderActions } from '@/lib/dashboard/actions/orderActions';
 import type { OrderListRow } from '@/lib/dashboard/queries/orders';
 import Spinner from '@/components/dashboard/ui/Spinner';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
+
+// Icon disc colour: ochre = new (needs attention), orange = in the kitchen,
+// sage = ready or at the table, quiet grey = finished.
+const STATUS_DOT: Record<string, string> = {
+  pending: 'bg-ochre text-ink',
+  confirmed: 'bg-ochre text-ink',
+  preparing: 'bg-tf-orange text-ink',
+  ready: 'bg-sage text-sage-ink',
+  served: 'bg-sage text-sage-ink',
+};
+const DOT_DONE = 'bg-ink/[0.07] text-muted';
 
 const ERROR_KEYS = new Set([
   'invalid_body',
@@ -51,55 +64,49 @@ export default function OrderCard({ order, now, locale }: OrderCardProps) {
     await advance(action.to);
   }
 
+  const who =
+    order.order_type === 'qr'
+      ? order.table_label
+        ? t('card.table', { label: order.table_label })
+        : '—'
+      : order.guest_anonymised
+        ? t('anonymisedGuest')
+        : order.guest_name || '—';
+
   return (
-    <Link href={href} className="tafel-tap block" data-testid={`order-card-${order.id}`}>
-      <div className="bg-white rounded-card p-4 flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+    <Link href={href} className="tafel-tap group block rounded-block" data-testid={`order-card-${order.id}`}>
+      <div className={`flex h-full flex-col gap-3 rounded-block bg-paper p-4 ${order.syncing ? 'opacity-80' : ''}`}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span
-              className="px-2.5 py-1 rounded-full bg-[#f5ede0] text-[#1e1508] text-[13px] flex-shrink-0"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700 }}
+              aria-hidden
+              className={`inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full ${STATUS_DOT[order.status] ?? DOT_DONE}`}
             >
-              #{order.order_ref}
+              <Icon name={order.order_type === 'takeaway' ? 'bag' : 'orders'} size={20} />
             </span>
-            <StatusChip tone="neutral" label={t(`type.${order.order_type}`)} />
+            <div className="min-w-0">
+              <div className="tf-num truncate text-[15px] font-semibold text-ink">#{order.order_ref}</div>
+              <div className="text-[13px] text-muted">
+                <span>{t(`type.${order.order_type}`)}</span>
+              </div>
+            </div>
           </div>
           <StatusChip tone={statusMapping.tone} label={t(`status.${order.status}`)} />
         </div>
 
-        <div
-          className="text-[15px] text-[#1e1508] truncate"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-        >
-          {order.order_type === 'qr'
-            ? order.table_label
-              ? t('card.table', { label: order.table_label })
-              : '—'
-            : order.guest_anonymised
-              ? t('anonymisedGuest')
-              : order.guest_name || '—'}
-        </div>
+        <div className="truncate text-[18px] font-semibold leading-tight text-ink">{who}</div>
 
-        <div className="flex items-center justify-between gap-2">
-          <span
-            className="text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
-          >
-            {t('card.itemCount', { count: order.item_count })}
-          </span>
+        <div className="flex items-center justify-between gap-2 border-t border-dashed border-hairline pt-3">
+          <span className="text-[14px] text-muted">{t('card.itemCount', { count: order.item_count })}</span>
           <div className="flex items-center gap-2">
-            <span
-              className="text-[14px] text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-            >
-              {formatCents(order.total_cents)}
-            </span>
             {showUnpaid && <StatusChip tone="danger" label={t('card.unpaid')} />}
+            <span className="tf-num text-[16px] font-semibold text-ink">{formatCents(order.total_cents)}</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[12px] text-[#8c8577]">
+        <div className="mt-auto flex items-center justify-between gap-2">
+          <span className="tf-num inline-flex items-center gap-1.5 text-[12px] text-muted">
+            <Icon name="clock" size={14} />
             {formatRelativeMinutesFromNow(order.created_at, now, locale)}
           </span>
           {(action || busy) && (
@@ -110,8 +117,11 @@ export default function OrderCard({ order, now, locale }: OrderCardProps) {
                 disabled={busy}
                 aria-busy={busy}
                 data-testid={`order-action-${order.id}`}
-                className="tafel-tap inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-60 disabled:cursor-wait"
-                style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+                className={buttonClasses({
+                  variant: 'accent',
+                  size: 'sm',
+                  className: 'disabled:cursor-wait disabled:opacity-60',
+                })}
               >
                 {busy ? (
                   <>
@@ -123,7 +133,7 @@ export default function OrderCard({ order, now, locale }: OrderCardProps) {
                 )}
               </button>
               {error && (
-                <span className="text-[11px] text-[#b3422f] max-w-[180px] text-right leading-snug">
+                <span className="max-w-[200px] text-right text-[12px] leading-snug text-danger">
                   {t(`action.error.${ERROR_KEYS.has(error) ? error : 'unknown'}`)}
                 </span>
               )}

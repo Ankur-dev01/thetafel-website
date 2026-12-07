@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import StatusChip, { type StatusTone } from '@/components/dashboard/ui/StatusChip';
-import { Coins, GuestBook, Bell } from '@/components/dashboard/icons';
+import Icon from '@/components/dashboard/kit/Icon';
 import { formatDateTimeShort } from '@/lib/dashboard/date/amsterdamDay';
 import type { DeliveryInfo } from '@/lib/dashboard/bookings/types';
 
@@ -46,19 +46,17 @@ function Row({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 py-2">
-      <div className="text-[#8c8577] flex-shrink-0">{icon}</div>
+    <div className="flex items-center gap-3 py-3">
+      <div className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-sheet text-ink">{icon}</div>
       <div className="flex-1 min-w-0">
         <div
-          className="text-[13px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          className="text-[14px] font-medium text-ink"
         >
           {label}
         </div>
         {subMeta && (
           <div
-            className="text-[12px] text-[#8c8577] mt-0.5"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+            className="text-[12px] text-muted mt-0.5 font-normal"
           >
             {subMeta}
           </div>
@@ -69,8 +67,7 @@ function Row({
         {chip}
         {meta && (
           <span
-            className="text-[11px] text-[#8c8577]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+            className="text-[11px] text-muted font-medium"
           >
             {meta}
           </span>
@@ -97,7 +94,7 @@ export default function DeliveryTimeline({
     rows.push(
       <Row
         key="deposit"
-        icon={<Coins width={18} height={18} />}
+        icon={<Icon name="euro" size={18} />}
         label={t('delivery.deposit.label')}
         chip={<StatusChip tone={DEPOSIT_TONE[state]} label={t(`delivery.state.${state}`)} />}
         subMeta={retryError ?? (state === 'kept' ? t('delivery.deposit.keptNote') : null)}
@@ -108,8 +105,7 @@ export default function DeliveryTimeline({
               onClick={onRetryRefund}
               disabled={retryingRefund}
               data-testid="detail-deposit-retry-refund"
-              className="tafel-tap mt-1.5 px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-60"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap mt-1.5 inline-flex h-9 items-center justify-center gap-1.5 px-3.5 rounded-full text-[13px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-60 font-semibold"
             >
               {retryingRefund ? t('delivery.deposit.retrying') : t('delivery.deposit.retry')}
             </button>
@@ -129,7 +125,7 @@ export default function DeliveryTimeline({
     rows.push(
       <Row
         key="email"
-        icon={<GuestBook width={18} height={18} />}
+        icon={<Icon name="bookings" size={18} />}
         label={t('delivery.email.label')}
         chip={
           <StatusChip
@@ -148,7 +144,7 @@ export default function DeliveryTimeline({
     rows.push(
       <Row
         key="reminder"
-        icon={<Bell width={18} height={18} />}
+        icon={<Icon name="bell" size={18} />}
         label={t('delivery.reminder.label')}
         chip={
           <StatusChip
@@ -166,7 +162,7 @@ export default function DeliveryTimeline({
     rows.push(
       <Row
         key="whatsapp"
-        icon={<Bell width={18} height={18} />}
+        icon={<Icon name="bell" size={18} />}
         label={t('delivery.whatsapp.label')}
         chip={
           <StatusChip
@@ -184,12 +180,11 @@ export default function DeliveryTimeline({
   return (
     <div>
       <h3
-        className="text-[13px] uppercase tracking-[0.1em] text-[#8c8577] mb-1"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="text-[14px] text-muted mb-1 font-semibold"
       >
         {t('delivery.title')}
       </h3>
-      <div className="flex flex-col divide-y divide-[#f0e8d8]">{rows}</div>
+      <div className="flex flex-col divide-y divide-hairline rounded-row bg-paper px-4">{rows}</div>
     </div>
   );
 }

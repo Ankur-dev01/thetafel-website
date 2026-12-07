@@ -8,14 +8,33 @@ import { NavIcon } from './navIcons';
 import MoreSheet from './MoreSheet';
 
 /**
- * Phone bottom tab bar (< 768px): Vandaag · Reserveringen · Bestellingen · Meer.
- * "Meer" opens a bottom sheet with the remaining sections.
+ * Phone bottom tab bar (< 768px): Vandaag · Reserveringen · Bestellingen · Meer,
+ * as a floating ink pill (redesign). The active tab's icon sits in an orange
+ * capsule. "Meer" opens a bottom sheet with the remaining sections.
  */
 
 type PhoneTabBarProps = {
   locale: 'nl' | 'en';
   items: DashboardNavItem[];
 };
+
+function TabInner({ icon, label, active }: { icon: DashboardNavItem['icon']; label: string; active: boolean }) {
+  return (
+    <>
+      <span
+        className={
+          'inline-flex h-9 w-12 items-center justify-center rounded-full transition-colors ' +
+          (active ? 'bg-tf-orange text-ink' : '')
+        }
+      >
+        <NavIcon icon={icon} />
+      </span>
+      <span className={'max-w-full truncate px-0.5 text-[11px] leading-none ' + (active ? 'font-semibold' : 'font-medium')}>
+        {label}
+      </span>
+    </>
+  );
+}
 
 export default function PhoneTabBar({ locale, items }: PhoneTabBarProps) {
   const pathname = usePathname();
@@ -26,11 +45,6 @@ export default function PhoneTabBar({ locale, items }: PhoneTabBarProps) {
   const moreItems = items.filter((i) => !i.phoneTab);
   const moreIsActive = moreItems.some((i) => i.key === active);
   const moreLabel = locale === 'nl' ? 'Meer' : 'More';
-
-  const labelStyle = {
-    fontFamily: 'var(--font-jost), Jost, sans-serif',
-    fontWeight: 600,
-  } as const;
 
   return (
     <>
@@ -43,45 +57,39 @@ export default function PhoneTabBar({ locale, items }: PhoneTabBarProps) {
 
       <nav
         aria-label={locale === 'nl' ? 'Hoofdnavigatie' : 'Main navigation'}
-        className="md:hidden fixed inset-x-0 bottom-0 z-30 bg-cream shadow-[0_-2px_12px_rgba(30,21,8,0.08)] pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 rounded-[30px] bg-ink px-1.5 py-2 shadow-[0_10px_30px_rgba(16,16,16,0.28)]"
       >
         <ul className="flex">
           {tabItems.map((item) => {
             const isActive = active === item.key && !moreOpen;
             const label = locale === 'nl' ? item.label_nl : item.label_en;
             return (
-              <li key={item.key} className="flex-1">
+              <li key={item.key} className="min-w-0 flex-1">
                 <Link
                   href={item.path}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => setMoreOpen(false)}
                   className={
-                    'tafel-tap flex flex-col items-center gap-1 pt-2.5 pb-2 ' +
-                    (isActive ? 'text-amber' : 'text-[#6f6353]')
+                    'tafel-tap flex flex-col items-center gap-1 py-0.5 ' +
+                    (isActive ? 'text-sheet' : 'text-muted-on-dark')
                   }
                 >
-                  <NavIcon icon={item.icon} />
-                  <span className="text-[10px] leading-none" style={labelStyle}>
-                    {label}
-                  </span>
+                  <TabInner icon={item.icon} label={label} active={isActive} />
                 </Link>
               </li>
             );
           })}
-          <li className="flex-1">
+          <li className="min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMoreOpen((v) => !v)}
               aria-expanded={moreOpen}
               className={
-                'tafel-tap w-full flex flex-col items-center gap-1 pt-2.5 pb-2 ' +
-                (moreOpen || moreIsActive ? 'text-amber' : 'text-[#6f6353]')
+                'tafel-tap flex w-full flex-col items-center gap-1 py-0.5 ' +
+                (moreOpen || moreIsActive ? 'text-sheet' : 'text-muted-on-dark')
               }
             >
-              <NavIcon icon="more" />
-              <span className="text-[10px] leading-none" style={labelStyle}>
-                {moreLabel}
-              </span>
+              <TabInner icon="more" label={moreLabel} active={moreOpen || moreIsActive} />
             </button>
           </li>
         </ul>

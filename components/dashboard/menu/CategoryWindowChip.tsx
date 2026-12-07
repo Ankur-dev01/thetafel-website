@@ -1,5 +1,5 @@
 import StatusChip from '@/components/dashboard/ui/StatusChip';
-import { ClockArrival } from '@/components/dashboard/icons';
+import Icon from '@/components/dashboard/kit/Icon';
 
 // menu_categories.window_start/window_end are Postgres `time` columns —
 // plain wall-clock values like "12:00:00" with no date or timezone
@@ -24,7 +24,7 @@ export default function CategoryWindowChip({ windowStart, windowEnd }: CategoryW
   return (
     <StatusChip
       tone="neutral"
-      icon={<ClockArrival width={13} height={13} />}
+      icon={<Icon name="clock" size={13} />}
       label={`${formatWallClock(windowStart)} – ${formatWallClock(windowEnd)}`}
     />
   );

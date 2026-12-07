@@ -126,20 +126,18 @@ export default async function SharePage({
   }
 
   return (
-    <div className="max-w-[640px]">
+    <div className="max-w-[760px]">
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
 
       {/* Card 1 — Website widget */}
-      <section className="mt-6 bg-white rounded-card p-5" data-testid="share-widget-card">
+      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="share-widget-card">
         <h2
-          className="text-[15px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tf-display text-[28px] text-ink md:text-[32px]"
         >
           {tw('heading')}
         </h2>
         <p
-          className="mt-1 text-[13px] text-[#6f6353] leading-relaxed"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+          className="mt-1 text-[13px] text-muted leading-relaxed font-light"
         >
           {tw('description')}
         </p>
@@ -154,16 +152,14 @@ export default async function SharePage({
       </section>
 
       {/* Card 2 — Links + QR codes, one per journey */}
-      <section className="mt-4 bg-white rounded-card p-5">
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6">
         <h2
-          className="text-[15px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tf-display text-[28px] text-ink md:text-[32px]"
         >
           {t('link.heading')}
         </h2>
         <p
-          className="mt-1 text-[13px] text-[#6f6353] leading-relaxed"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+          className="mt-1 text-[13px] text-muted leading-relaxed font-light"
         >
           {t('link.description')}
         </p>
@@ -171,14 +167,13 @@ export default async function SharePage({
         {offersBooking && (
           <div className="mt-5" data-testid="share-link-book">
             <h3
-              className="text-[13px] text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="text-[13px] text-ink font-semibold"
             >
               {t('link.bookHeading')}
             </h3>
             <ShareActions shareUrl={bookUrl} qrSvg={bookQrSvg} restaurantSlug={slug} labels={linkLabels} />
             <div
-              className="mt-4 inline-block rounded-card border border-[#eae2d1] p-3 bg-white"
+              className="mt-4 inline-block rounded-row border border-hairline p-3 bg-paper"
               data-qr-preview
               dangerouslySetInnerHTML={{ __html: bookQrSvg }}
             />
@@ -188,8 +183,7 @@ export default async function SharePage({
         {offersTakeaway && (
           <div className="mt-6" data-testid="share-link-takeaway">
             <h3
-              className="text-[13px] text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="text-[13px] text-ink font-semibold"
             >
               {t('link.takeawayHeading')}
             </h3>
@@ -201,7 +195,7 @@ export default async function SharePage({
               labels={linkLabels}
             />
             <div
-              className="mt-4 inline-block rounded-card border border-[#eae2d1] p-3 bg-white"
+              className="mt-4 inline-block rounded-row border border-hairline p-3 bg-paper"
               data-qr-preview="takeaway"
               dangerouslySetInnerHTML={{ __html: takeawayQrSvg }}
             />
@@ -210,32 +204,26 @@ export default async function SharePage({
 
         {!offersBooking && !offersTakeaway && (
           <p
-            className="mt-4 text-[13px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+            className="mt-4 text-[13px] text-muted font-normal"
           >
             {t('link.noServices')}
           </p>
         )}
       </section>
 
-      <h2
-        className="mt-10 text-[13px] uppercase tracking-[0.14em] text-[#a86205]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-      >
+      <h2 className="tf-display mt-10 text-[30px] text-ink md:text-[36px]">
         {t('otherWays')}
       </h2>
 
       {/* Card 3 — Book-now HTML button */}
-      <section className="mt-3 bg-white rounded-card p-5">
+      <section className="mt-3 bg-paper rounded-block p-5 md:p-6">
         <h2
-          className="text-[15px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tf-display text-[28px] text-ink md:text-[32px]"
         >
           {t('button.heading')}
         </h2>
         <p
-          className="mt-1 text-[13px] text-[#6f6353] leading-relaxed"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+          className="mt-1 text-[13px] text-muted leading-relaxed font-light"
         >
           {t('button.description')}
         </p>
@@ -257,16 +245,14 @@ export default async function SharePage({
       </section>
 
       {/* Card 4 — iframe embed */}
-      <section className="mt-4 bg-white rounded-card p-5">
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6">
         <h2
-          className="text-[15px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tf-display text-[28px] text-ink md:text-[32px]"
         >
           {t('iframe.heading')}
         </h2>
         <p
-          className="mt-1 text-[13px] text-[#6f6353] leading-relaxed"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+          className="mt-1 text-[13px] text-muted leading-relaxed font-light"
         >
           {t('iframe.description')}
         </p>

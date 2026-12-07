@@ -25,28 +25,24 @@ export default function GuestSummary({ summary, guestNote, locale }: GuestSummar
     <div className="flex flex-col gap-4">
       <div>
         <h3
-          className="text-[13px] uppercase tracking-[0.1em] text-[#8c8577] mb-1.5"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="text-[14px] text-muted mb-1.5 font-semibold"
         >
           {t('guestSummary.title')}
         </h3>
         <div className="flex items-baseline gap-2">
           <span
-            className="text-[36px] leading-none text-[#1e1508]"
-            style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+            className="tf-display text-[56px] text-ink"
           >
             {summary.visitsCount}
           </span>
           <span
-            className="text-[14px] text-[#6f6353]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+            className="text-[14px] text-muted font-medium"
           >
             {t('guestSummary.visitCount', { count: summary.visitsCount })}
           </span>
         </div>
         <p
-          className="mt-1 text-[13px] text-[#6f6353]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+          className="mt-1 text-[13px] text-muted font-light"
         >
           {subLine}
         </p>
@@ -62,22 +58,19 @@ export default function GuestSummary({ summary, guestNote, locale }: GuestSummar
 
       <div>
         <h3
-          className="text-[13px] uppercase tracking-[0.1em] text-[#8c8577] mb-1.5"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="text-[14px] text-muted mb-1.5 font-semibold"
         >
           {t('guestNote.title')}
         </h3>
         {guestNote ? (
           <div>
             <p
-              className="text-[14px] text-[#1e1508] whitespace-pre-line leading-relaxed"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+              className="text-[14px] text-ink whitespace-pre-line leading-relaxed font-normal"
             >
               {guestNote.note}
             </p>
             <p
-              className="mt-1.5 text-[12px] text-[#8c8577]"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+              className="mt-1.5 text-[12px] text-muted font-normal"
             >
               {t('guestNote.meta', {
                 date: formatDateLong(guestNote.updatedAt, locale),
@@ -88,8 +81,7 @@ export default function GuestSummary({ summary, guestNote, locale }: GuestSummar
         ) : (
           <div>
             <p
-              className="text-[13px] text-[#8c8577]"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
+              className="text-[13px] text-muted font-light"
             >
               {t('guestNote.empty')}
             </p>
@@ -98,8 +90,7 @@ export default function GuestSummary({ summary, guestNote, locale }: GuestSummar
               disabled
               title={t('guestNote.addStubTooltip')}
               data-testid="detail-add-note-stub"
-              className="tafel-tap mt-2 px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#8c8577] cursor-not-allowed"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+              className="tafel-tap mt-2 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-muted cursor-not-allowed font-semibold"
             >
               {t('guestNote.addStub')}
             </button>

@@ -99,15 +99,13 @@ export default function ShareActions({
           readOnly
           value={shareUrl}
           onFocus={(e) => e.currentTarget.select()}
-          className="flex-1 min-w-0 rounded-lg border border-[#e7ddc9] bg-white px-3 py-2 text-[14px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+          className="flex-1 min-w-0 rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[15px] text-ink font-normal outline-none transition-colors focus:border-ink"
         />
         <button
           type="button"
           onClick={handleCopy}
           data-testid={`share-copy${suffix}`}
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] whitespace-nowrap"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink whitespace-nowrap font-semibold"
         >
           {copied ? labels.copied : labels.copy}
         </button>
@@ -119,8 +117,7 @@ export default function ShareActions({
           onClick={handleDownload}
           disabled={downloading}
           data-testid={`share-download-qr${suffix}`}
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {downloading ? labels.downloading : labels.downloadQr}
         </button>

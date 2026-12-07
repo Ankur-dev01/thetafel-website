@@ -54,8 +54,7 @@ export default function MenuSearch({ initialValue }: MenuSearchProps) {
       onChange={(e) => setValue(e.target.value)}
       placeholder={t('placeholder')}
       data-testid="menu-search"
-      className="tafel-tap w-full rounded-full border border-[#e7ddc9] bg-white px-4 py-2.5 text-[14px] text-[#1e1508] focus:outline-none focus:ring-2 focus:ring-amber"
-      style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}
+      className="tafel-tap h-12 w-full rounded-full border-[1.5px] border-transparent bg-paper px-5 text-[15px] text-ink outline-none transition-colors focus:border-ink"
     />
   );
 }

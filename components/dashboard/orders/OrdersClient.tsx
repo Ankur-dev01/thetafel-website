@@ -12,7 +12,7 @@ import DisconnectedStrip from '@/components/dashboard/ui/DisconnectedStrip';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
 import DetailPanel from '@/components/dashboard/ui/DetailPanel';
 import DetailSheet from '@/components/dashboard/ui/DetailSheet';
-import { Plate } from '@/components/dashboard/icons';
+import Illustration from '@/components/dashboard/kit/Illustration';
 import OrderFilterChips, { type OrderTypeFilter } from './OrderFilterChips';
 import OrderCard from './OrderCard';
 import OrderDetail from './OrderDetail';
@@ -199,22 +199,25 @@ export default function OrdersClient({
     };
   }, [payload.active, payload.completedToday]);
 
-  const headingClass = 'text-[13px] text-[#6f6353] uppercase tracking-[0.08em] py-2';
-  const headingStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
+  const headingClass = 'tf-display px-1 pb-1 pt-2 text-[28px] md:text-[34px]';
 
   const activeSection = (
-    <section className="flex flex-col gap-2.5" data-testid="orders-active-section">
-      <h2 className={headingClass} style={headingStyle}>
+    <section className="flex flex-col gap-3" data-testid="orders-active-section">
+      <h2 className={headingClass}>
         {t('section.active', { count: filteredActive.length })}
       </h2>
       {filteredActive.length === 0 ? (
         <EmptyState
-          illustration={<Plate width={48} height={48} />}
+          illustration={<Illustration name="plate" width={170} />}
           heading={t('empty.active.title')}
           body={t('empty.active.body')}
         />
       ) : (
-        filteredActive.map((order) => <OrderCard key={order.id} order={order} now={now} locale={locale} />)
+        <div className="grid gap-3 xl:grid-cols-2">
+          {filteredActive.map((order) => (
+            <OrderCard key={order.id} order={order} now={now} locale={locale} />
+          ))}
+        </div>
       )}
     </section>
   );
@@ -223,12 +226,14 @@ export default function OrdersClient({
   // disclosure or a separate phone tab — so the "Alle" filter really shows
   // every order of the day.
   const completedSection = (
-    <section className="flex flex-col gap-2.5" data-testid="orders-completed-section">
-      <h2 className={headingClass} style={headingStyle}>
+    <section className="flex flex-col gap-3" data-testid="orders-completed-section">
+      <h2 className={`${headingClass} text-muted`}>
         {t('section.completed', { count: filteredCompleted.length })}
       </h2>
       {filteredCompleted.length === 0 ? (
-        <p className="text-[13px] text-[#8c8577] px-1">{t('empty.completed')}</p>
+        <p className="rounded-row border-2 border-dashed border-hairline px-5 py-6 text-center text-[15px] text-muted">
+          {t('empty.completed')}
+        </p>
       ) : (
         filteredCompleted.map((order) => <OrderCard key={order.id} order={order} now={now} locale={locale} />)
       )}
@@ -243,7 +248,7 @@ export default function OrdersClient({
       <OrderFilterChips value={initialType} onChange={(type) => pushParams({ type })} counts={counts} />
 
       <div>
-        <div className="md:grid md:grid-cols-2 md:gap-6 flex flex-col gap-6">
+        <div className="flex flex-col gap-6 md:grid md:grid-cols-2 md:items-start md:gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {activeSection}
           {completedSection}
         </div>

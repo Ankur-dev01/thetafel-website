@@ -1,6 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import Illustration from '@/components/dashboard/kit/Illustration';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
+import Icon from '@/components/dashboard/kit/Icon';
 
 /**
  * Rendered by the Vandaag page when getTodayPayload throws server-side.
@@ -11,25 +14,16 @@ export default function TodayErrorState() {
   const t = useTranslations('dashboard.today.error');
 
   return (
-    <div className="bg-[#f7f2e9] rounded-card px-6 py-10 mt-4 flex flex-col items-center text-center">
-      <h1
-        className="text-[19px] text-[#1e1508]"
-        style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
-      >
-        {t('title')}
-      </h1>
-      <p
-        className="mt-2 text-[14px] text-[#6f6353] leading-relaxed max-w-[380px]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 }}
-      >
-        {t('body')}
-      </p>
+    <div className="mt-4 flex flex-col items-center rounded-block bg-paper px-6 py-12 text-center">
+      <Illustration name="unplugged" width={200} />
+      <h1 className="tf-display mt-6 text-[36px] md:text-[44px]">{t('title')}</h1>
+      <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-muted">{t('body')}</p>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="tafel-tap mt-5 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className={buttonClasses({ variant: 'primary', className: 'mt-6' })}
       >
+        <Icon name="arrow" size={18} />
         {t('action')}
       </button>
     </div>

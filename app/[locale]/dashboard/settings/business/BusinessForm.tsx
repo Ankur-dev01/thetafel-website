@@ -67,8 +67,6 @@ type Props = {
   suppressedEmailWarning?: string | null;
 };
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
 
 export default function BusinessForm({ initial, readOnly, labels, suppressedEmailWarning }: Props) {
   const { pending, saveBusiness } = useBusinessActions();
@@ -134,18 +132,18 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
     <div className="pb-24">
       {savedToast && (
         <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-white rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-ink px-5 py-3 text-sheet shadow-[0_10px_30px_rgba(16,16,16,0.25)]"
           data-testid="business-saved-toast"
         >
-          <span className="text-[13px] text-[#1e1508]" style={bodyStyle}>
+          <span className="text-[13px] text-sheet font-normal">
             {labels.saved}
           </span>
         </div>
       )}
 
       {/* Read-only legal identity */}
-      <section className="bg-white rounded-card p-5 mb-4" data-testid="business-identity-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="business-identity-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.identitySection}
         </h2>
 
@@ -157,11 +155,11 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
           <ReadOnlyRow label={labels.legalAddressLabel} value={readOnly.legal_address} />
         </dl>
 
-        <p className="mt-4 text-[12px] text-[#6f6353] leading-relaxed" style={bodyStyle}>
+        <p className="mt-4 text-[12px] text-muted leading-relaxed font-normal">
           {labels.readOnlyNote}{' '}
           <a
             href={`mailto:${labels.supportEmail}`}
-            className="text-amber underline underline-offset-2"
+            className="text-tf-orange-text underline underline-offset-2"
           >
             {labels.supportEmail}
           </a>
@@ -170,8 +168,8 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
       </section>
 
       {/* Tax */}
-      <section className="bg-white rounded-card p-5 mb-4" data-testid="business-tax-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="business-tax-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.taxSection}
         </h2>
         <div className="mt-4">
@@ -188,8 +186,8 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
       </section>
 
       {/* Commercial identity + contact */}
-      <section className="bg-white rounded-card p-5 mb-4" data-testid="business-contact-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="bg-paper rounded-block p-5 md:p-6 mb-4" data-testid="business-contact-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.contactSection}
         </h2>
         <div className="mt-4 flex flex-col gap-4">
@@ -226,8 +224,7 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
             <p
               role="alert"
               data-testid="business-email-suppressed"
-              className="-mt-2 rounded-card bg-[#fcf0d8] px-3 py-2 text-[13px] text-[#8a5208]"
-              style={bodyStyle}
+              className="-mt-2 rounded-row bg-ochre/40 px-3 py-2 text-[13px] text-tf-orange-text font-normal"
             >
               {suppressedEmailWarning}
             </p>
@@ -250,19 +247,18 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
       </section>
 
       {formError && (
-        <p className="text-[13px] text-[#b3422f]" data-testid="business-form-error">
+        <p className="text-[13px] text-danger" data-testid="business-form-error">
           {formError}
         </p>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 bg-[#f7f2e9] border-t border-[#e7ddc9] px-5 py-3 flex justify-end gap-2 z-40">
+      <div className="fixed inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-40 flex justify-end gap-2 rounded-full bg-paper p-2 shadow-[0_10px_30px_rgba(16,16,16,0.18)] ring-1 ring-ink/10 md:inset-x-auto md:bottom-6 md:right-6">
         <button
           type="button"
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="business-cancel"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {labels.cancel}
         </button>
@@ -271,8 +267,7 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
           onClick={handleSave}
           disabled={!canSave}
           data-testid="business-save"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
         >
           {pending ? labels.saving : labels.save}
         </button>
@@ -284,10 +279,10 @@ export default function BusinessForm({ initial, readOnly, labels, suppressedEmai
 function ReadOnlyRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid grid-cols-[140px_1fr] gap-x-3">
-      <dt className="text-[#6f6353]" style={labelStyle}>
+      <dt className="text-muted font-semibold">
         {label}
       </dt>
-      <dd className="text-[#1e1508]" style={bodyStyle}>
+      <dd className="text-ink font-normal">
         {value}
       </dd>
     </div>
@@ -313,7 +308,7 @@ function FieldInput({
 }) {
   return (
     <div>
-      <label className="block text-[13px] text-[#1e1508] mb-1" style={labelStyle}>
+      <label className="block text-[13px] text-ink mb-1 font-semibold">
         {label}
       </label>
       <input
@@ -323,11 +318,10 @@ function FieldInput({
         placeholder={placeholder}
         maxLength={maxLength}
         data-testid={testId}
-        className="w-full rounded-lg border border-[#e7ddc9] bg-white px-3 py-2 text-[13px] text-[#1e1508]"
-        style={bodyStyle}
+        className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[13px] text-ink outline-none transition-colors focus:border-ink font-normal"
       />
       {error && (
-        <p className="mt-1 text-[12px] text-[#b3422f]" data-testid={`${testId}-error`} style={labelStyle}>
+        <p className="mt-1 text-[12px] text-danger font-semibold" data-testid={`${testId}-error`}>
           {error}
         </p>
       )}

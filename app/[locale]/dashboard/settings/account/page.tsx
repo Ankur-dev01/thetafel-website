@@ -38,8 +38,7 @@ export default async function AccountSettingsPage({ params }: { params: Promise<
     <div className="max-w-[640px] pb-12">
       <Link
         href="/dashboard/settings"
-        className="text-[12px] uppercase tracking-[0.08em] text-[#8c8577]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="text-[14px] text-muted font-semibold"
       >
         &larr; {t('back')}
       </Link>
@@ -57,17 +56,16 @@ export default async function AccountSettingsPage({ params }: { params: Promise<
 
       {/* LAUNCH-4 U2: owner-only Danger zone. The delete page URL is also what the mobile app opens. */}
       {canDeleteAccount(context.staff.role) && (
-        <section className="mt-10 rounded-card border border-[#ecc9c2] bg-white p-5" data-testid="account-danger-zone">
-          <h2 className="text-[16px] text-[#b3422f]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}>
+        <section className="mt-10 rounded-row border border-danger/30 bg-paper p-5" data-testid="account-danger-zone">
+          <h2 className="text-[16px] text-danger font-semibold">
             {t('dangerZoneTitle')}
           </h2>
-          <p className="mt-2 text-[14px] text-[#6f6353]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 }}>
+          <p className="mt-2 text-[14px] text-muted font-normal">
             {t('dangerZoneBody')}
           </p>
           <Link
             href="/dashboard/settings/account/delete"
-            className="tafel-tap mt-4 inline-block rounded-full border border-[#b3422f] px-4 py-2.5 text-[12px] uppercase tracking-[0.08em] text-[#b3422f]"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap mt-4 inline-block rounded-full border border-danger px-4 py-2.5 text-[14px] text-danger font-semibold"
             data-testid="account-delete-link"
           >
             {t('dangerZoneLink')}

@@ -4,8 +4,6 @@ import { formatFeeEuros as formatEuros } from '@/lib/fees/format'
 import { loadMonthFees } from '@/lib/fees/query'
 import { addMonths, amsterdamMonthOf, MONTH_RE, monthRange, rowDate } from '@/lib/fees/summary'
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const
-const mutedStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const
 
 const MONTHS_BACK = 12
 
@@ -45,23 +43,23 @@ export default async function FeesSection({
   }
 
   return (
-    <section className="mt-4 bg-white rounded-card p-5" data-testid="billing-fees-card">
-      <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+    <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="billing-fees-card">
+      <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
         {t('title')}
       </h2>
-      <p className="mt-1 text-[12px] text-[#6f6353]" style={mutedStyle}>
+      <p className="mt-1 text-[12px] text-muted font-light">
         {t('subtitle')}
       </p>
 
       <form method="get" className="mt-4 flex flex-wrap items-center gap-2" data-testid="fees-month-form">
-        <label htmlFor="fees-month" className="text-[12px] text-[#6f6353]" style={labelStyle}>
+        <label htmlFor="fees-month" className="text-[12px] text-muted font-semibold">
           {t('month')}
         </label>
         <select
           id="fees-month"
           name="fees"
           defaultValue={month}
-          className="rounded-md border border-[#e5dcc8] bg-white px-2 py-1 text-[13px]"
+          className="rounded-md border border-hairline bg-paper px-2 py-1 text-[13px]"
           data-testid="fees-month-select"
         >
           {months.map((m) => (
@@ -70,12 +68,12 @@ export default async function FeesSection({
             </option>
           ))}
         </select>
-        <button type="submit" className="rounded-md border border-[#e5dcc8] px-3 py-1 text-[13px]" data-testid="fees-month-submit">
+        <button type="submit" className="rounded-md border border-hairline px-3 py-1 text-[13px]" data-testid="fees-month-submit">
           {t('show')}
         </button>
         <a
           href={`/api/dashboard/billing/fees/export?month=${month}&locale=${locale}`}
-          className="ml-auto text-[13px] text-amber underline underline-offset-2"
+          className="ml-auto text-[13px] text-tf-orange-text underline underline-offset-2"
           data-testid="fees-export-link"
         >
           {t('export')}
@@ -83,14 +81,14 @@ export default async function FeesSection({
       </form>
 
       {rows.length === 0 ? (
-        <p className="mt-4 text-[13px] text-[#6f6353]" style={mutedStyle} data-testid="fees-empty">
+        <p className="mt-4 text-[13px] text-muted font-light" data-testid="fees-empty">
           {t('empty')}
         </p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[13px]" data-testid="fees-table">
             <thead>
-              <tr className="text-left text-[12px] text-[#8c8577] uppercase tracking-[0.06em]">
+              <tr className="text-left text-[12px] text-muted">
                 <th className="py-2 font-medium">{t('date')}</th>
                 <th className="py-2 font-medium">{t('order')}</th>
                 <th className="py-2 font-medium text-right">{t('base')}</th>
@@ -100,9 +98,9 @@ export default async function FeesSection({
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-[#f0e8d6]" data-testid="fees-row" data-status={r.status}>
-                  <td className="py-2 pr-2 whitespace-nowrap text-[#6f6353]">{dateFmt.format(new Date(rowDate(r, range)))}</td>
-                  <td className="py-2 pr-2 text-[#1e1508]" data-testid="fees-row-ref">{r.order_ref ?? '—'}</td>
+                <tr key={r.id} className="border-t border-hairline" data-testid="fees-row" data-status={r.status}>
+                  <td className="py-2 pr-2 whitespace-nowrap text-muted">{dateFmt.format(new Date(rowDate(r, range)))}</td>
+                  <td className="py-2 pr-2 text-ink" data-testid="fees-row-ref">{r.order_ref ?? '—'}</td>
                   <td className="py-2 text-right whitespace-nowrap">{formatEuros(r.base_cents, locale)}</td>
                   <td className="py-2 text-right whitespace-nowrap" data-testid="fees-row-fee">{formatEuros(r.total_fee_cents, locale)}</td>
                   <td className="py-2 pl-3">{statusLabel(r.status)}</td>
@@ -115,12 +113,12 @@ export default async function FeesSection({
 
       {rows.length > 0 && (
         <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-[13px]" data-testid="fees-totals">
-          <dt className="text-[#6f6353]">{t('totals.collected')}</dt>
+          <dt className="text-muted">{t('totals.collected')}</dt>
           <dd className="text-right" data-testid="fees-total-collected">{formatEuros(totals.collectedCents, locale)}</dd>
-          <dt className="text-[#6f6353]">{t('totals.reversed')}</dt>
+          <dt className="text-muted">{t('totals.reversed')}</dt>
           <dd className="text-right" data-testid="fees-total-reversed">{formatEuros(totals.reversedCents, locale)}</dd>
-          <dt className="text-[#1e1508]" style={labelStyle}>{t('totals.net')}</dt>
-          <dd className="text-right text-[#1e1508]" style={labelStyle} data-testid="fees-total-net">{formatEuros(totals.netCents, locale)}</dd>
+          <dt className="text-ink font-semibold">{t('totals.net')}</dt>
+          <dd className="text-right text-ink font-semibold" data-testid="fees-total-net">{formatEuros(totals.netCents, locale)}</dd>
         </dl>
       )}
     </section>

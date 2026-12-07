@@ -36,8 +36,7 @@ export default function TagPicker({ value, onChange, disabled }: TagPickerProps)
     return (
       <div>
         <span
-          className="block text-[11px] uppercase tracking-[0.08em] text-[#8c8577] mb-1.5"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+          className="block text-[13px] text-muted mb-1.5 font-semibold"
         >
           {label}
         </span>
@@ -53,10 +52,9 @@ export default function TagPicker({ value, onChange, disabled }: TagPickerProps)
                 aria-pressed={active}
                 data-testid={`${testidPrefix}-${code}`}
                 className={
-                  'tafel-tap px-2.5 py-1 rounded-full text-[11px] uppercase tracking-[0.08em] transition-colors disabled:opacity-50 ' +
-                  (active ? 'bg-amber text-[#1e1508]' : 'bg-[#f0ece3] text-[#8c8577]')
+                  'font-semibold tafel-tap px-2.5 py-1 rounded-full text-[13px] transition-colors disabled:opacity-50 ' +
+                  (active ? 'bg-tf-orange text-ink' : 'bg-sheet text-muted')
                 }
-                style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
               >
                 {translate(code)}
               </button>
@@ -70,8 +68,7 @@ export default function TagPicker({ value, onChange, disabled }: TagPickerProps)
   return (
     <div className="flex flex-col gap-3">
       <span
-        className="block text-[12px] uppercase tracking-[0.08em] text-[#8c8577]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="block text-[14px] text-muted font-semibold"
       >
         {t('label')}
       </span>

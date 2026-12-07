@@ -133,29 +133,28 @@ export default function CategoryEditDialog({
     }
   }
 
-  const labelClass = 'block text-[12px] uppercase tracking-[0.08em] text-[#8c8577] mb-1';
-  const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
+  const labelClass = 'block text-[14px] text-muted mb-1';
+
   const inputClass =
-    'w-full rounded-lg border border-[#e7ddc9] px-3 py-2 text-[14px] text-[#1e1508] bg-white focus:outline-none focus:ring-2 focus:ring-amber';
-  const inputStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
-  const errorClass = 'mt-1 text-[12px] text-[#b3422f]';
+    'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
+
+  const errorClass = 'mt-1 text-[12px] text-danger';
 
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center md:p-4">
-        <div className="absolute inset-0 bg-black/40" onClick={pending ? undefined : onClose} aria-hidden="true" />
+        <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : onClose} aria-hidden="true" />
         <form
           onSubmit={handleSubmit}
           role="dialog"
           aria-modal="true"
           aria-label={mode === 'create' ? t('create.title') : t('edit.title')}
           data-testid="category-edit-dialog"
-          className="relative bg-cream md:bg-white md:rounded-card w-full h-full md:h-auto md:max-w-[520px] md:max-h-[85vh] flex flex-col shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+          className="relative bg-sheet text-ink md:rounded-sheet md:overflow-hidden w-full h-full md:h-auto md:max-w-[520px] md:max-h-[85vh] flex flex-col"
         >
           <div className="px-5 py-4">
             <h2
-              className="text-[19px] text-[#1e1508]"
-              style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+              className="text-[30px] md:text-[34px] text-ink tf-display"
             >
               {mode === 'create' ? t('create.title') : t('edit.title')}
             </h2>
@@ -163,7 +162,7 @@ export default function CategoryEditDialog({
 
           <div className="flex-1 overflow-y-auto px-5 pb-4 flex flex-col gap-4">
             <div>
-              <label htmlFor="category-name-nl" className={labelClass} style={labelStyle}>
+              <label htmlFor="category-name-nl" className={`${labelClass} font-semibold`}>
                 {t('field.nameNl.label')}
               </label>
               <input
@@ -174,14 +173,13 @@ export default function CategoryEditDialog({
                 placeholder={t('field.nameNl.placeholder')}
                 disabled={pending}
                 autoFocus
-                className={inputClass}
-                style={inputStyle}
+                className={`${inputClass} font-normal`}
               />
               {errorFor('name_nl') && <p className={errorClass}>{errorFor('name_nl')}</p>}
             </div>
 
             <div>
-              <label htmlFor="category-name-en" className={labelClass} style={labelStyle}>
+              <label htmlFor="category-name-en" className={`${labelClass} font-semibold`}>
                 {t('field.nameEn.label')}
               </label>
               <input
@@ -191,10 +189,9 @@ export default function CategoryEditDialog({
                 onChange={(e) => setNameEn(e.target.value.slice(0, MAX_NAME_LENGTH + 1))}
                 placeholder={t('field.nameEn.placeholder')}
                 disabled={pending}
-                className={inputClass}
-                style={inputStyle}
+                className={`${inputClass} font-normal`}
               />
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.nameEn.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.nameEn.hint')}</p>
               {errorFor('name_en') && <p className={errorClass}>{errorFor('name_en')}</p>}
             </div>
 
@@ -206,16 +203,16 @@ export default function CategoryEditDialog({
                   onChange={(e) => setWindowOpen(e.target.checked)}
                   disabled={pending}
                   data-testid="category-window-toggle"
-                  className="w-4 h-4 accent-amber"
+                  className="w-4 h-4 accent-tf-orange"
                 />
-                <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                <span className="text-[14px] text-ink font-normal">
                   {t('field.window.toggle')}
                 </span>
               </label>
               {windowOpen && (
                 <div className="mt-2 flex gap-3">
                   <div className="flex-1">
-                    <label htmlFor="category-window-start" className={labelClass} style={labelStyle}>
+                    <label htmlFor="category-window-start" className={`${labelClass} font-semibold`}>
                       {t('field.window.start')}
                     </label>
                     <input
@@ -224,12 +221,11 @@ export default function CategoryEditDialog({
                       value={windowStart}
                       onChange={(e) => setWindowStart(e.target.value)}
                       disabled={pending}
-                      className={inputClass}
-                      style={inputStyle}
+                      className={`${inputClass} font-normal`}
                     />
                   </div>
                   <div className="flex-1">
-                    <label htmlFor="category-window-end" className={labelClass} style={labelStyle}>
+                    <label htmlFor="category-window-end" className={`${labelClass} font-semibold`}>
                       {t('field.window.end')}
                     </label>
                     <input
@@ -238,18 +234,17 @@ export default function CategoryEditDialog({
                       value={windowEnd}
                       onChange={(e) => setWindowEnd(e.target.value)}
                       disabled={pending}
-                      className={inputClass}
-                      style={inputStyle}
+                      className={`${inputClass} font-normal`}
                     />
                   </div>
                 </div>
               )}
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.window.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.window.hint')}</p>
               {errorFor('window') && <p className={errorClass}>{errorFor('window')}</p>}
             </div>
 
             <div>
-              <span className={labelClass} style={labelStyle}>
+              <span className={`${labelClass} font-semibold`}>
                 {t('field.visibility.title')}
               </span>
               <div className="flex flex-col gap-2">
@@ -260,9 +255,9 @@ export default function CategoryEditDialog({
                     onChange={(e) => setVisibleQr(e.target.checked)}
                     disabled={pending}
                     data-testid="category-visible-qr"
-                    className="w-4 h-4 accent-amber"
+                    className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                  <span className="text-[14px] text-ink font-normal">
                     {t('field.visibility.qr')}
                   </span>
                 </label>
@@ -273,32 +268,31 @@ export default function CategoryEditDialog({
                     onChange={(e) => setVisibleTakeaway(e.target.checked)}
                     disabled={pending}
                     data-testid="category-visible-takeaway"
-                    className="w-4 h-4 accent-amber"
+                    className="w-4 h-4 accent-tf-orange"
                   />
-                  <span className="text-[14px] text-[#1e1508]" style={inputStyle}>
+                  <span className="text-[14px] text-ink font-normal">
                     {t('field.visibility.takeaway')}
                   </span>
                 </label>
               </div>
-              <p className="mt-1 text-[12px] text-[#8c8577]">{t('field.visibility.hint')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('field.visibility.hint')}</p>
             </div>
 
             {formError && (
-              <p className="text-[13px] text-[#b3422f]" data-testid="category-form-error">
+              <p className="text-[13px] text-danger" data-testid="category-form-error">
                 {t(`error.${formError}`)}
               </p>
             )}
           </div>
 
-          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-[#f7f2e9] md:rounded-b-card">
+          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-paper border-t border-hairline">
             {mode === 'edit' && initial && onDelete ? (
               <button
                 type="button"
                 onClick={() => setDeleteOpen(true)}
                 disabled={pending}
                 data-testid="category-delete-open"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f7e8e6] text-[#b3422f] disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
               >
                 {t('button.delete')}
               </button>
@@ -310,8 +304,7 @@ export default function CategoryEditDialog({
                 type="button"
                 onClick={onClose}
                 disabled={pending}
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
               >
                 {t('button.cancel')}
               </button>
@@ -319,8 +312,7 @@ export default function CategoryEditDialog({
                 type="submit"
                 disabled={pending}
                 data-testid="category-submit"
-                className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-                style={labelStyle}
+                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
               >
                 {pending ? '…' : mode === 'create' ? t('button.create') : t('button.save')}
               </button>

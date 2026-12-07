@@ -283,8 +283,6 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
     }
   }
 
-  const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-  const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
 
   function tablesForZone(zoneId: string): EditableTable[] {
     const inZone = tables.filter((t) => t.zoneId === zoneId);
@@ -302,10 +300,10 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
     <div className="pb-24">
       {savedToast && (
         <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-white rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-ink px-5 py-3 text-sheet shadow-[0_10px_30px_rgba(16,16,16,0.25)]"
           data-testid="floor-saved-toast"
         >
-          <span className="text-[13px] text-[#1e1508]" style={bodyStyle}>
+          <span className="text-[13px] text-sheet font-normal">
             {t('savedToast')}
           </span>
         </div>
@@ -326,9 +324,9 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
             }}
             data-testid={`floor-zone-${zone.id}`}
             className={
-              'bg-white rounded-card p-5 mb-4 transition-colors' +
+              'bg-paper rounded-block p-5 md:p-6 mb-4 transition-colors' +
               (draggedZoneId === zone.id ? ' opacity-40' : '') +
-              (dragOverZoneId === zone.id ? ' ring-2 ring-amber' : '')
+              (dragOverZoneId === zone.id ? ' ring-2 ring-tf-orange' : '')
             }
           >
             <div className="flex items-center gap-2 mb-3 tafel-tap cursor-move">
@@ -338,12 +336,11 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
                 onChange={(e) => renameZone(zone.id, e.target.value)}
                 disabled={pending}
                 data-testid={`floor-zone-${zone.id}-name`}
-                className="text-[16px] text-[#1e1508] bg-transparent border-b border-transparent focus:border-[#e7ddc9] focus:outline-none px-0.5"
-                style={labelStyle}
+                className="text-[16px] text-ink bg-transparent border-b border-transparent focus:border-hairline focus:outline-none px-0.5 font-semibold"
               />
             </div>
             {zoneErrors[zone.id] && (
-              <p className="mb-2 text-[12px] text-[#b3422f]" data-testid={`floor-zone-${zone.id}-error`}>
+              <p className="mb-2 text-[12px] text-danger" data-testid={`floor-zone-${zone.id}-error`}>
                 {t(`errors.${zoneErrors[zone.id]}`)}
               </p>
             )}
@@ -395,8 +392,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
               onClick={() => addTable(zone.id)}
               disabled={pending}
               data-testid={`floor-add-table-${zone.id}`}
-              className="tafel-tap mt-3 px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-              style={labelStyle}
+              className="tafel-tap mt-3 inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
             >
               {t('addTable')}
             </button>
@@ -404,29 +400,28 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
         );
       })}
 
-      <div className="bg-white rounded-card p-4 mb-4 text-[12px] text-[#8c8577]" style={bodyStyle}>
+      <div className="bg-paper rounded-row p-4 mb-4 text-[12px] text-muted font-normal">
         {t('row.bookableHelp')} {t('row.qrHelp')}
       </div>
 
       {blockedNames && blockedNames.length > 0 && (
-        <p className="text-[13px] text-[#b3422f]" data-testid="floor-blocked-error">
+        <p className="text-[13px] text-danger" data-testid="floor-blocked-error">
           {t('errors.tableHasFutureBookings', { names: blockedNames.join(', ') })}
         </p>
       )}
       {formError && (
-        <p className="text-[13px] text-[#b3422f]" data-testid="floor-form-error">
+        <p className="text-[13px] text-danger" data-testid="floor-form-error">
           {t(`errors.${formError}`)}
         </p>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 bg-[#f7f2e9] border-t border-[#e7ddc9] px-5 py-3 flex justify-end gap-2 z-40">
+      <div className="fixed inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-40 flex justify-end gap-2 rounded-full bg-paper p-2 shadow-[0_10px_30px_rgba(16,16,16,0.18)] ring-1 ring-ink/10 md:inset-x-auto md:bottom-6 md:right-6">
         <button
           type="button"
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="floor-cancel"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {t('actions.cancel')}
         </button>
@@ -435,8 +430,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
           onClick={handleSave}
           disabled={!canSave}
           data-testid="floor-save"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
         >
           {pending ? t('actions.saving') : t('actions.save')}
         </button>

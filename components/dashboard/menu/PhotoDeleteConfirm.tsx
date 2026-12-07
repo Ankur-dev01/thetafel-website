@@ -23,7 +23,7 @@ export default function PhotoDeleteConfirm({
   const body = (
     <div className="flex flex-col gap-2">
       <p>{t('body', { name: itemName })}</p>
-      <p className="text-[13px] text-[#8c8577]">{t('hint')}</p>
+      <p className="text-[13px] text-muted">{t('hint')}</p>
     </div>
   );
 

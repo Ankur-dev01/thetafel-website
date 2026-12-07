@@ -1,8 +1,8 @@
 'use client';
 
+import Icon from '@/components/dashboard/kit/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Plate } from '@/components/dashboard/icons';
 import { useMenuItemActions } from '@/lib/dashboard/actions/menuItemActions';
 
 // Mirrors the server's rules for fast feedback only — the route re-validates
@@ -113,22 +113,21 @@ export default function PhotoUploadDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40" onClick={pending ? undefined : onCancel} aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : onCancel} aria-hidden="true" />
       <div
         role="alertdialog"
         aria-modal="true"
         aria-label={title}
         data-testid="photo-upload-dialog"
-        className="relative bg-white rounded-card p-5 md:p-6 w-full max-w-[420px] shadow-[0_12px_40px_rgba(30,21,8,0.18)]"
+        className="relative bg-sheet text-ink rounded-sheet p-6 md:p-7 w-full max-w-[460px] "
       >
         <h2
-          className="text-[19px] text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-raleway), Raleway, sans-serif', fontWeight: 900 }}
+          className="text-[30px] md:text-[34px] text-ink tf-display"
         >
           {title}
         </h2>
 
-        <div className="mt-4 w-full aspect-square max-h-[220px] rounded-card overflow-hidden bg-[#f7f2e9] flex items-center justify-center">
+        <div className="mt-4 w-full aspect-square max-h-[220px] rounded-row overflow-hidden bg-sheet flex items-center justify-center">
           {shownPreview ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -138,7 +137,7 @@ export default function PhotoUploadDialog({
               className="w-full h-full object-cover"
             />
           ) : (
-            <Plate width={40} height={40} className="text-[#c2b594]" />
+            <Icon name="orders" size={40} className="text-muted/70" aria-hidden="true" />
           )}
         </div>
 
@@ -149,16 +148,15 @@ export default function PhotoUploadDialog({
           onChange={handlePick}
           disabled={pending}
           data-testid="photo-upload-file-input"
-          className="mt-4 block w-full text-[13px] text-[#6f6353] file:tafel-tap file:mr-3 file:px-3.5 file:py-2 file:rounded-full file:border-0 file:text-[12px] file:uppercase file:tracking-[0.08em] file:bg-[#f5ede0] file:text-[#1e1508]"
-          style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
+          className="mt-4 block w-full text-[13px] text-muted file:tafel-tap file:mr-3 file:px-3.5 file:py-2 file:rounded-full file:border-0 file:text-[12px] file:uppercase file:tracking-[0.08em] file:bg-sheet file:text-ink font-medium"
         />
 
-        <p className="mt-2 text-[12px] text-[#8c8577]" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif' }}>
+        <p className="mt-2 text-[12px] text-muted" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif' }}>
           {t('hint')}
         </p>
 
         {localError && (
-          <p className="mt-2 text-[13px] text-[#b3422f]" data-testid="photo-upload-error">
+          <p className="mt-2 text-[13px] text-danger" data-testid="photo-upload-error">
             {t(`error.${localError}`)}
           </p>
         )}
@@ -168,8 +166,7 @@ export default function PhotoUploadDialog({
             type="button"
             onClick={onCancel}
             disabled={pending}
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
           >
             {t('cancel')}
           </button>
@@ -178,8 +175,7 @@ export default function PhotoUploadDialog({
             onClick={handleUpload}
             disabled={pending || !file}
             data-testid="photo-upload-submit"
-            className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
           >
             {pending ? t('uploading') : t('submit')}
           </button>

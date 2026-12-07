@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { useTranslations } from 'next-intl';
 import ItemCard from './ItemCard';
 import type { MenuItem } from '@/lib/dashboard/queries/menu';
@@ -94,7 +95,7 @@ export default function ItemGrid({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {order.map((item) => (
           <ItemCard
             key={item.id}
@@ -113,7 +114,7 @@ export default function ItemGrid({
       </div>
 
       {reorderError && (
-        <p className="text-[12px] text-[#b3422f]" data-testid="item-reorder-error">
+        <p className="text-[12px] text-danger" data-testid="item-reorder-error">
           {t('item.reorder.error.revert')}
         </p>
       )}
@@ -123,8 +124,7 @@ export default function ItemGrid({
         onClick={onAdd}
         disabled={pending}
         data-testid="menu-item-add"
-        className="tafel-tap self-start px-3.5 py-2 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#a86205] disabled:opacity-50"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className={buttonClasses({ variant: 'accent', size: 'sm', className: 'self-start disabled:opacity-50' })}
       >
         {t('items.add.label')}
       </button>

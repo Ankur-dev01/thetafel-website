@@ -20,7 +20,7 @@ export default function DetailTabs({ active, onChange }: DetailTabsProps) {
   const t = useTranslations('dashboard.bookings.detail.tab');
 
   return (
-    <div className="flex border-b border-[#f0e8d8]" role="tablist">
+    <div className="flex gap-1 rounded-full bg-paper p-1" role="tablist">
       {TAB_KEYS.map((key) => {
         const isActive = active === key;
         return (
@@ -31,10 +31,9 @@ export default function DetailTabs({ active, onChange }: DetailTabsProps) {
             aria-selected={isActive}
             onClick={() => onChange(key)}
             className={
-              'tafel-tap flex-1 py-2.5 text-[12px] uppercase tracking-[0.08em] border-b-2 -mb-px transition-colors ' +
-              (isActive ? 'border-amber text-[#1e1508]' : 'border-transparent text-[#8c8577]')
+              'tafel-tap h-10 flex-1 rounded-full text-[14px] font-medium transition-colors ' +
+              (isActive ? 'bg-ink text-sheet' : 'text-muted hover:text-ink')
             }
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
           >
             {t(key)}
           </button>

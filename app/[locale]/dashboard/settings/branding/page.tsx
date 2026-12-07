@@ -42,8 +42,7 @@ export default async function BrandingSettingsPage({ params }: { params: Promise
     <div className="max-w-[640px]">
       <Link
         href="/dashboard/settings"
-        className="text-[12px] uppercase tracking-[0.08em] text-[#8c8577]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
+        className="text-[14px] text-muted font-semibold"
       >
         &larr; {t('back')}
       </Link>

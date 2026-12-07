@@ -1,7 +1,9 @@
 import { Link } from '@/i18n/routing'
+import Icon from '@/components/dashboard/kit/Icon'
+import { buttonClasses } from '@/components/dashboard/kit/Button'
 
 /**
- * Amber strip shown on every dashboard page while the subscription is
+ * Ochre card shown on every dashboard page while the subscription is
  * `past_due` (a recurring charge failed and the grace clock is running).
  * Server component — the layout resolves the date.
  */
@@ -23,19 +25,13 @@ export default function BillingPastDueBanner({ locale, offlineDate }: Props) {
     <div
       role="status"
       data-testid="billing-past-due-banner"
-      className="mb-4 bg-[#fcf0d8] rounded-card p-4 flex items-center gap-4"
+      className="mb-4 flex flex-wrap items-center gap-4 rounded-block bg-ochre p-3 pl-4"
     >
-      <p
-        className="flex-1 min-w-0 text-[14px] text-[#1e1508]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
-      >
-        {text}
-      </p>
-      <Link
-        href="/dashboard/settings/billing"
-        className="tafel-tap flex-shrink-0 px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508]"
-        style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-      >
+      <span className="inline-flex h-12 w-12 flex-none items-center justify-center rounded-[16px] bg-ink text-ochre">
+        <Icon name="card" size={22} />
+      </span>
+      <p className="min-w-[200px] flex-1 text-[15px] font-medium text-ink">{text}</p>
+      <Link href="/dashboard/settings/billing" className={buttonClasses({ variant: 'primary', size: 'md' })}>
         {action}
       </Link>
     </div>

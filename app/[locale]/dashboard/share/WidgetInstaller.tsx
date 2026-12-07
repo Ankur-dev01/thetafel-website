@@ -93,7 +93,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
         <span className="mt-[2px] shrink-0" aria-hidden="true">
           {status.kind === 'active' ? <CheckGlyph /> : <DotGlyph />}
         </span>
-        <p className="text-[13px] leading-relaxed text-[#1e1508]" style={jost(400)}>
+        <p className="text-[13px] leading-relaxed text-ink" style={jost(400)}>
           {status.kind === 'active'
             ? t('statusActive', { host: status.host, seenAt: status.seenAt })
             : status.kind === 'stale'
@@ -104,7 +104,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
 
       {/* Step 1: the code */}
       <div>
-        <label htmlFor="widget-snippet-display" className="block text-[13px] text-[#1e1508] mb-1" style={jost(600)}>
+        <label htmlFor="widget-snippet-display" className="block text-[13px] text-ink mb-1" style={jost(600)}>
           {t('step1')}
         </label>
         <textarea
@@ -113,7 +113,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
           value={snippet}
           onFocus={(e) => e.currentTarget.select()}
           rows={2}
-          className="w-full rounded-lg border border-[#e7ddc9] bg-white px-3 py-2 text-[12px] text-[#1e1508] resize-none"
+          className="w-full rounded-field border-[1.5px] border-hairline bg-paper px-4 py-3 text-[12px] text-ink resize-none outline-none transition-colors focus:border-ink"
           style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 400 }}
         />
         <div className="mt-2 flex flex-wrap gap-2">
@@ -121,7 +121,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
             type="button"
             onClick={handleCopy}
             data-testid="widget-copy"
-            className="tafel-tap cursor-pointer rounded-full bg-[#d4820a] px-4 py-2 text-[13px] text-white"
+            className="tafel-tap cursor-pointer rounded-full bg-tf-orange px-4 py-2 text-[13px] text-white"
             style={jost(600)}
           >
             {copied ? t('copied') : t('copy')}
@@ -130,7 +130,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
             type="button"
             onClick={handlePreview}
             data-testid="widget-preview"
-            className="tafel-tap cursor-pointer rounded-full border border-[#d4820a] px-4 py-2 text-[13px] text-[#a86205]"
+            className="tafel-tap cursor-pointer rounded-full border border-tf-orange px-4 py-2 text-[13px] text-tf-orange-text"
             style={jost(600)}
           >
             {t('preview')}
@@ -145,22 +145,22 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
 
       {/* Step 2: where to paste it */}
       <div>
-        <p className="text-[13px] text-[#1e1508]" style={jost(600)}>
+        <p className="text-[13px] text-ink" style={jost(600)}>
           {t('step2')}
         </p>
-        <p className="mt-1 text-[13px] text-[#6f6353] leading-relaxed" style={jost(300)}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={jost(300)}>
           {t('step2Body')}
         </p>
-        <div className="mt-3 divide-y divide-[#eee6d6] rounded-lg bg-[#fdfaf5]">
+        <div className="mt-3 divide-y divide-hairline rounded-row bg-paper">
           {GUIDES.map((g) => (
             <details key={g} className="group px-4 py-3" data-testid={`widget-guide-${g}`}>
-              <summary className="tafel-tap cursor-pointer list-none text-[13px] text-[#1e1508] flex items-center justify-between" style={jost(500)}>
+              <summary className="tafel-tap cursor-pointer list-none text-[13px] text-ink flex items-center justify-between" style={jost(500)}>
                 {t(`guides.${g}.title`)}
-                <span className="text-[#a86205] transition-transform group-open:rotate-90" aria-hidden="true">
+                <span className="text-tf-orange-text transition-transform group-open:rotate-90" aria-hidden="true">
                   <ChevronGlyph />
                 </span>
               </summary>
-              <p className="mt-2 text-[13px] text-[#6f6353] leading-relaxed" style={jost(300)}>
+              <p className="mt-2 text-[13px] text-muted leading-relaxed" style={jost(300)}>
                 {t(`guides.${g}.body`)}
               </p>
             </details>
@@ -170,13 +170,13 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
 
       {/* Step 3: their own buttons */}
       <div>
-        <p className="text-[13px] text-[#1e1508]" style={jost(600)}>
+        <p className="text-[13px] text-ink" style={jost(600)}>
           {t('step3')}
         </p>
-        <p className="mt-1 text-[13px] text-[#6f6353] leading-relaxed" style={jost(300)}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed" style={jost(300)}>
           {t('step3Body')}
         </p>
-        <ul className="mt-2 space-y-1 text-[12px] text-[#1e1508]" style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
+        <ul className="mt-2 space-y-1 text-[12px] text-ink" style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
           {bookUrl && (
             <li>
               <span style={jost(500)}>{t('linkBook')}</span> {bookUrl}
@@ -188,7 +188,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
             </li>
           )}
         </ul>
-        <p className="mt-2 text-[12px] text-[#6f6353] leading-relaxed" style={jost(300)}>
+        <p className="mt-2 text-[12px] text-muted leading-relaxed" style={jost(300)}>
           {t('step3Hashes')}
         </p>
       </div>
@@ -198,7 +198,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
         <a
           href={designerMailto}
           data-testid="widget-mail-designer"
-          className="rounded-full border border-[#e7ddc9] bg-white px-4 py-2 text-[13px] text-[#1e1508]"
+          className="rounded-full border border-hairline bg-paper px-4 py-2 text-[13px] text-ink"
           style={jost(500)}
         >
           {t('sendToDesigner')}
@@ -206,7 +206,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
         <a
           href={installMailto}
           data-testid="widget-mail-install"
-          className="rounded-full border border-[#e7ddc9] bg-white px-4 py-2 text-[13px] text-[#1e1508]"
+          className="rounded-full border border-hairline bg-paper px-4 py-2 text-[13px] text-ink"
           style={jost(500)}
         >
           {t('installForMe')}
@@ -219,7 +219,7 @@ export default function WidgetInstaller({ snippet, status, bookUrl, takeawayUrl,
 function CheckGlyph() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" focusable="false">
-      <circle cx="9" cy="9" r="9" fill="#3f7d3a" />
+      <circle cx="9" cy="9" r="9" fill="#2e5a1e" />
       <path d="M5.2 9.3l2.4 2.4 5.2-5.4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
@@ -228,8 +228,8 @@ function CheckGlyph() {
 function DotGlyph() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" focusable="false">
-      <circle cx="9" cy="9" r="8" stroke="#d4820a" strokeWidth="2" />
-      <circle cx="9" cy="9" r="3" fill="#d4820a" />
+      <circle cx="9" cy="9" r="8" stroke="#e84f03" strokeWidth="2" />
+      <circle cx="9" cy="9" r="3" fill="#e84f03" />
     </svg>
   )
 }

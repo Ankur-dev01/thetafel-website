@@ -6,7 +6,7 @@ import { updateLocalePreference } from '@/app/actions/setLocale';
 
 /**
  * Dashboard language toggle — same instant-optimistic behaviour as the
- * onboarding LanguageToggle, restyled for the cream header chrome.
+ * onboarding LanguageToggle, restyled as a pill toggle on the dark header (redesign).
  */
 
 type LanguageToggleProps = {
@@ -33,7 +33,7 @@ export default function LanguageToggle({ locale }: LanguageToggleProps) {
   };
 
   return (
-    <div className="flex items-center gap-0.5 bg-[rgba(30,21,8,0.06)] rounded-full p-0.5 text-[11px]">
+    <div role="group" aria-label="Language" className="flex h-10 items-center gap-0.5 rounded-full bg-ink-2 p-1 md:h-11">
       {(['nl', 'en'] as const).map((option) => {
         const isActive = option === optimisticLocale;
         return (
@@ -43,12 +43,9 @@ export default function LanguageToggle({ locale }: LanguageToggleProps) {
             onClick={() => switchTo(option)}
             disabled={isPending && option !== optimisticLocale}
             className={
-              'tafel-tap px-3 py-1 rounded-full uppercase tracking-[0.15em] ' +
-              (isActive
-                ? 'bg-amber text-[#1e1508]'
-                : 'text-[#6f6353] hover:text-[#1e1508] transition-colors')
+              'tafel-tap tf-num h-full rounded-full px-3 text-[13px] uppercase transition-colors ' +
+              (isActive ? 'bg-sheet text-ink' : 'text-muted-on-dark hover:text-sheet')
             }
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
             aria-label={option === 'nl' ? 'Switch to Dutch' : 'Switch to English'}
             aria-pressed={isActive}
           >

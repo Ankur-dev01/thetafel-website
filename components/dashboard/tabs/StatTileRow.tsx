@@ -12,9 +12,10 @@ export default function StatTileRow({ openCount, outstandingCents, staleCount }:
   const t = useTranslations('dashboard.tabs.tile');
 
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <StatTile label={t('open.label')} value={openCount} delta={{ text: formatCents(outstandingCents), tone: 'neutral' }} />
+    <div className="grid grid-cols-2 gap-3 md:gap-4">
+      <StatTile tone="ink" label={t('open.label')} value={openCount} delta={{ text: formatCents(outstandingCents), tone: 'neutral' }} />
       <StatTile
+        tone={staleCount > 0 ? 'peach' : 'paper'}
         label={t('stale.label')}
         value={staleCount}
         delta={{

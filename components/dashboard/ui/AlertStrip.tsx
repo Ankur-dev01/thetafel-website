@@ -3,9 +3,14 @@
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import type { StatusTone } from './StatusChip';
+import Icon, { type IconName } from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
+import { iconButtonClasses } from '@/components/dashboard/kit/IconButton';
 
 /**
- * AlertStrip — amber-tinted card listing alerts in priority order.
+ * AlertStrip (redesign) — alerts in priority order as rounded colour rows:
+ * red tint for danger, ochre for warning, white for neutral. Each row has
+ * an ink icon tile, the label, its action and a dismiss button.
  * Renders nothing when there are no alerts (no "all clear" filler — PRD §4.1).
  * Per-day per-device dismissal is the caller's concern (D1.2); this component
  * only invokes onDismiss.
@@ -20,11 +25,11 @@ export type DashboardAlert = {
   onDismiss?: () => void;
 };
 
-const DOT: Record<StatusTone, string> = {
-  success: '#4a7c46',
-  warning: '#d4820a',
-  danger: '#b3422f',
-  neutral: '#8c8577',
+const ROW: Record<StatusTone, { row: string; tile: string; icon: IconName }> = {
+  danger: { row: 'bg-danger-bg', tile: 'bg-danger text-paper', icon: 'alert' },
+  warning: { row: 'bg-ochre', tile: 'bg-ink text-ochre', icon: 'clock' },
+  success: { row: 'bg-sage', tile: 'bg-sage-ink text-sage', icon: 'check' },
+  neutral: { row: 'bg-paper', tile: 'bg-ink text-sheet', icon: 'bell' },
 };
 
 type AlertStripProps = {
@@ -36,45 +41,37 @@ export default function AlertStrip({ alerts }: AlertStripProps) {
   if (alerts.length === 0) return null;
 
   return (
-    <div className="bg-[#fcf0d8] rounded-card p-3 md:p-4" role="status">
+    <div role="status">
       <ul className="flex flex-col gap-2">
-        {alerts.map((alert) => (
-          <li key={alert.id} className="flex items-center gap-3">
-            <span
-              className="w-2 h-2 rounded-full flex-shrink-0"
-              style={{ backgroundColor: DOT[alert.tone] }}
-              aria-hidden="true"
-            />
-            <span
-              className="flex-1 text-[13px] text-[#1e1508] leading-snug"
-              style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
-            >
-              {alert.label}
-            </span>
-            {alert.actionHref && alert.actionLabel && (
-              <Link
-                href={alert.actionHref}
-                className="tafel-tap text-[12px] text-[#a86205] underline underline-offset-2 whitespace-nowrap"
-                style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 }}
-              >
-                {alert.actionLabel}
-              </Link>
-            )}
-            {alert.onDismiss && (
-              <button
-                type="button"
-                onClick={alert.onDismiss}
-                className="tafel-tap p-1 -m-1 text-[#8c8577] hover:text-[#1e1508] transition-colors"
-                aria-label={closeLabel}
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                </svg>
-              </button>
-            )}
-          </li>
-        ))}
+        {alerts.map((alert) => {
+          const s = ROW[alert.tone];
+          return (
+            <li key={alert.id} className={'flex flex-wrap items-center gap-3 rounded-block p-2.5 pr-3 md:gap-4 ' + s.row}>
+              <span className={'inline-flex h-12 w-12 flex-none items-center justify-center rounded-[16px] ' + s.tile}>
+                <Icon name={s.icon} size={22} />
+              </span>
+              <span className="min-w-[180px] flex-1 text-[16px] font-semibold leading-snug text-ink">{alert.label}</span>
+              <span className="ml-auto flex items-center gap-2">
+                {alert.actionHref && alert.actionLabel && (
+                  <Link href={alert.actionHref} className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+                    {alert.actionLabel}
+                  </Link>
+                )}
+                {alert.onDismiss && (
+                  <button
+                    type="button"
+                    onClick={alert.onDismiss}
+                    aria-label={closeLabel}
+                    title={closeLabel}
+                    className={iconButtonClasses('ghost', 40, 'bg-ink/[0.06]')}
+                  >
+                    <Icon name="close" size={18} />
+                  </button>
+                )}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

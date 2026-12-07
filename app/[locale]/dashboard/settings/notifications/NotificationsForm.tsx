@@ -51,8 +51,6 @@ type Props = {
   labels: Labels;
 };
 
-const labelStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-const bodyStyle = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const;
 
 export default function NotificationsForm({ initial, restaurantEmailStatus, labels }: Props) {
   const { pending, saveNotifications } = useNotificationsActions();
@@ -144,13 +142,13 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
 
   function renderEventRow(e: EventRow, showOffWarning: boolean) {
     return (
-      <div key={e.key} className="border-t border-[#f0e8d6] pt-4 first:border-t-0 first:pt-0">
+      <div key={e.key} className="border-t border-hairline pt-4 first:border-t-0 first:pt-0">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <div className="text-[14px] text-[#1e1508]" style={labelStyle}>
+            <div className="text-[14px] text-ink font-semibold">
               {e.title}
             </div>
-            <p className="mt-1 text-[12px] text-[#6f6353] leading-relaxed" style={bodyStyle}>
+            <p className="mt-1 text-[12px] text-muted leading-relaxed font-light">
               {e.desc}
             </p>
           </div>
@@ -163,28 +161,26 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
               checked={values[e.key]}
               onChange={() => toggle(e.key)}
               data-testid={e.testId}
-              className="w-4 h-4 rounded border border-[#e7ddc9] accent-amber"
+              className="w-4 h-4 rounded border border-hairline accent-tf-orange"
             />
-            <span className="text-[12px] uppercase tracking-[0.06em] text-[#1e1508]" style={labelStyle}>
+            <span className="text-[14px] text-ink font-semibold">
               {labels.emailChannel}
             </span>
           </label>
 
           <span
-            className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.06em] text-[#a49d8c]"
+            className="inline-flex items-center gap-2 text-[14px] text-muted font-semibold"
             title={labels.comingSoon}
-            style={labelStyle}
           >
-            <span className="w-4 h-4 rounded border border-[#e7ddc9] bg-[#faf5ea]" />
+            <span className="w-4 h-4 rounded border border-hairline bg-sheet" />
             {labels.whatsappChannel} &middot; {labels.comingSoon}
           </span>
         </div>
 
         {showOffWarning && !values[e.key] && (
           <p
-            className="mt-2 text-[12px] text-[#c2410c] leading-relaxed"
+            className="mt-2 text-[12px] text-danger leading-relaxed font-medium"
             data-testid={`${e.testId}-warning`}
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
           >
             {labels.offWarning}
           </p>
@@ -197,20 +193,20 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
     <div className="pb-24">
       {savedToast && (
         <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-white rounded-full shadow-[0_8px_24px_rgba(30,21,8,0.18)] px-4 py-2.5"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-ink px-5 py-3 text-sheet shadow-[0_10px_30px_rgba(16,16,16,0.25)]"
           data-testid="notifications-saved-toast"
         >
-          <span className="text-[13px] text-[#1e1508]" style={bodyStyle}>
+          <span className="text-[13px] text-sheet font-light">
             {labels.saved}
           </span>
         </div>
       )}
 
-      <section className="mt-4 bg-white rounded-card p-5" data-testid="notifications-guest-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="notifications-guest-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.guestNotificationsSectionTitle}
         </h2>
-        <p className="mt-1 text-[13px] text-[#6f6353] leading-relaxed" style={bodyStyle}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed font-light">
           {labels.guestNotificationsSectionDescription}
         </p>
 
@@ -218,26 +214,24 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
 
         {formError && (
           <p
-            className="mt-4 text-[13px] text-[#b3422f]"
+            className="mt-4 text-[13px] text-danger font-medium"
             data-testid="notifications-form-error"
-            style={{ fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 500 }}
           >
             {formError}
           </p>
         )}
       </section>
 
-      <section className="mt-4 bg-white rounded-card p-5" data-testid="notifications-restaurant-card">
-        <h2 className="text-[15px] text-[#1e1508]" style={labelStyle}>
+      <section className="mt-4 bg-paper rounded-block p-5 md:p-6" data-testid="notifications-restaurant-card">
+        <h2 className="tf-display text-[28px] text-ink md:text-[32px]">
           {labels.restaurantNotificationsTitle}
         </h2>
-        <p className="mt-1 text-[13px] text-[#6f6353] leading-relaxed" style={bodyStyle}>
+        <p className="mt-1 text-[13px] text-muted leading-relaxed font-light">
           {labels.restaurantNotificationsDescription}
         </p>
         <p
-          className="mt-2 text-[13px] text-[#6f6353] leading-relaxed"
+          className="mt-2 text-[13px] text-muted leading-relaxed font-light"
           data-testid="notifications-restaurant-email-status"
-          style={bodyStyle}
         >
           {restaurantEmailStatus}
         </p>
@@ -245,14 +239,13 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
         <div className="mt-5 space-y-5">{restaurantEvents.map((e) => renderEventRow(e, false))}</div>
       </section>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-[#f7f2e9] border-t border-[#e7ddc9] px-5 py-3 flex justify-end gap-2 z-40">
+      <div className="fixed inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-40 flex justify-end gap-2 rounded-full bg-paper p-2 shadow-[0_10px_30px_rgba(16,16,16,0.18)] ring-1 ring-ink/10 md:inset-x-auto md:bottom-6 md:right-6">
         <button
           type="button"
           onClick={handleCancel}
           disabled={pending || !dirty}
           data-testid="notifications-cancel"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-[#f5ede0] text-[#1e1508] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
         >
           {labels.cancel}
         </button>
@@ -261,8 +254,7 @@ export default function NotificationsForm({ initial, restaurantEmailStatus, labe
           onClick={handleSave}
           disabled={!canSave}
           data-testid="notifications-save"
-          className="tafel-tap px-4 py-2.5 rounded-full text-[12px] uppercase tracking-[0.08em] bg-amber text-[#1e1508] disabled:opacity-50"
-          style={labelStyle}
+          className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
         >
           {pending ? labels.saving : labels.save}
         </button>

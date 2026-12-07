@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/routing';
 import DetailPanel from '@/components/dashboard/ui/DetailPanel';
@@ -21,9 +23,6 @@ type Props = {
   canExport: boolean;
 };
 
-const label = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 600 } as const;
-const body = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400 } as const;
-const muted = { fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 300 } as const;
 
 export default function GuestsView({
   locale,
@@ -120,29 +119,25 @@ export default function GuestsView({
       onChanged={onChanged}
     />
   ) : detailError ? (
-    <p className="text-[14px] text-[#6f6353]" style={body}>{t('detail.notFound')}</p>
+    <p className="text-[14px] text-muted font-normal">{t('detail.notFound')}</p>
   ) : (
-    <p className="text-[14px] text-[#6f6353]" style={muted}>{t('detail.loading')}</p>
+    <p className="text-[14px] text-muted font-light">{t('detail.loading')}</p>
   );
 
   return (
     <div>
-      <div className="sticky top-[52px] z-10 -mx-4 md:mx-0 px-4 md:px-0 pt-2 pb-3 bg-cream/95 backdrop-blur-sm">
+      <div className="sticky top-[52px] z-10 -mx-4 md:mx-0 px-4 md:px-0 pt-2 pb-3 bg-sheet/95 backdrop-blur-sm">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label className="relative block flex-1">
             <span className="sr-only">{t('searchLabel')}</span>
-            <svg className="absolute left-4 top-1/2 -translate-y-1/2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8c8577" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
-            </svg>
+            <Icon name="search" size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('searchPlaceholder')}
               data-testid="guests-search"
-              className="w-full rounded-full border border-[#e7ddc9] bg-white pl-11 pr-4 py-3.5 text-[16px] text-[#1e1508] outline-none focus:border-amber"
-              style={body}
+              className="w-full rounded-full border border-hairline bg-paper pl-11 pr-4 py-3.5 text-[16px] text-ink outline-none focus:border-amber font-normal"
             />
           </label>
           {canExport && <GuestExportButton />}
@@ -155,7 +150,7 @@ export default function GuestsView({
         </div>
       ) : (
         <>
-          <div className="mt-2 hidden md:grid grid-cols-[1fr_90px_140px_36px] gap-3 px-4 text-[11px] uppercase tracking-[0.08em] text-[#8c8577]" style={label}>
+          <div className="mt-2 hidden md:grid grid-cols-[1fr_90px_140px_36px] gap-3 px-4 text-[13px] text-muted font-semibold">
             <span>{t('columns.name')}</span>
             <span className="text-right">{t('columns.visits')}</span>
             <span>{t('columns.lastVisit')}</span>
@@ -169,22 +164,22 @@ export default function GuestsView({
                   onClick={() => openGuest(g.id)}
                   data-testid="guest-row"
                   aria-current={g.id === selectedId ? 'true' : undefined}
-                  className={`tafel-tap w-full text-left bg-white rounded-card px-4 py-3 md:grid md:grid-cols-[1fr_90px_140px_36px] md:items-center md:gap-3 ${g.id === selectedId ? 'ring-2 ring-amber' : ''}`}
+                  className={`tafel-tap w-full text-left bg-paper rounded-row px-4 py-3 md:grid md:grid-cols-[1fr_90px_140px_36px] md:items-center md:gap-3 ${g.id === selectedId ? 'ring-2 ring-ink' : 'hover:bg-paper/70'}`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${g.marketingConsent ? 'bg-[#5fb46f]' : 'bg-[#e0d6c3]'}`}
+                      className={`h-2 w-2 shrink-0 rounded-full ${g.marketingConsent ? 'bg-sage-ink' : 'bg-hairline'}`}
                       title={g.marketingConsent ? t('consentDotYes') : t('consentDotNo')}
                       aria-label={g.marketingConsent ? t('consentDotYes') : t('consentDotNo')}
                     />
-                    <span className="truncate text-[15px] text-[#1e1508]" style={label}>{g.name || '—'}</span>
+                    <span className="truncate text-[15px] text-ink font-semibold">{g.name || '—'}</span>
                   </span>
-                  <span className="mt-1 flex gap-3 text-[12px] text-[#6f6353] md:contents" style={muted}>
-                    <span className="md:text-right md:text-[14px] md:text-[#1e1508]">
+                  <span className="mt-1 flex gap-3 text-[12px] text-muted md:contents font-light">
+                    <span className="md:text-right md:text-[14px] md:text-ink">
                       <span className="md:hidden">{t('columns.visits')}: </span>
                       {g.visits}
                     </span>
-                    <span className="md:text-[14px] md:text-[#1e1508]">
+                    <span className="md:text-[14px] md:text-ink">
                       <span className="md:hidden">{t('columns.lastVisit')}: </span>
                       {formatDate(g.lastVisit, locale)}
                     </span>
@@ -197,11 +192,11 @@ export default function GuestsView({
           </ul>
           {pages > 1 && (
             <nav className="mt-4 flex items-center justify-between text-[13px]" aria-label={t('pagination')}>
-              <button type="button" disabled={list.page <= 1 || loading} onClick={() => load(query.trim(), list.page - 1)} className="text-amber underline underline-offset-2 disabled:opacity-40" style={label}>
+              <button type="button" disabled={list.page <= 1 || loading} onClick={() => load(query.trim(), list.page - 1)} className="text-tf-orange-text underline underline-offset-2 disabled:opacity-40 font-semibold">
                 &larr; {t('prev')}
               </button>
-              <span className="text-[#6f6353]" style={muted}>{list.page} / {pages} · {t('total', { count: list.total })}</span>
-              <button type="button" disabled={list.page >= pages || loading} onClick={() => load(query.trim(), list.page + 1)} className="text-amber underline underline-offset-2 disabled:opacity-40" style={label}>
+              <span className="text-muted font-light">{list.page} / {pages} · {t('total', { count: list.total })}</span>
+              <button type="button" disabled={list.page >= pages || loading} onClick={() => load(query.trim(), list.page + 1)} className="text-tf-orange-text underline underline-offset-2 disabled:opacity-40 font-semibold">
                 {t('next')} &rarr;
               </button>
             </nav>
