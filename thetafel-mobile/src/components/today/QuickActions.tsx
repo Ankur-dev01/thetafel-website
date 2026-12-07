@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/composite';
 import { Text } from '@/components/primitives';
-import { palette, radius, spacing, type Semantic } from '@/design-system';
+import { Icon, PressableScale, SectionTitle, type IconName } from '@/components/kit';
+import { radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import type { MeTab } from '@/api/me';
@@ -16,14 +17,14 @@ type Action = {
   hintKey: string;
   href: `/${MeTab}`;
   tab: MeTab;
-  glyph: string;
+  icon: IconName;
 };
 
 const ACTIONS: readonly Action[] = [
-  { labelKey: 'quick_actions.bookings', hintKey: 'quick_actions.bookingsHint', href: '/bookings', tab: 'bookings', glyph: '⌘' },
-  { labelKey: 'quick_actions.orders', hintKey: 'quick_actions.ordersHint', href: '/orders', tab: 'orders', glyph: '❯' },
-  { labelKey: 'quick_actions.tables', hintKey: 'quick_actions.tablesHint', href: '/tables', tab: 'tables', glyph: '▦' },
-  { labelKey: 'quick_actions.menu', hintKey: 'quick_actions.menuHint', href: '/menu', tab: 'menu', glyph: '☰' },
+  { labelKey: 'quick_actions.bookings', hintKey: 'quick_actions.bookingsHint', href: '/bookings', tab: 'bookings', icon: 'bookings' },
+  { labelKey: 'quick_actions.orders', hintKey: 'quick_actions.ordersHint', href: '/orders', tab: 'orders', icon: 'orders' },
+  { labelKey: 'quick_actions.tables', hintKey: 'quick_actions.tablesHint', href: '/tables', tab: 'tables', icon: 'tabs' },
+  { labelKey: 'quick_actions.menu', hintKey: 'quick_actions.menuHint', href: '/menu', tab: 'menu', icon: 'menu' },
 ] as const;
 
 export function QuickActions() {
@@ -37,65 +38,52 @@ export function QuickActions() {
   if (actions.length === 0) return null;
   return (
     <Card>
-      <Text variant="h3">{t("inline_text.jumpInto")}</Text>
+      <SectionTitle title={t('inline_text.jumpInto')} />
       <View style={styles.grid}>
         {actions.map((a) => (
-          <Pressable
+          <PressableScale
             key={a.labelKey}
             accessibilityRole="button"
+            scaleTo={0.97}
             onPress={() => router.push(a.href)}
-            style={({ pressed }) => [
-              styles.tile,
-              pressed && { backgroundColor: semantic.bg.subtle },
-            ]}>
-            <View style={styles.glyphWrap}>
-              <Text style={styles.glyph}>{a.glyph}</Text>
+            style={({ pressed }) => [styles.tile, pressed && { backgroundColor: semantic.bg.muted }]}>
+            <View style={[styles.glyphWrap, { backgroundColor: semantic.ink.bg }]}>
+              <Icon name={a.icon} size={20} color={semantic.ink.fg} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="bodyStrong">{t(a.labelKey)}</Text>
-              <Text tone="secondary" variant="caption" numberOfLines={1}>
+            <View style={{ gap: 2 }}>
+              <Text variant="bodyStrong" numberOfLines={1}>{t(a.labelKey)}</Text>
+              <Text tone="muted" variant="caption" numberOfLines={2}>
                 {t(a.hintKey)}
               </Text>
             </View>
-            <Text tone="muted" style={styles.chev}>
-              ›
-            </Text>
-          </Pressable>
+          </PressableScale>
         ))}
       </View>
     </Card>
   );
 }
 
+// Redesign: a 2×2 grid of soft tiles, each led by an ink icon disc.
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
   grid: {
     marginTop: spacing.md,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
   },
   tile: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexGrow: 1,
+    flexBasis: '46%',
     gap: spacing.md,
-    paddingHorizontal: spacing.base,
-    paddingVertical: spacing.md,
-    borderRadius: radius.sm,
-    backgroundColor: semantic.bg.muted,
+    padding: spacing.base,
+    borderRadius: radius.row,
+    backgroundColor: semantic.bg.subtle,
   },
   glyphWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palette.amberLight,
-  },
-  glyph: {
-    fontSize: 18,
-    lineHeight: 22,
-    color: palette.amberDark,
-    fontFamily: 'Jost_600SemiBold',
-  },
-  chev: {
-    fontSize: 22,
   },
 });

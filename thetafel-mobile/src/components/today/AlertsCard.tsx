@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
-import type { DashboardAlert, DashboardAlertTone } from '@/api';
+import type { DashboardAlert } from '@/api';
 import { Card } from '@/components/composite';
 import { Text } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { Icon } from '@/components/kit/Icon';
+import { PressableScale } from '@/components/kit/PressableScale';
+import { fontFamily, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useCanOpenAppTab } from '@/hooks/useMe';
 import { appTabForHref } from '@/lib/appTabs';
@@ -16,12 +18,6 @@ type Props = {
   locale?: 'nl' | 'en';
 };
 
-const TONE_COLORS: Record<DashboardAlertTone, { bg: string; fg: string; dot: string }> = {
-  danger: { bg: '#f4dcd4', fg: '#8f2d15', dot: '#b3391a' },
-  warning: { bg: palette.amberLight, fg: palette.amberDark, dot: palette.amber },
-  neutral: { bg: palette.warm2, fg: palette.earthMid, dot: palette.stone },
-};
-
 export function AlertsCard({ alerts, locale: localeProp }: Props) {
   const { t, i18n } = useT();
   // APP-12: follow the app language (Today never passed one -> English alerts in Dutch mode).
@@ -29,12 +25,16 @@ export function AlertsCard({ alerts, locale: localeProp }: Props) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   if (alerts.length === 0) {
+    // Redesign: "all clear" is a sage block with a drawn tick.
     return (
-      <Card>
-        <Text variant="h3">{t("common.allClear")}</Text>
-        <Text tone="secondary" style={{ marginTop: spacing.xs }}>
-          {t('today_labels.noAlerts')}
-        </Text>
+      <Card variant="done" style={styles.clear}>
+        <View style={[styles.disc, { backgroundColor: semantic.tone.done.fg }]}>
+          <Icon name="check" size={20} color={semantic.tone.done.bg} strokeWidth={2.4} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text variant="h2" style={{ color: semantic.tone.done.fg }}>{t('common.allClear')}</Text>
+          <Text style={{ marginTop: 2, color: semantic.tone.done.fg }}>{t('today_labels.noAlerts')}</Text>
+        </View>
       </Card>
     );
   }
@@ -42,12 +42,14 @@ export function AlertsCard({ alerts, locale: localeProp }: Props) {
   const sorted = [...alerts].sort((a, b) => a.priority - b.priority);
 
   return (
-    <Card padding="none">
+    // Redesign: alerts live on the ochre "needs attention" block, like the
+    // web Today banner — ink text, ink icon tiles, mono count bubble.
+    <Card variant="attention" padding="none">
       <View style={styles.header}>
-        <Text variant="h3">{t("common.needsAttention")}</Text>
-        <Text tone="muted" variant="caption">
-          {alerts.length}
-        </Text>
+        <Text variant="h2" style={{ color: '#101010', flex: 1 }}>{t('common.needsAttention')}</Text>
+        <View style={styles.count}>
+          <Text style={styles.countText}>{alerts.length}</Text>
+        </View>
       </View>
       {sorted.map((alert, i) => (
         <View key={alert.id + i}>
@@ -62,7 +64,6 @@ export function AlertsCard({ alerts, locale: localeProp }: Props) {
 function AlertRow({ alert, locale }: { alert: DashboardAlert; locale: 'nl' | 'en' }) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const tone = TONE_COLORS[alert.tone];
   const label = locale === 'nl' ? alert.label_nl : alert.label_en;
   const actionLabel =
     locale === 'nl' ? alert.action_label_nl : alert.action_label_en;
@@ -72,29 +73,28 @@ function AlertRow({ alert, locale }: { alert: DashboardAlert; locale: 'nl' | 'en
   const canOpen = useCanOpenAppTab(tab);
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole={canOpen ? 'button' : undefined}
       accessibilityLabel={label}
       disabled={!canOpen}
+      scaleTo={0.985}
       onPress={() => router.push(`/${tab}`)}
-      style={({ pressed }) => [
-        styles.row,
-        pressed && { backgroundColor: semantic.bg.muted },
-      ]}>
-      <View style={[styles.tag, { backgroundColor: tone.bg }]}>
-        <View style={[styles.tagDot, { backgroundColor: tone.dot }]} />
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: 'rgba(16,16,16,0.06)' }]}>
+      <View style={[styles.tag, { backgroundColor: alert.tone === 'danger' ? '#b3261e' : '#101010', opacity: alert.tone === 'neutral' ? 0.72 : 1 }]}>
+        <Icon name={alert.tone === 'danger' ? 'alert' : 'clock'} size={18} color="#f9db50" strokeWidth={2} />
       </View>
       <View style={styles.body}>
-        <Text variant="bodyStrong" numberOfLines={3}>
+        <Text variant="bodyStrong" numberOfLines={3} style={{ color: '#101010' }}>
           {label}
         </Text>
         {canOpen ? (
-          <Text tone="accent" variant="caption" style={{ marginTop: 2 }}>
-            {actionLabel} ›
-          </Text>
+          <View style={styles.action}>
+            <Text style={styles.actionText}>{actionLabel}</Text>
+            <Icon name="arrow" size={15} color="#101010" strokeWidth={2.1} />
+          </View>
         ) : null}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -109,29 +109,32 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
+    marginHorizontal: spacing.sm,
+    borderRadius: 18,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
   },
   tag: {
-    width: 28,
-    height: 28,
+    width: 40,
+    height: 40,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tagDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  actionText: { color: '#101010', fontFamily: fontFamily.bodySemibold, fontSize: 14, lineHeight: 18, textDecorationLine: 'underline' },
+  count: { minWidth: 28, height: 28, paddingHorizontal: 8, borderRadius: 14, backgroundColor: '#101010', alignItems: 'center', justifyContent: 'center' },
+  countText: { color: '#f9db50', fontFamily: fontFamily.monoSemibold, fontSize: 13, lineHeight: 16 },
+  clear: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  disc: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   body: {
     flex: 1,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: semantic.border.default,
+    backgroundColor: 'rgba(16,16,16,0.16)',
     marginHorizontal: spacing.base,
   },
 });

@@ -1,6 +1,6 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 
-import { palette } from '@/design-system';
+import { fontFamily } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { visibleAppTabs } from '@/lib/appTabs';
@@ -18,28 +18,33 @@ import { useMeStore } from '@/state/meStore';
 // navigated to. Buttons that link into another tab must check
 // `canOpenAppTab` / `useCanOpenAppTab` (same source, `visibleAppTabs`).
 
+const TAB_ICONS = {
+  today: require('../../assets/tabs/today.png'),
+  bookings: require('../../assets/tabs/bookings.png'),
+  orders: require('../../assets/tabs/orders.png'),
+  tables: require('../../assets/tabs/tables.png'),
+  menu: require('../../assets/tabs/menu.png'),
+  settings: require('../../assets/tabs/settings.png'),
+};
+
 export default function AppTabs() {
   const { t } = useT();
   const me = useMeStore((s) => s.data);
   // Respect server order (fallback to the canonical order if /me isn't ready yet).
   const activeKeys = visibleAppTabs(me);
-  // APP-4: the tab bar follows the theme (it was always cream). Dark: elevated dark surface, light-grey
-  // icons/labels (#a5a5a5 on #1a1a1a = 7.1:1), brighter orange for the selected tab (#ff6e0d = 6.2:1).
-  // Light: unchanged cream bar with the brand orange.
-  const { isDark, semantic } = useTheme();
-  const bar = isDark
-    ? {
-        background: semantic.bg.elevated,
-        indicator: semantic.accent.primaryTint,
-        icon: semantic.text.secondary,
-        selected: semantic.text.accent,
-      }
-    : {
-        background: palette.cream,
-        indicator: palette.amberLight,
-        icon: palette.stone,
-        selected: palette.amber,
-      };
+  // Redesign (Dec 2026): the tab bar is part of the ink shell in both themes
+  // (it frames the cream / charcoal sheet like the header does). Selected
+  // tab = Tafel orange indicator with an ink icon and a cream label; other
+  // tabs = warm grey (#a69c91 on #101010 = 7.4:1). Icons are the hand-drawn
+  // kit glyphs rendered to template PNGs (assets/tabs), tinted natively.
+  const { semantic } = useTheme();
+  const bar = {
+    background: semantic.shell.bg,
+    indicator: semantic.accent.primary,
+    icon: '#a69c91',
+    selected: semantic.shell.fg,
+    selectedIcon: semantic.accent.onAccent,
+  };
 
   return (
     <NativeTabs
@@ -49,71 +54,49 @@ export default function AppTabs() {
       tintColor={bar.selected}
       labelStyle={{
         color: bar.icon,
-        selected: { color: bar.selected },
+        fontFamily: fontFamily.bodyMedium,
+        fontSize: 12,
+        selected: { color: bar.selected, fontFamily: fontFamily.bodySemibold },
       }}>
       {activeKeys.includes('today') ? (
         <NativeTabs.Trigger name="today">
           <NativeTabs.Trigger.Label>{t('today.title')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            sf={{ default: 'sun.max', selected: 'sun.max.fill' }}
-            md="today"
-            selectedColor={bar.selected}
-          />
+          <NativeTabs.Trigger.Icon src={TAB_ICONS.today} selectedColor={bar.selectedIcon} />
         </NativeTabs.Trigger>
       ) : null}
 
       {activeKeys.includes('bookings') ? (
         <NativeTabs.Trigger name="bookings">
           <NativeTabs.Trigger.Label>{t('bookings.title')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            sf={{ default: 'calendar', selected: 'calendar' }}
-            md="event"
-            selectedColor={bar.selected}
-          />
+          <NativeTabs.Trigger.Icon src={TAB_ICONS.bookings} selectedColor={bar.selectedIcon} />
         </NativeTabs.Trigger>
       ) : null}
 
       {activeKeys.includes('orders') ? (
         <NativeTabs.Trigger name="orders">
           <NativeTabs.Trigger.Label>{t('orders.title')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            sf={{ default: 'tray.full', selected: 'tray.full.fill' }}
-            md="inventory_2"
-            selectedColor={bar.selected}
-          />
+          <NativeTabs.Trigger.Icon src={TAB_ICONS.orders} selectedColor={bar.selectedIcon} />
         </NativeTabs.Trigger>
       ) : null}
 
       {activeKeys.includes('tables') ? (
         <NativeTabs.Trigger name="tables">
           <NativeTabs.Trigger.Label>{t('tables.title')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            sf={{ default: 'rectangle.grid.2x2', selected: 'rectangle.grid.2x2.fill' }}
-            md="table_restaurant"
-            selectedColor={bar.selected}
-          />
+          <NativeTabs.Trigger.Icon src={TAB_ICONS.tables} selectedColor={bar.selectedIcon} />
         </NativeTabs.Trigger>
       ) : null}
 
       {activeKeys.includes('menu') ? (
         <NativeTabs.Trigger name="menu">
           <NativeTabs.Trigger.Label>{t('menu.title')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            sf={{ default: 'fork.knife', selected: 'fork.knife' }}
-            md="restaurant_menu"
-            selectedColor={bar.selected}
-          />
+          <NativeTabs.Trigger.Icon src={TAB_ICONS.menu} selectedColor={bar.selectedIcon} />
         </NativeTabs.Trigger>
       ) : null}
 
       {activeKeys.includes('settings') ? (
         <NativeTabs.Trigger name="settings">
           <NativeTabs.Trigger.Label>{t('settings.title')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            sf={{ default: 'gearshape', selected: 'gearshape.fill' }}
-            md="settings"
-            selectedColor={bar.selected}
-          />
+          <NativeTabs.Trigger.Icon src={TAB_ICONS.settings} selectedColor={bar.selectedIcon} />
         </NativeTabs.Trigger>
       ) : null}
     </NativeTabs>

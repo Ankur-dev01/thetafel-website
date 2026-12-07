@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { palette, type Semantic } from '@/design-system';
+import { fontFamily, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { Text } from '../primitives/Text';
 
@@ -14,16 +14,16 @@ type Props = ViewProps & {
 };
 
 const sizeMap: Record<Size, { dim: number; font: number }> = {
-  sm: { dim: 28, font: 12 },
-  md: { dim: 40, font: 15 },
-  lg: { dim: 56, font: 20 },
+  sm: { dim: 30, font: 13 },
+  md: { dim: 44, font: 18 },
+  lg: { dim: 64, font: 26 },
 };
 
 function toneMapFor(semantic: Semantic) {
   return {
-    amber: { bg: palette.amberLight, fg: palette.amberDark },
-    earth: { bg: palette.earth, fg: palette.cream },
-    stone: { bg: palette.warm2, fg: semantic.text.primary },
+    amber: semantic.tone.peach,
+    earth: { bg: semantic.ink.bg, fg: semantic.ink.fg },
+    stone: semantic.tone.neutral,
   } as const;
 }
 
@@ -50,7 +50,8 @@ export function Avatar({
       {...rest}>
       <Text
         style={{
-          fontFamily: 'Jost_600SemiBold',
+          fontFamily: fontFamily.display,
+          letterSpacing: 0.3,
           fontSize: font,
           color: fg,
           lineHeight: font + 2,

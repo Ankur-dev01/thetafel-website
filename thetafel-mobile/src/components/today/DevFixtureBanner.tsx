@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 
 // Renders a loud, unmissable strip when Today is showing the dev fixture.
 // Never renders in production builds.
@@ -10,7 +10,7 @@ export function DevFixtureBanner() {
   return (
     <View style={styles.wrap}>
       <View style={styles.dot} />
-      <Text variant="caption" tone="inverse" style={styles.text}>
+      <Text variant="caption" style={[styles.text, { color: '#fff6ec' }]}>
         DEV FIXTURE · not production data · backend Bearer branch is not yet
         deployed
       </Text>
@@ -23,16 +23,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: palette.danger,
+    backgroundColor: '#b3261e',
     paddingHorizontal: spacing.base,
     paddingVertical: spacing.sm,
-    borderRadius: 12,
+    borderRadius: 999,
   },
   dot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: palette.cream,
+    backgroundColor: '#fff6ec',
   },
   text: {
     flex: 1,

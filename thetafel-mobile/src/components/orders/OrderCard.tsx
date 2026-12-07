@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/composite';
-import { Badge, Text } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { Button, Text } from '@/components/primitives';
+import { Icon, PressableScale } from '@/components/kit';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useCanAcceptOrders, useCanOpenAppTab } from '@/hooks/useMe';
 import { useT } from '@/i18n';
@@ -47,8 +48,8 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
   const { t, i18n } = useT();
   const lang: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
   const [advancing, setAdvancing] = useState(false);
-  const refVariant = large ? 'displayL' : 'h3';
-  const metaVariant = large ? 'h2' : 'bodyStrong';
+  const refVariant = large ? 'displayL' : 'h2';
+  const metaVariant = large ? 'numL' : 'num';
   const type = ORDER_TYPE_LABELS[order.order_type][lang];
   const tableOrTab = order.table_label
     ? t('order_labels.table', { label: order.table_label })
@@ -86,27 +87,42 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
     }
   }
 
+  const statusTone =
+    order.status === 'pending' || order.status === 'confirmed'
+      ? semantic.tone.attention
+      : order.status === 'preparing'
+        ? semantic.tone.progress
+        : order.status === 'ready' || order.status === 'served'
+          ? semantic.tone.done
+          : semantic.tone.neutral;
+
+  // Redesign (web phone mock): status-coloured icon disc, condensed ref, the
+  // table/guest line, items, then mono meta and a big orange advance pill.
   return (
-    <Pressable onPress={onPress} accessibilityRole="button">
+    <PressableScale onPress={onPress} accessibilityRole="button" scaleTo={0.985}>
       {({ pressed }) => (
-        <Card
-          padding={large ? 'lg' : 'md'}
-          style={pressed ? styles.pressed : undefined}>
+        <Card padding={large ? 'lg' : 'md'} style={pressed ? styles.pressed : undefined}>
           <View style={styles.headerRow}>
+            <View style={[styles.disc, { backgroundColor: statusTone.bg }]}>
+              <Icon name={order.order_type === 'takeaway' ? 'bag' : 'orders'} size={20} color={statusTone.fg} strokeWidth={1.9} />
+            </View>
             <View style={{ flex: 1 }}>
-              <View style={styles.refRow}>
-                <Text variant={refVariant}>{order.order_ref}</Text>
-                <Badge
-                  label={type}
-                  tone={order.order_type === 'takeaway' ? 'accent' : 'neutral'}
-                />
-              </View>
-              <Text tone="secondary" variant="caption" style={{ marginTop: 2 }}>
-                {tableOrTab} · {guest}
+              <Text variant={refVariant}>{order.order_ref}</Text>
+              <Text tone="muted" variant="caption">
+                {type}
               </Text>
             </View>
             <OrderStatusChip status={order.status} />
           </View>
+
+          <Text
+            variant="h3"
+            style={[{ marginTop: spacing.md }, large ? { fontSize: 20, lineHeight: 26 } : null]}
+            numberOfLines={2}
+          >
+            {tableOrTab}
+            <Text tone="muted" variant={large ? 'h3' : 'body'} style={large ? { fontSize: 20 } : null}>{`  ·  ${guest}`}</Text>
+          </Text>
 
           {order.items && order.items.length > 0 ? (
             <View style={styles.itemsBlock}>
@@ -119,21 +135,22 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
               <Text variant="overline" tone="muted">
                 {t('order_labels.elapsed')}
               </Text>
-              <Text variant={metaVariant}>{elapsedLabel(order.created_at, now, lang)}</Text>
+              <View style={styles.iconLine}>
+                <Icon name="clock" size={large ? 18 : 15} color={semantic.text.muted} />
+                <Text variant={metaVariant} style={{ flexShrink: 1 }}>{elapsedLabel(order.created_at, now, lang)}</Text>
+              </View>
             </View>
             <View style={styles.metaCell}>
               <Text variant="overline" tone="muted">
                 {order.pickup_time ? t('order_labels.pickup') : t('order_labels.placed')}
               </Text>
-              <Text variant={metaVariant}>
-                {formatTime(order.pickup_time ?? order.created_at, lang)}
-              </Text>
+              <Text variant={metaVariant}>{formatTime(order.pickup_time ?? order.created_at, lang)}</Text>
             </View>
             <View style={[styles.metaCell, styles.metaRight]}>
               <Text variant="overline" tone="muted">
                 {t('order_labels.total')}
               </Text>
-              <Text variant={metaVariant}>{formatEuros(order.total_cents)}</Text>
+              <Text variant="numL">{formatEuros(order.total_cents)}</Text>
               <Text tone="muted" variant="caption">
                 {t(order.item_count === 1 ? 'order_labels.itemOne' : 'order_labels.itemsMany', { count: order.item_count })}
               </Text>
@@ -141,27 +158,21 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
           </View>
 
           {showInlineAdvance ? (
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label={advancing ? `${advanceLabel}…` : advanceLabel}
               accessibilityLabel={advanceLabel}
-              accessibilityState={{ disabled: advancing }}
-              disabled={advancing}
+              variant="primary"
+              size="lg"
+              fullWidth
+              loading={advancing}
               onPress={handleAdvance}
-              style={({ pressed: p }) => [
-                styles.advance,
-                {
-                  backgroundColor: p ? semantic.accent.primaryPressed : semantic.accent.primary,
-                  opacity: advancing ? 0.6 : 1,
-                },
-              ]}>
-              <Text variant="h2" style={{ color: palette.cream }}>
-                {advancing ? `${advanceLabel}…` : advanceLabel}
-              </Text>
-            </Pressable>
+              style={styles.advance}
+            />
           ) : null}
 
           {waitsForTab && !canOpenTab ? (
             <View style={styles.tabHint}>
+              <Icon name="tabs" size={18} color={semantic.text.muted} />
               <Text tone="secondary" variant="caption" style={{ flex: 1 }}>
                 {t('orders_tab.awaitsClose')}
               </Text>
@@ -169,23 +180,23 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
           ) : null}
 
           {waitsForTab && canOpenTab ? (
-            <Pressable
+            <PressableScale
               accessibilityRole="link"
               accessibilityLabel={t('orders_tab.viewTab')}
               onPress={() => router.push(`/tables/${order.tab_id}`)}
               hitSlop={8}
               style={styles.tabHint}>
+              <Icon name="tabs" size={18} color={semantic.text.muted} />
               <Text tone="secondary" variant="caption" style={{ flex: 1 }}>
                 {t('orders_tab.awaitsClose')}
               </Text>
-              <Text tone="accent" variant="bodyStrong">
-                {t('orders_tab.viewTab')} ›
-              </Text>
-            </Pressable>
+              <Text variant="bodyStrong">{t('orders_tab.viewTab')}</Text>
+              <Icon name="arrow" size={16} color={semantic.text.primary} strokeWidth={2} />
+            </PressableScale>
           ) : null}
         </Card>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -205,15 +216,11 @@ const makeStyles = (semantic: Semantic) =>
     },
     headerRow: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
+      alignItems: 'center',
       gap: spacing.md,
     },
-    refRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-    },
+    disc: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+    iconLine: { flexDirection: 'row', alignItems: 'flex-start', gap: 5 },
     itemsBlock: {
       marginTop: spacing.md,
       paddingTop: spacing.md,
@@ -224,23 +231,19 @@ const makeStyles = (semantic: Semantic) =>
       flexDirection: 'row',
       marginTop: spacing.md,
       paddingTop: spacing.md,
-      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopWidth: 1,
       borderTopColor: semantic.border.default,
       gap: spacing.md,
     },
     metaCell: {
       flex: 1,
-      gap: 2,
+      gap: 4,
     },
     metaRight: {
       alignItems: 'flex-end',
     },
     advance: {
       marginTop: spacing.lg,
-      minHeight: 64,
-      borderRadius: 16,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: spacing.lg,
+      height: 64,
     },
   });

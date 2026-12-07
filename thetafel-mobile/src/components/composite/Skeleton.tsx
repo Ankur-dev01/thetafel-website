@@ -8,7 +8,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { palette, radius, spacing } from '@/design-system';
+import { radius, spacing } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
   width?: number | `${number}%`;
@@ -20,10 +21,11 @@ type Props = {
 export function Skeleton({
   width = '100%',
   height = 14,
-  radius: r = 6,
+  radius: r = 8,
   style,
 }: Props) {
-  const t = useSharedValue(0.6);
+  const { semantic } = useTheme();
+  const t = useSharedValue(0.55);
 
   useEffect(() => {
     t.value = withRepeat(
@@ -44,7 +46,7 @@ export function Skeleton({
           width: width as ViewStyle['width'],
           height,
           borderRadius: r,
-          backgroundColor: palette.warm2,
+          backgroundColor: semantic.bg.muted,
         },
         animatedStyle,
         style,

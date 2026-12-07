@@ -9,8 +9,9 @@ export function OrdersSkeleton() {
       {[0, 1, 2].map((i) => (
         <Card key={i}>
           <View style={styles.header}>
-            <Skeleton width="30%" height={18} />
-            <Skeleton width={64} height={22} radius={11} />
+            <Skeleton width={44} height={44} radius={22} />
+            <Skeleton width="30%" height={20} style={{ flex: 1 }} />
+            <Skeleton width={84} height={28} radius={14} />
           </View>
           <View style={{ height: spacing.sm }} />
           <Skeleton width="55%" height={12} />
@@ -29,7 +30,7 @@ export function OrdersSkeleton() {
 const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: spacing.md,
     alignItems: 'center',
   },
   row: {

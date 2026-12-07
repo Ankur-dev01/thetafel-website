@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { palette, radius, spacing, typography, type Semantic } from '@/design-system';
+import { fontFamily, type ToneName } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { Text } from './Text';
@@ -36,53 +35,49 @@ const LABEL_KEY: Record<Status, string> = {
   'no-show': 'status_chip.noShow',
 };
 
-function styleForStatus(
-  semantic: Semantic,
-  status: Status,
-): { bg: string; fg: string } {
+// Redesign colour language: yellow = needs attention, orange = in progress,
+// sage = done/ok, danger tint = cancelled, neutral = closed / no-show.
+function toneForStatus(status: Status): ToneName {
   switch (status) {
     case 'pending':
-      return { bg: palette.amberLight, fg: palette.amberDark };
-    case 'confirmed':
-      return { bg: '#e6efd8', fg: semantic.status.success };
-    case 'seated':
-      return { bg: palette.warm2, fg: palette.earth };
+      return 'attention';
     case 'in-progress':
-      return { bg: palette.amberLight, fg: palette.amberDark };
+      return 'progress';
+    case 'confirmed':
+    case 'seated':
     case 'ready':
-      return { bg: palette.amber, fg: palette.cream };
+      return 'done';
+    case 'cancelled':
+      return 'danger';
     case 'completed':
     case 'closed':
-      return { bg: palette.warm, fg: palette.earthMid };
-    case 'cancelled':
-      return { bg: '#f4dcd4', fg: semantic.status.danger };
     case 'no-show':
     default:
-      return { bg: '#efe6dc', fg: palette.stone };
+      return 'neutral';
   }
 }
 
 export function StatusChip({ status, label, style, ...rest }: Props) {
   const { semantic } = useTheme();
-  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t } = useT();
-  const s = styleForStatus(semantic, status);
+  const c = semantic.tone[toneForStatus(status)];
   const text = label ?? t(LABEL_KEY[status]);
   return (
-    <View
-      accessibilityRole="text"
-      style={[styles.chip, { backgroundColor: s.bg }, style]}
-      {...rest}>
-      <Text style={[typography.overline, { color: s.fg }]}>{text}</Text>
+    <View accessibilityRole="text" style={[styles.chip, { backgroundColor: c.bg }, style]} {...rest}>
+      <Text style={[styles.text, { color: c.fg }]} numberOfLines={1}>
+        {text}
+      </Text>
     </View>
   );
 }
 
-const makeStyles = (semantic: Semantic) => StyleSheet.create({
+const styles = StyleSheet.create({
   chip: {
     alignSelf: 'flex-start',
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
+    paddingHorizontal: 11,
+    height: 28,
+    justifyContent: 'center',
+    borderRadius: 999,
   },
+  text: { fontFamily: fontFamily.bodyMedium, fontSize: 13, lineHeight: 17 },
 });

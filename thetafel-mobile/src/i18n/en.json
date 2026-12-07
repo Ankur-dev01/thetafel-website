@@ -19,7 +19,8 @@
     "needsAttention": "Needs attention",
     "chevron": "›",
     "more": "More",
-    "working": "Working…"
+    "working": "Working…",
+    "select": "Choose…"
   },
   "inline_text": {
     "takeawayNotEnabled": "Takeaway is not enabled",
@@ -337,7 +338,10 @@
     "offline": {
       "title": "No internet connection",
       "subtitle": "As soon as you're back online the app syncs automatically."
-    }
+    },
+    "live": "Live",
+    "paused": "Paused",
+    "kitchen": "Kitchen"
   },
   "today": {
     "banners": {
@@ -862,5 +866,11 @@
     "noItems": "No items on this order.",
     "itemsLoading": "Loading items…",
     "notFoundHint": "It may have been removed, or the link is out of date."
+  },
+  "errors_state": {
+    "offlineTitle": "You are offline",
+    "offlineBody": "Reconnect to load the latest data.",
+    "genericTitle": "Something went wrong",
+    "genericBody": "Please try again. If the problem persists, contact support."
   }
 }

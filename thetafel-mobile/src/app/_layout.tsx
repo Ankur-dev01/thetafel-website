@@ -8,7 +8,7 @@ import AppTabs from '@/components/app-tabs';
 import { AuthGate } from '@/components/auth';
 import { ToastProvider } from '@/components/composite';
 import { OfflineBanner, RootErrorBoundary } from '@/components/shell';
-import { palette, ThemeProvider, useTafelFonts } from '@/design-system';
+import { semanticDark, semanticLight, ThemeProvider, useTafelFonts } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useOtaUpdates } from '@/hooks/useOtaUpdates';
 import { initI18n } from '@/i18n';
@@ -22,11 +22,11 @@ SplashScreen.preventAutoHideAsync();
 // defaulting to pure white / pure black.
 const TafelLightTheme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: palette.cream, card: palette.cream },
+  colors: { ...DefaultTheme.colors, background: semanticLight.bg.default, card: semanticLight.shell.bg, primary: semanticLight.accent.primary },
 };
 const TafelDarkTheme = {
   ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: palette.night, card: palette.night },
+  colors: { ...DarkTheme.colors, background: semanticDark.bg.default, card: semanticDark.shell.bg, primary: semanticDark.accent.primary },
 };
 
 // App-wide fallback for uncaught render errors (Expo Router picks this up).
@@ -49,10 +49,9 @@ function AppShell() {
 
   return (
     <NavThemeProvider value={isDark ? TafelDarkTheme : TafelLightTheme}>
-      {/* Follow the in-app theme, not the OS, so a user who picked Light
-          via Settings → Appearance sees light status-bar glyphs even when
-          the device is in dark mode (and vice versa). */}
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      {/* Redesign: every screen opens on the ink shell (header, login), in
+          both themes, so the status-bar glyphs are always light. */}
+      <StatusBar style="light" />
       <ToastProvider>
         <AnimatedSplashOverlay />
         <AuthGate>

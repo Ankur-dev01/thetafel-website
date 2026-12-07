@@ -5,12 +5,11 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, ErrorState } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useTheme } from '@/hooks/use-theme';
 import { useCan } from '@/hooks/useMe';
@@ -49,13 +48,7 @@ export function TodayScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: semantic.bg.default }]}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
-        <ScreenHeader
-          eyebrow={t('shell.eyebrow')}
-          title={t('today.title')}
-          subtitle={subtitle}
-        />
-      </SafeAreaView>
+      <ScreenHeader title={t('today.title')} subtitle={subtitle} />
 
       <ScrollView
         contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
@@ -64,8 +57,9 @@ export function TodayScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {source === 'fixture' ? <DevFixtureBanner /> : null}
@@ -154,7 +148,8 @@ const makeStyles = (_semantic: Semantic) =>
     },
     body: {
       padding: spacing.lg,
+      paddingTop: spacing.base,
       paddingBottom: spacing.xxxl,
-      gap: spacing.lg,
+      gap: spacing.base,
     },
   });

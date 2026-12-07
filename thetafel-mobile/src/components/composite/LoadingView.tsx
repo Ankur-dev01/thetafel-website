@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 
@@ -19,7 +19,7 @@ export function LoadingView({ label, style }: Props) {
   const bottomInset = useBottomContentInset();
   return (
     <View style={[styles.wrap, { paddingBottom: bottomInset }, style]}>
-      <ActivityIndicator color={palette.amber} />
+      <ActivityIndicator color={semantic.accent.primary} size="large" />
       {label ? (
         <Text tone="secondary" style={styles.label}>
           {label}

@@ -1,18 +1,14 @@
-import { useMemo } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  type PressableProps,
-  type StyleProp,
-  type ViewProps,
-  type ViewStyle,
-} from 'react-native';
+import { View, type PressableProps, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
-import { radius, shadow, spacing, type Semantic } from '@/design-system';
+import { radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { PressableScale } from '@/components/kit/PressableScale';
 
-type Variant = 'default' | 'elevated' | 'dark' | 'flat';
+// Redesign: flat blocks, no borders or drop shadows — surfaces separate by
+// colour (white/charcoal card on the cream/dark sheet). Colour-block variants
+// carry meaning, like the web's chunky cards:
+//   attention (ochre) · progress (orange) · done (sage) · peach · ink
+type Variant = 'default' | 'elevated' | 'dark' | 'flat' | 'ink' | 'attention' | 'progress' | 'done' | 'peach' | 'well';
 
 type BaseProps = {
   variant?: Variant;
@@ -26,44 +22,33 @@ const paddingMap = {
   lg: spacing.xl,
 } as const;
 
-function variantStyle(semantic: Semantic, variant: Variant): ViewStyle {
+export function cardSurface(semantic: Semantic, variant: Variant): ViewStyle {
   switch (variant) {
-    case 'elevated':
-      return { backgroundColor: semantic.bg.elevated, ...shadow.card };
     case 'dark':
-      return {
-        backgroundColor: semantic.bg.darkElevated,
-        borderWidth: 1,
-        borderColor: semantic.border.dark,
-      };
+    case 'ink':
+      return { backgroundColor: semantic.shell.bg === '#0a0a0a' ? '#0f0e0d' : semantic.shell.bg };
+    case 'attention':
+      return { backgroundColor: semantic.tone.attention.bg };
+    case 'progress':
+      return { backgroundColor: semantic.tone.progress.bg };
+    case 'done':
+      return { backgroundColor: semantic.tone.done.bg };
+    case 'peach':
+      return { backgroundColor: semantic.tone.peach.bg };
+    case 'well':
+      return { backgroundColor: semantic.bg.muted };
     case 'flat':
-      return {
-        backgroundColor: semantic.bg.elevated,
-        borderWidth: 1,
-        borderColor: semantic.border.default,
-      };
-    case 'default':
+      return { backgroundColor: semantic.bg.elevated, borderWidth: 1, borderColor: semantic.border.default };
     default:
-      return { backgroundColor: semantic.bg.elevated, ...shadow.card };
+      return { backgroundColor: semantic.bg.elevated };
   }
 }
 
-export function Card({
-  variant = 'default',
-  padding = 'md',
-  style,
-  ...rest
-}: ViewProps & BaseProps) {
+export function Card({ variant = 'default', padding = 'md', style, ...rest }: ViewProps & BaseProps) {
   const { semantic } = useTheme();
-  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View
-      style={[
-        styles.base,
-        { padding: paddingMap[padding] },
-        variantStyle(semantic, variant),
-        style,
-      ]}
+      style={[{ borderRadius: radius.card, padding: paddingMap[padding] }, cardSurface(semantic, variant), style]}
       {...rest}
     />
   );
@@ -74,32 +59,20 @@ type PressableCardProps = Omit<PressableProps, 'style'> &
     style?: StyleProp<ViewStyle>;
   };
 
-export function PressableCard({
-  variant = 'default',
-  padding = 'md',
-  style,
-  ...rest
-}: PressableCardProps) {
+export function PressableCard({ variant = 'default', padding = 'md', style, ...rest }: PressableCardProps) {
   const { semantic } = useTheme();
-  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const base = cardSurface(semantic, variant);
   return (
-    <Pressable
-      android_ripple={{ color: 'rgba(30,21,8,0.05)' }}
+    <PressableScale
+      scaleTo={0.985}
       style={({ pressed }) => [
-        styles.base,
-        { padding: paddingMap[padding] },
-        variantStyle(semantic, variant),
-        pressed && shadow.cardPressed,
+        { borderRadius: radius.card, padding: paddingMap[padding] },
+        base,
+        pressed && (variant === 'default' || variant === 'elevated' || variant === 'flat') && { backgroundColor: semantic.bg.subtle },
+        pressed && !(variant === 'default' || variant === 'elevated' || variant === 'flat') && { opacity: 0.92 },
         style,
       ]}
       {...rest}
     />
   );
 }
-
-const makeStyles = (_semantic: Semantic) =>
-  StyleSheet.create({
-    base: {
-      borderRadius: radius.card,
-    },
-  });
