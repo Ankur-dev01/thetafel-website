@@ -22,11 +22,11 @@ export function ItemDeleteConfirm({ visible, item, onDismiss, onConfirm }: Props
       title={t("sheets_more.deleteItem")}
       message={
         item
-          ? `"${localisedName(item.name_nl, item.name_en, i18n.language)}" will be permanently deleted. Its variants are removed with it. Past orders keep their receipt data.`
-          : 'This cannot be undone.'
+          ? t('menu_form.deleteItemBody', { name: localisedName(item.name_nl, item.name_en, i18n.language) })
+          : t('menu_form.cannotUndo')
       }
-      confirmLabel="Delete"
-      cancelLabel="Keep"
+      confirmLabel={t('menu_form.delete')}
+      cancelLabel={t('menu_form.keep')}
       onConfirm={onConfirm}
       onDismiss={onDismiss}
     />

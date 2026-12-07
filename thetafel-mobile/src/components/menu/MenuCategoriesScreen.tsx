@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -11,8 +10,9 @@ import {
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
+import { Fab } from '@/components/kit';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { formatTime, useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
@@ -131,8 +131,9 @@ export function MenuCategoriesScreen() {
           <RefreshControl
             refreshing={menu.refreshing}
             onRefresh={menu.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {menu.source === 'fixture' ? <DevFixtureBanner /> : null}
@@ -150,8 +151,8 @@ export function MenuCategoriesScreen() {
         ) : sorted.length === 0 ? (
           <EmptyMenu
             title={t("empty.noCategoriesYet")}
-            description="Add your first category — Starters, Mains, Drinks — to get going."
-            actionLabel="Add category"
+            description={t('menu_ui.emptyBody')}
+            actionLabel={t('menu_ui.addCategory')}
             onAction={() => {
               setEditing(null);
               setSheetOpen('create');
@@ -173,8 +174,7 @@ export function MenuCategoriesScreen() {
             {deleting ? (
               <Card>
                 <Text tone="secondary" variant="caption" style={{ textAlign: 'center' }}>
-                  Long-press a category on the website to delete (mobile
-                  delete confirms below).
+                  {t('menu_ui.deleteHint')}
                 </Text>
               </Card>
             ) : null}
@@ -182,23 +182,14 @@ export function MenuCategoriesScreen() {
         )}
       </ScrollView>
 
-      {/* FAB for add-category */}
-      <Pressable
-        accessibilityRole="button"
+      <Fab
         accessibilityLabel={t("a11y_labels.addCategory")}
         onPress={() => {
           setEditing(null);
           setSheetOpen('create');
         }}
-        style={({ pressed }) => [
-          styles.fab,
-          { bottom: bottomInset },
-          pressed && { opacity: 0.85 },
-        ]}>
-        <Text tone="inverse" style={styles.fabGlyph}>
-          ＋
-        </Text>
-      </Pressable>
+        style={{ bottom: bottomInset }}
+      />
 
       <CategoryEditSheet
         visible={sheetOpen !== null}
@@ -230,25 +221,5 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   body: {
     padding: spacing.lg,
     gap: spacing.lg,
-  },
-  fab: {
-    position: 'absolute',
-    right: spacing.lg,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: palette.amber,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: palette.amber,
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
-  },
-  fabGlyph: {
-    fontSize: 30,
-    lineHeight: 32,
-    fontFamily: 'Jost_500Medium',
   },
 });

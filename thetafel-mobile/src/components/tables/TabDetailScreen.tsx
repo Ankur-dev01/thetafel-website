@@ -8,10 +8,13 @@ import {
 } from 'react-native';
 
 import { TafelApiError } from '@/api';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+
 import { Card, ErrorState, useToast } from '@/components/composite';
+import { Icon } from '@/components/kit';
 import { Button, StatusChip, Text } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { fontFamily, motion, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useTabs } from '@/hooks/useTabs';
 import { formatEuros, formatTime } from '@/lib/format';
@@ -122,8 +125,9 @@ export function TabDetailScreen() {
           <RefreshControl
             refreshing={tabs.refreshing}
             onRefresh={tabs.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {tabs.source === 'fixture' ? <DevFixtureBanner /> : null}
@@ -142,7 +146,7 @@ export function TabDetailScreen() {
           <Card>
             <ErrorState
               title={t("errors_detail.tabNotFound")}
-              message="It may have been closed already, or the link is stale."
+              message={t('tabs_ui.notFoundBody')}
               onRetry={tabs.refresh}
             />
             <View style={{ height: spacing.md }} />
@@ -161,7 +165,8 @@ export function TabDetailScreen() {
         <View style={styles.actionBar}>
           <Button
             label={t("tabs_fields.closeTab")}
-            variant="destructive"
+            variant="ink"
+            icon="check"
             onPress={() => setActionsOpen(true)}
             fullWidth
             size="lg"
@@ -209,65 +214,65 @@ export function TabDetailScreen() {
 
 function TabDetailBody({ tab }: { tab: OpenTab }) {
   const { t } = useT();
-  const { semantic } = useTheme();
+  const { semantic, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const now = new Date();
   const stale = isStale(tab, now);
-  const table = tab.table_label ? `Table ${tab.table_label}` : 'Unlabelled table';
+  const table = tab.table_label ? t('tabs_ui.table', { label: tab.table_label }) : t('tabs_ui.unlabelled');
 
   return (
     <>
-      <Card>
-        <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text variant="overline" tone="accent">
-              OPEN TAB
-            </Text>
-            <Text variant="h1" style={{ marginTop: spacing.xs }}>
-              {table}
-            </Text>
-            <Text tone="secondary" style={{ marginTop: spacing.xs }}>
-              #{tab.id.slice(0, 8)}
-            </Text>
-          </View>
+      <Animated.View
+        entering={FadeInDown.duration(motion.enter)}
+        style={[styles.hero, isDark && styles.heroDarkEdge]}>
+        <View style={styles.heroTop}>
+          <Text style={styles.heroEyebrow}>{t('tabs_ui.openTab')}</Text>
           {stale ? (
-            <StatusChip status="pending" label={t("today_labels.staleOver4h")} />
+            <StatusChip status="pending" label={t('today_labels.staleOver4h')} />
           ) : (
-            <StatusChip status="in-progress" label={t("labels.open")} />
+            <StatusChip status="in-progress" label={t('labels.open')} />
           )}
         </View>
-      </Card>
-
-      <Card>
-        <Text variant="overline" tone="muted">
-          OPENED
+        <Text variant="displayL" style={{ color: '#fff6ec' }} numberOfLines={2}>
+          {table}
         </Text>
-        <Text variant="h3" style={{ marginTop: spacing.xs }}>
-          {formatTime(tab.opened_at)}
-        </Text>
-        <Text tone="secondary" variant="caption">
-          {elapsedTabLabel(tab.opened_at, now)}
-        </Text>
-      </Card>
-
-      <Card>
-        <Text variant="overline" tone="muted">
-          TOTALS
-        </Text>
-        <View style={styles.totalsRow}>
-          <Text tone="secondary">{t("inline_text.runningTotal")}</Text>
-          <Text variant="bodyStrong">{formatEuros(tab.total_cents)}</Text>
+        <Text style={styles.heroId}>#{tab.id.slice(0, 8)}</Text>
+        <View style={styles.heroTotal}>
+          <Text style={styles.heroTotalLabel}>{t('inline_text.runningTotal')}</Text>
+          <Text variant="numL" style={{ color: '#fff6ec', fontSize: 34, lineHeight: 40 }}>
+            {formatEuros(tab.total_cents)}
+          </Text>
         </View>
-        <View style={styles.totalsRow}>
-          <Text tone="secondary">Orders</Text>
-          <Text>{tab.order_count}</Text>
-        </View>
-        <View style={styles.totalsRow}>
-          <Text tone="secondary">Guests</Text>
-          <Text>{tab.guest_count}</Text>
-        </View>
-      </Card>
+      </Animated.View>
 
+      <View style={styles.twoUp}>
+        <Card style={styles.half}>
+          <View style={styles.label}>
+            <Icon name="clock" size={16} color={semantic.text.muted} />
+            <Text variant="overline" tone="muted">{t('tabs_ui.opened')}</Text>
+          </View>
+          <Text variant="numL" style={{ marginTop: spacing.sm }}>
+            {formatTime(tab.opened_at)}
+          </Text>
+          <Text tone="muted" variant="caption">
+            {elapsedTabLabel(tab.opened_at, now)}
+          </Text>
+        </Card>
+        <Card style={styles.half}>
+          <View style={styles.label}>
+            <Icon name="orders" size={16} color={semantic.text.muted} />
+            <Text variant="overline" tone="muted">{t('tabs_ui.totals')}</Text>
+          </View>
+          <View style={styles.totalsRow}>
+            <Text tone="secondary">{t('tabs_ui.orders')}</Text>
+            <Text variant="num">{tab.order_count}</Text>
+          </View>
+          <View style={styles.totalsRow}>
+            <Text tone="secondary">{t('tabs_ui.guests')}</Text>
+            <Text variant="num">{tab.guest_count}</Text>
+          </View>
+        </Card>
+      </View>
     </>
   );
 }
@@ -279,18 +284,66 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   body: {
     padding: spacing.lg,
-    paddingBottom: 120,
-    gap: spacing.lg,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    paddingBottom: 140,
     gap: spacing.md,
+  },
+  hero: {
+    borderRadius: radius.block,
+    backgroundColor: '#101010',
+    padding: spacing.xl,
+    gap: spacing.sm,
+  },
+  heroDarkEdge: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,246,236,0.08)',
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    marginBottom: spacing.xs,
+  },
+  heroEyebrow: {
+    color: '#ff8d34',
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  heroId: {
+    color: 'rgba(255,246,236,0.55)',
+    fontFamily: fontFamily.mono,
+    fontSize: 13,
+  },
+  heroTotal: {
+    marginTop: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,246,236,0.12)',
+  },
+  heroTotalLabel: {
+    color: 'rgba(255,246,236,0.66)',
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+  },
+  twoUp: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  half: {
+    flex: 1,
+  },
+  label: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   totalsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginTop: spacing.sm,
   },
   actionBar: {
@@ -298,10 +351,5 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     left: spacing.lg,
     right: spacing.lg,
     bottom: spacing.xl,
-    shadowColor: palette.earth,
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
   },
 });

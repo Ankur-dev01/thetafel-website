@@ -27,11 +27,11 @@ export function CategoryDeleteConfirm({
       title={t("sheets_more.deleteCategory")}
       message={
         category
-          ? `"${localisedName(category.name_nl, category.name_en, i18n.language)}" will be removed. This cannot be undone. If items still belong to this category, the server will block the delete.`
-          : 'This cannot be undone.'
+          ? t('menu_form.deleteCatBody', { name: localisedName(category.name_nl, category.name_en, i18n.language) })
+          : t('menu_form.cannotUndo')
       }
-      confirmLabel="Delete"
-      cancelLabel="Keep"
+      confirmLabel={t('menu_form.delete')}
+      cancelLabel={t('menu_form.keep')}
       onConfirm={onConfirm}
       onDismiss={onDismiss}
     />

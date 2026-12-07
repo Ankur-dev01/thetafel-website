@@ -6,14 +6,13 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Card, ErrorState, useToast } from '@/components/composite';
-import { Icon, PressableScale, SectionTitle } from '@/components/kit';
+import { Fab, SectionTitle } from '@/components/kit';
 import { Button, Tabs } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { radius, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useAllBookings } from '@/hooks/useAllBookings';
 import { useBookings } from '@/hooks/useBookings';
@@ -216,19 +215,7 @@ export function BookingsScreen() {
       </ScrollView>
       )}
 
-      <Animated.View entering={ZoomIn.springify().damping(16)} style={styles.fabWrap}>
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={t('bookings.addWalkIn')}
-          onPress={() => setWalkIn(true)}
-          scaleTo={0.9}
-          style={({ pressed }) => [
-            styles.fab,
-            { backgroundColor: pressed ? semantic.accent.primaryPressed : semantic.accent.primary },
-          ]}>
-          <Icon name="plus" size={28} strokeWidth={2.2} color={semantic.accent.onAccent} />
-        </PressableScale>
-      </Animated.View>
+      <Fab accessibilityLabel={t('bookings.addWalkIn')} onPress={() => setWalkIn(true)} />
 
       <BookingFilterSheet
         visible={filterSheet}
@@ -285,19 +272,5 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   groupTitle: {
     paddingHorizontal: spacing.xs,
     paddingTop: spacing.xs,
-  },
-  fabWrap: {
-    position: 'absolute',
-    right: spacing.lg,
-    bottom: spacing.xl,
-  },
-  fab: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: semantic.bg.default,
   },
 });

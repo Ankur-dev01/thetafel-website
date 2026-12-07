@@ -60,7 +60,7 @@ export function TabCard({ tab, now, onPress }: Props) {
         <Meta label={t('tabs_ui.orders')} value={String(tab.order_count)} styles={styles} />
         <Meta label={t('tabs_ui.guests')} value={String(tab.guest_count)} styles={styles} />
         <View style={[styles.metaCell, styles.metaRight]}>
-          <Text variant="overline" tone="muted">
+          <Text variant="caption" tone="muted" numberOfLines={1}>
             {t('tabs_ui.total')}
           </Text>
           <Text variant="numL">{formatEuros(tab.total_cents)}</Text>
@@ -73,7 +73,7 @@ export function TabCard({ tab, now, onPress }: Props) {
 function Meta({ label, value, styles }: { label: string; value: string; styles: ReturnType<typeof makeStyles> }) {
   return (
     <View style={styles.metaCell}>
-      <Text variant="overline" tone="muted">
+      <Text variant="caption" tone="muted" numberOfLines={1}>
         {label}
       </Text>
       <Text variant="num">{value}</Text>

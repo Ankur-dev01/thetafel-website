@@ -12,7 +12,7 @@ import type { PhotoAsset } from '@/api/menu';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Text, Toggle } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useMenu } from '@/hooks/useMenu';
 import type { ItemPatch, MenuItem } from '@/lib/menu/types';
@@ -50,8 +50,8 @@ export function ItemEditorScreen() {
   }, [isCreate, menu.data, params.itemId]);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: isCreate ? 'New item' : 'Item' });
-  }, [navigation, isCreate]);
+    navigation.setOptions({ title: isCreate ? t('menu_ui.newItem') : t('menu_ui.item') });
+  }, [navigation, isCreate, t]);
 
   const initialCategoryId =
     (params.category as string | undefined) ??
@@ -207,7 +207,7 @@ export function ItemEditorScreen() {
         <Card>
           <ErrorState
             title={t("empty.itemNotFound")}
-            message="It may have been deleted or the link is stale."
+            message={t('menu_ui.itemNotFoundBody')}
             onRetry={menu.refresh}
           />
         </Card>
@@ -275,32 +275,32 @@ export function ItemEditorScreen() {
 
         <Card>
           <Text variant="overline" tone="muted" style={{ marginBottom: spacing.md }}>
-            NAMES
+            {t('menu_form.names')}
           </Text>
           <View style={{ gap: spacing.md }}>
             <Input
-              label={`Dutch name (required, max ${MAX_ITEM_NAME_LENGTH})`}
-              placeholder="Wagyu-hamburger"
+              label={t('menu_form.nameNl', { max: MAX_ITEM_NAME_LENGTH })}
+              placeholder={t('menu_ui.namePh')}
               value={nameNl}
               onChangeText={(t) => setNameNl(t.slice(0, MAX_ITEM_NAME_LENGTH))}
               editable={busy === null}
               error={
                 errorFor('name_nl') === 'name_nl_required'
-                  ? 'Dutch name is required.'
+                  ? t('menu_form.nameNlRequired')
                   : errorFor('name_nl') === 'name_nl_too_long'
-                    ? `Max ${MAX_ITEM_NAME_LENGTH} characters.`
+                    ? t('menu_form.maxChars', { max: MAX_ITEM_NAME_LENGTH })
                     : undefined
               }
             />
             <Input
-              label={`English name (optional, max ${MAX_ITEM_NAME_LENGTH})`}
-              placeholder="Wagyu burger"
+              label={t('menu_form.nameEn', { max: MAX_ITEM_NAME_LENGTH })}
+              placeholder={t('menu_ui.namePh')}
               value={nameEn}
               onChangeText={(t) => setNameEn(t.slice(0, MAX_ITEM_NAME_LENGTH))}
               editable={busy === null}
               error={
                 errorFor('name_en') === 'name_en_too_long'
-                  ? `Max ${MAX_ITEM_NAME_LENGTH} characters.`
+                  ? t('menu_form.maxChars', { max: MAX_ITEM_NAME_LENGTH })
                   : undefined
               }
             />
@@ -309,12 +309,12 @@ export function ItemEditorScreen() {
 
         <Card>
           <Text variant="overline" tone="muted" style={{ marginBottom: spacing.md }}>
-            DESCRIPTIONS
+            {t('menu_form.descriptions')}
           </Text>
           <View style={{ gap: spacing.md }}>
             <Input
-              label={`Dutch description (optional, max ${MAX_DESCRIPTION_LENGTH})`}
-              placeholder="Brioche, cheddar, augurken, patat."
+              label={t('menu_form.descNl', { max: MAX_DESCRIPTION_LENGTH })}
+              placeholder={t('menu_ui.descNlPh')}
               value={descriptionNl}
               onChangeText={(t) => setDescriptionNl(t.slice(0, MAX_DESCRIPTION_LENGTH))}
               editable={busy === null}
@@ -322,13 +322,13 @@ export function ItemEditorScreen() {
               numberOfLines={3}
               error={
                 errorFor('description_nl') === 'description_nl_too_long'
-                  ? `Max ${MAX_DESCRIPTION_LENGTH} characters.`
+                  ? t('menu_form.maxChars', { max: MAX_DESCRIPTION_LENGTH })
                   : undefined
               }
             />
             <Input
-              label={`English description (optional, max ${MAX_DESCRIPTION_LENGTH})`}
-              placeholder="Brioche, cheddar, pickles, fries."
+              label={t('menu_form.descEn', { max: MAX_DESCRIPTION_LENGTH })}
+              placeholder={t('menu_ui.descEnPh')}
               value={descriptionEn}
               onChangeText={(t) => setDescriptionEn(t.slice(0, MAX_DESCRIPTION_LENGTH))}
               editable={busy === null}
@@ -336,7 +336,7 @@ export function ItemEditorScreen() {
               numberOfLines={3}
               error={
                 errorFor('description_en') === 'description_en_too_long'
-                  ? `Max ${MAX_DESCRIPTION_LENGTH} characters.`
+                  ? t('menu_form.maxChars', { max: MAX_DESCRIPTION_LENGTH })
                   : undefined
               }
             />
@@ -345,7 +345,7 @@ export function ItemEditorScreen() {
 
         <Card>
           <Text variant="overline" tone="muted" style={{ marginBottom: spacing.md }}>
-            PRICE
+            {t('menu_form.price')}
           </Text>
           <View style={{ gap: spacing.md }}>
             <Input
@@ -358,11 +358,11 @@ export function ItemEditorScreen() {
               editable={busy === null}
               error={
                 touched && invalidPrice
-                  ? 'Enter a number like 24.50.'
+                  ? t('menu_form.priceFormat')
                   : errorFor('price_cents') === 'price_too_high'
-                    ? `Max €${(MAX_PRICE_CENTS / 100).toFixed(2)}.`
+                    ? t('menu_form.priceMax', { max: (MAX_PRICE_CENTS / 100).toFixed(2) })
                     : errorFor('price_cents') === 'price_negative'
-                      ? 'Price cannot be negative.'
+                      ? t('menu_form.priceNegative')
                       : undefined
               }
             />
@@ -372,7 +372,7 @@ export function ItemEditorScreen() {
 
         <Card>
           <Text variant="overline" tone="muted" style={{ marginBottom: spacing.md }}>
-            DIETARY TAGS
+            {t('menu_form.dietaryTags')}
           </Text>
           <DietaryTagPicker
             value={tags}
@@ -388,21 +388,21 @@ export function ItemEditorScreen() {
           <View style={{ gap: spacing.sm }}>
             <ToggleRow
               label={t("misc_fields.menuAvailable")}
-              hint="Cooks can currently plate this item."
+              hint={t('menu_ui.availableHint')}
               value={available}
               onChange={setAvailable}
               disabled={busy !== null}
             />
             <ToggleRow
               label={t("menu_fields.visibleOnQr")}
-              hint="Guests scanning table QR codes can see this item."
+              hint={t('menu_form.qrHint')}
               value={visibleQr}
               onChange={setVisibleQr}
               disabled={busy !== null}
             />
             <ToggleRow
               label={t("menu_fields.visibleOnTakeaway")}
-              hint="Online-ordering guests can see this item."
+              hint={t('menu_form.takeawayHint')}
               value={visibleTakeaway}
               onChange={setVisibleTakeaway}
               disabled={busy !== null}
@@ -457,7 +457,7 @@ export function ItemEditorScreen() {
       <View style={styles.saveBar}>
         <Button
           label={
-            busy === 'save' ? 'Saving…' : isCreate ? 'Create item' : 'Save item'
+            busy === 'save' ? t('menu_form.saving') : isCreate ? t('menu_form.createItem') : t('menu_form.saveItem')
           }
           onPress={handleSave}
           loading={busy === 'save'}
@@ -570,10 +570,5 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     left: spacing.lg,
     right: spacing.lg,
     bottom: spacing.xl,
-    shadowColor: palette.earth,
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
   },
 });

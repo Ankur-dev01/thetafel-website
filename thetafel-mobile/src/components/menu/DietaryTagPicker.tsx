@@ -2,8 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { fontFamily, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import {
   ALLERGEN_CODES,
   ALLERGEN_LABELS,
@@ -26,9 +27,11 @@ export function DietaryTagPicker({
   value,
   onChange,
   disabled,
-  locale = 'en',
+  locale: localeProp,
 }: Props) {
   const { semantic } = useTheme();
+  const { t, i18n } = useT();
+  const locale: 'nl' | 'en' = localeProp ?? (i18n.language?.startsWith('en') ? 'en' : 'nl');
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   function toggle(tag: string) {
     if (disabled) return;
@@ -40,7 +43,7 @@ export function DietaryTagPicker({
     <View style={{ gap: spacing.md }}>
       <View>
         <Text variant="overline" tone="muted" style={styles.section}>
-          ALLERGENS
+          {t('menu_form.allergens')}
         </Text>
         <View style={styles.grid}>
           {(ALLERGEN_CODES as readonly AllergenCode[]).map((code) => (
@@ -58,7 +61,7 @@ export function DietaryTagPicker({
 
       <View>
         <Text variant="overline" tone="muted" style={styles.section}>
-          DIET
+          {t('menu_form.diet')}
         </Text>
         <View style={styles.grid}>
           {(DIET_CODES as readonly DietCode[]).map((code) => (
@@ -92,7 +95,8 @@ function TagChip({
 }) {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const activeBg = tone === 'allergen' ? '#8f2d15' : palette.amber;
+  const activeBg = tone === 'allergen' ? semantic.tone.danger.bg : semantic.ink.bg;
+  const activeFg = tone === 'allergen' ? semantic.tone.danger.fg : semantic.ink.fg;
   return (
     <Pressable
       accessibilityRole="button"
@@ -108,7 +112,7 @@ function TagChip({
       <Text
         style={[
           styles.chipText,
-          { color: active ? palette.cream : semantic.text.primary },
+          { color: active ? activeFg : semantic.text.primary },
         ]}>
         {label}
       </Text>
@@ -126,15 +130,16 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.base,
+    height: 38,
+    justifyContent: 'center',
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: semantic.border.default,
-    backgroundColor: semantic.bg.muted,
+    backgroundColor: semantic.bg.elevated,
   },
   chipText: {
     fontFamily: fontFamily.bodyMedium,
-    fontSize: 13,
+    fontSize: 14,
   },
 });

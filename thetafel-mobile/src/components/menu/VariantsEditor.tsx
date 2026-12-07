@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Sheet } from '@/components/composite';
 import { Button, IconButton, Input, Text } from '@/components/primitives';
-import { fontFamily, palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 import { formatEuros } from '@/lib/format';
 import type { MenuItemVariant, VariantPatch } from '@/lib/menu/types';
 import { useT } from '@/i18n';
@@ -55,10 +55,10 @@ export function VariantsEditor({
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text variant="overline" tone="muted">
-            VARIANTS
+            {t('menu_form.variants')}
           </Text>
           <Text tone="muted" variant="caption">
-            Dutch-only names — the backend has no English column here.
+            {t('menu_form.variantsHint')}
           </Text>
         </View>
         <Button
@@ -73,7 +73,7 @@ export function VariantsEditor({
       {variants.length === 0 ? (
         <Card>
           <Text tone="secondary" variant="caption" style={{ textAlign: 'center' }}>
-            No variants yet. Add one to offer size / discount options.
+            {t('menu_form.variantsEmpty')}
           </Text>
         </Card>
       ) : (
@@ -85,8 +85,8 @@ export function VariantsEditor({
                   {v.name_nl}
                 </Text>
                 <Text
-                  tone={v.price_delta_cents >= 0 ? 'primary' : 'accent'}
-                  variant="caption">
+                  tone={v.price_delta_cents >= 0 ? 'secondary' : 'accent'}
+                  variant="numS">
                   {v.price_delta_cents >= 0 ? '+' : '−'}
                   {formatEuros(Math.abs(v.price_delta_cents))}
                 </Text>
@@ -94,9 +94,10 @@ export function VariantsEditor({
               <IconButton
                 accessibilityLabel={t("a11y_labels.editVariant")}
                 onPress={() => setEditing(v)}
-                disabled={disabled}>
-                <Text style={styles.editGlyph}>✎</Text>
-              </IconButton>
+                icon="pencil"
+                variant="filled"
+                disabled={disabled}
+              />
             </View>
           </Card>
         ))
@@ -164,20 +165,20 @@ function VariantEditSheet({
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title={initial ? 'Edit variant' : 'New variant'}
+      title={initial ? t('menu_ui.editVariant') : t('menu_ui.newVariant')}
       dismissible={!submitting}>
       <View style={{ gap: spacing.md }}>
         <Input
-          label={`Dutch name (required, max ${MAX_VARIANT_NAME_LENGTH})`}
+          label={t('menu_form.variantName', { max: MAX_VARIANT_NAME_LENGTH })}
           placeholder={t("misc_fields.variantExample")}
           value={nameNl}
           onChangeText={(t) => setNameNl(t.slice(0, MAX_VARIANT_NAME_LENGTH))}
           editable={!submitting}
           error={
             errorFor('name_nl') === 'variant_name_required'
-              ? 'Name is required.'
+              ? t('menu_form.nameRequired')
               : errorFor('name_nl') === 'variant_name_too_long'
-                ? `Max ${MAX_VARIANT_NAME_LENGTH} characters.`
+                ? t('menu_form.maxChars', { max: MAX_VARIANT_NAME_LENGTH })
                 : undefined
           }
         />
@@ -191,9 +192,9 @@ function VariantEditSheet({
           editable={!submitting}
           error={
             touched && invalidDelta
-              ? 'Enter a number like 1.50 or -2.00.'
+              ? t('menu_form.deltaFormat')
               : errorFor('price_delta_cents') === 'price_delta_too_extreme'
-                ? `Delta must be within ± €${(MAX_PRICE_DELTA_CENTS / 100).toFixed(2)}.`
+                ? t('menu_form.deltaMax', { max: (MAX_PRICE_DELTA_CENTS / 100).toFixed(2) })
                 : undefined
           }
         />
@@ -216,7 +217,7 @@ function VariantEditSheet({
             />
           )}
           <Button
-            label={submitting ? 'Saving…' : initial ? 'Save' : 'Add'}
+            label={submitting ? t('menu_ui.saving') : initial ? t('menu_ui.save') : t('menu_ui.add')}
             onPress={() => {
               setTouched(true);
               if (canSubmit) void onSubmit(patch);
@@ -269,11 +270,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-  },
-  editGlyph: {
-    fontSize: 16,
-    color: palette.earth,
-    fontFamily: fontFamily.bodyMedium,
   },
   actions: {
     flexDirection: 'row',

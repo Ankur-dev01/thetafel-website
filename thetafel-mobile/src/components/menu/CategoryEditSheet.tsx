@@ -76,33 +76,33 @@ export function CategoryEditSheet({
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title={initial ? 'Edit category' : 'New category'}
+      title={initial ? t('menu_ui.editCategory') : t('menu_ui.newCategory')}
       size="full"
       dismissible={!submitting}>
       <View style={{ gap: spacing.md }}>
         <Input
-          label={`Dutch name (required, max ${MAX_CATEGORY_NAME_LENGTH})`}
-          placeholder="Voorgerechten"
+          label={t('menu_form.nameNl', { max: MAX_CATEGORY_NAME_LENGTH })}
+          placeholder={t('menu_ui.catNlPh')}
           value={nameNl}
           onChangeText={(t) => setNameNl(t.slice(0, MAX_CATEGORY_NAME_LENGTH))}
           editable={!submitting}
           error={
             errorFor('name_nl') === 'name_nl_required'
-              ? 'Dutch name is required.'
+              ? t('menu_form.nameNlRequired')
               : errorFor('name_nl') === 'name_nl_too_long'
-                ? `Max ${MAX_CATEGORY_NAME_LENGTH} characters.`
+                ? t('menu_form.maxChars', { max: MAX_CATEGORY_NAME_LENGTH })
                 : undefined
           }
         />
         <Input
-          label={`English name (optional, max ${MAX_CATEGORY_NAME_LENGTH})`}
-          placeholder="Starters"
+          label={t('menu_form.nameEn', { max: MAX_CATEGORY_NAME_LENGTH })}
+          placeholder={t('menu_ui.catEnPh')}
           value={nameEn}
           onChangeText={(t) => setNameEn(t.slice(0, MAX_CATEGORY_NAME_LENGTH))}
           editable={!submitting}
           error={
             errorFor('name_en') === 'name_en_too_long'
-              ? `Max ${MAX_CATEGORY_NAME_LENGTH} characters.`
+              ? t('menu_form.maxChars', { max: MAX_CATEGORY_NAME_LENGTH })
               : undefined
           }
         />
@@ -130,18 +130,18 @@ export function CategoryEditSheet({
         {touched && (errorFor('window') || errors.some((e) => e.field === 'window')) ? (
           <Text tone="danger" variant="caption">
             {errorFor('window') === 'window_both_or_neither'
-              ? 'Enter both start and end, or leave both empty.'
+              ? t('menu_form.windowBoth')
               : errorFor('window') === 'window_format'
-                ? 'Use HH:MM (00:00 to 23:59).'
-                : 'Start time must be before end time.'}
+                ? t('menu_form.windowFormat')
+                : t('menu_form.windowOrder')}
           </Text>
         ) : null}
 
         <View style={styles.toggleRow}>
           <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong">Visible on QR menu</Text>
+            <Text variant="bodyStrong">{t('menu_form.visibleQr')}</Text>
             <Text tone="muted" variant="caption">
-              Guests scanning table QR codes see this category.
+              {t('menu_form.catQrHint')}
             </Text>
           </View>
           <Toggle
@@ -155,7 +155,7 @@ export function CategoryEditSheet({
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">{t("inline_text.visibleOnTakeaway")}</Text>
             <Text tone="muted" variant="caption">
-              Online-ordering guests see this category.
+              {t('menu_form.catTakeawayHint')}
             </Text>
           </View>
           <Toggle
@@ -175,7 +175,7 @@ export function CategoryEditSheet({
             style={{ flex: 1 }}
           />
           <Button
-            label={submitting ? 'Saving…' : initial ? 'Save' : 'Create'}
+            label={submitting ? t('menu_ui.saving') : initial ? t('menu_ui.save') : t('menu_ui.create')}
             onPress={handleSubmit}
             loading={submitting}
             disabled={!canSubmit}

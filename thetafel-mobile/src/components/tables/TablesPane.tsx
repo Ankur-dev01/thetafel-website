@@ -9,12 +9,13 @@
 // staff see the full floor (no 403), and empty tables appear too.
 
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { TableRow } from '@/api/tables';
 import { Card, EmptyState } from '@/components/composite';
-import { StatusChip, Text } from '@/components/primitives';
-import { spacing, type Semantic } from '@/design-system';
+import { Icon, PressableScale, SectionTitle } from '@/components/kit';
+import { Text } from '@/components/primitives';
+import { fontFamily, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 
@@ -66,18 +67,17 @@ export function TablesPane({ tables, onPressOccupied }: Props) {
   }
 
   return (
-    <View style={{ gap: spacing.lg }}>
-      <Card padding="md">
-        <Text variant="overline" tone="muted">
+    <View style={{ gap: spacing.md }}>
+      <View style={styles.summary}>
+        <View style={[styles.summaryDot, { backgroundColor: semantic.tone.done.fg }]} />
+        <Text variant="bodyStrong">
           {t('tables_pane.freeOfTotal', { free: freeCount, total: totalCount })}
         </Text>
-      </Card>
+      </View>
 
       {groups.map((g) => (
         <Card key={g.zoneId} padding="md">
-          <Text variant="h3" style={{ marginBottom: spacing.sm }}>
-            {g.zoneName}
-          </Text>
+          <SectionTitle title={g.zoneName} count={g.rows.length} style={{ marginBottom: spacing.md }} />
           <View style={styles.grid}>
             {g.rows.map((row) => {
               const occupied = row.open_tab_id != null;
@@ -85,46 +85,49 @@ export function TablesPane({ tables, onPressOccupied }: Props) {
                 row.capacity === 1 ? 'tables_pane.capacityOne' : 'tables_pane.capacity',
                 { seats: row.capacity },
               );
-              const tile = (
-                <View
-                  style={[
-                    styles.tile,
-                    {
-                      borderColor: occupied
-                        ? semantic.accent.primary
-                        : semantic.border.default,
-                    },
-                  ]}>
-                  <Text variant="bodyStrong">{row.name}</Text>
-                  <Text tone="muted" variant="caption" style={{ marginTop: 2 }}>
-                    {capLabel}
-                  </Text>
-                  <View style={{ marginTop: spacing.sm }}>
-                    <StatusChip
-                      status={occupied ? 'in-progress' : 'completed'}
-                      label={
-                        occupied
-                          ? t('tables_pane.statusOccupied')
-                          : t('tables_pane.statusFree')
-                      }
-                    />
+              const fg = occupied ? semantic.tone.progress.fg : semantic.text.primary;
+              const body = (
+                <>
+                  <View style={styles.tileTop}>
+                    <Text variant="h2" style={{ color: fg, flexShrink: 1 }} numberOfLines={1}>
+                      {row.name}
+                    </Text>
+                    {occupied && onPressOccupied ? (
+                      <Icon name="arrow" size={16} color={fg} strokeWidth={2.1} />
+                    ) : null}
                   </View>
-                </View>
+                  <View style={styles.tileMeta}>
+                    <Icon name="guests" size={14} color={occupied ? fg : semantic.text.muted} />
+                    <Text variant="caption" style={{ color: occupied ? fg : semantic.text.muted }}>
+                      {capLabel}
+                    </Text>
+                  </View>
+                  <Text style={[styles.state, { color: occupied ? fg : semantic.tone.done.fg }]}>
+                    {occupied ? t('tables_pane.statusOccupied') : t('tables_pane.statusFree')}
+                  </Text>
+                </>
               );
+              const tileStyle = [
+                styles.tile,
+                occupied
+                  ? { backgroundColor: semantic.tone.progress.bg, borderColor: semantic.tone.progress.bg }
+                  : { backgroundColor: semantic.bg.default, borderColor: semantic.border.default },
+              ];
               if (occupied && onPressOccupied) {
                 return (
-                  <Pressable
+                  <PressableScale
                     key={row.id}
                     onPress={() => onPressOccupied(row.open_tab_id!)}
                     accessibilityRole="button"
-                    style={({ pressed }) => (pressed ? styles.pressed : undefined)}>
-                    {tile}
-                  </Pressable>
+                    accessibilityLabel={`${row.name}, ${t('tables_pane.statusOccupied')}`}
+                    style={tileStyle}>
+                    {body}
+                  </PressableScale>
                 );
               }
               return (
-                <View key={row.id} accessibilityRole="summary">
-                  {tile}
+                <View key={row.id} accessibilityRole="summary" style={tileStyle}>
+                  {body}
                 </View>
               );
             })}
@@ -135,21 +138,45 @@ export function TablesPane({ tables, onPressOccupied }: Props) {
   );
 }
 
-const makeStyles = (semantic: Semantic) =>
+const makeStyles = (_semantic: Semantic) =>
   StyleSheet.create({
+    summary: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.xs,
+    },
+    summaryDot: { width: 8, height: 8, borderRadius: 4 },
     grid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: spacing.sm,
+      justifyContent: 'space-between',
+      rowGap: spacing.sm,
     },
     tile: {
-      minWidth: 140,
+      width: '48.5%',
+      minWidth: 130,
       padding: spacing.md,
-      borderRadius: 12,
+      borderRadius: radius.row,
       borderWidth: 1,
-      backgroundColor: semantic.bg.elevated,
+      gap: 4,
     },
-    pressed: {
-      opacity: 0.75,
+    tileTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    tileMeta: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    state: {
+      marginTop: spacing.sm,
+      fontFamily: fontFamily.monoMedium,
+      fontSize: 12,
+      textTransform: 'uppercase',
+      letterSpacing: 0.6,
     },
   });
