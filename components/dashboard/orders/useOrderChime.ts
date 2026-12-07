@@ -12,8 +12,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * `enabled` is synced via a same-tab custom event — localStorage's own
  * 'storage' event only fires in *other* tabs, never the one that wrote it.
  *
- * Chime never plays on initial load: `lastSeenRef` is seeded with the
- * server-rendered payload's `server_max_created_at`, and reading the stored
+ * The chime rings when an order id shows up in the active list that this
+ * page has not seen before. Ids, not created_at: the kitchen's list leaves
+ * out unaccepted orders (lib/dashboard/orderRoleView.ts), so an order reaches
+ * the kitchen when it is accepted, possibly long after it was created, and
+ * that is the moment the kitchen must hear it.
+ *
+ * Chime never plays on initial load: `seenRef` is seeded with the
+ * server-rendered payload's active order ids, and reading the stored
  * enabled flag on mount never calls `setEnabled` (only the direct read) —
  * so a page load with chime already enabled from a prior session, with
  * orders already present, plays nothing. Only an explicit `setEnabled(true)`
@@ -114,23 +120,26 @@ export function useChimeEnabledState(): [boolean, (next: boolean) => void] {
 }
 
 export type UseOrderChimeOptions = {
-  initialMaxCreatedAt: string | null;
+  /** Ids of the active orders already on screen at first render. */
+  initialActiveIds: string[];
 };
 
-export function useOrderChime({ initialMaxCreatedAt }: UseOrderChimeOptions) {
+export function useOrderChime({ initialActiveIds }: UseOrderChimeOptions) {
   const [enabled, setEnabled] = useChimeEnabledState();
-  const lastSeenRef = useRef<string | null>(initialMaxCreatedAt);
+  const seenRef = useRef<Set<string>>(new Set(initialActiveIds));
 
   const check = useCallback(
-    (newMaxCreatedAt: string | null, _activeCount: number) => {
-      void _activeCount;
-      const isNewer =
-        newMaxCreatedAt !== null &&
-        (lastSeenRef.current === null || newMaxCreatedAt > lastSeenRef.current);
-      if (isNewer && enabled) {
+    (activeIds: string[]) => {
+      let hasNew = false;
+      for (const id of activeIds) {
+        if (!seenRef.current.has(id)) {
+          hasNew = true;
+          seenRef.current.add(id);
+        }
+      }
+      if (hasNew && enabled) {
         playChime();
       }
-      if (newMaxCreatedAt) lastSeenRef.current = newMaxCreatedAt;
     },
     [enabled],
   );

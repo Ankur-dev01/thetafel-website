@@ -1,5 +1,8 @@
-// Watches OrdersPayload.server_max_created_at across polls and fires a
-// visible toast when a new order comes in. Silent for existing orders,
+// Watches the active order ids across polls and fires a visible toast when
+// an order shows up that this screen has not seen before. Ids, not
+// created_at: the server leaves unaccepted orders out of the kitchen's list,
+// so an order reaches the kitchen when it is accepted, possibly long after
+// it was created, and that is the moment the kitchen must hear it. Silent for existing orders,
 // silent on the very first payload, and silent while the fixture is in use
 // (fixture data is stable — a "new" order there would be misleading).
 //
@@ -28,7 +31,7 @@ export function useOrderNotifier(
 ): void {
   const toast = useToast();
   const { hapticsEnabled } = useNotificationPrefs();
-  const lastSeen = useRef<string | null>(null);
+  const seen = useRef<Set<string>>(new Set());
   const primed = useRef(false);
   const hapticsEnabledRef = useRef(hapticsEnabled);
 
@@ -45,32 +48,25 @@ export function useOrderNotifier(
     // Stop chiming for orders that were advanced, cancelled or completed.
     orderAlert.reconcile(data.active);
 
-    const marker = data.server_max_created_at;
-    if (marker == null) return;
-
-    // First live payload — remember the marker without firing.
+    // First live payload — remember what is already there without firing.
     if (!primed.current) {
-      lastSeen.current = marker;
+      seen.current = new Set(data.active.map((o) => o.id));
       primed.current = true;
       return;
     }
 
-    if (lastSeen.current === null || marker > lastSeen.current) {
-      const newActive = data.active.filter(
-        (o) => !lastSeen.current || o.created_at > lastSeen.current,
-      );
-      lastSeen.current = marker;
-      if (newActive.length > 0) {
-        const label =
-          newActive.length === 1
-            ? `New order · ${newActive[0].order_ref}`
-            : `${newActive.length} new orders`;
-        toast.show(label, 'info');
-        if (orderAlert.enabled) {
-          for (const o of newActive) orderAlert.newOrder(o.id, o.status);
-        } else if (hapticsEnabledRef.current) {
-          haptics.success();
-        }
+    const newActive = data.active.filter((o) => !seen.current.has(o.id));
+    for (const o of newActive) seen.current.add(o.id);
+    if (newActive.length > 0) {
+      const label =
+        newActive.length === 1
+          ? `New order · ${newActive[0].order_ref}`
+          : `${newActive.length} new orders`;
+      toast.show(label, 'info');
+      if (orderAlert.enabled) {
+        for (const o of newActive) orderAlert.newOrder(o.id, o.status);
+      } else if (hapticsEnabledRef.current) {
+        haptics.success();
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,7 +77,7 @@ export function useOrderNotifier(
   useEffect(() => {
     if (source !== 'live') {
       primed.current = false;
-      lastSeen.current = null;
+      seen.current = new Set();
     }
   }, [source]);
 }

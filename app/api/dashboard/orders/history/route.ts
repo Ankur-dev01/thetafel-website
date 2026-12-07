@@ -11,6 +11,7 @@ import { assertDashboardWriteAllowed } from '@/lib/dashboard/guards/assertDashbo
 import { selectActingRestaurant } from '@/lib/dashboard/staff/actingRestaurant'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getOrderHistory } from '@/lib/dashboard/queries/orders'
+import { orderHistoryForRole } from '@/lib/dashboard/orderRoleView'
 import { parseHistoryDateParam } from '@/lib/dashboard/date/historyDate'
 
 export const dynamic = 'force-dynamic'
@@ -42,6 +43,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'invalid_date' }, { status: 400, headers: NO_STORE })
   }
 
-  const payload = await getOrderHistory(restaurant.id, date)
+  const payload = orderHistoryForRole(await getOrderHistory(restaurant.id, date), readGuard.staff.role)
   return NextResponse.json(payload, { status: 200, headers: NO_STORE })
 }

@@ -11,6 +11,7 @@ import { selectActingRestaurant } from '@/lib/dashboard/staff/actingRestaurant'
 import { NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getOrdersPayload } from '@/lib/dashboard/queries/orders'
+import { ordersPayloadForRole } from '@/lib/dashboard/orderRoleView'
 
 export async function GET() {
   const supabase = await createSupabaseServerClient()
@@ -45,7 +46,8 @@ export async function GET() {
     )
   }
 
-  const payload = await getOrdersPayload(restaurant.id, new Date())
+  // The kitchen sees only accepted orders and only the cooking steps.
+  const payload = ordersPayloadForRole(await getOrdersPayload(restaurant.id, new Date()), readGuard.staff.role)
 
   return NextResponse.json(payload, {
     status: 200,

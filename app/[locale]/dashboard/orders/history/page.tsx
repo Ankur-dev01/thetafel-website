@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { redirect } from 'next/navigation'
 import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext'
 import { getOrderHistory } from '@/lib/dashboard/queries/orders'
+import { orderHistoryForRole } from '@/lib/dashboard/orderRoleView'
 import { amsterdamCivilDate } from '@/lib/dashboard/date/amsterdamDay'
 import { parseHistoryDateParam } from '@/lib/dashboard/date/historyDate'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
@@ -30,7 +31,7 @@ export default async function OrderHistoryPage({
     redirect(locale === 'en' ? '/en/dashboard/orders/history' : '/dashboard/orders/history')
   }
 
-  const history = await getOrderHistory(context.restaurant.id, date)
+  const history = orderHistoryForRole(await getOrderHistory(context.restaurant.id, date), context.staff.role)
   const t = await getTranslations('dashboard.orders.history')
 
   return (
