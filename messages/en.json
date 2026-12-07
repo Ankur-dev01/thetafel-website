@@ -2460,8 +2460,8 @@
       "title": "Website & links",
       "subtitle": "Put booking and takeaway on your own website, your social media and your tables.",
       "link": {
-        "heading": "Your links and QR codes",
-        "description": "Paste these anywhere: Instagram bio, WhatsApp messages, Google Business Profile, email signature. Print the QR codes on menus, table tents or flyers.",
+        "heading": "Links and QR codes",
+        "description": "Paste these links in your Instagram bio, WhatsApp messages, Google Business Profile or email signature. Print the QR codes on menus, table cards or flyers.",
         "copy": "Copy",
         "copied": "Copied!",
         "bookHeading": "Booking",
@@ -2488,28 +2488,31 @@
         "copied": "Copied!"
       },
       "iframe": {
-        "heading": "Embed on your website",
-        "description": "Paste this code on your website. Guests see the full booking screen without leaving your site. Pick the height that fits — 720 pixels works for most sites.",
+        "heading": "Booking calendar on one page",
+        "description": "Shows the booking calendar itself inside one page of your website, for example a \"Reserveren\" page. Booking only, no takeaway. Using the widget? Then you don't need this; don't use both on the same page.",
         "heightLabel": "Height",
         "previewLabel": "Preview",
         "snippetLabel": "HTML code",
         "copy": "Copy",
-        "copied": "Copied!"
+        "copied": "Copied!",
+        "show": "Show code and preview",
+        "hide": "Hide code and preview",
+        "heightHint": "720 pixels fits most websites."
       },
       "otherWays": "Other ways",
       "widget": {
         "heading": "Widget for your website",
-        "description": "One line of code on your website. Guests see a Tafel button in the bottom-right corner and can book or order takeaway without leaving your website. Your own \"Book\" buttons open the same widget.",
+        "description": "One line of code on your website. Guests get a Tafel button in the bottom-right corner and can book or order takeaway without leaving your site.",
         "statusActive": "Installed on {host}. Last seen: {seenAt}.",
         "statusStale": "Last seen on {host} on {seenAt}. Is the code still on your website?",
         "statusNever": "Not found on a website yet. Once the code is on your website and someone visits it, you will see a tick here.",
-        "step1": "1. Copy this code",
+        "step1": "Copy this code",
         "copy": "Copy code",
         "copied": "Copied!",
         "preview": "Try the widget",
         "previewError": "The widget could not load. Refresh the page and try again.",
-        "step2": "2. Paste it on your website",
-        "step2Body": "Paste the code once so it is on every page: just before '</body>', or in your website builder's custom code box. Pick your website builder below.",
+        "step2": "Paste it on your website",
+        "step2Body": "Paste the code once so it is on every page: just before '</body>', or in your website builder's custom code box. Pick your website builder for the exact steps.",
         "guides": {
           "wordpress": {
             "title": "WordPress",
@@ -2532,8 +2535,8 @@
             "body": "Paste the code just before '</body>' in the template every page uses (usually the footer). Does someone else build your website? Send them the instructions with the button below."
           }
         },
-        "step3": "3. Your own buttons (automatic)",
-        "step3Body": "Does your website already have a \"Book\" or \"Order\" button? Point it to one of these links. With the widget on your website the button then opens the widget, without a new tab. Without the widget the link simply works as a separate page.",
+        "step3": "Your own buttons open it too",
+        "step3Body": "Already have a \"Book\" or \"Order\" button on your website? Point it at your booking or takeaway link from \"Links and QR codes\" below. With the widget installed, that button opens the widget instead of a new page.",
         "step3Hashes": "For web designers: a link to #tafel, #tafel-book or #tafel-takeaway, or data-tafel=\"book\" on an element, also opens the widget.",
         "linkBook": "Booking:",
         "linkTakeaway": "Takeaway:",
@@ -2543,7 +2546,20 @@
         "designerMailIntro": "Hi, could you add this code to our website once, so it is on every page (just before '</body>')? Guests can then book and order takeaway through Tafel without leaving the website.",
         "designerMailSteps": "Do we already have a \"Book\" or \"Order\" button? Point it to the link below; with the code on the website the button then opens the widget. A link to #tafel-book or #tafel-takeaway works too.",
         "installMailSubject": "Please install the Tafel widget for {restaurant}",
-        "installMailBody": "Hi Tafel, could you install the widget on our website? Our Tafel address is {slug}. Our website is: (fill in). We will share access in a safe way you suggest."
+        "installMailBody": "Hi Tafel, could you install the widget on our website? Our Tafel address is {slug}. Our website is: (fill in). We will share access in a safe way you suggest.",
+        "recommended": "Recommended",
+        "makeButton": "No button yet? Make one",
+        "makeButtonBody": "Choose a text and colour, then paste the code where the button should appear on your website. With the widget installed it opens the widget; without it, it opens your Tafel page in a new tab.",
+        "handoffTitle": "Someone else runs your website?"
+      },
+      "choose": {
+        "heading": "Which one do you need?",
+        "widgetTitle": "Widget",
+        "widgetBody": "Guests book and order takeaway on your own website, without leaving it. Best choice for most restaurants.",
+        "linksTitle": "Links and QR codes",
+        "linksBody": "For Instagram, WhatsApp, Google and printed menus or table cards.",
+        "iframeTitle": "Calendar on one page",
+        "iframeBody": "Only if you want the booking calendar itself visible on one page, such as a \"Reserveren\" page."
       }
     },
     "placeholder": {

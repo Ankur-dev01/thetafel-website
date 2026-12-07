@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import QRCode from 'qrcode'
 import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
+import { Icon, Pill, type IconName } from '@/components/dashboard/kit'
 import ShareActions from './ShareActions'
 import ButtonBuilder from './ButtonBuilder'
 import IframeEmbedBuilder from './IframeEmbedBuilder'
@@ -48,7 +49,7 @@ function qrSvgFor(url: string): Promise<string> {
     margin: 1,
     width: 240,
     color: {
-      dark: '#1e1508',
+      dark: '#101010',
       light: '#ffffff',
     },
     errorCorrectionLevel: 'M',
@@ -125,149 +126,163 @@ export default async function SharePage({
     downloading: t('qr.downloading'),
   }
 
+  const buttonBuilder = (
+    <ButtonBuilder
+      shareUrl={shareUrl}
+      defaultButtonText={t('button.defaultText')}
+      labels={{
+        textLabel: t('button.textLabel'),
+        textPlaceholder: t('button.textPlaceholder'),
+        colorLabel: t('button.colorLabel'),
+        colorCustomLabel: t('button.colorCustomLabel'),
+        previewLabel: t('button.previewLabel'),
+        snippetLabel: t('button.snippetLabel'),
+        copy: t('button.copy'),
+        copied: t('button.copied'),
+      }}
+    />
+  )
+
+  const choices: { href: string; icon: IconName; title: string; body: string; tone: string }[] = [
+    { href: '#share-widget', icon: 'share', title: t('choose.widgetTitle'), body: t('choose.widgetBody'), tone: 'bg-tf-orange text-ink' },
+    { href: '#share-links', icon: 'qr', title: t('choose.linksTitle'), body: t('choose.linksBody'), tone: 'bg-ochre text-ink' },
+    ...(offersBooking
+      ? [{ href: '#share-iframe', icon: 'bookings' as IconName, title: t('choose.iframeTitle'), body: t('choose.iframeBody'), tone: 'bg-sage text-sage-ink' }]
+      : []),
+  ]
+
   return (
-    <div className="max-w-[760px]">
+    <div className="max-w-[880px]">
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
 
-      {/* Card 1 — Website widget */}
-      <section className="mt-6 bg-paper rounded-block p-5 md:p-6" data-testid="share-widget-card">
-        <h2
-          className="tf-display text-[28px] text-ink md:text-[32px]"
-        >
-          {tw('heading')}
+      {/* Which one do I need? */}
+      <section className="mt-5" aria-labelledby="share-choose-heading">
+        <h2 id="share-choose-heading" className="tf-display text-[24px] text-ink md:text-[28px]">
+          {t('choose.heading')}
         </h2>
-        <p
-          className="mt-1 text-[13px] text-muted leading-relaxed font-light"
-        >
-          {tw('description')}
-        </p>
+        <div className={`mt-3 grid gap-3 ${choices.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+          {choices.map((c, i) => (
+            <a
+              key={c.href}
+              href={c.href}
+              className={`tafel-tap group flex flex-col rounded-block p-5 transition-transform hover:-translate-y-0.5 ${c.tone}`}
+            >
+              <span className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-sheet" aria-hidden="true">
+                  <Icon name={c.icon} size={20} />
+                </span>
+                {i === 0 && <Pill tone="ink" size="sm">{tw('recommended')}</Pill>}
+              </span>
+              <span className="tf-display mt-4 text-[24px] leading-none">{c.title}</span>
+              <span className="mt-2 text-[14px] leading-snug opacity-80">{c.body}</span>
+              <span className="mt-4 flex h-9 w-9 items-center justify-center rounded-full bg-ink/10 transition-colors group-hover:bg-ink group-hover:text-sheet" aria-hidden="true">
+                <Icon name="chev" size={16} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Card 1 — Website widget (recommended) */}
+      <section id="share-widget" className="mt-8 scroll-mt-6 rounded-block bg-paper p-5 md:p-7" data-testid="share-widget-card">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="tf-display text-[28px] text-ink md:text-[34px]">{tw('heading')}</h2>
+          <Pill tone="progress" size="sm">{tw('recommended')}</Pill>
+        </div>
+        <p className="mt-1 max-w-[620px] text-[14px] leading-relaxed text-muted">{tw('description')}</p>
         <WidgetInstaller
           snippet={widgetSnippet}
           status={widgetStatus}
-          bookUrl={offersBooking ? bookUrl : null}
-          takeawayUrl={offersTakeaway ? takeawayUrl : null}
           designerMailto={designerMailto}
           installMailto={installMailto}
+          buttonBuilder={buttonBuilder}
         />
       </section>
 
       {/* Card 2 — Links + QR codes, one per journey */}
-      <section className="mt-4 bg-paper rounded-block p-5 md:p-6">
-        <h2
-          className="tf-display text-[28px] text-ink md:text-[32px]"
-        >
-          {t('link.heading')}
-        </h2>
-        <p
-          className="mt-1 text-[13px] text-muted leading-relaxed font-light"
-        >
-          {t('link.description')}
-        </p>
+      <section id="share-links" className="mt-4 scroll-mt-6 rounded-block bg-paper p-5 md:p-7">
+        <h2 className="tf-display text-[28px] text-ink md:text-[34px]">{t('link.heading')}</h2>
+        <p className="mt-1 max-w-[620px] text-[14px] leading-relaxed text-muted">{t('link.description')}</p>
 
-        {offersBooking && (
-          <div className="mt-5" data-testid="share-link-book">
-            <h3
-              className="text-[13px] text-ink font-semibold"
-            >
-              {t('link.bookHeading')}
-            </h3>
-            <ShareActions shareUrl={bookUrl} qrSvg={bookQrSvg} restaurantSlug={slug} labels={linkLabels} />
-            <div
-              className="mt-4 inline-block rounded-row border border-hairline p-3 bg-paper"
-              data-qr-preview
-              dangerouslySetInnerHTML={{ __html: bookQrSvg }}
-            />
-          </div>
-        )}
+        {(offersBooking || offersTakeaway) && (
+          <div className={`mt-5 grid gap-4 ${offersBooking && offersTakeaway ? 'lg:grid-cols-2' : ''}`}>
+            {offersBooking && (
+              <div className="rounded-row bg-sheet p-4 md:p-5" data-testid="share-link-book">
+                <LinkHeading icon="bookings" label={t('link.bookHeading')} />
+                <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <div
+                    className="h-[132px] w-[132px] flex-none overflow-hidden rounded-[18px] bg-white p-2 [&>svg]:h-full [&>svg]:w-full"
+                    data-qr-preview
+                    dangerouslySetInnerHTML={{ __html: bookQrSvg }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <ShareActions shareUrl={bookUrl} qrSvg={bookQrSvg} restaurantSlug={slug} labels={linkLabels} />
+                  </div>
+                </div>
+              </div>
+            )}
 
-        {offersTakeaway && (
-          <div className="mt-6" data-testid="share-link-takeaway">
-            <h3
-              className="text-[13px] text-ink font-semibold"
-            >
-              {t('link.takeawayHeading')}
-            </h3>
-            <ShareActions
-              shareUrl={takeawayUrl}
-              qrSvg={takeawayQrSvg}
-              restaurantSlug={slug}
-              variant="takeaway"
-              labels={linkLabels}
-            />
-            <div
-              className="mt-4 inline-block rounded-row border border-hairline p-3 bg-paper"
-              data-qr-preview="takeaway"
-              dangerouslySetInnerHTML={{ __html: takeawayQrSvg }}
-            />
+            {offersTakeaway && (
+              <div className="rounded-row bg-sheet p-4 md:p-5" data-testid="share-link-takeaway">
+                <LinkHeading icon="bag" label={t('link.takeawayHeading')} />
+                <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <div
+                    className="h-[132px] w-[132px] flex-none overflow-hidden rounded-[18px] bg-white p-2 [&>svg]:h-full [&>svg]:w-full"
+                    data-qr-preview="takeaway"
+                    dangerouslySetInnerHTML={{ __html: takeawayQrSvg }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <ShareActions
+                      shareUrl={takeawayUrl}
+                      qrSvg={takeawayQrSvg}
+                      restaurantSlug={slug}
+                      variant="takeaway"
+                      labels={linkLabels}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {!offersBooking && !offersTakeaway && (
-          <p
-            className="mt-4 text-[13px] text-muted font-normal"
-          >
-            {t('link.noServices')}
-          </p>
+          <p className="mt-4 rounded-row bg-sheet px-4 py-3 text-[14px] text-muted">{t('link.noServices')}</p>
         )}
       </section>
 
-      <h2 className="tf-display mt-10 text-[30px] text-ink md:text-[36px]">
-        {t('otherWays')}
-      </h2>
+      {/* Card 3 — booking calendar inside one page (iframe). Booking only. */}
+      {offersBooking && (
+        <section id="share-iframe" className="mt-4 scroll-mt-6 rounded-block bg-paper p-5 md:p-7">
+          <h2 className="tf-display text-[28px] text-ink md:text-[34px]">{t('iframe.heading')}</h2>
+          <p className="mt-1 max-w-[620px] text-[14px] leading-relaxed text-muted">{t('iframe.description')}</p>
 
-      {/* Card 3 — Book-now HTML button */}
-      <section className="mt-3 bg-paper rounded-block p-5 md:p-6">
-        <h2
-          className="tf-display text-[28px] text-ink md:text-[32px]"
-        >
-          {t('button.heading')}
-        </h2>
-        <p
-          className="mt-1 text-[13px] text-muted leading-relaxed font-light"
-        >
-          {t('button.description')}
-        </p>
-
-        <ButtonBuilder
-          shareUrl={shareUrl}
-          defaultButtonText={t('button.defaultText')}
-          labels={{
-            textLabel: t('button.textLabel'),
-            textPlaceholder: t('button.textPlaceholder'),
-            colorLabel: t('button.colorLabel'),
-            colorCustomLabel: t('button.colorCustomLabel'),
-            previewLabel: t('button.previewLabel'),
-            snippetLabel: t('button.snippetLabel'),
-            copy: t('button.copy'),
-            copied: t('button.copied'),
-          }}
-        />
-      </section>
-
-      {/* Card 4 — iframe embed */}
-      <section className="mt-4 bg-paper rounded-block p-5 md:p-6">
-        <h2
-          className="tf-display text-[28px] text-ink md:text-[32px]"
-        >
-          {t('iframe.heading')}
-        </h2>
-        <p
-          className="mt-1 text-[13px] text-muted leading-relaxed font-light"
-        >
-          {t('iframe.description')}
-        </p>
-
-        <IframeEmbedBuilder
-          embedUrl={embedUrl}
-          labels={{
-            heightLabel: t('iframe.heightLabel'),
-            previewLabel: t('iframe.previewLabel'),
-            snippetLabel: t('iframe.snippetLabel'),
-            copy: t('iframe.copy'),
-            copied: t('iframe.copied'),
-          }}
-        />
-      </section>
+          <IframeEmbedBuilder
+            embedUrl={embedUrl}
+            labels={{
+              heightLabel: t('iframe.heightLabel'),
+              heightHint: t('iframe.heightHint'),
+              previewLabel: t('iframe.previewLabel'),
+              snippetLabel: t('iframe.snippetLabel'),
+              copy: t('iframe.copy'),
+              copied: t('iframe.copied'),
+              show: t('iframe.show'),
+              hide: t('iframe.hide'),
+            }}
+          />
+        </section>
+      )}
     </div>
+  )
+}
+
+function LinkHeading({ icon, label }: { icon: IconName; label: string }) {
+  return (
+    <h3 className="flex items-center gap-2.5 text-[16px] font-semibold text-ink">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-sheet" aria-hidden="true">
+        <Icon name={icon} size={16} />
+      </span>
+      {label}
+    </h3>
   )
 }

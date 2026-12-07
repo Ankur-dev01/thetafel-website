@@ -2460,8 +2460,8 @@
       "title": "Website & links",
       "subtitle": "Zet reserveren en afhalen op je eigen website, je social media en je tafels.",
       "link": {
-        "heading": "Jouw links en QR-codes",
-        "description": "Plak deze overal: Instagram-bio, WhatsApp-berichten, Google Bedrijfsprofiel, e-mailhandtekening. Print de QR-codes op menu's, tafelkaartjes of flyers.",
+        "heading": "Links en QR-codes",
+        "description": "Plak deze links in je Instagram-bio, WhatsApp-berichten, Google Bedrijfsprofiel of e-mailhandtekening. Print de QR-codes op menu's, tafelkaartjes of flyers.",
         "copy": "Kopieer",
         "copied": "Gekopieerd!",
         "bookHeading": "Reserveren",
@@ -2488,28 +2488,31 @@
         "copied": "Gekopieerd!"
       },
       "iframe": {
-        "heading": "In je website inbouwen",
-        "description": "Plak deze code op je website. Gasten zien het volledige boekingsscherm zonder je site te verlaten. Hoogte kies je zelf — 720 pixels past op de meeste sites.",
+        "heading": "Reserveringsagenda op één pagina",
+        "description": "Toont de reserveringsagenda zelf in één pagina van je website, bijvoorbeeld een pagina \"Reserveren\". Alleen reserveren, geen afhaal. Gebruik je de widget? Dan heb je dit niet nodig; zet ze niet allebei op dezelfde pagina.",
         "heightLabel": "Hoogte",
         "previewLabel": "Voorbeeld",
         "snippetLabel": "HTML-code",
         "copy": "Kopieer",
-        "copied": "Gekopieerd!"
+        "copied": "Gekopieerd!",
+        "show": "Toon code en voorbeeld",
+        "hide": "Verberg code en voorbeeld",
+        "heightHint": "720 pixels past op de meeste websites."
       },
       "otherWays": "Andere manieren",
       "widget": {
         "heading": "Widget voor je website",
-        "description": "Eén regel code op je website. Gasten zien rechtsonder een Tafel-knop en kunnen reserveren of afhalen bestellen zonder je website te verlaten. Je eigen \"Reserveer\"-knoppen openen dezelfde widget.",
+        "description": "Eén regel code op je website. Gasten krijgen een Tafel-knop rechtsonder en kunnen reserveren of afhaal bestellen zonder je site te verlaten.",
         "statusActive": "Geïnstalleerd op {host}. Laatst gezien: {seenAt}.",
         "statusStale": "Laatst gezien op {host} op {seenAt}. Staat de code nog op je website?",
         "statusNever": "Nog niet gevonden op een website. Zodra de code op je website staat en iemand je website bezoekt, zie je hier een vinkje.",
-        "step1": "1. Kopieer deze code",
+        "step1": "Kopieer deze code",
         "copy": "Kopieer code",
         "copied": "Gekopieerd!",
         "preview": "Probeer de widget",
         "previewError": "De widget kon niet laden. Ververs de pagina en probeer het opnieuw.",
-        "step2": "2. Plak hem op je website",
-        "step2Body": "Plak de code één keer, zodat hij op elke pagina staat: vlak voor '</body>', of in het vak voor eigen code van je websitebouwer. Kies hieronder je websitebouwer.",
+        "step2": "Plak hem op je website",
+        "step2Body": "Plak de code één keer zodat hij op elke pagina staat: vlak voor '</body>', of in het vak voor eigen code van je websitebouwer. Kies je websitebouwer voor de precieze stappen.",
         "guides": {
           "wordpress": {
             "title": "WordPress",
@@ -2532,8 +2535,8 @@
             "body": "Plak de code vlak voor '</body>' in het sjabloon dat elke pagina gebruikt (meestal de footer). Laat je website door iemand anders bouwen? Stuur hem of haar de instructies met de knop hieronder."
           }
         },
-        "step3": "3. Je eigen knoppen (automatisch)",
-        "step3Body": "Heeft je website al een \"Reserveer\"- of \"Bestel\"-knop? Laat die linken naar een van deze links. Met de widget op je website opent de knop dan de widget, zonder nieuw tabblad. Zonder de widget werkt de link gewoon als losse pagina.",
+        "step3": "Je eigen knoppen openen hem ook",
+        "step3Body": "Staat er al een knop \"Reserveer\" of \"Bestel\" op je website? Laat die linken naar je reserveer- of afhaallink onder \"Links en QR-codes\" hieronder. Met de widget geïnstalleerd opent die knop dan de widget in plaats van een nieuwe pagina.",
         "step3Hashes": "Voor webbouwers: een link naar #tafel, #tafel-book of #tafel-takeaway, of data-tafel=\"book\" op een element, opent de widget ook.",
         "linkBook": "Reserveren:",
         "linkTakeaway": "Afhalen:",
@@ -2543,7 +2546,20 @@
         "designerMailIntro": "Hoi, kun je deze code één keer op onze website plaatsen, zodat hij op elke pagina staat (vlak voor '</body>')? Dan kunnen gasten via Tafel reserveren en afhalen bestellen zonder de website te verlaten.",
         "designerMailSteps": "Hebben we al een \"Reserveer\"- of \"Bestel\"-knop? Laat die naar de link hieronder wijzen; met de code op de website opent de knop dan de widget. Een link naar #tafel-book of #tafel-takeaway werkt ook.",
         "installMailSubject": "Graag de Tafel-widget installeren voor {restaurant}",
-        "installMailBody": "Hoi Tafel, kunnen jullie de widget op onze website installeren? Ons Tafel-adres is {slug}. Onze website is: (vul in). We sturen je de toegang via een veilige manier die jullie aangeven."
+        "installMailBody": "Hoi Tafel, kunnen jullie de widget op onze website installeren? Ons Tafel-adres is {slug}. Onze website is: (vul in). We sturen je de toegang via een veilige manier die jullie aangeven.",
+        "recommended": "Aanbevolen",
+        "makeButton": "Nog geen knop? Maak er een",
+        "makeButtonBody": "Kies een tekst en kleur en plak de code waar de knop op je website moet komen. Met de widget geïnstalleerd opent hij de widget; zonder widget opent hij je Tafel-pagina in een nieuw tabblad.",
+        "handoffTitle": "Beheert iemand anders je website?"
+      },
+      "choose": {
+        "heading": "Wat heb je nodig?",
+        "widgetTitle": "Widget",
+        "widgetBody": "Gasten reserveren en bestellen afhaal op je eigen website, zonder die te verlaten. De beste keuze voor de meeste restaurants.",
+        "linksTitle": "Links en QR-codes",
+        "linksBody": "Voor Instagram, WhatsApp, Google en geprinte menu's of tafelkaartjes.",
+        "iframeTitle": "Agenda op één pagina",
+        "iframeBody": "Alleen als je de reserveringsagenda zelf op één pagina wilt tonen, zoals een pagina \"Reserveren\"."
       }
     },
     "placeholder": {
