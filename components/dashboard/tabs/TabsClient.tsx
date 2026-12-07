@@ -157,13 +157,13 @@ export default function TabsClient({ initial, restaurantId, locale, initialFilte
 
         {selectedTab && (
           <>
-            <div className="hidden md:block" data-testid="tab-detail-desktop">
-              <DetailPanel title={t('card.table', { label: selectedTab.tab.table_label ?? '—' })} onClose={closeDetail}>
+            <div className="hidden md:block">
+              <DetailPanel testId="tab-detail-desktop" title={t('card.table', { label: selectedTab.tab.table_label ?? '—' })} onClose={closeDetail}>
                 <TabDetail payload={selectedTab} now={now} locale={locale} />
               </DetailPanel>
             </div>
-            <div className="md:hidden" data-testid="tab-detail-phone">
-              <DetailSheet open onClose={closeDetail} title={t('card.table', { label: selectedTab.tab.table_label ?? '—' })}>
+            <div className="md:hidden">
+              <DetailSheet testId="tab-detail-phone" open onClose={closeDetail} title={t('card.table', { label: selectedTab.tab.table_label ?? '—' })}>
                 <TabDetail payload={selectedTab} now={now} locale={locale} />
               </DetailSheet>
             </div>

@@ -3029,19 +3029,20 @@
       "title": "Menu",
       "subtitle": "{items} items · {categories} categories",
       "stats": {
-        "unavailable": "{count} unavailable"
+        "unavailable": "{count} sold out"
       },
       "search": {
         "placeholder": "Search menu…",
         "empty": "Nothing found for '{q}'",
-        "clear": "Clear search"
+        "clear": "Clear search",
+        "resultsTitle": "Results for “{q}”"
       },
       "category": {
         "list": {
           "title": "Categories"
         },
         "add": {
-          "label": "+ Add category"
+          "label": "Add category"
         },
         "empty": "No items in this category",
         "create": {
@@ -3121,9 +3122,12 @@
       },
       "items": {
         "add": {
-          "label": "+ Add item",
+          "label": "Add item",
           "tooltip": "Available in D4.3"
-        }
+        },
+        "count": "{count, plural, one {# item} other {# items}}",
+        "allDay": "orderable all day",
+        "window": "orderable {start}–{end}"
       },
       "empty": {
         "categories": {
@@ -3140,7 +3144,7 @@
         },
         "unavailable": {
           "title": "Currently unavailable",
-          "body": "This item is marked 86. Turn it back on to let guests order it."
+          "body": "This item is marked sold out. Turn it back on to let guests order it."
         },
         "modifiers": "Options",
         "action": {
@@ -3156,7 +3160,8 @@
             "label": "Replace image",
             "tooltip": "Available in D4.4"
           }
-        }
+        },
+        "meta": "Added {created} · Last changed {updated}"
       },
       "item": {
         "create": {
@@ -3202,8 +3207,8 @@
             "hint": "Turn off to hide this item."
           },
           "available": {
-            "label": "Available (not 86'd)",
-            "hint": "Turn off to disable temporarily — e.g. sold out."
+            "label": "Available to order",
+            "hint": "Turn off when it's sold out for now. Guests then can't order it until you turn it back on."
           },
           "photo": {
             "title": "Photo",
@@ -3223,7 +3228,7 @@
           "delta": {
             "placeholder": "+1.50 or -3.00"
           },
-          "add": "+ Add",
+          "add": "Add",
           "edit": "Edit",
           "save": "Save",
           "cancel": "Cancel",
@@ -3245,7 +3250,7 @@
           }
         },
         "toggle86": {
-          "markOff": "Mark 86",
+          "markOff": "Mark sold out",
           "markOn": "Mark available"
         },
         "reorder": {
@@ -3253,7 +3258,7 @@
             "revert": "Order could not be saved."
           }
         },
-        "unavailableChip": "86'd",
+        "unavailableChip": "sold out",
         "placeholderAlt": "Menu item photo",
         "error": {
           "category_id_required": "Choose a category.",
@@ -3310,8 +3315,8 @@
           "error": {
             "no_file": "Choose a file.",
             "too_large": "File is too large (max 5 MB).",
-            "bad_mime": "Only JPEG, PNG or WebP allowed.",
-            "mime_mismatch": "File type mismatch.",
+            "bad_mime": "This file isn't a JPG, PNG or WebP photo. Save it as JPG or PNG and try again.",
+            "mime_mismatch": "This file isn't a JPG, PNG or WebP photo. Save it as JPG or PNG and try again.",
             "too_small": "Photo is too small (minimum 400×400 pixels).",
             "bad_aspect_ratio": "Photo is too wide or too narrow.",
             "corrupt": "Photo appears corrupt.",
@@ -3320,7 +3325,9 @@
             "not_found": "Item not found.",
             "rate_limited": "Slow down — too many actions.",
             "db_error": "Something went wrong."
-          }
+          },
+          "choose": "Choose a photo",
+          "dropHint": "or drop it here · JPG, PNG or WebP, max 5 MB"
         }
       },
       "variant": {

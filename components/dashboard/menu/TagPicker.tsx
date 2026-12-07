@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import Icon from '@/components/dashboard/kit/Icon';
 import { ALLERGEN_CODES, DIET_CODES } from '@/lib/menu/allergens';
 import { normalizeDietaryTags } from '@/lib/dashboard/menu/normalizeTags';
 
@@ -35,12 +36,8 @@ export default function TagPicker({ value, onChange, disabled }: TagPickerProps)
   function renderGroup(codes: readonly string[], label: string, translate: (code: string) => string, testidPrefix: string) {
     return (
       <div>
-        <span
-          className="block text-[13px] text-muted mb-1.5 font-semibold"
-        >
-          {label}
-        </span>
-        <div className="flex flex-wrap gap-1.5">
+        <span className="mb-2 block text-[13px] font-semibold text-muted">{label}</span>
+        <div className="flex flex-wrap gap-2">
           {codes.map((code) => {
             const active = selected.has(code);
             return (
@@ -52,10 +49,11 @@ export default function TagPicker({ value, onChange, disabled }: TagPickerProps)
                 aria-pressed={active}
                 data-testid={`${testidPrefix}-${code}`}
                 className={
-                  'font-semibold tafel-tap px-2.5 py-1 rounded-full text-[13px] transition-colors disabled:opacity-50 ' +
-                  (active ? 'bg-tf-orange text-ink' : 'bg-sheet text-muted')
+                  'tafel-tap inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors disabled:opacity-50 ' +
+                  (active ? 'bg-ink text-sheet' : 'bg-paper text-ink ring-1 ring-inset ring-hairline hover:ring-ink/40')
                 }
               >
+                {active && <Icon name="check" size={14} />}
                 {translate(code)}
               </button>
             );
@@ -66,14 +64,10 @@ export default function TagPicker({ value, onChange, disabled }: TagPickerProps)
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <span
-        className="block text-[14px] text-muted font-semibold"
-      >
-        {t('label')}
-      </span>
+    <section className="flex flex-col gap-4">
+      <h3 className="tf-display text-[22px] text-ink">{t('label')}</h3>
       {renderGroup(ALLERGEN_CODES, t('section.allergens'), (c) => tAllergens(c), 'tag-allergen')}
       {renderGroup(DIET_CODES, t('section.diet'), (c) => tDiet(c), 'tag-diet')}
-    </div>
+    </section>
   );
 }

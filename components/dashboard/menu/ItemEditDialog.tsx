@@ -1,6 +1,20 @@
 'use client';
 
 import Icon from '@/components/dashboard/kit/Icon';
+import Button from '@/components/dashboard/kit/Button';
+import { iconButtonClasses } from '@/components/dashboard/kit/IconButton';
+import {
+  Field,
+  CheckRow,
+  Section,
+  inputClasses,
+  textareaClasses,
+  selectClasses,
+  errorClasses,
+  hintClasses,
+} from '@/components/dashboard/kit/Field';
+import Modal from '@/components/dashboard/ui/Modal';
+import MenuPhoto from './MenuPhoto';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import VatPicker from './VatPicker';
@@ -169,44 +183,95 @@ export default function ItemEditDialog({
     }
   }
 
-  const labelClass = 'block text-[14px] text-muted mb-1';
+  const title = mode === 'create' ? t('create.title') : t('edit.title');
 
-  const inputClass =
-    'w-full rounded-lg border border-hairline px-3 py-2 text-[14px] text-ink bg-paper focus:outline-none focus:ring-2 focus:ring-amber';
-
-  const errorClass = 'mt-1 text-[12px] text-danger';
+  const footer = (
+    <>
+      {mode === 'edit' && item && onDelete && (
+        <Button
+          variant="danger"
+          onClick={() => setDeleteOpen(true)}
+          disabled={pending}
+          data-testid="item-delete-open"
+          icon="trash"
+        >
+          {t('button.delete')}
+        </Button>
+      )}
+      <div className="ml-auto flex gap-2">
+        <Button variant="outline" onClick={onClose} disabled={pending}>
+          {t('button.cancel')}
+        </Button>
+        <Button type="submit" variant="accent" disabled={pending} data-testid="item-submit">
+          {pending ? '…' : mode === 'create' ? t('button.create') : t('button.save')}
+        </Button>
+      </div>
+    </>
+  );
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center md:p-4">
-        <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : onClose} aria-hidden="true" />
-        <form
-          onSubmit={handleSubmit}
-          role="dialog"
-          aria-modal="true"
-          aria-label={mode === 'create' ? t('create.title') : t('edit.title')}
-          data-testid="item-edit-dialog"
-          className="relative bg-sheet text-ink md:rounded-sheet md:overflow-hidden w-full h-full md:h-auto md:max-w-[600px] md:max-h-[88vh] flex flex-col"
-        >
-          <div className="px-5 py-4">
-            <h2
-              className="text-[30px] md:text-[34px] text-ink tf-display"
-            >
-              {mode === 'create' ? t('create.title') : t('edit.title')}
-            </h2>
+      <Modal
+        title={title}
+        kicker={mode === 'edit' && item ? item.name : undefined}
+        onClose={onClose}
+        busy={pending}
+        tall
+        as="form"
+        onSubmit={handleSubmit}
+        testId="item-edit-dialog"
+        footer={footer}
+      >
+        <div className="flex flex-col gap-7">
+          {/* Photo */}
+          <div className="flex items-center gap-4 rounded-block bg-paper p-3 pr-4">
+            <MenuPhoto
+              src={mode === 'edit' ? item?.photoUrl ?? null : null}
+              className="h-24 w-24 flex-none rounded-[20px] bg-sheet"
+              iconSize={28}
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-semibold text-ink">{t('field.photo.title')}</p>
+              {mode === 'edit' && item ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    icon="camera"
+                    onClick={() => setPhotoUploadOpen(true)}
+                    disabled={pending || photoPending}
+                    data-testid="item-photo-replace"
+                  >
+                    {item.photoUrl ? t('photo.replace') : t('photo.upload.title')}
+                  </Button>
+                  {item.photoUrl && (
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => setPhotoDeleteOpen(true)}
+                      disabled={pending || photoPending}
+                      data-testid="item-photo-delete"
+                    >
+                      {t('photo.delete.action')}
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-1 text-[13px] leading-snug text-muted" data-testid="item-photo-replace-stub">
+                  {t('photo.createMode.hint')}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 pb-4 flex flex-col gap-4">
-            <div>
-              <label htmlFor="item-category" className={`${labelClass} font-semibold`}>
-                {t('field.category')}
-              </label>
+          <div className="grid gap-5 md:grid-cols-2">
+            <Field label={t('field.category')} htmlFor="item-category" error={errorFor('category_id')} className="md:col-span-2">
               <select
                 id="item-category"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 disabled={pending}
-                className={`${inputClass} font-normal`}
+                className={selectClasses(Boolean(errorFor('category_id')))}
               >
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
@@ -214,301 +279,186 @@ export default function ItemEditDialog({
                   </option>
                 ))}
               </select>
-              {errorFor('category_id') && <p className={errorClass}>{errorFor('category_id')}</p>}
-            </div>
+            </Field>
 
-            <div>
-              <label htmlFor="item-name-nl" className={`${labelClass} font-semibold`}>
-                {t('field.nameNl')}
-              </label>
+            <Field label={t('field.nameNl')} htmlFor="item-name-nl" error={errorFor('name_nl')}>
               <input
                 id="item-name-nl"
                 type="text"
                 value={nameNl}
                 onChange={(e) => setNameNl(e.target.value.slice(0, MAX_ITEM_NAME_LENGTH + 1))}
                 disabled={pending}
-                autoFocus
-                className={`${inputClass} font-normal`}
+                autoFocus={mode === 'create'}
+                className={inputClasses(Boolean(errorFor('name_nl')))}
               />
-              {errorFor('name_nl') && <p className={errorClass}>{errorFor('name_nl')}</p>}
-            </div>
+            </Field>
 
-            <div>
-              <label htmlFor="item-name-en" className={`${labelClass} font-semibold`}>
-                {t('field.nameEn.label')}
-              </label>
+            <Field label={t('field.nameEn.label')} htmlFor="item-name-en" hint={t('field.nameEn.hint')} error={errorFor('name_en')}>
               <input
                 id="item-name-en"
                 type="text"
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value.slice(0, MAX_ITEM_NAME_LENGTH + 1))}
                 disabled={pending}
-                className={`${inputClass} font-normal`}
+                className={inputClasses(Boolean(errorFor('name_en')))}
               />
-              <p className="mt-1 text-[12px] text-muted">{t('field.nameEn.hint')}</p>
-              {errorFor('name_en') && <p className={errorClass}>{errorFor('name_en')}</p>}
-            </div>
+            </Field>
+
+            <Field label={t('field.price.label')} htmlFor="item-price" error={errorFor('price_cents') ?? errorFor('price_not_integer')}>
+              <div className="relative">
+                <span className="tf-num pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] text-muted">€</span>
+                <input
+                  id="item-price"
+                  type="text"
+                  inputMode="decimal"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder={t('field.price.placeholder')}
+                  disabled={pending}
+                  data-testid="item-price"
+                  className={inputClasses(Boolean(errorFor('price_cents')), 'tf-num pl-9')}
+                />
+              </div>
+            </Field>
 
             <div>
-              <label htmlFor="item-description-nl" className={`${labelClass} font-semibold`}>
-                {t('field.descriptionNl')}
-              </label>
+              <VatPicker value={vatRateBp} onChange={setVatRateBp} tags={tags} disabled={pending} />
+              {errorFor('vat_rate_bp') && <p className={errorClasses}>{errorFor('vat_rate_bp')}</p>}
+            </div>
+
+            <Field
+              label={t('field.descriptionNl')}
+              htmlFor="item-description-nl"
+              aside={`${descriptionNl.length}/${MAX_DESCRIPTION_LENGTH}`}
+              error={errorFor('description_nl')}
+              className="md:col-span-2"
+            >
               <textarea
                 id="item-description-nl"
                 value={descriptionNl}
                 onChange={(e) => setDescriptionNl(e.target.value.slice(0, MAX_DESCRIPTION_LENGTH + 1))}
                 disabled={pending}
                 rows={3}
-                className={`${inputClass + ' resize-none'} font-normal`}
+                className={textareaClasses(Boolean(errorFor('description_nl')))}
               />
-              <div className="text-right text-[11px] text-muted mt-1">
-                {descriptionNl.length}/{MAX_DESCRIPTION_LENGTH}
-              </div>
-              {errorFor('description_nl') && <p className={errorClass}>{errorFor('description_nl')}</p>}
-            </div>
+            </Field>
 
-            <div>
-              <label htmlFor="item-description-en" className={`${labelClass} font-semibold`}>
-                {t('field.descriptionEn')}
-              </label>
+            <Field
+              label={t('field.descriptionEn')}
+              htmlFor="item-description-en"
+              aside={`${descriptionEn.length}/${MAX_DESCRIPTION_LENGTH}`}
+              error={errorFor('description_en')}
+              className="md:col-span-2"
+            >
               <textarea
                 id="item-description-en"
                 value={descriptionEn}
                 onChange={(e) => setDescriptionEn(e.target.value.slice(0, MAX_DESCRIPTION_LENGTH + 1))}
                 disabled={pending}
                 rows={2}
-                className={`${inputClass + ' resize-none'} font-normal`}
+                className={textareaClasses(Boolean(errorFor('description_en')))}
               />
-              {errorFor('description_en') && <p className={errorClass}>{errorFor('description_en')}</p>}
-            </div>
+            </Field>
+          </div>
 
-            <div>
-              <label htmlFor="item-price" className={`${labelClass} font-semibold`}>
-                {t('field.price.label')}
-              </label>
-              <input
-                id="item-price"
-                type="text"
-                inputMode="decimal"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder={t('field.price.placeholder')}
-                disabled={pending}
-                data-testid="item-price"
-                className={`${inputClass} font-normal`}
-              />
-              {(errorFor('price_cents') || errorFor('price_not_integer')) && (
-                <p className={errorClass}>{errorFor('price_cents')}</p>
-              )}
-            </div>
-
-            <VatPicker value={vatRateBp} onChange={setVatRateBp} tags={tags} disabled={pending} />
-            {errorFor('vat_rate_bp') && <p className={errorClass}>{errorFor('vat_rate_bp')}</p>}
-
+          <div>
             <TagPicker value={tags} onChange={setTags} disabled={pending} />
-            {errorFor('dietary_tags') && <p className={errorClass}>{errorFor('dietary_tags')}</p>}
+            {errorFor('dietary_tags') && <p className={errorClasses}>{errorFor('dietary_tags')}</p>}
+          </div>
 
-            <div>
-              <span className={`${labelClass} font-semibold`}>
-                {t('field.visibility.title')}
-              </span>
-              <div className="flex flex-col gap-2">
-                <label className="flex items-center gap-2 tafel-tap">
-                  <input
-                    type="checkbox"
-                    checked={visibleQr}
-                    onChange={(e) => setVisibleQr(e.target.checked)}
-                    disabled={pending}
-                    data-testid="item-visible-qr"
-                    className="w-4 h-4 accent-tf-orange"
-                  />
-                  <span className="text-[14px] text-ink font-normal">
-                    {t('field.visibility.qr')}
-                  </span>
-                </label>
-                <label className="flex items-center gap-2 tafel-tap">
-                  <input
-                    type="checkbox"
-                    checked={visibleTakeaway}
-                    onChange={(e) => setVisibleTakeaway(e.target.checked)}
-                    disabled={pending}
-                    data-testid="item-visible-takeaway"
-                    className="w-4 h-4 accent-tf-orange"
-                  />
-                  <span className="text-[14px] text-ink font-normal">
-                    {t('field.visibility.takeaway')}
-                  </span>
-                </label>
-              </div>
-              <p className="mt-1 text-[12px] text-muted">{t('field.visibility.hint')}</p>
+          <Section title={t('field.visibility.title')}>
+            <div className="grid gap-2 md:grid-cols-2">
+              <CheckRow
+                checked={visibleQr}
+                onChange={setVisibleQr}
+                disabled={pending}
+                testId="item-visible-qr"
+                title={t('field.visibility.qr')}
+              />
+              <CheckRow
+                checked={visibleTakeaway}
+                onChange={setVisibleTakeaway}
+                disabled={pending}
+                testId="item-visible-takeaway"
+                title={t('field.visibility.takeaway')}
+              />
             </div>
+            <p className={hintClasses + ' -mt-2'}>{t('field.visibility.hint')}</p>
+            <CheckRow
+              checked={available}
+              onChange={setAvailable}
+              disabled={pending}
+              testId="item-available"
+              title={t('field.available.label')}
+              hint={t('field.available.hint')}
+            />
+          </Section>
 
-            <div>
-              <label className="flex items-center gap-2 tafel-tap">
-                <input
-                  type="checkbox"
-                  checked={available}
-                  onChange={(e) => setAvailable(e.target.checked)}
-                  disabled={pending}
-                  data-testid="item-available"
-                  className="w-4 h-4 accent-tf-orange"
-                />
-                <span className="text-[14px] text-ink font-normal">
-                  {t('field.available.label')}
-                </span>
-              </label>
-              <p className="mt-1 text-[12px] text-muted">{t('field.available.hint')}</p>
-            </div>
-
-            <div>
-              <span className={`${labelClass} font-semibold`}>
-                {t('field.photo.title')}
-              </span>
-              <div className="flex items-center gap-3">
-                <div className="w-20 h-20 rounded-row bg-sheet flex items-center justify-center overflow-hidden flex-shrink-0">
-                  {mode === 'edit' && item?.photoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.photoUrl} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <Icon name="orders" size={24} className="text-muted/70" aria-hidden="true" />
-                  )}
-                </div>
-                {mode === 'edit' && item ? (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPhotoUploadOpen(true)}
-                      disabled={pending || photoPending}
-                      data-testid="item-photo-replace"
-                      className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
-                    >
-                      {item.photoUrl ? t('photo.replace') : t('photo.upload.title')}
-                    </button>
-                    {item.photoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setPhotoDeleteOpen(true)}
-                        disabled={pending || photoPending}
-                        data-testid="item-photo-delete"
-                        className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
-                      >
-                        {t('photo.delete.action')}
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div>
-                    <button
-                      type="button"
-                      disabled
-                      data-testid="item-photo-replace-stub"
-                      className="tafel-tap inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full text-[14px] bg-paper ring-1 ring-inset ring-ink/15 text-muted opacity-60 font-semibold"
-                    >
-                      {t('photo.createMode.disabled')}
-                    </button>
-                  </div>
-                )}
-              </div>
-              {mode === 'create' && (
-                <p className="mt-1 text-[12px] text-muted">{t('photo.createMode.hint')}</p>
-              )}
-            </div>
-
-            {mode === 'edit' && item && (
+          <section className="flex flex-col gap-3">
+            {mode === 'create' ? (
               <>
-                <PhotoUploadDialog
-                  open={photoUploadOpen}
-                  itemId={item.id}
-                  currentPhotoUrl={item.photoUrl}
-                  onCancel={() => setPhotoUploadOpen(false)}
-                  onUploaded={() => {
-                    setPhotoUploadOpen(false);
-                    onVariantsChanged();
-                  }}
-                />
-                <PhotoDeleteConfirm
-                  open={photoDeleteOpen}
-                  itemName={item.name}
-                  pending={photoPending}
-                  onCancel={() => setPhotoDeleteOpen(false)}
-                  onConfirm={async () => {
-                    const result = await deletePhoto(item.id);
-                    if (result.ok) {
-                      setPhotoDeleteOpen(false);
-                      onVariantsChanged();
-                    }
-                  }}
-                />
+                <h3 className="tf-display text-[22px] text-ink">{t('variants.section')}</h3>
+                <p className="text-[13px] text-muted">{t('variants.saveFirst')}</p>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setVariantsOpen((v) => !v)}
+                  aria-expanded={variantsOpen}
+                  data-testid="item-variants-toggle"
+                  className="tafel-tap flex w-full items-center justify-between gap-3 text-left"
+                >
+                  <span className="tf-display text-[22px] text-ink">
+                    {t('variants.section')}
+                    <span className="tf-num ml-2 align-middle text-[14px] font-medium text-muted">{item?.variants.length ?? 0}</span>
+                  </span>
+                  <span className={iconButtonClasses('paper', 36)} aria-hidden="true">
+                    <Icon name={variantsOpen ? 'chevUp' : 'chev'} size={18} />
+                  </span>
+                </button>
+                {variantsOpen && item && (
+                  <VariantEditor itemId={item.id} variants={item.variants} onChanged={onVariantsChanged} />
+                )}
               </>
             )}
+          </section>
 
-            <div className="pt-2 border-t border-hairline">
-              {mode === 'create' ? (
-                <p className="text-[12px] text-muted">{t('variants.saveFirst')}</p>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setVariantsOpen((v) => !v)}
-                    data-testid="item-variants-toggle"
-                    className="tafel-tap w-full flex items-center justify-between text-left"
-                  >
-                    <span className={`${labelClass + ' mb-0'} font-semibold`}>
-                      {t('variants.section')} — {item?.variants.length ?? 0}
-                    </span>
-                    <span className="text-muted text-[12px]">{variantsOpen ? '−' : '+'}</span>
-                  </button>
-                  {variantsOpen && item && (
-                    <div className="mt-2">
-                      <VariantEditor itemId={item.id} variants={item.variants} onChanged={onVariantsChanged} />
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
+          {formError && (
+            <p className="rounded-row bg-danger-bg px-4 py-3 text-[14px] font-medium text-danger" data-testid="item-form-error">
+              {t(`error.${formError}`)}
+            </p>
+          )}
+        </div>
+      </Modal>
 
-            {formError && (
-              <p className="text-[13px] text-danger" data-testid="item-form-error">
-                {t(`error.${formError}`)}
-              </p>
-            )}
-          </div>
-
-          <div className="px-5 py-4 flex items-center justify-between gap-2 bg-paper border-t border-hairline">
-            {mode === 'edit' && item && onDelete ? (
-              <button
-                type="button"
-                onClick={() => setDeleteOpen(true)}
-                disabled={pending}
-                data-testid="item-delete-open"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-transparent text-danger ring-[1.5px] ring-inset ring-danger hover:bg-danger-bg disabled:opacity-50 font-semibold"
-              >
-                {t('button.delete')}
-              </button>
-            ) : (
-              <span />
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={pending}
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
-              >
-                {t('button.cancel')}
-              </button>
-              <button
-                type="submit"
-                disabled={pending}
-                data-testid="item-submit"
-                className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
-              >
-                {pending ? '…' : mode === 'create' ? t('button.create') : t('button.save')}
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
+      {mode === 'edit' && item && (
+        <>
+          <PhotoUploadDialog
+            open={photoUploadOpen}
+            itemId={item.id}
+            currentPhotoUrl={item.photoUrl}
+            onCancel={() => setPhotoUploadOpen(false)}
+            onUploaded={() => {
+              setPhotoUploadOpen(false);
+              onVariantsChanged();
+            }}
+          />
+          <PhotoDeleteConfirm
+            open={photoDeleteOpen}
+            itemName={item.name}
+            pending={photoPending}
+            onCancel={() => setPhotoDeleteOpen(false)}
+            onConfirm={async () => {
+              const result = await deletePhoto(item.id);
+              if (result.ok) {
+                setPhotoDeleteOpen(false);
+                onVariantsChanged();
+              }
+            }}
+          />
+        </>
+      )}
 
       {mode === 'edit' && item && onDelete && (
         <ItemDeleteConfirm

@@ -3029,19 +3029,20 @@
       "title": "Menu",
       "subtitle": "{items} items · {categories} categorieën",
       "stats": {
-        "unavailable": "{count} niet beschikbaar"
+        "unavailable": "{count} uitverkocht"
       },
       "search": {
         "placeholder": "Zoek in menu…",
         "empty": "Niets gevonden voor '{q}'",
-        "clear": "Wis zoekopdracht"
+        "clear": "Wis zoekopdracht",
+        "resultsTitle": "Resultaten voor “{q}”"
       },
       "category": {
         "list": {
           "title": "Categorieën"
         },
         "add": {
-          "label": "+ Categorie toevoegen"
+          "label": "Categorie toevoegen"
         },
         "empty": "Geen items in deze categorie",
         "create": {
@@ -3121,9 +3122,12 @@
       },
       "items": {
         "add": {
-          "label": "+ Item toevoegen",
+          "label": "Gerecht toevoegen",
           "tooltip": "Beschikbaar in D4.3"
-        }
+        },
+        "count": "{count, plural, one {# gerecht} other {# gerechten}}",
+        "allDay": "de hele dag te bestellen",
+        "window": "te bestellen {start}–{end}"
       },
       "empty": {
         "categories": {
@@ -3140,7 +3144,7 @@
         },
         "unavailable": {
           "title": "Momenteel niet beschikbaar",
-          "body": "Deze knop staat op '86'. Zet 'm weer aan om gasten dit item te laten bestellen."
+          "body": "Dit gerecht staat op uitverkocht. Zet het weer aan zodat gasten het kunnen bestellen."
         },
         "modifiers": "Extra keuzes",
         "action": {
@@ -3156,7 +3160,8 @@
             "label": "Foto vervangen",
             "tooltip": "Beschikbaar in D4.4"
           }
-        }
+        },
+        "meta": "Toegevoegd {created} · Laatst gewijzigd {updated}"
       },
       "item": {
         "create": {
@@ -3202,8 +3207,8 @@
             "hint": "Uit zetten om dit item te verbergen."
           },
           "available": {
-            "label": "Beschikbaar (niet ge-86'd)",
-            "hint": "Zet uit om tijdelijk uit te schakelen — bijv. op = op."
+            "label": "Te bestellen",
+            "hint": "Zet uit als het even op is. Gasten kunnen het dan niet bestellen tot je het weer aanzet."
           },
           "photo": {
             "title": "Foto",
@@ -3223,7 +3228,7 @@
           "delta": {
             "placeholder": "+1,50 of -3,00"
           },
-          "add": "+ Toevoegen",
+          "add": "Toevoegen",
           "edit": "Bewerk",
           "save": "Opslaan",
           "cancel": "Annuleer",
@@ -3245,7 +3250,7 @@
           }
         },
         "toggle86": {
-          "markOff": "Zet op 86",
+          "markOff": "Markeer als uitverkocht",
           "markOn": "Weer beschikbaar"
         },
         "reorder": {
@@ -3253,7 +3258,7 @@
             "revert": "Volgorde kon niet worden opgeslagen."
           }
         },
-        "unavailableChip": "86'd",
+        "unavailableChip": "uitverkocht",
         "placeholderAlt": "Menu-item foto",
         "error": {
           "category_id_required": "Kies een categorie.",
@@ -3310,8 +3315,8 @@
           "error": {
             "no_file": "Kies een bestand.",
             "too_large": "Bestand is te groot (max 5 MB).",
-            "bad_mime": "Alleen JPEG, PNG of WebP toegestaan.",
-            "mime_mismatch": "Bestandstype klopt niet.",
+            "bad_mime": "Dit bestand is geen JPG-, PNG- of WebP-foto. Sla het op als JPG of PNG en probeer het opnieuw.",
+            "mime_mismatch": "Dit bestand is geen JPG-, PNG- of WebP-foto. Sla het op als JPG of PNG en probeer het opnieuw.",
             "too_small": "Foto is te klein (minimaal 400×400 pixels).",
             "bad_aspect_ratio": "Foto is te breed of te smal.",
             "corrupt": "Foto lijkt beschadigd.",
@@ -3320,7 +3325,9 @@
             "not_found": "Item niet gevonden.",
             "rate_limited": "Even wachten — te veel acties.",
             "db_error": "Er ging iets mis."
-          }
+          },
+          "choose": "Kies een foto",
+          "dropHint": "of sleep hem hierheen · JPG, PNG of WebP, max 5 MB"
         }
       },
       "variant": {

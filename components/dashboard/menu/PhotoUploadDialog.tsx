@@ -1,14 +1,19 @@
 'use client';
 
 import Icon from '@/components/dashboard/kit/Icon';
+import Button from '@/components/dashboard/kit/Button';
+import Modal from '@/components/dashboard/ui/Modal';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { withRealImageType } from '@/lib/dashboard/menu/sniffImageType';
 import { useMenuItemActions } from '@/lib/dashboard/actions/menuItemActions';
 
 // Mirrors the server's rules for fast feedback only — the route re-validates
 // everything, including sniffing the real bytes, so nothing here is trusted.
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
+// What the file picker offers; the real type is checked from the bytes.
+const ACCEPT_ATTR = '.jpg,.jpeg,.png,.webp,' + ACCEPTED.join(',');
 
 const ERROR_KEYS = new Set([
   'no_file',
@@ -45,6 +50,7 @@ export default function PhotoUploadDialog({
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Object URLs leak unless explicitly revoked.
@@ -66,35 +72,34 @@ export default function PhotoUploadDialog({
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !pending) onCancel();
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, pending, onCancel]);
-
   if (!open) return null;
 
   function handlePick(e: React.ChangeEvent<HTMLInputElement>) {
-    setLocalError(null);
     const picked = e.target.files?.[0] ?? null;
     if (!picked) {
+      setLocalError(null);
       setFile(null);
       return;
     }
-    if (!ACCEPTED.includes(picked.type)) {
-      setFile(null);
-      setLocalError('bad_mime');
-      return;
-    }
+    acceptFile(picked);
+  }
+
+  async function acceptFile(picked: File) {
+    setLocalError(null);
     if (picked.size > MAX_SIZE_BYTES) {
       setFile(null);
       setLocalError('too_large');
       return;
     }
-    setFile(picked);
+    // Trust the bytes, not the file name: a ".png" saved from a website is
+    // often really a WebP or JPEG, which is fine — we re-label it.
+    const real = await withRealImageType(picked);
+    if (!real) {
+      setFile(null);
+      setLocalError('bad_mime');
+      return;
+    }
+    setFile(real);
   }
 
   async function handleUpload() {
@@ -112,75 +117,89 @@ export default function PhotoUploadDialog({
   const title = currentPhotoUrl ? t('replace') : t('upload.title');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-ink/55" onClick={pending ? undefined : onCancel} aria-hidden="true" />
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-label={title}
-        data-testid="photo-upload-dialog"
-        className="relative bg-sheet text-ink rounded-sheet p-6 md:p-7 w-full max-w-[460px] "
-      >
-        <h2
-          className="text-[30px] md:text-[34px] text-ink tf-display"
-        >
-          {title}
-        </h2>
-
-        <div className="mt-4 w-full aspect-square max-h-[220px] rounded-row overflow-hidden bg-sheet flex items-center justify-center">
-          {shownPreview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={shownPreview}
-              alt=""
-              data-testid="photo-upload-preview"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <Icon name="orders" size={40} className="text-muted/70" aria-hidden="true" />
-          )}
-        </div>
-
-        <input
-          ref={inputRef}
-          type="file"
-          accept={ACCEPTED.join(',')}
-          onChange={handlePick}
-          disabled={pending}
-          data-testid="photo-upload-file-input"
-          className="mt-4 block w-full text-[13px] text-muted file:tafel-tap file:mr-3 file:px-3.5 file:py-2 file:rounded-full file:border-0 file:text-[12px] file:uppercase file:tracking-[0.08em] file:bg-sheet file:text-ink font-medium"
-        />
-
-        <p className="mt-2 text-[12px] text-muted" style={{ fontFamily: 'var(--font-jost), Jost, sans-serif' }}>
-          {t('hint')}
-        </p>
-
-        {localError && (
-          <p className="mt-2 text-[13px] text-danger" data-testid="photo-upload-error">
-            {t(`error.${localError}`)}
-          </p>
-        )}
-
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={pending}
-            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-paper ring-1 ring-inset ring-ink/15 text-ink disabled:opacity-50 font-semibold"
-          >
+    <Modal
+      title={title}
+      onClose={onCancel}
+      busy={pending}
+      size="sm"
+      layer="top"
+      testId="photo-upload-dialog"
+      footer={
+        <div className="ml-auto flex gap-2">
+          <Button variant="outline" onClick={onCancel} disabled={pending}>
             {t('cancel')}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="accent"
+            icon="upload"
             onClick={handleUpload}
             disabled={pending || !file}
             data-testid="photo-upload-submit"
-            className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
           >
             {pending ? t('uploading') : t('submit')}
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+      }
+    >
+      <input
+        ref={inputRef}
+        id="photo-upload-input"
+        type="file"
+        accept={ACCEPT_ATTR}
+        onChange={handlePick}
+        disabled={pending}
+        data-testid="photo-upload-file-input"
+        className="sr-only"
+      />
+
+      {/* The whole preview is the file picker: click or drop a photo on it. */}
+      <label
+        htmlFor="photo-upload-input"
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          const dropped = e.dataTransfer.files?.[0];
+          if (dropped) acceptFile(dropped);
+        }}
+        className={[
+          'tafel-tap group relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-block transition-colors',
+          shownPreview ? 'bg-ink' : 'border-[1.5px] border-dashed bg-paper',
+          dragOver ? 'border-tf-orange bg-tf-orange-soft' : 'border-ink/20 hover:border-ink/50',
+          pending ? 'pointer-events-none opacity-60' : '',
+        ].join(' ')}
+      >
+        {shownPreview ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={shownPreview} alt="" data-testid="photo-upload-preview" className="h-full w-full object-cover" />
+            <span className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink/80 px-4 py-2 text-[14px] font-semibold text-sheet backdrop-blur-sm">
+              <Icon name="camera" size={16} />
+              {file ? file.name.slice(0, 32) : t('choose')}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-sheet text-ink">
+              <Icon name="upload" size={24} />
+            </span>
+            <span className="mt-3 text-[16px] font-semibold text-ink">{t('choose')}</span>
+            <span className="mt-1 text-[13px] text-muted">{t('dropHint')}</span>
+          </>
+        )}
+      </label>
+
+      <p className="mt-3 text-[13px] leading-snug text-muted">{t('hint')}</p>
+
+      {localError && (
+        <p className="mt-3 rounded-row bg-danger-bg px-4 py-3 text-[14px] font-medium text-danger" role="alert" data-testid="photo-upload-error">
+          {t(`error.${localError}`)}
+        </p>
+      )}
+    </Modal>
   );
 }

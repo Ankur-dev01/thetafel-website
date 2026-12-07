@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Icon from '@/components/dashboard/kit/Icon';
+import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import EmptyState from '@/components/dashboard/ui/EmptyState';
@@ -122,6 +124,8 @@ export default function MenuClient({ categories, items, unavailableCount, active
   }
 
   const isSearching = search.trim().length > 0;
+  const addItemLabel = t('items.add.label').replace(/^\+\s*/, '');
+  const totalItems = categories.reduce((sum, c) => sum + c.itemCount, 0);
 
   const matchedCategoryIds = useMemo(() => new Set(items.map((i) => i.categoryId).filter((id): id is string => Boolean(id))), [items]);
 
@@ -171,9 +175,10 @@ export default function MenuClient({ categories, items, unavailableCount, active
               onClick={() => setDialog({ mode: 'create' })}
               disabled={actions.pending}
               data-testid="menu-category-add"
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
+              className={buttonClasses({ variant: 'accent', className: 'disabled:opacity-50' })}
             >
-              {t('category.add.label')}
+              <Icon name="plus" size={18} />
+              {t('category.add.label').replace(/^\+\s*/, '')}
             </button>
           }
         />
@@ -192,7 +197,7 @@ export default function MenuClient({ categories, items, unavailableCount, active
               type="button"
               onClick={clearSearch}
               data-testid="menu-search-clear"
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink font-semibold"
+              className={buttonClasses({ variant: 'primary' })}
             >
               {t('search.clear')}
             </button>
@@ -206,10 +211,10 @@ export default function MenuClient({ categories, items, unavailableCount, active
               type="button"
               onClick={() => setItemCreateOpen(true)}
               disabled={itemActions.pending}
-              data-testid="menu-item-add"
-              className="tafel-tap inline-flex h-12 items-center justify-center gap-2 px-5 rounded-full text-[15px] bg-tf-orange text-ink disabled:opacity-50 font-semibold"
+              className={buttonClasses({ variant: 'accent', className: 'disabled:opacity-50' })}
             >
-              {t('items.add.label')}
+              <Icon name="plus" size={18} />
+              {addItemLabel}
             </button>
           }
         />
@@ -218,7 +223,6 @@ export default function MenuClient({ categories, items, unavailableCount, active
       <ItemGrid
         items={items}
         categoryId={isSearching ? null : activeCategoryId}
-        onAdd={() => setItemCreateOpen(true)}
         onEdit={(item) => openItemEdit(item.id)}
         onToggle86={handleToggle86}
         onReorder={handleItemReorder}
@@ -226,16 +230,54 @@ export default function MenuClient({ categories, items, unavailableCount, active
       />
     );
 
-  return (
-    <div className="flex flex-col gap-4 pt-2">
-      {unavailableCount > 0 && (
-        <div className="self-start rounded-full bg-ochre px-4 py-2 text-[13px] font-semibold text-ink">
-          {t('stats.unavailable', { count: unavailableCount })}
-        </div>
-      )}
+  const activeCategory = categories.find((c) => c.id === activeCategoryId) ?? null;
+  const listTitle = isSearching ? t('search.resultsTitle', { q: search }) : activeCategory?.name ?? '';
+  const listMeta = isSearching
+    ? t('items.count', { count: items.length })
+    : activeCategory
+      ? `${t('items.count', { count: activeCategory.itemCount })} · ${
+          activeCategory.windowStart && activeCategory.windowEnd
+            ? t('items.window', { start: activeCategory.windowStart.slice(0, 5), end: activeCategory.windowEnd.slice(0, 5) })
+            : t('items.allDay')
+        }`
+      : '';
 
-      <div className="md:hidden flex flex-col gap-3">
-        <MenuSearch initialValue={search} />
+  const listHeading = listTitle && (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <h2 className="tf-display text-[36px] text-ink md:text-[44px]">{listTitle}</h2>
+      {listMeta && <span className="tf-num text-[13px] text-muted">{listMeta}</span>}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-5 pt-1">
+      {/* Toolbar: search · counts · unavailable · add item */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-[240px] flex-[1_1_320px]">
+          <MenuSearch initialValue={search} />
+        </div>
+        <span className="tf-num inline-flex h-14 items-center whitespace-nowrap rounded-full bg-paper px-[18px] text-[13px] text-ink max-sm:h-11 max-sm:px-4">
+          {t('subtitle', { items: totalItems, categories: categories.length })}
+        </span>
+        {unavailableCount > 0 && (
+          <span className="tf-num inline-flex h-14 items-center whitespace-nowrap rounded-full bg-ochre px-[18px] text-[13px] text-ink max-sm:h-11 max-sm:px-4" data-testid="menu-unavailable-count">
+            {t('stats.unavailable', { count: unavailableCount })}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => setItemCreateOpen(true)}
+          disabled={itemActions.pending}
+          data-testid="menu-item-add"
+          className={buttonClasses({ variant: 'accent', className: 'h-14 flex-none px-[22px] disabled:opacity-50 max-sm:h-11 max-sm:ml-auto' })}
+        >
+          <Icon name="plus" size={18} />
+          {addItemLabel}
+        </button>
+      </div>
+
+      {/* Phone: categories as a scrolling strip */}
+      <div className="flex flex-col gap-4 md:hidden">
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {categories.map((category) => (
             <button
@@ -244,7 +286,7 @@ export default function MenuClient({ categories, items, unavailableCount, active
               onClick={() => selectCategory(category.id)}
               data-testid={`menu-category-strip-${category.id}`}
               className={
-                'font-medium tafel-tap flex-shrink-0 h-11 px-4 rounded-full text-[15px] whitespace-nowrap transition-colors ' +
+                'tafel-tap inline-flex h-11 flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-4 pr-1.5 text-[15px] font-medium transition-colors ' +
                 (category.id === activeCategoryId
                   ? 'bg-ink text-sheet'
                   : isSearching && matchedCategoryIds.has(category.id)
@@ -252,16 +294,34 @@ export default function MenuClient({ categories, items, unavailableCount, active
                     : 'bg-paper text-ink')
               }
             >
-              {category.name} ({category.itemCount})
+              {category.name}
+              <span
+                className={
+                  'tf-num inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1.5 text-[12px] ' +
+                  (category.id === activeCategoryId ? 'bg-tf-orange text-ink' : 'bg-sheet text-ink')
+                }
+              >
+                {category.itemCount}
+              </span>
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setDialog({ mode: 'create' })}
+            disabled={actions.pending}
+            className="tafel-tap inline-flex h-11 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-paper px-4 text-[15px] font-semibold text-ink"
+          >
+            <Icon name="plus" size={16} />
+            {t('category.add.label').replace(/^\+\s*/, '')}
+          </button>
         </div>
+        {listHeading}
         {itemsSection}
       </div>
 
-      <div className="hidden md:grid md:grid-cols-[280px_1fr] gap-6 items-start">
-        <div className="flex flex-col gap-4">
-          <MenuSearch initialValue={search} />
+      {/* Desktop: categories card + item grid */}
+      <div className="hidden items-start gap-5 md:flex">
+        <div className="w-[280px] flex-none lg:w-[300px]">
           <CategoryList
             categories={categories}
             activeCategoryId={activeCategoryId}
@@ -272,13 +332,16 @@ export default function MenuClient({ categories, items, unavailableCount, active
             pending={actions.pending}
           />
         </div>
-        <div>{itemsSection}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-3.5">
+          {listHeading}
+          {itemsSection}
+        </div>
       </div>
 
       {selectedItem && (
         <>
-          <div className="hidden md:block" data-testid="menu-item-detail-desktop">
-            <DetailPanel title={selectedItem.name} onClose={closeDetail}>
+          <div className="hidden md:block">
+            <DetailPanel testId="menu-item-detail-desktop" title={selectedItem.name} onClose={closeDetail}>
               <ItemDetail
                 item={selectedItem}
                 locale={locale}
@@ -288,8 +351,8 @@ export default function MenuClient({ categories, items, unavailableCount, active
               />
             </DetailPanel>
           </div>
-          <div className="md:hidden" data-testid="menu-item-detail-phone">
-            <DetailSheet open onClose={closeDetail} title={selectedItem.name}>
+          <div className="md:hidden">
+            <DetailSheet testId="menu-item-detail-phone" open onClose={closeDetail} title={selectedItem.name}>
               <ItemDetail
                 item={selectedItem}
                 locale={locale}

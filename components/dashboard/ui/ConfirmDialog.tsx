@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import Icon from '@/components/dashboard/kit/Icon';
 import { buttonClasses } from '@/components/dashboard/kit/Button';
+import Modal from './Modal';
 
 /**
  * ConfirmDialog — centered modal with cancel + confirm. `pending` disables
@@ -42,56 +42,23 @@ export default function ConfirmDialog({
   hideConfirm = false,
   pendingLabel,
 }: ConfirmDialogProps) {
-  const cancelRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (open) cancelRef.current?.focus();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !pending) onCancel();
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, pending, onCancel]);
-
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-ink/55 backdrop-blur-[2px]"
-        onClick={pending ? undefined : onCancel}
-        aria-hidden="true"
-      />
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-label={title}
-        className="relative w-full max-w-[460px] rounded-sheet bg-sheet p-6 text-ink md:p-7"
-      >
-        <span
-          aria-hidden="true"
-          className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full ${destructive ? 'bg-danger-bg text-danger' : 'bg-ochre text-ink'}`}
-        >
-          <Icon name={destructive ? 'alert' : 'check'} size={22} />
-        </span>
-        <h2 className="tf-display text-[32px] text-ink md:text-[36px]">
-          {title}
-        </h2>
-        <div
-          className="mt-2 text-[15px] leading-relaxed text-muted"
-        >
-          {body}
-        </div>
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
+    <Modal
+      title={title}
+      onClose={onCancel}
+      busy={pending}
+      size="sm"
+      layer="top"
+      role="alertdialog"
+      footer={
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
           <button
-            ref={cancelRef}
             type="button"
             onClick={onCancel}
             disabled={pending}
+            autoFocus
             className={buttonClasses({ variant: 'outline' })}
           >
             {cancelLabel}
@@ -110,7 +77,17 @@ export default function ConfirmDialog({
             </button>
           )}
         </div>
+      }
+    >
+      <div className="flex gap-4">
+        <span
+          aria-hidden="true"
+          className={`inline-flex h-11 w-11 flex-none items-center justify-center rounded-full ${destructive ? 'bg-danger-bg text-danger' : 'bg-ochre text-ink'}`}
+        >
+          <Icon name={destructive ? 'alert' : 'check'} size={20} />
+        </span>
+        <div className="min-w-0 flex-1 pt-1 text-[15px] leading-relaxed text-muted">{body}</div>
       </div>
-    </div>
+    </Modal>
   );
 }

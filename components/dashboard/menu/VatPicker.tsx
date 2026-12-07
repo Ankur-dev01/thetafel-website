@@ -17,38 +17,36 @@ export default function VatPicker({ value, onChange, tags, disabled }: VatPicker
 
   return (
     <div>
-      <span
-        className="block text-[14px] text-muted mb-1 font-semibold"
-      >
-        {t('label')}
-      </span>
-      <div className="flex gap-2">
-        {VAT_OPTIONS.map((option) => (
-          <label
-            key={option.value}
-            className={
-              'tafel-tap flex-1 flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer transition-colors ' +
-              (value === option.value ? 'border-tf-orange bg-ochre/30' : 'border-hairline bg-paper')
-            }
-          >
-            <input
-              type="radio"
-              name="vat-rate"
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              disabled={disabled}
-              data-testid={`vat-option-${option.value}`}
-              className="w-4 h-4 accent-tf-orange"
-            />
-            <span className="text-[14px] text-ink font-medium">
+      <span className="mb-2 block text-[14px] font-semibold text-ink">{t('label')}</span>
+      <div className="flex h-12 gap-1 rounded-full bg-paper p-1 ring-1 ring-inset ring-hairline" role="radiogroup" aria-label={t('label')}>
+        {VAT_OPTIONS.map((option) => {
+          const active = value === option.value;
+          return (
+            <label
+              key={option.value}
+              className={
+                'tafel-tap flex flex-1 cursor-pointer items-center justify-center rounded-full px-3 text-[14px] font-semibold transition-colors ' +
+                (active ? 'bg-ink text-sheet' : 'text-ink hover:bg-sheet') +
+                (disabled ? ' cursor-not-allowed opacity-60' : '')
+              }
+            >
+              <input
+                type="radio"
+                name="vat-rate"
+                value={option.value}
+                checked={active}
+                onChange={() => onChange(option.value)}
+                disabled={disabled}
+                data-testid={`vat-option-${option.value}`}
+                className="sr-only"
+              />
               {t(`option.${option.labelKey}`)}
-            </span>
-          </label>
-        ))}
+            </label>
+          );
+        })}
       </div>
       {mismatch && (
-        <p className="mt-1.5 text-[12px] text-tf-orange-text" data-testid="vat-alcohol-warning">
+        <p className="mt-2 rounded-row bg-ochre px-3.5 py-2.5 text-[13px] leading-snug text-ink" data-testid="vat-alcohol-warning">
           {t('warning.alcohol')}
         </p>
       )}

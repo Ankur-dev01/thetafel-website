@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { buttonClasses } from '@/components/dashboard/kit/Button';
+import Icon from '@/components/dashboard/kit/Icon';
 import { useTranslations } from 'next-intl';
 import CategoryItem from './CategoryItem';
 import type { MenuCategory } from '@/lib/dashboard/queries/menu';
@@ -97,34 +97,29 @@ export default function CategoryList({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <h2
-        className="tf-display px-1 text-[28px] text-ink"
-      >
-        {t('category.list.title')}
-      </h2>
+    <aside className="flex flex-col gap-1 rounded-[32px] bg-paper p-4">
+      <h2 className="tf-display mx-2.5 mb-3 mt-1.5 text-[32px] text-ink">{t('category.list.title')}</h2>
 
-      <div className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+      <div className="flex flex-col gap-1">
         {order.map((category) => (
-          <div key={category.id} className="flex-shrink-0 md:flex-shrink md:w-full min-w-[220px] md:min-w-0">
-            <CategoryItem
-              category={category}
-              active={category.id === activeCategoryId}
-              onClick={() => onSelect(category.id)}
-              onEdit={() => onEdit(category)}
-              dragging={draggedId === category.id}
-              dragOver={dragOverId === category.id}
-              onDragStart={() => handleDragStart(category.id)}
-              onDragOver={(e) => handleDragOver(e, category.id)}
-              onDragEnd={handleDragEnd}
-              onDrop={() => handleDrop(category.id)}
-            />
-          </div>
+          <CategoryItem
+            key={category.id}
+            category={category}
+            active={category.id === activeCategoryId}
+            onClick={() => onSelect(category.id)}
+            onEdit={() => onEdit(category)}
+            dragging={draggedId === category.id}
+            dragOver={dragOverId === category.id}
+            onDragStart={() => handleDragStart(category.id)}
+            onDragOver={(e) => handleDragOver(e, category.id)}
+            onDragEnd={handleDragEnd}
+            onDrop={() => handleDrop(category.id)}
+          />
         ))}
       </div>
 
       {reorderError && (
-        <p className="text-[12px] text-danger px-1" data-testid="category-reorder-error">
+        <p className="px-2.5 pt-1 text-[12px] text-danger" data-testid="category-reorder-error">
           {t('category.reorder.error.revert')}
         </p>
       )}
@@ -134,10 +129,11 @@ export default function CategoryList({
         onClick={onAdd}
         disabled={pending}
         data-testid="menu-category-add"
-        className={buttonClasses({ variant: 'outline', size: 'sm', className: 'self-start disabled:opacity-50' })}
+        className="tafel-tap mt-2.5 inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-sheet text-[15px] font-semibold text-ink transition-colors hover:bg-peach disabled:opacity-50"
       >
-        {t('category.add.label')}
+        <Icon name="plus" size={18} />
+        {t('category.add.label').replace(/^\+\s*/, '')}
       </button>
-    </div>
+    </aside>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Icon from '@/components/dashboard/kit/Icon';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 
@@ -48,13 +49,17 @@ export default function MenuSearch({ initialValue }: MenuSearchProps) {
   }, [value]);
 
   return (
-    <input
-      type="search"
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      placeholder={t('placeholder')}
-      data-testid="menu-search"
-      className="tafel-tap h-12 w-full rounded-full border-[1.5px] border-transparent bg-paper px-5 text-[15px] text-ink outline-none transition-colors focus:border-ink"
-    />
+    <label className="flex h-14 w-full items-center gap-2.5 rounded-full border-[1.5px] border-ink bg-paper pl-5 pr-2 transition-shadow focus-within:shadow-[0_0_0_3px_rgba(255,110,13,0.25)]">
+      <Icon name="search" size={19} className="flex-none text-ink" aria-hidden="true" />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder={t('placeholder')}
+        aria-label={t('placeholder')}
+        data-testid="menu-search"
+        className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted/80"
+      />
+    </label>
   );
 }

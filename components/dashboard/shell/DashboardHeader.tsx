@@ -1,6 +1,8 @@
 'use client';
 
 import { Link, usePathname } from '@/i18n/routing';
+import { useTranslations } from 'next-intl';
+import { pageTitleFor, pageTrail } from '@/lib/dashboard/pageTitles';
 import LanguageToggle from './LanguageToggle';
 import ChimeToggle from './ChimeToggle';
 import { useChimeEnabledState } from '@/components/dashboard/orders/useOrderChime';
@@ -9,9 +11,12 @@ import { iconButtonClasses } from '@/components/dashboard/kit/IconButton';
 import TafelWordmark from './TafelWordmark';
 
 /**
- * Sticky header row on the cream main pane: restaurant name (small) left,
- * live-status chip + language toggle right. Page titles are rendered by the
- * pages themselves, not here.
+ * Header on the ink frame (approved design, Dec 2026): a mono breadcrumb
+ * ("dashboard / settings / opening hours") above the condensed caps page
+ * title on the left; live status, language and account on the right. The
+ * title comes from lib/dashboard/pageTitles.ts, so it renders on the server
+ * with the page (no flash) and pages don't repeat it on the cream sheet.
+ * Phone: logo + controls on one row, then "date · restaurant" and the title.
  */
 
 type DashboardHeaderProps = {
@@ -38,19 +43,78 @@ export default function DashboardHeader({
   const showChimeToggle = pathname === '/dashboard/orders';
   const [chimeEnabled, setChimeEnabled] = useChimeEnabledState();
 
+  const t = useTranslations();
+  const entry = pageTitleFor(pathname);
+  const trail = entry ? pageTrail(entry) : [];
+  const titleOf = (ns: string) => t(`${ns}.title` as never) as string;
+  const pageTitle = entry ? titleOf(entry.ns) : restaurantName;
+  const dateLabel = new Intl.DateTimeFormat(locale === 'nl' ? 'nl-NL' : 'en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'Europe/Amsterdam',
+  })
+    .format(new Date())
+    .replace(/\./g, '')
+    .toLowerCase();
+  const isToday = entry?.path === '/dashboard';
+
   return (
     <header className="bg-ink text-sheet">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pb-4 pt-3 md:flex-nowrap md:px-4 md:pr-6 md:py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 px-4 pb-5 pt-3 md:flex-nowrap md:items-end md:px-4 md:pb-5 md:pr-6 md:pt-5">
         {/* Phone (and the sidebar-less kitchen shell): the logo lives here */}
         <span className={showLogout ? 'flex-none' : 'flex-none md:hidden'}>
           <TafelWordmark compact />
         </span>
-        {/* Restaurant name: own full-width line on phones, left of the controls from md up */}
-        <div
-          className="tf-display order-last w-full truncate text-[34px] md:order-none md:w-auto md:min-w-0 md:flex-1 md:text-[28px]"
-          title={restaurantName}
-        >
-          {restaurantName}
+        {/* Breadcrumb + page title: own full-width line on phones, left of the controls from md up */}
+        <div className="order-last w-full min-w-0 md:order-none md:w-auto md:flex-1">
+          {/* Desktop: dashboard / section / page */}
+          <nav
+            aria-label={locale === 'en' ? 'Breadcrumb' : 'Kruimelpad'}
+            className={`tf-num mb-2.5 truncate text-[13px] text-muted-on-dark ${showLogout ? 'hidden' : 'hidden md:block'}`}
+            data-testid="header-breadcrumb"
+          >
+            <Link href="/dashboard" className="hover:text-sheet">
+              dashboard
+            </Link>
+            {trail.map((step, i) => {
+              const last = i === trail.length - 1;
+              if (step.path === '/dashboard') return null;
+              return (
+                <span key={step.path}>
+                  <span aria-hidden="true"> / </span>
+                  {last ? (
+                    <span aria-current="page">{titleOf(step.ns).toLowerCase()}</span>
+                  ) : (
+                    <Link href={step.path} className="hover:text-sheet">
+                      {titleOf(step.ns).toLowerCase()}
+                    </Link>
+                  )}
+                </span>
+              );
+            })}
+            {isToday && (
+              <span suppressHydrationWarning>
+                {' / '}
+                {titleOf('dashboard.today').toLowerCase()} · {dateLabel}
+              </span>
+            )}
+          </nav>
+          {/* Phone + kitchen: date · restaurant */}
+          <p
+            className={`tf-num mb-1.5 truncate text-[12px] text-muted-on-dark ${showLogout ? '' : 'md:hidden'}`}
+            title={restaurantName}
+            suppressHydrationWarning
+          >
+            {dateLabel} · {restaurantName}
+          </p>
+          <h1
+            className="tf-display truncate pb-0.5 text-[44px] text-sheet md:text-[52px] lg:text-[64px]"
+            data-testid="header-title"
+            title={pageTitle}
+          >
+            {pageTitle}
+          </h1>
         </div>
         <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
           <span

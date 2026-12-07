@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { buttonClasses } from '@/components/dashboard/kit/Button';
 import { useTranslations } from 'next-intl';
 import ItemCard from './ItemCard';
 import type { MenuItem } from '@/lib/dashboard/queries/menu';
@@ -10,7 +9,6 @@ type ItemGridProps = {
   items: MenuItem[];
   /** Null while searching across categories — reorder is per-category, so it's disabled then. */
   categoryId: string | null;
-  onAdd: () => void;
   onEdit: (item: MenuItem) => void;
   onToggle86: (item: MenuItem) => void;
   onReorder: (categoryId: string, orderedIds: string[]) => Promise<boolean>;
@@ -29,7 +27,6 @@ type ItemGridProps = {
 export default function ItemGrid({
   items,
   categoryId,
-  onAdd,
   onEdit,
   onToggle86,
   onReorder,
@@ -95,7 +92,7 @@ export default function ItemGrid({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="tf-stagger grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="tf-stagger grid grid-cols-1 gap-3.5 sm:grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
         {order.map((item) => (
           <ItemCard
             key={item.id}
@@ -103,6 +100,7 @@ export default function ItemGrid({
             onEdit={() => onEdit(item)}
             onToggle86={() => onToggle86(item)}
             pending={pending}
+            draggable={reorderable}
             dragging={draggedId === item.id}
             dragOver={dragOverId === item.id}
             onDragStart={() => handleDragStart(item.id)}
@@ -118,16 +116,6 @@ export default function ItemGrid({
           {t('item.reorder.error.revert')}
         </p>
       )}
-
-      <button
-        type="button"
-        onClick={onAdd}
-        disabled={pending}
-        data-testid="menu-item-add"
-        className={buttonClasses({ variant: 'accent', size: 'sm', className: 'self-start disabled:opacity-50' })}
-      >
-        {t('items.add.label')}
-      </button>
     </div>
   );
 }

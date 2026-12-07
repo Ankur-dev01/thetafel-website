@@ -1,7 +1,11 @@
 /**
- * SectionHeader — the page-title primitive (redesign): condensed uppercase
- * Archivo title on the cream sheet, optional Jost subtitle, optional
- * right-slot for actions (wraps under the title on narrow screens).
+ * SectionHeader — the top of a page's cream sheet (redesign).
+ *
+ * The page TITLE now lives in the dark header above the sheet (see
+ * DashboardHeader + lib/dashboard/pageTitles.ts, approved design Dec 2026),
+ * so this renders the optional subtitle and right-slot actions only. `title`
+ * is kept for accessibility tooling and as documentation of which title the
+ * header shows; it is not printed again.
  */
 
 type SectionHeaderProps = {
@@ -11,16 +15,13 @@ type SectionHeaderProps = {
 };
 
 export default function SectionHeader({
-  title,
   subtitle,
   rightSlot,
 }: SectionHeaderProps) {
+  if (!subtitle && !rightSlot) return <div className="pt-1" />;
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4 pb-3">
-      <div className="min-w-0">
-        <h1 className="tf-display text-[48px] text-ink md:text-[64px]">{title}</h1>
-        {subtitle && <p className="mt-2 text-[15px] text-muted">{subtitle}</p>}
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pb-2 pt-1">
+      {subtitle ? <p className="min-w-0 max-w-[720px] text-[15px] leading-relaxed text-muted">{subtitle}</p> : <span />}
       {rightSlot && <div className="flex-shrink-0">{rightSlot}</div>}
     </div>
   );

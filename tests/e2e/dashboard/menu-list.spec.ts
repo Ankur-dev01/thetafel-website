@@ -182,12 +182,13 @@ test.describe('Menu page — categories, items, search, detail (D4.1)', () => {
       await signInAsTestOwner(page)
       await page.goto(`/dashboard/menu?category=${categoryId}`)
 
-      // The greying lives on the card wrapper; `menu-item-{id}` is the inner
-      // link D4.3 split out so the row's action buttons sit outside it.
+      // The card marks itself unavailable and shows a "sold out" badge on
+      // its photo; `menu-item-{id}` is the inner link, so the row's action
+      // buttons sit outside it.
       const card = page.locator(`[data-testid="menu-item-row-${itemId}"]:visible`)
       await expect(card).toHaveCount(1)
-      await expect(card).toHaveClass(/opacity-60/)
-      await expect(card.getByText("86'd")).toBeVisible()
+      await expect(card).toHaveAttribute('data-available', 'false')
+      await expect(card.getByText('uitverkocht')).toBeVisible()
     } finally {
       await cleanupSeededMenu(seeded)
     }
