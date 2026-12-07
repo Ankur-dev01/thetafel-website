@@ -50,7 +50,7 @@ export default function SettingsFrame({ locale, links, children }: SettingsFrame
                         'group flex h-11 items-center gap-3 rounded-full pl-1.5 pr-3 text-[14px] ' +
                         (active
                           ? 'bg-ink font-semibold text-sheet'
-                          : 'font-medium text-ink/80 hover:bg-sheet hover:text-ink')
+                          : 'font-medium text-ink hover:bg-sheet')
                       }
                     >
                       <span

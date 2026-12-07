@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import NotificationsForm from './NotificationsForm'
 import FailureHistory from './FailureHistory'
+import Icon from '@/components/dashboard/kit/Icon'
 
 export const dynamic = 'force-dynamic'
 
@@ -110,9 +111,12 @@ export default async function NotificationsSettingsPage({
     <div className="max-w-[640px]">
       <Link
         href="/dashboard/settings"
-        className="text-[14px] text-muted font-semibold"
+        className="tafel-tap group inline-flex items-center gap-3 text-[15px] font-medium text-ink"
       >
-        &larr; {t('back')}
+        <span aria-hidden="true" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper transition-colors group-hover:bg-ink group-hover:text-sheet">
+          <Icon name="chevL" size={18} />
+        </span>
+        {t('back')}
       </Link>
 
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />

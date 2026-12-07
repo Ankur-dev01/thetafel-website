@@ -4,6 +4,7 @@ import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext
 import { canDeleteAccount } from '@/lib/account/deletion'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
 import DeleteAccountForm from './DeleteAccountForm'
+import Icon from '@/components/dashboard/kit/Icon'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,10 +26,12 @@ export default async function DeleteAccountPage({ params }: { params: Promise<Pa
     <div className="max-w-[640px] pb-12">
       <Link
         href="/dashboard/settings/account"
-        className="text-[14px] text-muted"
-        style={{ ...font, fontWeight: 600 }}
+        className="tafel-tap group inline-flex items-center gap-3 text-[15px] font-medium text-ink"
       >
-        &larr; {t('back')}
+        <span aria-hidden="true" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper transition-colors group-hover:bg-ink group-hover:text-sheet">
+          <Icon name="chevL" size={18} />
+        </span>
+        {t('back')}
       </Link>
 
       <SectionHeader title={t('title')} />

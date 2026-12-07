@@ -49,6 +49,7 @@ export default function PhotoUploadDialog({
   const { uploadPhoto, pending } = useMenuItemActions();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -113,7 +114,10 @@ export default function PhotoUploadDialog({
     }
   }
 
-  const shownPreview = previewUrl ?? currentPhotoUrl;
+  // A saved photo whose file is gone (or won't load) shows the empty picker
+  // instead of a broken image.
+  const savedPhoto = currentPhotoUrl && currentPhotoUrl !== failedSrc ? currentPhotoUrl : null;
+  const shownPreview = previewUrl ?? savedPhoto;
   const title = currentPhotoUrl ? t('replace') : t('upload.title');
 
   return (
@@ -176,7 +180,15 @@ export default function PhotoUploadDialog({
         {shownPreview ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={shownPreview} alt="" data-testid="photo-upload-preview" className="h-full w-full object-cover" />
+            <img
+              src={shownPreview}
+              alt=""
+              data-testid="photo-upload-preview"
+              className="h-full w-full object-cover"
+              onError={() => {
+                if (shownPreview === currentPhotoUrl) setFailedSrc(currentPhotoUrl);
+              }}
+            />
             <span className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink/80 px-4 py-2 text-[14px] font-semibold text-sheet backdrop-blur-sm">
               <Icon name="camera" size={16} />
               {file ? file.name.slice(0, 32) : t('choose')}
