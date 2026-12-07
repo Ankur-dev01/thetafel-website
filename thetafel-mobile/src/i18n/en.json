@@ -19,7 +19,8 @@
     "needsAttention": "Needs attention",
     "chevron": "›",
     "more": "More",
-    "working": "Working…"
+    "working": "Working…",
+    "select": "Choose…"
   },
   "inline_text": {
     "takeawayNotEnabled": "Takeaway is not enabled",
@@ -337,7 +338,10 @@
     "offline": {
       "title": "No internet connection",
       "subtitle": "As soon as you're back online the app syncs automatically."
-    }
+    },
+    "live": "Live",
+    "paused": "Paused",
+    "kitchen": "Kitchen"
   },
   "today": {
     "banners": {
@@ -431,6 +435,49 @@
       "emptyFilteredTitle": "Nothing found",
       "emptyFilteredBody": "Try a different search or status.",
       "errorBody": "Check your connection and try again."
+    },
+    "filter": "Filter",
+    "groups": {
+      "brunch": "Brunch",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "other": "Other"
+    },
+    "card": {
+      "anonymous": "Anonymous guest",
+      "noTable": "No table",
+      "deposit": "Deposit {{amount}} · {{state}}"
+    },
+    "detail": {
+      "when": "When",
+      "where": "Where",
+      "note": "Guest note",
+      "deposit": "Deposit",
+      "message": "Message",
+      "notFoundBody": "It may have been cancelled, moved to another day, or the link is stale.",
+      "noDeposit": "No deposit required for this booking.",
+      "depositPaid": "Paid",
+      "depositPending": "Pending",
+      "depositNone": "Not required",
+      "duration": "{{count}} min",
+      "table": "Table {{tables}}",
+      "noZone": "No zone"
+    },
+    "qr": {
+      "slugMissing": "Booking link not available yet: your restaurant’s public link hasn’t loaded. Pull to refresh.",
+      "helper": "Scan or tap to open this booking’s confirmation page.",
+      "ref": "Ref {{ref}}",
+      "renderFailed": "Couldn’t render the QR image just yet. Try again.",
+      "dialogTitle": "Share booking QR",
+      "a11yShare": "Share booking link",
+      "a11yOpen": "Open booking link",
+      "a11yCopy": "Copy booking link",
+      "a11yQr": "Download or share booking QR"
+    },
+    "filterSheet": {
+      "status": "Status",
+      "source": "Source",
+      "deposit": "Deposit"
     }
   },
   "auth": {
@@ -535,7 +582,8 @@
     "noShowSubmitting": "Marking…"
   },
   "tables": {
-    "title": "Tables"
+    "title": "Tables",
+    "tabDetailTitle": "Tab"
   },
   "share": {
     "title": "Share your booking page",
@@ -862,5 +910,36 @@
     "noItems": "No items on this order.",
     "itemsLoading": "Loading items…",
     "notFoundHint": "It may have been removed, or the link is out of date."
+  },
+  "errors_state": {
+    "offlineTitle": "You are offline",
+    "offlineBody": "Reconnect to load the latest data.",
+    "genericTitle": "Something went wrong",
+    "genericBody": "Please try again. If the problem persists, contact support."
+  },
+  "sheet_text": {
+    "amountToSettle": "Amount to settle",
+    "settleNote": "No payment is charged here. Payment reconciliation runs separately.",
+    "settling": "Settling…",
+    "settle": "Settle",
+    "writeOffReason": "Reason (required, max {{max}})",
+    "writeOffPlaceholder": "e.g. Walk-out, item comped, manager decision",
+    "writeOffRequired": "A reason is required to write off.",
+    "cancelReason": "Reason (optional, max {{max}})",
+    "cancelPlaceholder": "e.g. Kitchen closed, item out of stock",
+    "cancelling": "Cancelling…",
+    "cancelOrder": "Cancel order"
+  },
+  "tabs_ui": {
+    "table": "Table {{label}}",
+    "noTable": "No table",
+    "orders": "Orders",
+    "guests": "Guests",
+    "total": "Total",
+    "open": "Open",
+    "noStaleTitle": "No stale tabs",
+    "noStaleBody": "Nothing has been open longer than four hours.",
+    "noOpenTitle": "No open tabs",
+    "noOpenBody": "When a guest opens a tab, it will show up here."
   }
 }

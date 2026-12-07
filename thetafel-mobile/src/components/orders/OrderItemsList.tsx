@@ -37,13 +37,15 @@ export function OrderItemsList({ items, guestNote, large, showPrices }: Props) {
         return (
           <View key={item.id} style={styles.line}>
             <View style={styles.lineRow}>
-              <Text variant={nameVariant} style={styles.qty}>
-                {item.quantity}×
-              </Text>
+              <View style={[styles.qtyPill, { backgroundColor: semantic.bg.muted }]}>
+                <Text variant={large ? 'num' : 'numS'} style={{ color: semantic.text.primary }}>
+                  {item.quantity}×
+                </Text>
+              </View>
               <Text variant={nameVariant} style={styles.name}>
                 {localisedName(item.name_snapshot, item.name_en, i18n.language)}
               </Text>
-              {showPrices ? <Text tone="secondary">{formatEuros(item.line_total_cents)}</Text> : null}
+              {showPrices ? <Text variant="num" tone="secondary">{formatEuros(item.line_total_cents)}</Text> : null}
             </View>
             {mods.length > 0 ? (
               <Text tone="secondary" variant={large ? 'body' : 'caption'} style={styles.sub}>
@@ -59,8 +61,8 @@ export function OrderItemsList({ items, guestNote, large, showPrices }: Props) {
         );
       })}
       {note ? (
-        <View style={styles.noteBox}>
-          <Text variant="overline" tone="muted">
+        <View style={[styles.noteBox, { backgroundColor: semantic.accent.secondaryTint }]}>
+          <Text variant="overline" tone="secondary">
             {t('order_labels.guestNote')}
           </Text>
           <Text variant={large ? 'bodyStrong' : 'body'} style={{ marginTop: 2 }}>
@@ -82,22 +84,19 @@ const makeStyles = (semantic: Semantic) =>
     },
     lineRow: {
       flexDirection: 'row',
-      alignItems: 'baseline',
+      alignItems: 'center',
       gap: spacing.sm,
     },
-    qty: {
-      minWidth: 28,
-    },
+    qtyPill: { minWidth: 34, height: 26, paddingHorizontal: 6, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
     name: {
       flex: 1,
     },
     sub: {
-      paddingLeft: 28 + spacing.sm,
+      paddingLeft: 34 + spacing.sm,
     },
     noteBox: {
       marginTop: spacing.xs,
       padding: spacing.md,
-      borderRadius: 12,
-      backgroundColor: semantic.bg.muted,
+      borderRadius: 16,
     },
   });

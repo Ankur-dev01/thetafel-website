@@ -18,12 +18,14 @@ import { Platform, Share, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Card, useToast } from '@/components/composite';
+import { Icon } from '@/components/kit';
 import { Button, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { fontFamily, radius, spacing } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 import { bookingPublicUrlFor, useShare } from '@/hooks/useShare';
 import { useT } from '@/i18n';
 
-const QR_DARK = palette.earth;
+const QR_DARK = '#101010';
 const QR_LIGHT = '#ffffff';
 
 const CACHE_DIR = (FileSystem as unknown as { cacheDirectory?: string })
@@ -39,6 +41,7 @@ export function BookingQrCard({ bookingRef, guestName, size = 200 }: Props) {
   const share = useShare();
   const toast = useToast();
   const { t: tr } = useT();
+  const { semantic } = useTheme();
   const svgRef = useRef<{ toDataURL: (cb: (data: string) => void) => void } | null>(null);
   const [busy, setBusy] = useState<'copy' | 'share' | 'open' | 'shareQr' | null>(null);
 
@@ -49,11 +52,10 @@ export function BookingQrCard({ bookingRef, guestName, size = 200 }: Props) {
     return (
       <Card>
         <Text variant="overline" tone="muted">
-          BOOKING LINK
+          {tr('bookings.bookingLink.overline')}
         </Text>
         <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-          Booking link not available yet — your restaurant&rsquo;s public slug
-          hasn&rsquo;t loaded. Pull to refresh.
+          {tr('bookings.qr.slugMissing')}
         </Text>
       </Card>
     );
@@ -114,7 +116,7 @@ export function BookingQrCard({ bookingRef, guestName, size = 200 }: Props) {
         }
       });
       if (!base64) {
-        toast.show("Couldn't render the QR image just yet — try again.", 'error');
+        toast.show(tr('bookings.qr.renderFailed'), 'error');
         return;
       }
       const available = await Sharing.isAvailableAsync();
@@ -133,7 +135,7 @@ export function BookingQrCard({ bookingRef, guestName, size = 200 }: Props) {
       });
       await Sharing.shareAsync(path, {
         mimeType: 'image/png',
-        dialogTitle: `Share booking QR${guestName ? ` for ${guestName}` : ''}`,
+        dialogTitle: `${tr('bookings.qr.dialogTitle')}${guestName ? ` · ${guestName}` : ''}`,
         UTI: 'public.png',
       });
       toast.show(tr('share_toasts.qrReady'), 'success');
@@ -144,111 +146,136 @@ export function BookingQrCard({ bookingRef, guestName, size = 200 }: Props) {
     }
   }
 
-  return (
-    <View style={styles.wrap}>
-      <Card style={styles.qrCard}>
-        <View style={styles.qrBox}>
-          <QRCode
-            value={url}
-            size={size}
-            color={QR_DARK}
-            backgroundColor={QR_LIGHT}
-            ecl="M"
-            quietZone={12}
-            getRef={(c) => {
-              svgRef.current = c;
-            }}
-          />
-        </View>
-        <Text tone="secondary" variant="caption" style={styles.helper}>
-          Scan or tap to open this booking&rsquo;s confirmation page.
-        </Text>
-      </Card>
+  const who = guestName ? ` · ${guestName}` : '';
 
-      <Card>
+  return (
+    <Card style={styles.card}>
+      <View style={styles.label}>
+        <Icon name="qr" size={16} color={semantic.text.muted} />
         <Text variant="overline" tone="muted">
-          BOOKING LINK
+          {tr('bookings.bookingLink.overline')}
         </Text>
-        <Text
-          variant="bodyStrong"
-          selectable
-          numberOfLines={2}
-          style={styles.urlText}>
+      </View>
+      <View style={[styles.qrBox, { borderColor: semantic.border.default }]}>
+        <QRCode
+          value={url}
+          size={size}
+          color={QR_DARK}
+          backgroundColor={QR_LIGHT}
+          ecl="M"
+          quietZone={12}
+          getRef={(c) => {
+            svgRef.current = c;
+          }}
+        />
+      </View>
+      <Text tone="secondary" variant="caption" style={styles.helper}>
+        {tr('bookings.qr.helper')}
+      </Text>
+
+      <View style={[styles.urlBox, { backgroundColor: semantic.bg.muted }]}>
+        <Text selectable numberOfLines={2} style={[styles.urlText, { color: semantic.text.primary }]}>
           {url}
         </Text>
-        <Text tone="muted" variant="caption" style={{ marginTop: spacing.xs }}>
-          Ref {bookingRef}
+        <Text tone="muted" style={styles.refText}>
+          {tr('bookings.qr.ref', { ref: bookingRef })}
         </Text>
-      </Card>
+      </View>
 
       <View style={styles.actions}>
         <Button
-          label={tr("labels.shareLink")}
+          label={tr('labels.shareLink')}
+          icon="share"
           onPress={handleShareLink}
           loading={busy === 'share'}
           disabled={busy !== null}
           fullWidth
           size="lg"
-          accessibilityLabel={`Share booking link${guestName ? ` for ${guestName}` : ''}`}
+          accessibilityLabel={`${tr('bookings.qr.a11yShare')}${who}`}
         />
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Button
+              label={tr('labels.openLink')}
+              icon="external"
+              variant="secondary"
+              onPress={handleOpen}
+              loading={busy === 'open'}
+              disabled={busy !== null}
+              fullWidth
+              accessibilityLabel={`${tr('bookings.qr.a11yOpen')}${who}`}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button
+              label={tr('labels.copyLink')}
+              icon="copy"
+              variant="secondary"
+              onPress={handleCopy}
+              loading={busy === 'copy'}
+              disabled={busy !== null}
+              fullWidth
+              accessibilityLabel={`${tr('bookings.qr.a11yCopy')}${who}`}
+            />
+          </View>
+        </View>
         <Button
-          label={tr("labels.openLink")}
-          variant="secondary"
-          onPress={handleOpen}
-          loading={busy === 'open'}
-          disabled={busy !== null}
-          fullWidth
-          accessibilityLabel={`Open booking link${guestName ? ` for ${guestName}` : ''}`}
-        />
-        <Button
-          label={tr("labels.copyLink")}
-          variant="ghost"
-          onPress={handleCopy}
-          loading={busy === 'copy'}
-          disabled={busy !== null}
-          fullWidth
-          accessibilityLabel={`Copy booking link${guestName ? ` for ${guestName}` : ''}`}
-        />
-        <Button
-          label={tr("labels.downloadShareQr")}
+          label={tr('labels.downloadShareQr')}
+          icon="download"
           variant="ghost"
           onPress={handleShareQrImage}
           loading={busy === 'shareQr'}
           disabled={busy !== null}
           fullWidth
-          accessibilityLabel={`Download or share booking QR${guestName ? ` for ${guestName}` : ''}`}
+          accessibilityLabel={`${tr('bookings.qr.a11yQr')}${who}`}
         />
       </View>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    gap: spacing.lg,
+  card: {
+    alignItems: 'stretch',
   },
-  qrCard: {
+  label: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.xl,
+    gap: 6,
   },
   qrBox: {
-    padding: spacing.md,
-    borderRadius: 20,
+    alignSelf: 'center',
+    marginTop: spacing.lg,
+    padding: spacing.sm,
+    borderRadius: radius.row,
+    borderWidth: 1,
     backgroundColor: '#ffffff',
-    shadowColor: palette.earth,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 3,
   },
   helper: {
     marginTop: spacing.md,
     textAlign: 'center',
   },
+  urlBox: {
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    borderRadius: radius.input,
+    gap: 4,
+  },
   urlText: {
-    marginTop: spacing.xs,
+    fontFamily: fontFamily.mono,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  refText: {
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 12,
   },
   actions: {
-    gap: spacing.md,
+    marginTop: spacing.lg,
+    gap: spacing.sm,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
 });

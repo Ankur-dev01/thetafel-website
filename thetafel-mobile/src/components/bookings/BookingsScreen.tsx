@@ -1,19 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Card, ErrorState, useToast } from '@/components/composite';
-import { Button, Tabs, Text } from '@/components/primitives';
+import { Icon, PressableScale, SectionTitle } from '@/components/kit';
+import { Button, Tabs } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useAllBookings } from '@/hooks/useAllBookings';
 import { useBookings } from '@/hooks/useBookings';
@@ -37,19 +37,13 @@ import { EmptyBookings } from './EmptyBookings';
 import { WalkInSheet } from './WalkInSheet';
 import { errorMessage } from '@/lib/apiErrors';
 
-const GROUP_LABELS: Record<ServiceGroupKey, string> = {
-  brunch: 'Brunch',
-  lunch: 'Lunch',
-  dinner: 'Dinner',
-  other: 'Other',
-};
-
 const GROUP_ORDER: readonly ServiceGroupKey[] = ['brunch', 'lunch', 'dinner', 'other'];
 
 export function BookingsScreen() {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const locale: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
   const bookings = useBookings();
   // "Per dag" (the day view) or "Alle" (every booking, APP-9).
   const [mode, setMode] = useState<'day' | 'all'>('day');
@@ -103,9 +97,8 @@ export function BookingsScreen() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
+      <View style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
-          eyebrow={t('shell.eyebrow')}
           title={t('bookings.title')}
           subtitle={
             mode === 'all'
@@ -124,10 +117,11 @@ export function BookingsScreen() {
               <Button
                 label={
                   activeSheetFilterCount > 0
-                    ? `Filter · ${activeSheetFilterCount}`
-                    : 'Filter'
+                    ? `${t('bookings.filter')} · ${activeSheetFilterCount}`
+                    : t('bookings.filter')
                 }
-                variant="secondary"
+                icon="filter"
+                variant={activeSheetFilterCount > 0 ? 'ink' : 'secondary'}
                 size="sm"
                 onPress={() => setFilterSheet(true)}
               />
@@ -153,9 +147,10 @@ export function BookingsScreen() {
             value={chipFilter}
             onChange={setChipFilter}
             counts={counts}
+            locale={locale}
           />
         ) : null}
-      </SafeAreaView>
+      </View>
 
       {mode === 'all' ? (
         <AllBookingsView list={all} />
@@ -170,8 +165,9 @@ export function BookingsScreen() {
           <RefreshControl
             refreshing={bookings.refreshing}
             onRefresh={bookings.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {bookings.source === 'fixture' ? <DevFixtureBanner /> : null}
@@ -200,10 +196,10 @@ export function BookingsScreen() {
               const rows = grouped[key];
               if (rows.length === 0) return null;
               return (
-                <View key={key} style={{ gap: spacing.md }}>
-                  <Text variant="overline" tone="muted" style={styles.groupTitle}>
-                    {GROUP_LABELS[key]} · {rows.length}
-                  </Text>
+                <View key={key} style={{ gap: spacing.sm }}>
+                  <View style={styles.groupTitle}>
+                    <SectionTitle title={t(`bookings.groups.${key}`)} count={rows.length} />
+                  </View>
                   {rows.map((b) => (
                     <BookingCard
                       key={b.id}
@@ -220,21 +216,26 @@ export function BookingsScreen() {
       </ScrollView>
       )}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('bookings.addWalkIn')}
-        onPress={() => setWalkIn(true)}
-        style={({ pressed }) => [styles.fab, pressed && { opacity: 0.85 }]}>
-        <Text tone="inverse" style={styles.fabGlyph}>
-          ＋
-        </Text>
-      </Pressable>
+      <Animated.View entering={ZoomIn.springify().damping(16)} style={styles.fabWrap}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={t('bookings.addWalkIn')}
+          onPress={() => setWalkIn(true)}
+          scaleTo={0.9}
+          style={({ pressed }) => [
+            styles.fab,
+            { backgroundColor: pressed ? semantic.accent.primaryPressed : semantic.accent.primary },
+          ]}>
+          <Icon name="plus" size={28} strokeWidth={2.2} color={semantic.accent.onAccent} />
+        </PressableScale>
+      </Animated.View>
 
       <BookingFilterSheet
         visible={filterSheet}
         onDismiss={() => setFilterSheet(false)}
         value={sheetFilters}
         onApply={setSheetFilters}
+        locale={locale}
       />
 
       <WalkInSheet
@@ -283,26 +284,20 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   groupTitle: {
     paddingHorizontal: spacing.xs,
+    paddingTop: spacing.xs,
   },
-  fab: {
+  fabWrap: {
     position: 'absolute',
     right: spacing.lg,
     bottom: spacing.xl,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: palette.amber,
+  },
+  fab: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: palette.amber,
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
-  },
-  fabGlyph: {
-    fontSize: 30,
-    lineHeight: 32,
-    fontFamily: 'Jost_500Medium',
+    borderWidth: 4,
+    borderColor: semantic.bg.default,
   },
 });

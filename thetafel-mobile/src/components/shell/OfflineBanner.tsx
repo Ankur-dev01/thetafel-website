@@ -16,7 +16,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { fontFamily, motion, palette, spacing } from '@/design-system';
+import { fontFamily, motion, spacing } from '@/design-system';
+import { Icon } from '@/components/kit/Icon';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useT } from '@/i18n';
@@ -63,6 +64,7 @@ export function OfflineBanner() {
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
           accessibilityLabel={tr('shell.offline.title')}>
+          <Icon name="wifiOff" size={16} color="#101010" strokeWidth={2.1} />
           <Text style={styles.label}>{tr('shell.offline.title')}</Text>
         </View>
       </SafeAreaView>
@@ -78,14 +80,20 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 999,
   },
+  // Redesign: an ochre "needs attention" capsule floating under the status bar.
   banner: {
-    backgroundColor: palette.amberDark,
-    paddingVertical: spacing.sm,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+    backgroundColor: '#f9db50',
+    paddingVertical: 9,
     paddingHorizontal: spacing.base,
+    borderRadius: 999,
     alignItems: 'center',
   },
   label: {
-    color: palette.cream,
+    color: '#101010',
     fontFamily: fontFamily.bodyMedium,
     fontSize: 13,
     textAlign: 'center',

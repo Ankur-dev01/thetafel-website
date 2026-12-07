@@ -9,3 +9,4 @@ export { LoadingView } from './LoadingView';
 export { Skeleton, SkeletonListRow } from './Skeleton';
 export { ListRow } from './ListRow';
 export { Avatar } from './Avatar';
+export { Notice } from './Notice';

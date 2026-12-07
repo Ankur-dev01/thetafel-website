@@ -1,15 +1,9 @@
-import { useMemo } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  type PressableProps,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
-import { radius, spacing, type Semantic } from '@/design-system';
+import { radius, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { Icon } from '@/components/kit/Icon';
+import { PressableScale } from '@/components/kit/PressableScale';
 import { Text } from '../primitives/Text';
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
@@ -18,71 +12,55 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   meta?: string;
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
+  /** Show a chevron when the row navigates (default: when pressable and no trailing). */
+  chevron?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function ListRow({
-  title,
-  subtitle,
-  meta,
-  leading,
-  trailing,
-  onPress,
-  disabled,
-  style,
-  ...rest
-}: Props) {
+// List row (redesign): a rounded row; pressable rows spring and tint.
+export function ListRow({ title, subtitle, meta, leading, trailing, chevron, onPress, disabled, style, ...rest }: Props) {
   const { semantic } = useTheme();
-  const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const Wrapper = onPress ? Pressable : View;
-  return (
-    <Wrapper
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={title}
-      disabled={disabled}
-      onPress={onPress}
-      android_ripple={onPress ? { color: 'rgba(30,21,8,0.05)' } : undefined}
-      style={({ pressed }: { pressed?: boolean } = {}) => [
-        styles.row,
-        pressed && { backgroundColor: semantic.bg.muted },
-        style,
-      ]}
-      {...rest}>
-      {leading ? <View style={styles.leading}>{leading}</View> : null}
-      <View style={styles.body}>
+  const showChevron = chevron ?? (!!onPress && !trailing);
+  const content = (
+    <>
+      {leading ? <View style={{ alignItems: 'center', justifyContent: 'center' }}>{leading}</View> : null}
+      <View style={{ flex: 1 }}>
         <Text variant="bodyStrong">{title}</Text>
         {subtitle ? (
-          <Text tone="secondary" variant="caption" style={{ marginTop: 2 }}>
+          <Text tone="muted" variant="caption" style={{ marginTop: 2 }}>
             {subtitle}
           </Text>
         ) : null}
       </View>
       {meta ? (
-        <Text tone="muted" variant="caption" style={{ marginRight: spacing.sm }}>
+        <Text tone="muted" variant="numS" style={{ marginRight: spacing.xs }}>
           {meta}
         </Text>
       ) : null}
       {trailing ? <View>{trailing}</View> : null}
-    </Wrapper>
+      {showChevron ? <Icon name="chevR" size={18} color={semantic.text.muted} /> : null}
+    </>
   );
-}
-
-const makeStyles = (semantic: Semantic) => StyleSheet.create({
-  row: {
+  const rowStyle: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.base,
     paddingVertical: spacing.md,
-    borderRadius: radius.sm,
+    borderRadius: radius.row,
     gap: spacing.md,
-    minHeight: 56,
-    backgroundColor: 'transparent',
-  },
-  leading: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  body: {
-    flex: 1,
-  },
-});
+    minHeight: 60,
+  };
+  if (!onPress) return <View style={[rowStyle, style]}>{content}</View>;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      disabled={disabled}
+      onPress={onPress}
+      scaleTo={0.985}
+      style={({ pressed }) => [rowStyle, pressed && { backgroundColor: semantic.bg.muted }, style]}
+      {...rest}>
+      {content}
+    </PressableScale>
+  );
+}

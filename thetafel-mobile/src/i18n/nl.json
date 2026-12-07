@@ -19,7 +19,8 @@
     "needsAttention": "Vraagt aandacht",
     "chevron": "›",
     "more": "Meer",
-    "working": "Bezig…"
+    "working": "Bezig…",
+    "select": "Kies…"
   },
   "inline_text": {
     "takeawayNotEnabled": "Afhalen is niet ingeschakeld",
@@ -337,7 +338,10 @@
     "offline": {
       "title": "Geen internetverbinding",
       "subtitle": "Zodra je weer online bent, synchroniseert de app automatisch."
-    }
+    },
+    "live": "Live",
+    "paused": "Gepauzeerd",
+    "kitchen": "Keuken"
   },
   "today": {
     "banners": {
@@ -431,6 +435,49 @@
       "emptyFilteredTitle": "Niets gevonden",
       "emptyFilteredBody": "Probeer een andere zoekterm of status.",
       "errorBody": "Controleer je verbinding en probeer het opnieuw."
+    },
+    "filter": "Filter",
+    "groups": {
+      "brunch": "Brunch",
+      "lunch": "Lunch",
+      "dinner": "Diner",
+      "other": "Overig"
+    },
+    "card": {
+      "anonymous": "Anonieme gast",
+      "noTable": "Geen tafel",
+      "deposit": "Aanbetaling {{amount}} · {{state}}"
+    },
+    "detail": {
+      "when": "Wanneer",
+      "where": "Waar",
+      "note": "Notitie van de gast",
+      "deposit": "Aanbetaling",
+      "message": "Bericht",
+      "notFoundBody": "Mogelijk is hij geannuleerd, naar een andere dag verplaatst, of is de link verlopen.",
+      "noDeposit": "Geen aanbetaling nodig voor deze reservering.",
+      "depositPaid": "Betaald",
+      "depositPending": "In afwachting",
+      "depositNone": "Niet nodig",
+      "duration": "{{count}} min",
+      "table": "Tafel {{tables}}",
+      "noZone": "Geen zone"
+    },
+    "qr": {
+      "slugMissing": "Reserveringslink nog niet beschikbaar: de openbare link van je restaurant is nog niet geladen. Trek omlaag om te verversen.",
+      "helper": "Scan of tik om de bevestigingspagina van deze reservering te openen.",
+      "ref": "Ref {{ref}}",
+      "renderFailed": "De QR-afbeelding kon nog niet worden gemaakt. Probeer het opnieuw.",
+      "dialogTitle": "Reserverings-QR delen",
+      "a11yShare": "Reserveringslink delen",
+      "a11yOpen": "Reserveringslink openen",
+      "a11yCopy": "Reserveringslink kopiëren",
+      "a11yQr": "Reserverings-QR downloaden of delen"
+    },
+    "filterSheet": {
+      "status": "Status",
+      "source": "Bron",
+      "deposit": "Aanbetaling"
     }
   },
   "auth": {
@@ -535,7 +582,8 @@
     "noShowSubmitting": "Bezig…"
   },
   "tables": {
-    "title": "Tafels"
+    "title": "Tafels",
+    "tabDetailTitle": "Rekening"
   },
   "share": {
     "title": "Deel je reserveringspagina",
@@ -862,5 +910,36 @@
     "noItems": "Geen items bij deze bestelling.",
     "itemsLoading": "Items laden…",
     "notFoundHint": "Misschien is de bestelling verwijderd of is de link verouderd."
+  },
+  "errors_state": {
+    "offlineTitle": "Je bent offline",
+    "offlineBody": "Maak opnieuw verbinding om de nieuwste gegevens te laden.",
+    "genericTitle": "Er ging iets mis",
+    "genericBody": "Probeer het opnieuw. Blijft het misgaan, neem dan contact op met support."
+  },
+  "sheet_text": {
+    "amountToSettle": "Af te rekenen",
+    "settleNote": "Hier wordt niets afgeschreven. De betaalcontrole loopt apart.",
+    "settling": "Afrekenen…",
+    "settle": "Afrekenen",
+    "writeOffReason": "Reden (verplicht, max {{max}})",
+    "writeOffPlaceholder": "bijv. Weggelopen, item gratis, besluit manager",
+    "writeOffRequired": "Een reden is verplicht om af te boeken.",
+    "cancelReason": "Reden (optioneel, max {{max}})",
+    "cancelPlaceholder": "bijv. Keuken dicht, item op",
+    "cancelling": "Annuleren…",
+    "cancelOrder": "Bestelling annuleren"
+  },
+  "tabs_ui": {
+    "table": "Tafel {{label}}",
+    "noTable": "Geen tafel",
+    "orders": "Bestellingen",
+    "guests": "Gasten",
+    "total": "Totaal",
+    "open": "Open",
+    "noStaleTitle": "Geen oude rekeningen",
+    "noStaleBody": "Niets staat langer dan vier uur open.",
+    "noOpenTitle": "Geen open rekeningen",
+    "noOpenBody": "Zodra een gast een rekening opent, verschijnt die hier."
   }
 }

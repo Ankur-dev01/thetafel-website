@@ -6,7 +6,6 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   SectionList,
@@ -15,8 +14,9 @@ import {
 } from 'react-native';
 
 import { Card, EmptyState, ErrorState } from '@/components/composite';
-import { Input, Text } from '@/components/primitives';
-import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { FilterPill, SectionTitle } from '@/components/kit';
+import { Input } from '@/components/primitives';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import type { AllBookingsState } from '@/hooks/useAllBookings';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
@@ -76,17 +76,16 @@ export function AllBookingsView({ list }: Props) {
         clearButtonMode="while-editing"
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-        <Chip label={t('bookings.all.upcoming')} active={scope === 'upcoming'} onPress={() => list.setScope('upcoming')} styles={styles} />
-        <Chip label={t('bookings.all.past')} active={scope === 'past'} onPress={() => list.setScope('past')} styles={styles} />
+        <FilterPill label={t('bookings.all.upcoming')} active={scope === 'upcoming'} onPress={() => list.setScope('upcoming')} />
+        <FilterPill label={t('bookings.all.past')} active={scope === 'past'} onPress={() => list.setScope('past')} />
         <View style={styles.chipDivider} />
-        <Chip label={t('bookings.all.status.all')} active={status == null} onPress={() => list.setStatus(null)} styles={styles} />
+        <FilterPill label={t('bookings.all.status.all')} active={status == null} onPress={() => list.setStatus(null)} />
         {STATUS_FILTERS.map((s) => (
-          <Chip
+          <FilterPill
             key={s}
             label={t(`bookings.all.status.${s}`)}
             active={status === s}
             onPress={() => list.setStatus(status === s ? null : s)}
-            styles={styles}
           />
         ))}
       </ScrollView>
@@ -95,7 +94,7 @@ export function AllBookingsView({ list }: Props) {
 
   let empty: React.ReactNode = null;
   if (list.loading) {
-    empty = <ActivityIndicator color={palette.amber} style={styles.spinner} />;
+    empty = <ActivityIndicator color={semantic.accent.primary} style={styles.spinner} />;
   } else if (list.error) {
     empty = (
       <Card>
@@ -125,9 +124,9 @@ export function AllBookingsView({ list }: Props) {
       ListHeaderComponent={header}
       ListEmptyComponent={<View style={styles.emptyWrap}>{empty}</View>}
       renderSectionHeader={({ section }) => (
-        <Text variant="overline" tone="muted" style={styles.sectionTitle}>
-          {section.title} · {section.data.length}
-        </Text>
+        <View style={styles.sectionTitle}>
+          <SectionTitle title={section.title} count={section.data.length} />
+        </View>
       )}
       renderItem={({ item }) => (
         <View style={styles.row}>
@@ -137,7 +136,7 @@ export function AllBookingsView({ list }: Props) {
       onEndReached={list.loadMore}
       onEndReachedThreshold={0.5}
       ListFooterComponent={
-        list.loadingMore ? <ActivityIndicator color={palette.amber} style={styles.spinner} /> : null
+        list.loadingMore ? <ActivityIndicator color={semantic.accent.primary} style={styles.spinner} /> : null
       }
       contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
       showsVerticalScrollIndicator={false}
@@ -145,34 +144,15 @@ export function AllBookingsView({ list }: Props) {
         <RefreshControl
           refreshing={list.refreshing}
           onRefresh={list.refresh}
-          tintColor={palette.amber}
-          colors={[palette.amber]}
+          tintColor={semantic.accent.primary}
+          colors={[semantic.accent.primary]}
+          progressBackgroundColor={semantic.bg.elevated}
         />
       }
     />
   );
 }
 
-type ChipProps = {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  styles: ReturnType<typeof makeStyles>;
-};
-
-function Chip({ label, active, onPress, styles }: ChipProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={[styles.chip, active && styles.chipActive]}>
-      <Text style={[styles.chipText, active ? styles.chipTextActive : styles.chipTextIdle]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-// Chip shape copied from BookingFilterChips so both views match.
 const makeStyles = (semantic: Semantic) =>
   StyleSheet.create({
     body: {
@@ -191,32 +171,9 @@ const makeStyles = (semantic: Semantic) =>
     },
     chipDivider: {
       width: 1,
-      height: 20,
+      height: 28,
       backgroundColor: semantic.border.default,
       marginHorizontal: spacing.xs,
-    },
-    chip: {
-      paddingHorizontal: spacing.base,
-      paddingVertical: spacing.sm,
-      borderRadius: radius.pill,
-      backgroundColor: semantic.bg.muted,
-      borderWidth: 1,
-      borderColor: semantic.border.default,
-    },
-    chipActive: {
-      backgroundColor: palette.amber,
-      borderColor: palette.amber,
-    },
-    chipText: {
-      fontFamily: fontFamily.bodyMedium,
-      fontSize: 13,
-    },
-    chipTextActive: {
-      color: palette.cream,
-    },
-    // Theme text colour so idle chips stay readable in dark mode.
-    chipTextIdle: {
-      color: semantic.text.primary,
     },
     sectionTitle: {
       paddingHorizontal: spacing.xs,

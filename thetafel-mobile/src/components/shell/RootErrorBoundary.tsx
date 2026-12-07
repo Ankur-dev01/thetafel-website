@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { homeAppTab } from '@/lib/appTabs';
@@ -32,14 +32,14 @@ export function RootErrorBoundary({ error, retry }: Props) {
             <Text variant="overline" tone="accent">
               {t('shell.errorBoundary.eyebrow')}
             </Text>
-            <Text variant="h1" style={{ marginTop: spacing.sm }}>
+            <Text variant="displayL" style={{ marginTop: spacing.sm }}>
               {t('shell.errorBoundary.title')}
             </Text>
             <Text tone="secondary" style={{ marginTop: spacing.sm }}>
               {t('shell.errorBoundary.subtitle')}
             </Text>
-            <View style={styles.errorBox}>
-              <Text tone="inverse" variant="caption">
+            <View style={[styles.errorBox, { backgroundColor: semantic.tone.danger.bg }]}>
+              <Text variant="numS" style={{ color: semantic.tone.danger.fg }}>
                 {error?.message ?? String(error)}
               </Text>
             </View>
@@ -64,7 +64,7 @@ export function RootErrorBoundary({ error, retry }: Props) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: palette.night,
+    backgroundColor: '#101010',
   },
   safe: {
     flex: 1,
@@ -75,9 +75,8 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   errorBox: {
-    backgroundColor: palette.danger,
     padding: spacing.md,
-    borderRadius: 12,
+    borderRadius: 16,
     marginVertical: spacing.base,
   },
 });

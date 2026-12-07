@@ -13,7 +13,7 @@ export {
   typography,
   minTapTarget,
 } from './tokens';
-export type { GradientToken, Semantic, TypographyVariant } from './tokens';
+export type { GradientToken, Semantic, ToneName, TypographyVariant } from './tokens';
 export { theme } from './theme';
 export type { Theme } from './theme';
 export { useTafelFonts, fontMap } from './fonts';

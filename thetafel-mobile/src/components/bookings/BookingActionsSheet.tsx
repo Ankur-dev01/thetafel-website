@@ -50,6 +50,8 @@ export function BookingActionsSheet({
         {canSeat ? (
           <Button
             label={submitting === 'attend' ? t('sheets.seating') : t('sheets.markSeated')}
+            icon="check"
+            size="lg"
             onPress={onAttend}
             loading={submitting === 'attend'}
             fullWidth
@@ -61,6 +63,8 @@ export function BookingActionsSheet({
             <Button
               label={submitting === 'noShow' ? t('sheets.marking') : t('sheets.markNoShow')}
               variant="secondary"
+              icon="eyeOff"
+              size="lg"
               onPress={onNoShow}
               disabled={!canNoShow || submitting !== null}
               loading={submitting === 'noShow'}
@@ -81,6 +85,8 @@ export function BookingActionsSheet({
           <Button
             label={t("bookings_fields.cancelBooking")}
             variant="destructive"
+            icon="close"
+            size="lg"
             onPress={onCancel}
             disabled={submitting !== null}
             fullWidth
@@ -101,8 +107,8 @@ export function BookingActionsSheet({
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
   deferred: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: semantic.border.default,
-    paddingTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: 18,
+    backgroundColor: semantic.bg.muted,
   },
 });

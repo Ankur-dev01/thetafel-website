@@ -1,19 +1,18 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, ErrorState, useToast } from '@/components/composite';
-import { Text } from '@/components/primitives';
+import { Button } from '@/components/primitives';
+import { SectionTitle } from '@/components/kit';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { formatTime, useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
@@ -110,9 +109,8 @@ export function OrdersScreen() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
+      <View>
         <ScreenHeader
-          eyebrow={t('shell.eyebrow')}
           title={t('orders.title')}
           subtitle={
             orders.fetchedAt
@@ -122,22 +120,20 @@ export function OrdersScreen() {
               : t('orders.subtitle')
           }
           trailing={
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label={t('orders.history.link')}
               accessibilityLabel={t('orders.history.title')}
-              hitSlop={8}
+              variant="secondary"
+              size="sm"
+              icon="clock"
               onPress={() => router.push('/orders/history')}
-              style={({ pressed }) => [styles.historyBtn, pressed && { opacity: 0.7 }]}>
-              <Text variant="bodyStrong" tone="accent">
-                {t('orders.history.link')}
-              </Text>
-            </Pressable>
+            />
           }
         />
         {orders.data ? (
           <OrderFilterChips value={filter} onChange={setFilter} counts={counts} locale={locale} />
         ) : null}
-      </SafeAreaView>
+      </View>
 
       <ScrollView
         contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
@@ -146,8 +142,9 @@ export function OrdersScreen() {
           <RefreshControl
             refreshing={orders.refreshing}
             onRefresh={orders.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {orders.source === 'fixture' ? <DevFixtureBanner /> : null}
@@ -175,9 +172,7 @@ export function OrdersScreen() {
                 if (rows.length === 0) return null;
                 return (
                   <View key={section} style={{ gap: spacing.md }}>
-                    <Text variant="overline" tone="muted" style={styles.groupTitle}>
-                      {t(`orders.sections.${section}`)} · {rows.length}
-                    </Text>
+                    <SectionTitle title={t(`orders.sections.${section}`)} count={rows.length} style={styles.groupTitle} />
                     {(isKitchen
                       ? [...rows].sort((a, b) =>
                           b.created_at.localeCompare(a.created_at),
@@ -218,9 +213,7 @@ export function OrdersScreen() {
                 orders, so finished ones stay out of those views. */}
             {filter === 'all' && orders.data.completedToday.length > 0 ? (
               <View style={{ gap: spacing.md }}>
-                <Text variant="overline" tone="muted" style={styles.groupTitle}>
-                  {t('orders.sections.finishedToday')} · {orders.data.completedToday.length}
-                </Text>
+                <SectionTitle title={t('orders.sections.finishedToday')} count={orders.data.completedToday.length} style={styles.groupTitle} />
                 {orders.data.completedToday.map((o) => (
                   <OrderCard
                     key={o.id}
@@ -246,16 +239,11 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   body: {
     padding: spacing.lg,
+    paddingTop: spacing.sm,
     paddingBottom: spacing.xxxl,
     gap: spacing.xl,
   },
   groupTitle: {
     paddingHorizontal: spacing.xs,
-  },
-  historyBtn: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 999,
-    backgroundColor: semantic.bg.muted,
   },
 });

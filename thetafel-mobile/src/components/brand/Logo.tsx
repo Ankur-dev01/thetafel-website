@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { fontFamily, palette } from '@/design-system';
+import { palette } from '@/design-system';
 
 type Tone = 'earth' | 'cream' | 'amber';
 type Variant = 'wordmark' | 'mark';
@@ -30,7 +30,19 @@ const MARK_PATHS = [
 // Mark aspect ratio 648.2 : 583.1 ≈ 1.11 : 1 (slightly wider than tall).
 const MARK_ASPECT = 648.2 / 583.1;
 
-// `wordmark` = text render (Raleway Bold), min 24pt per PRD §34.
+const LOGO_VIEWBOX = '28215 30964.9 144.5 26.2';
+const LOGO_PATHS = [
+  'M28242.2 30969.1H28217.3C28216 30969.1 28215 30968.1 28215 30966.9V30964.9H28244.6L28244.6 30966.9C28244.6 30968.1 28243.5 30969.1 28242.2 30969.1V30969.1Z',
+  'M28233.4 30976.3C28233.3 30978 28235.1 30979.7 28236.3 30980.7C28237.4 30981.5 28238.6 30982.3 28239.8 30983C28240.2 30983.1 28240.2 30983.6 28240 30983.8C28238.9 30985.2 28236.7 30987 28235.3 30988.1L28231.5 30991C28231.3 30991.1 28231 30991.1 28230.8 30991C28230.7 30990.9 28230.6 30990.7 28230.6 30990.5V30974.7C28230.6 30974.2 28230.7 30973.8 28230.9 30973.3C28231.5 30972.1 28232.8 30971.5 28234.2 30971.5L28244 30971.5C28244.2 30971.5 28244.4 30971.6 28244.4 30971.7C28244.5 30971.8 28244.6 30972.1 28244.4 30972.2L28240.7 30976.7C28240.5 30976.8 28240.4 30977 28240.3 30977C28240.1 30977 28239.9 30977 28239.7 30976.9C28238.7 30975.8 28237.4 30974.8 28235.8 30974.7C28235.3 30974.6 28234.9 30974.6 28234.5 30974.8C28233.8 30975.1 28233.4 30975.7 28233.4 30976.3V30976.3Z',
+  'M28219.9 30983C28221.7 30981.9 28223.2 30981 28224.7 30979.5C28225.5 30978.7 28226.4 30977.5 28226.3 30976.3C28226.3 30975.5 28225.7 30974.8 28224.7 30974.7C28223.5 30974.5 28222.3 30975 28221.4 30975.7C28220.8 30976 28220.4 30976.4 28219.9 30976.8C28219.7 30977 28219.4 30977 28219.2 30976.8L28218.2 30975.6L28215.3 30972.3C28215.1 30972.1 28215 30972 28215.1 30971.8C28215.2 30971.6 28215.4 30971.5 28215.6 30971.5L28225.5 30971.5C28227 30971.5 28228.4 30972.1 28228.9 30973.5C28229 30973.9 28229.1 30974.3 28229.1 30974.7V30990.5C28229.1 30990.8 28229 30990.9 28228.8 30991C28228.6 30991.1 28228.4 30991.1 28228.2 30991L28224.4 30988C28222.9 30986.9 28220.9 30985.2 28219.7 30983.9C28219.5 30983.6 28219.6 30983.1 28219.9 30983H28219.9Z',
+  'M28272.6 30969H28264.1V30991H28260V30969H28251.5V30965.4H28272.6V30969ZM28281 30965.4H28284.9L28294.8 30991H28290.6L28287.9 30984H28278L28275.3 30991H28271L28281 30965.4ZM28287.1 30981.1L28283 30969.8L28278.7 30981.1H28287.1ZM28298 30991V30965.4H28315V30969H28302V30976.6H28312.9V30980H28302V30991H28298ZM28336.4 30987.4V30991H28318.8V30965.4H28336.1V30969H28322.9V30976.3H28334.3V30979.6H28322.9V30987.4H28336.4ZM28340.6 30991V30965.4H28344.6V30987.4H28358.3V30991H28340.6Z',
+];
+const LOGO_ASPECT = 144.5 / 26.2;
+
+// Official Tafel lockup (mark + TAFEL wordmark), verbatim from
+// thetafel-website/components/home/svgs.tsx → `TafelLogo` (first four paths;
+// the rest of that artboard sits outside its viewBox). Do not modify.
+// `wordmark` = the official lockup vector (redesign: was a Raleway text render).
 // `mark` = official TafelBrandMark vector, min 20pt per PRD §34.
 export function Logo({
   tone = 'earth',
@@ -39,8 +51,8 @@ export function Logo({
   style,
   ...rest
 }: Props) {
-  const height = size ?? (variant === 'wordmark' ? 32 : 24);
-  const safeHeight = Math.max(height, variant === 'wordmark' ? 24 : 20);
+  const height = size ?? (variant === 'wordmark' ? 22 : 24);
+  const safeHeight = Math.max(height, variant === 'wordmark' ? 14 : 16);
   const clearSpace = Math.round(safeHeight * 0.35); // ≈ x-height clear space
   const color = toneColor[tone];
 
@@ -67,6 +79,7 @@ export function Logo({
     );
   }
 
+  const w = Math.round(safeHeight * LOGO_ASPECT);
   return (
     <View
       accessibilityRole="image"
@@ -77,17 +90,11 @@ export function Logo({
         style,
       ]}
       {...rest}>
-      <Text
-        style={[
-          styles.text,
-          {
-            color,
-            fontSize: safeHeight,
-            lineHeight: safeHeight * 1.05,
-          },
-        ]}>
-        Tafel
-      </Text>
+      <Svg width={w} height={safeHeight} viewBox={LOGO_VIEWBOX}>
+        {LOGO_PATHS.map((d, i) => (
+          <Path key={i} d={d} fill={color} />
+        ))}
+      </Svg>
     </View>
   );
 }
@@ -95,10 +102,5 @@ export function Logo({
 const styles = StyleSheet.create({
   wrap: {
     alignSelf: 'flex-start',
-  },
-  text: {
-    fontFamily: fontFamily.displayBold,
-    letterSpacing: -0.5,
-    includeFontPadding: false,
   },
 });

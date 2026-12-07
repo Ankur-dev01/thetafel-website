@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { palette, radius, spacing, typography, type Semantic } from '@/design-system';
+import { fontFamily, radius, spacing, typography, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { Text } from './Text';
 
@@ -41,16 +41,18 @@ export const Input = forwardRef<TextInput, Props>(function Input(
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const [focused, setFocused] = useState(false);
 
+  // Redesign: white field on cream (raised well on dark), hairline border
+  // that turns ink (cream in dark) on focus, red on error.
   const borderColor = error
     ? semantic.status.danger
     : focused
-      ? palette.amber
-      : semantic.border.strong;
+      ? semantic.ink.bg
+      : semantic.border.default;
 
   return (
     <View style={[styles.wrap, containerStyle]}>
       {label ? (
-        <Text variant="caption" tone="secondary" style={styles.label}>
+        <Text tone="secondary" style={styles.label}>
           {label}
         </Text>
       ) : null}
@@ -59,8 +61,8 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           styles.field,
           {
             borderColor,
-            backgroundColor: editable ? semantic.bg.elevated : semantic.bg.subtle,
-            opacity: editable ? 1 : 0.7,
+            borderWidth: focused || error ? 1.5 : 1,
+            backgroundColor: editable ? semantic.bg.elevated : semantic.bg.muted,
           },
         ]}>
         {leadingIcon ? <View style={styles.icon}>{leadingIcon}</View> : null}
@@ -68,7 +70,8 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           ref={ref}
           editable={editable}
           placeholderTextColor={semantic.text.muted}
-          selectionColor={palette.amber}
+          selectionColor={semantic.accent.primary}
+          cursorColor={semantic.accent.primary}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -97,18 +100,20 @@ export const Input = forwardRef<TextInput, Props>(function Input(
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
   wrap: {
-    gap: spacing.xs,
+    gap: 6,
   },
   label: {
     marginLeft: spacing.xs,
+    fontFamily: fontFamily.bodyMedium,
+    fontSize: 14,
+    lineHeight: 18,
   },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radius.input,
-    borderWidth: 1,
-    paddingHorizontal: spacing.base,
-    minHeight: 48,
+    paddingHorizontal: 18,
+    minHeight: 54,
   },
   input: {
     flex: 1,

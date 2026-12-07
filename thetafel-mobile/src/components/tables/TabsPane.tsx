@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, ErrorState } from '@/components/composite';
-import { Text } from '@/components/primitives';
+import { SectionTitle } from '@/components/kit';
 import { spacing } from '@/design-system';
 import { useT } from '@/i18n';
 import { matchesTabFilter } from '@/lib/tabs/state';
@@ -24,7 +24,8 @@ type Props = {
 };
 
 export function TabsPane({ data, loading, errorMessage, onRetry, now }: Props) {
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const locale: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
   const [filter, setFilter] = useState<TabFilterKey>('all');
 
   const counts = useMemo<Record<TabFilterKey, number>>(() => {
@@ -56,24 +57,20 @@ export function TabsPane({ data, loading, errorMessage, onRetry, now }: Props) {
   const totals: TabsTotals = data.totals;
 
   return (
-    <View style={{ gap: spacing.lg }}>
+    <View style={{ gap: spacing.md }}>
       <TabsStatTiles totals={totals} />
-      <TabFilterChips value={filter} onChange={setFilter} counts={counts} />
+      <TabFilterChips value={filter} onChange={setFilter} counts={counts} locale={locale} />
 
       {visible.length === 0 ? (
         <EmptyTabs
-          title={filter === 'stale' ? 'No stale tabs' : 'No open tabs'}
-          description={
-            filter === 'stale'
-              ? 'Nothing has been open longer than four hours.'
-              : 'When a guest opens a tab, it will show up here.'
-          }
+          title={filter === 'stale' ? t('tabs_ui.noStaleTitle') : t('tabs_ui.noOpenTitle')}
+          description={filter === 'stale' ? t('tabs_ui.noStaleBody') : t('tabs_ui.noOpenBody')}
         />
       ) : (
         <>
-          <Text variant="overline" tone="muted" style={styles.sectionHeader}>
-            OPEN · {visible.length}
-          </Text>
+          <View style={styles.sectionHeader}>
+            <SectionTitle title={t('tabs_ui.open')} count={visible.length} />
+          </View>
           {visible.map((tab) => (
             <TabCard
               key={tab.id}

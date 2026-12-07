@@ -10,7 +10,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
@@ -120,14 +119,13 @@ export function ShareScreen() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
+      <View style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
           showBack
-          eyebrow={t('shell.eyebrow')}
           title={t('share.title')}
           subtitle={t('share.subtitle')}
         />
-      </SafeAreaView>
+      </View>
 
       <ScrollView
         contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}

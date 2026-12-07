@@ -15,7 +15,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Sheet } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 import { formatMoneyCents, useT } from '@/i18n';
 
 const MAX = 500;
@@ -54,7 +54,7 @@ export function RefundOrderSheet({
       subtitle={t('orders.refund.preamble')}
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
-        <Card style={styles.notice}>
+        <Card variant="well">
           {amountCents != null ? (
             <Text variant="bodyStrong">
               {t('orders.refund.amount', { amount: formatMoneyCents(amountCents) })}
@@ -106,9 +106,6 @@ export function RefundOrderSheet({
 }
 
 const styles = StyleSheet.create({
-  notice: {
-    backgroundColor: palette.amberLight,
-  },
   actions: {
     flexDirection: 'row',
     gap: spacing.md,

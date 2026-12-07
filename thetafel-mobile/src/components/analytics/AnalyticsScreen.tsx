@@ -6,7 +6,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TafelApiError } from '@/api';
 import { Card, ErrorState, LoadingView } from '@/components/composite';
@@ -40,10 +39,9 @@ export function AnalyticsScreen() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: semantic.bg.default }}>
+      <View style={{ backgroundColor: semantic.bg.default }}>
         <ScreenHeader
           showBack
-          eyebrow={t('shell.eyebrow')}
           title={t('analytics.title')}
           subtitle={subtitle}
         />
@@ -57,7 +55,7 @@ export function AnalyticsScreen() {
             <ActivityIndicator color={palette.amber} style={styles.rangeSpinner} />
           ) : null}
         </View>
-      </SafeAreaView>
+      </View>
 
       {a.loading && !a.data ? (
         <LoadingView label={t("labels.loading")} />

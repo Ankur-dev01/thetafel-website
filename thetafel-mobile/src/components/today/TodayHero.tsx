@@ -1,8 +1,10 @@
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { GradientBackdrop } from '@/components/brand';
+import { Logo } from '@/components/brand';
 import { Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { fontFamily, radius, spacing } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
   eyebrow: string;
@@ -10,40 +12,48 @@ type Props = {
   subtitle?: string;
 };
 
+// Shift greeting (redesign): an ink block in both themes — orange mono
+// eyebrow, cream condensed-caps line, and the Tafel mark as a quiet
+// watermark. Always cream text (it never sits on a light surface).
 export function TodayHero({ eyebrow, title, subtitle }: Props) {
+  const { isDark } = useTheme();
   return (
-    <View style={styles.hero}>
-      <GradientBackdrop variant="heroCinematic" />
-      <View style={styles.inner}>
-        <Text variant="overline" tone="accent">
-          {eyebrow}
-        </Text>
-        {/* The hero sits on a dark backdrop in both themes, so its text is
-            always cream — `tone="inverse"` turns dark grey in dark mode. */}
-        <Text variant="displayL" style={{ marginTop: spacing.sm, color: palette.cream }}>
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text
-            style={{ marginTop: spacing.sm, opacity: 0.85, color: palette.cream }}
-            numberOfLines={2}>
-            {subtitle}
-          </Text>
-        ) : null}
+    <Animated.View
+      entering={FadeInDown.duration(380)}
+      style={[styles.hero, isDark && { borderWidth: 1, borderColor: 'rgba(255,246,236,0.08)' }]}>
+      <View style={styles.watermark} pointerEvents="none">
+        <Logo variant="mark" tone="amber" size={170} style={{ opacity: 0.11 }} />
       </View>
-    </View>
+      <Text style={styles.eyebrow}>{eyebrow}</Text>
+      <Text variant="displayL" style={{ marginTop: spacing.sm, color: '#fff6ec' }}>
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text style={{ marginTop: spacing.sm, color: 'rgba(255,246,236,0.72)' }} numberOfLines={2}>
+          {subtitle}
+        </Text>
+      ) : null}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   hero: {
     overflow: 'hidden',
-    borderRadius: 24,
-    backgroundColor: palette.night,
-    minHeight: 200,
+    borderRadius: radius.block,
+    backgroundColor: '#101010',
+    padding: spacing.xl,
+    paddingTop: spacing.xxl,
+    minHeight: 190,
     justifyContent: 'flex-end',
   },
-  inner: {
-    padding: spacing.xl,
+  watermark: { position: 'absolute', right: -46, bottom: -40 },
+  eyebrow: {
+    color: '#ff8d34',
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
   },
 });

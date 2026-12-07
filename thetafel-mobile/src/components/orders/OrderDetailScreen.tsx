@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -10,10 +9,13 @@ import {
 
 import { TafelApiError } from '@/api';
 import { getOrder } from '@/api/orders';
-import { Card, ErrorState, useToast } from '@/components/composite';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+
+import { Card, ErrorState, Notice, useToast } from '@/components/composite';
+import { Icon, Pill, PressableScale, type IconName } from '@/components/kit';
 import { Button, Text } from '@/components/primitives';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { fontFamily, motion, radius, spacing, type Semantic } from '@/design-system';
 import { useCan, useCanAcceptOrders, useCanOpenAppTab } from '@/hooks/useMe';
 import { useTheme } from '@/hooks/use-theme';
 import { useOrders } from '@/hooks/useOrders';
@@ -98,8 +100,8 @@ export function OrderDetailScreen() {
   const [busy, setBusy] = useState<'advance' | 'cancel' | 'refund' | null>(null);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: 'Order' });
-  }, [navigation]);
+    navigation.setOptions({ title: t('orders.detailTitle') });
+  }, [navigation, t]);
 
   // Friendly NL/EN text, never the raw server code (APP-9). When the order on
   // screen was out of date, refresh it so the right buttons show.
@@ -179,8 +181,9 @@ export function OrderDetailScreen() {
               if (!listed) void loadSingle();
               void orders.refresh();
             }}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {orders.source === 'fixture' ? <DevFixtureBanner /> : null}
@@ -221,6 +224,7 @@ export function OrderDetailScreen() {
         <View style={styles.actionBar}>
           <Button
             label={t("labels.actions")}
+            icon="more"
             onPress={() => setActionsOpen(true)}
             fullWidth
             size="lg"
@@ -264,7 +268,7 @@ export function OrderDetailScreen() {
 }
 
 function OrderDetailBody({ order }: { order: OrderListRow }) {
-  const { semantic } = useTheme();
+  const { semantic, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t, i18n } = useT();
   const lang: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
@@ -290,51 +294,62 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
         ? t('order_labels.takeaway')
         : t('order_labels.noTable');
 
+  const label = (icon: IconName, text: string) => (
+    <View style={styles.label}>
+      <Icon name={icon} size={16} color={semantic.text.muted} />
+      <Text variant="overline" tone="muted">{text}</Text>
+    </View>
+  );
+
   return (
     <>
-      <Card>
-        <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text variant="overline" tone="accent">
-              {type.toUpperCase()}
-            </Text>
-            <Text variant="h1" style={{ marginTop: spacing.xs }}>
-              {order.order_ref}
-            </Text>
-            <Text tone="secondary" style={{ marginTop: spacing.xs }}>
-              {t(order.item_count === 1 ? 'order_labels.itemOne' : 'order_labels.itemsMany', { count: order.item_count })} · {formatEuros(order.total_cents)}
-            </Text>
-          </View>
+      {/* Hero: ink block in both themes (same as booking detail). */}
+      <Animated.View
+        entering={FadeInDown.duration(motion.enter)}
+        style={[styles.hero, isDark && styles.heroDarkEdge]}>
+        <View style={styles.heroTop}>
+          <Text style={styles.heroEyebrow}>{type}</Text>
           <OrderStatusChip status={order.status} />
         </View>
-        {nextLabel ? (
-          <View style={styles.hintRow}>
-            <Text tone="muted" variant="caption">
-              {t('order_labels.nextStep', { step: nextLabel })}
-            </Text>
-          </View>
-        ) : null}
-        {waitsForTab ? (
-          <View style={styles.hintRow}>
-            <Text tone="secondary">{t('orders_tab.awaitsClose')}</Text>
-            {canOpenTab ? (
-              <Button
-                label={t('orders_tab.viewTab')}
-                variant="secondary"
-                size="sm"
-                onPress={() => router.push(`/tables/${order.tab_id}`)}
-                style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
-              />
-            ) : null}
-          </View>
-        ) : null}
-      </Card>
+        <Text variant="displayXL" style={styles.heroRef} numberOfLines={1} adjustsFontSizeToFit>
+          {order.order_ref}
+        </Text>
+        <View style={styles.heroMeta}>
+          <Pill tone="onShell" icon="bag">
+            {t(order.item_count === 1 ? 'order_labels.itemOne' : 'order_labels.itemsMany', { count: order.item_count })}
+          </Pill>
+          <Pill tone="onShell" num>
+            {formatEuros(order.total_cents)}
+          </Pill>
+        </View>
+      </Animated.View>
+
+      {nextLabel ? (
+        <Notice tone="info" icon="arrow">
+          {t('order_labels.nextStep', { step: nextLabel })}
+        </Notice>
+      ) : null}
+      {waitsForTab ? (
+        <Notice tone="attention" icon="tabs">
+          <Text variant="caption" style={{ color: semantic.tone.attention.fg }}>
+            {t('orders_tab.awaitsClose')}
+          </Text>
+          {canOpenTab ? (
+            <Button
+              label={t('orders_tab.viewTab')}
+              icon="tabs"
+              variant="ink"
+              size="sm"
+              onPress={() => router.push(`/tables/${order.tab_id}`)}
+              style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
+            />
+          ) : null}
+        </Notice>
+      ) : null}
 
       <Card>
-        <Text variant="overline" tone="muted">
-          {t('order_labels.lineItems')}
-        </Text>
-        <View style={{ marginTop: spacing.sm }}>
+        {label('orders', t('order_labels.lineItems'))}
+        <View style={{ marginTop: spacing.md }}>
           {order.items && order.items.length > 0 ? (
             <OrderItemsList items={order.items} guestNote={order.guest_note} showPrices />
           ) : (
@@ -345,75 +360,72 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
         </View>
       </Card>
 
-      <Card>
-        <Text variant="overline" tone="muted">
-          {t('order_labels.when')}
-        </Text>
-        <Text variant="h3" style={{ marginTop: spacing.xs }}>
-          {t('order_labels.placedAt', { time: formatTime(order.created_at, lang) })}
-        </Text>
-        <Text tone="secondary" variant="caption">
-          {placedToday
-            ? elapsedLabel(order.created_at, undefined, lang)
-            : formatCivilDate(placedDay, lang, 'long')}
-        </Text>
-        {order.pickup_time ? (
-          <>
-            <View style={{ height: spacing.sm }} />
-            <Text variant="h3">{t('order_labels.pickupAt', { time: formatTime(order.pickup_time, lang) })}</Text>
-            <Text tone="secondary" variant="caption">
-              {t('order_labels.requestedByGuest')}
-            </Text>
-          </>
-        ) : null}
-      </Card>
+      <View style={styles.twoUp}>
+        <Card style={styles.half}>
+          {label('clock', t('order_labels.when'))}
+          <Text variant="numL" style={{ marginTop: spacing.sm }}>
+            {formatTime(order.created_at, lang)}
+          </Text>
+          <Text tone="muted" variant="caption">
+            {placedToday
+              ? elapsedLabel(order.created_at, undefined, lang)
+              : formatCivilDate(placedDay, lang, 'long')}
+          </Text>
+          {order.pickup_time ? (
+            <View style={[styles.pickup, { backgroundColor: semantic.tone.progress.bg }]}>
+              <Text variant="caption" style={{ color: semantic.tone.progress.fg }}>
+                {t('order_labels.pickupAt', { time: formatTime(order.pickup_time, lang) })}
+              </Text>
+              <Text variant="caption" style={{ color: semantic.tone.progress.fg, opacity: 0.8 }}>
+                {t('order_labels.requestedByGuest')}
+              </Text>
+            </View>
+          ) : null}
+        </Card>
+        <Card style={styles.half}>
+          {label('table', t('order_labels.where'))}
+          <Text variant="h3" style={{ marginTop: spacing.sm }} numberOfLines={2}>
+            {tableOrTab}
+          </Text>
+          <Text tone="muted" variant="caption" numberOfLines={2}>
+            {t('order_labels.guest', { name: order.guest_name ?? '—' })}
+          </Text>
+          {order.tab_id && canOpenTab ? (
+            <PressableScale
+              accessibilityRole="link"
+              accessibilityLabel={t("a11y_labels.viewTab")}
+              onPress={() => router.push(`/tables/${order.tab_id}`)}
+              hitSlop={8}
+              style={styles.viewTabLink}>
+              <Text tone="accent" variant="bodyStrong">
+                {t('orders_tab.viewTab')}
+              </Text>
+              <Icon name="arrow" size={15} color={semantic.text.accent} strokeWidth={2.1} />
+            </PressableScale>
+          ) : null}
+        </Card>
+      </View>
 
       <Card>
-        <Text variant="overline" tone="muted">
-          {t('order_labels.where')}
-        </Text>
-        <Text variant="h3" style={{ marginTop: spacing.xs }}>
-          {tableOrTab}
-        </Text>
-        <Text tone="secondary" variant="caption">
-          {t('order_labels.guest', { name: order.guest_name ?? '—' })}
-        </Text>
-        {order.tab_id && canOpenTab ? (
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={t("a11y_labels.viewTab")}
-            onPress={() => router.push(`/tables/${order.tab_id}`)}
-            hitSlop={8}
-            style={styles.viewTabLink}>
-            <Text tone="accent" variant="bodyStrong">
-              {t('orders_tab.viewTab')} ›
-            </Text>
-          </Pressable>
-        ) : null}
-      </Card>
-
-      <Card>
-        <Text variant="overline" tone="muted">
-          {t('order_labels.totals')}
-        </Text>
+        {label('euro', t('order_labels.totals'))}
         <View style={styles.totalsRow}>
           <Text tone="secondary">{t('order_labels.subtotal')}</Text>
-          <Text>{formatEuros(order.subtotal_cents)}</Text>
+          <Text variant="num">{formatEuros(order.subtotal_cents)}</Text>
         </View>
         <View style={styles.totalsRow}>
           <Text tone="secondary">{t('order_labels.vat')}</Text>
-          <Text>{formatEuros(order.vat_cents)}</Text>
+          <Text variant="num">{formatEuros(order.vat_cents)}</Text>
         </View>
-        <View
-          style={[styles.totalsRow, styles.totalsRowStrong]}>
-          <Text variant="bodyStrong">{t('order_labels.totalLabel')}</Text>
-          <Text variant="bodyStrong">{formatEuros(order.total_cents)}</Text>
+        <View style={[styles.totalsRow, styles.totalsRowStrong]}>
+          <Text variant="h3">{t('order_labels.totalLabel')}</Text>
+          <Text variant="numL">{formatEuros(order.total_cents)}</Text>
         </View>
-        <Text tone="muted" variant="caption" style={{ marginTop: spacing.xs }}>
-          {t('order_labels.paymentStatus', { status: t(`order_labels.payment.${order.payment_status}`, { defaultValue: order.payment_status }) })}
-        </Text>
+        <View style={{ marginTop: spacing.md, alignSelf: 'flex-start' }}>
+          <Pill tone={order.payment_status === 'paid' ? 'done' : 'neutral'} icon="card" size="sm">
+            {t('order_labels.paymentStatus', { status: t(`order_labels.payment.${order.payment_status}`, { defaultValue: order.payment_status }) })}
+          </Pill>
+        </View>
       </Card>
-
     </>
   );
 }
@@ -425,36 +437,74 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   body: {
     padding: spacing.lg,
-    paddingBottom: 120,
-    gap: spacing.lg,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    paddingBottom: 140,
     gap: spacing.md,
   },
-  hintRow: {
+  hero: {
+    borderRadius: radius.block,
+    backgroundColor: '#101010',
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
+  heroDarkEdge: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,246,236,0.08)',
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  heroEyebrow: {
+    color: '#ff8d34',
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  heroRef: {
+    color: '#fff6ec',
+  },
+  heroMeta: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  label: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  twoUp: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  half: {
+    flex: 1,
+  },
+  pickup: {
     marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: semantic.border.default,
+    padding: spacing.sm,
+    borderRadius: radius.sm,
   },
   viewTabLink: {
-    marginTop: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: semantic.border.default,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: spacing.md,
   },
   totalsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginTop: spacing.sm,
   },
   totalsRowStrong: {
     marginTop: spacing.md,
     paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
     borderTopColor: semantic.border.default,
   },
   actionBar: {
@@ -462,10 +512,5 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     left: spacing.lg,
     right: spacing.lg,
     bottom: spacing.xl,
-    shadowColor: palette.earth,
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
   },
 });

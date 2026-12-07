@@ -1,4 +1,5 @@
 import { Card, EmptyState } from '@/components/composite';
+import { useT } from '@/i18n';
 
 type Props = {
   title?: string;
@@ -6,15 +7,10 @@ type Props = {
 };
 
 export function EmptyOrders({ title, description }: Props) {
+  const { t } = useT();
   return (
     <Card>
-      <EmptyState
-        title={title ?? 'No orders right now'}
-        description={
-          description ??
-          'Orders will appear here the moment guests place them. Pull to refresh, or wait for the next poll.'
-        }
-      />
+      <EmptyState iconName="orders" title={title ?? t('empty.noOrders')} description={description ?? t('orders.emptyDescription')} />
     </Card>
   );
 }

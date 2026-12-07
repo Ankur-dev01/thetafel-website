@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Sheet } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 import { formatEuros } from '@/lib/format';
 import { useT } from '@/i18n';
 
@@ -33,16 +33,15 @@ export function SettleTabSheet({
       subtitle={t("sheets.settleSubtitle")}
       dismissible={!submitting}>
       <View style={{ gap: spacing.base }}>
-        <Card style={styles.notice}>
+        <Card variant="well">
           <Text variant="overline" tone="muted">
-            AMOUNT TO SETTLE
+            {t('sheet_text.amountToSettle')}
           </Text>
-          <Text variant="displayL" style={{ marginTop: spacing.xs }}>
+          <Text variant="numL" style={{ marginTop: spacing.sm, fontSize: 34, lineHeight: 40 }}>
             {formatEuros(totalCents)}
           </Text>
           <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-            No Mollie call is made here — payment reconciliation runs
-            separately.
+            {t('sheet_text.settleNote')}
           </Text>
         </Card>
 
@@ -55,7 +54,8 @@ export function SettleTabSheet({
             style={{ flex: 1 }}
           />
           <Button
-            label={submitting ? 'Settling…' : 'Settle'}
+            label={submitting ? t('sheet_text.settling') : t('sheet_text.settle')}
+            icon="check"
             onPress={() => void onConfirm()}
             loading={submitting}
             style={{ flex: 1 }}
@@ -67,9 +67,6 @@ export function SettleTabSheet({
 }
 
 const styles = StyleSheet.create({
-  notice: {
-    backgroundColor: palette.amberLight,
-  },
   actions: {
     flexDirection: 'row',
     gap: spacing.md,

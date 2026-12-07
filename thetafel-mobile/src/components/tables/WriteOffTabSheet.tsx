@@ -56,19 +56,19 @@ export function WriteOffTabSheet({
       <View style={{ gap: spacing.base }}>
         <View style={styles.total}>
           <Text tone="secondary">{t("inline_text.amountToWriteOff")}</Text>
-          <Text variant="bodyStrong">{formatEuros(totalCents)}</Text>
+          <Text variant="numL">{formatEuros(totalCents)}</Text>
         </View>
 
         <Input
-          label={`Reason (required, max ${MAX})`}
-          placeholder="e.g. Walk-out, item comped, manager decision"
+          label={t('sheet_text.writeOffReason', { max: MAX })}
+          placeholder={t('sheet_text.writeOffPlaceholder')}
           value={reason}
           onChangeText={(t) => setReason(t.slice(0, MAX))}
           onBlur={() => setTouched(true)}
           multiline
           numberOfLines={4}
           editable={!submitting}
-          error={showError ? 'A reason is required to write off.' : undefined}
+          error={showError ? t('sheet_text.writeOffRequired') : undefined}
         />
         <Text tone="muted" variant="caption">
           {trimmed.length} / {MAX}

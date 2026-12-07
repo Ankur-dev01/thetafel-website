@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
 import type { TodayOrder, TodayOrderStatus, TodayPayload } from '@/api';
-import { Card, EmptyState, ListRow } from '@/components/composite';
-import { Button, StatusChip, Text, type Status } from '@/components/primitives';
-import { spacing, type Semantic } from '@/design-system';
+import { Card, EmptyState } from '@/components/composite';
+import { PressableScale, SectionTitle } from '@/components/kit';
+import { Button, IconButton, StatusChip, Text, type Status } from '@/components/primitives';
+import { fontFamily, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { formatEuros, formatTime } from '@/lib/format';
@@ -42,7 +43,7 @@ function needsAction(o: TodayOrder): boolean {
 export function OrdersPreview({ orders, openTabs }: Props) {
   const { t } = useT();
   const { locale } = useRestaurantTime();
-  const { semantic } = useTheme();
+  const { semantic, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const needing = orders.filter(needsAction);
   const active = needing.slice(0, 4);
@@ -56,9 +57,7 @@ export function OrdersPreview({ orders, openTabs }: Props) {
       const single = openTabs.count === 1 && tabs.length === 1 ? tabs[0] : null;
       return (
         <Card>
-          <View style={styles.sectionHeader}>
-            <Text variant="h3">{t('inline_text.activeOrders')}</Text>
-          </View>
+          <SectionTitle title={t('inline_text.activeOrders')} />
           <EmptyState
             title={
               openTabs.count === 1
@@ -74,9 +73,7 @@ export function OrdersPreview({ orders, openTabs }: Props) {
     }
     return (
       <Card>
-        <View style={styles.sectionHeader}>
-          <Text variant="h3">{t('inline_text.activeOrders')}</Text>
-        </View>
+        <SectionTitle title={t('inline_text.activeOrders')} onSeeAll={() => router.push('/orders')} seeAllLabel={t('today_labels.seeAllOrders')} />
         <EmptyState
           title={t('empty.noActiveOrders')}
           description={t('today_orders.emptyDescription')}
@@ -88,34 +85,49 @@ export function OrdersPreview({ orders, openTabs }: Props) {
   }
 
   return (
-    <Card padding="none">
+    // Redesign: the web's ink "Active orders" panel — cream-on-ink in light
+    // mode, a raised charcoal panel in dark mode — with one dark row per order.
+    <Card variant="ink" padding="sm" style={isDark && { borderWidth: 1, borderColor: semantic.border.default }}>
       <View style={styles.header}>
         <View style={styles.sectionHeader}>
-          <Text variant="h3">{t("inline_text.activeOrders")}</Text>
-          <Text tone="muted" variant="caption">
-            {/* Counts the active orders this card is about — it used to count
-                every order of the day (finished and cancelled too), so the
-                number never matched the list under "Active orders". */}
-            {t('today_orders.total', { count: needing.length })}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text variant="h2" style={{ color: '#fff6ec' }} numberOfLines={1}>
+              {t('inline_text.activeOrders')}
+            </Text>
+            {/* Counts the active orders this card is about (not every order of the day). */}
+            <Text style={[styles.count, { marginTop: 2 }]}>{t('today_orders.total', { count: needing.length })}</Text>
+          </View>
+          <IconButton icon="arrow" variant="light" size={44} accessibilityLabel={t('today_labels.seeAllOrders')} onPress={() => router.push('/orders')} />
         </View>
       </View>
-      {active.map((o, i) => (
-        <View key={o.id}>
-          <ListRow
-            title={`${t('orders.detailTitle')} ${o.order_ref}`}
-            subtitle={`${labelFor(o, t('order_labels.takeaway'))} · ${formatEuros(o.total_cents)}`}
-            meta={formatTime(o.pickup_time ?? o.created_at)}
-            trailing={<StatusChip status={STATUS_MAP[o.status]} />}
+      <View style={{ gap: spacing.sm }}>
+        {active.map((o) => (
+          <PressableScale
+            key={o.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('orders.detailTitle')} ${o.order_ref}`}
+            scaleTo={0.985}
             onPress={() => router.push(`/orders/${o.id}`)}
-          />
-          {i < active.length - 1 ? <View style={styles.divider} /> : null}
-        </View>
-      ))}
+            style={({ pressed }) => [styles.orderRow, pressed && { backgroundColor: '#2a2826' }]}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.ref} numberOfLines={1}>
+                {o.order_ref}
+              </Text>
+              <Text style={styles.meta} numberOfLines={1}>
+                {labelFor(o, t('order_labels.takeaway'))} · {formatTime(o.pickup_time ?? o.created_at)}
+              </Text>
+            </View>
+            <View style={{ alignItems: 'flex-end', gap: 6 }}>
+              <StatusChip status={STATUS_MAP[o.status]} />
+              <Text style={styles.price}>{formatEuros(o.total_cents)}</Text>
+            </View>
+          </PressableScale>
+        ))}
+      </View>
       <View style={styles.footer}>
         <Button
           label={t("today_labels.seeAllOrders")}
-          variant="ghost"
+          variant="light"
           onPress={() => router.push('/orders')}
           fullWidth
         />
@@ -130,23 +142,30 @@ function labelFor(order: TodayOrder, takeawayLabel: string): string {
   return `${type}${who}`;
 }
 
-const makeStyles = (semantic: Semantic) => StyleSheet.create({
+const makeStyles = (_semantic: Semantic) => StyleSheet.create({
   header: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
   },
   sectionHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: spacing.md,
     alignItems: 'center',
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: semantic.border.default,
-    marginHorizontal: spacing.base,
+  count: { color: 'rgba(255,246,236,0.62)', fontFamily: fontFamily.monoMedium, fontSize: 12, lineHeight: 16 },
+  orderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.base,
+    borderRadius: radius.row,
+    backgroundColor: '#1f1d1b',
   },
+  ref: { color: '#fff6ec', fontFamily: fontFamily.display, fontSize: 22, lineHeight: 24, textTransform: 'uppercase' },
+  meta: { color: 'rgba(255,246,236,0.66)', fontFamily: fontFamily.body, fontSize: 13, lineHeight: 18 },
+  price: { color: '#fff6ec', fontFamily: fontFamily.monoMedium, fontSize: 15, lineHeight: 20 },
   footer: {
-    padding: spacing.md,
+    paddingTop: spacing.md,
   },
 });

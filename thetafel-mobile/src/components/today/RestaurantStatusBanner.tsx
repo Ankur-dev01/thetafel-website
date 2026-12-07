@@ -19,7 +19,8 @@ import { StyleSheet, View } from 'react-native';
 import { pauseRestaurant, resumeRestaurant, TafelApiError } from '@/api';
 import { useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { fontFamily, radius, spacing } from '@/design-system';
+import { Icon } from '@/components/kit/Icon';
 import { useCan } from '@/hooks/useMe';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -50,8 +51,10 @@ export function RestaurantStatusBanner() {
         : t('today.banners.pausedManual')
     : t('today.banners.pastDue');
 
-  const tintBg = paused ? '#5a1f08' : '#4a3b08';
-  const tintText = paused ? '#ffe8d8' : '#fff5c7';
+  // Redesign: paused = orange "in progress" block, past due = ochre
+  // "needs attention" block; ink text and an ink icon tile on both.
+  const tintBg = paused ? semantic.tone.progress.bg : semantic.tone.attention.bg;
+  const tintText = '#101010';
 
   async function handleToggle() {
     const action = restaurant?.paused ? 'resume' : 'pause';
@@ -77,7 +80,12 @@ export function RestaurantStatusBanner() {
 
   return (
     <View style={[styles.wrap, { backgroundColor: tintBg }]}>
-      <Text style={[styles.text, { color: tintText }]}>{message}</Text>
+      <View style={styles.top}>
+        <View style={styles.iconTile}>
+          <Icon name={paused ? 'pause' : 'alert'} size={20} color={tintBg} strokeWidth={2.1} />
+        </View>
+        <Text style={[styles.text, { color: tintText }]}>{message}</Text>
+      </View>
       {canPause ? (
         <View style={{ marginTop: spacing.sm }}>
           <Button
@@ -90,7 +98,7 @@ export function RestaurantStatusBanner() {
                   ? t('common.loading')
                   : t('today.banners.pause')
             }
-            variant={paused ? 'primary' : 'secondary'}
+            variant="ink"
             onPress={handleToggle}
             loading={busy}
             disabled={busy}
@@ -98,9 +106,6 @@ export function RestaurantStatusBanner() {
           />
         </View>
       ) : null}
-      {/* Reference `semantic` to keep the theme-flip connection; the banner
-          tints are deliberately dark-on-dark regardless of mode. */}
-      <View style={{ height: 0, backgroundColor: semantic.border.default }} />
     </View>
   );
 }
@@ -108,11 +113,14 @@ export function RestaurantStatusBanner() {
 const styles = StyleSheet.create({
   wrap: {
     padding: spacing.base,
-    borderRadius: 16,
-    marginBottom: spacing.lg,
+    borderRadius: radius.card,
   },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconTile: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#101010', alignItems: 'center', justifyContent: 'center' },
   text: {
-    fontWeight: '600' as const,
-    color: palette.cream,
+    flex: 1,
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 15,
+    lineHeight: 21,
   },
 });

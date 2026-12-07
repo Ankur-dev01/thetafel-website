@@ -17,9 +17,9 @@ export const palette = {
   cream: '#fff6ec',        // Brandbook warm cream (lightest neutral).
   warm: '#ffecd3',         // Brandbook warm neutral (subtle warm surface).
   warm2: '#fdf5c8',        // Brandbook light ochre neutral (soft page tint).
-  amber: '#e84f03',        // Brandbook Primary base (burnt orange) — CTAs.
-  amberDark: '#b83f02',    // Pressed state derived from primary (−~15% L).
-  amberLight: '#ffd5a7',   // Brandbook Primary lightest tint (surface tint).
+  amber: '#ff6e0d',        // Tafel orange (redesign accent, Brandbook primary 400).
+  amberDark: '#e84f03',    // Pressed orange (Brandbook primary base).
+  amberLight: '#ffe7cc',   // Soft orange tint.
   earth: '#101010',        // Brandbook near-black (primary text / dark bg).
   earthMid: '#434343',     // Brandbook dark grey (secondary text).
   stone: '#767676',        // Brandbook mid grey (muted text / icons).
@@ -27,8 +27,9 @@ export const palette = {
   night: '#101010',        // Brandbook near-black (dark surfaces).
   green: '#25d366',        // WhatsApp brand green — semantic use only.
   // Derived status hues (warm-system compatible).
-  success: '#4a7c2a',      // Kept — warm forest green, semantic success.
-  danger: '#b3391a',       // Kept — warm red-orange, semantic danger.
+  success: '#2e5a1e',      // Sage ink — semantic success.
+  sage: '#d5e6c1',         // Sage — "done" blocks and chips.
+  danger: '#b3261e',       // Semantic danger.
   white: '#ffffff',
   black: '#000000',
 
@@ -76,96 +77,147 @@ export const colors = {
   green: palette.green,
 } as const;
 
-// ─── Semantic tokens ───────────────────────────────────────────────────────
-// Names deliberately map onto Brandbook roles so screens don't hard-code hex.
-// Two parallel sets, one per scheme. `useTheme()` returns the active one.
-// The top-level `semantic` export stays as a backwards-compat alias pointing
-// at the active scheme (dark by default — see A1 note below).
+// ─── Semantic tokens (redesign, Dec 2026) ──────────────────────────────────
+// Matches the web dashboard redesign Ankur approved on Dec 6 2026: an ink
+// shell, cream sheets, Tafel orange as the one accent, ochre yellow for
+// "needs attention" and sage for "done". Two parallel sets, one per scheme;
+// `useTheme()` returns the active one. Both sets have the same shape.
+//
+//   shell  — the ink frame at the top of every screen (logo, restaurant name)
+//   bg     — the sheet that slides over the shell, and the cards on it
+//   tone   — one colour pair per meaning, for chips, pills and colour blocks
+//   ink    — the strongest-contrast surface (ink on cream, cream on dark):
+//            primary buttons, active filter pills, selected states.
 
 export const semanticLight = {
+  shell: {
+    bg: palette.neutralGrey900,          // #101010 ink frame
+    raised: '#222120',                   // chips/buttons on the shell
+    fg: palette.neutralCream,            // #fff6ec
+    muted: 'rgba(255,246,236,0.66)',
+    hairline: 'rgba(255,246,236,0.10)',
+  },
   bg: {
-    default: palette.neutralCream,       // #fff6ec — page background
-    elevated: palette.white,             // cards / elevated surfaces
-    muted: palette.neutralWarm,          // #ffecd3 — subtle warm surface
-    subtle: palette.neutralYellowTint,   // #fdf5c8 — softest warm tint
-    dark: palette.neutralGrey900,        // #101010 — dark hero / night
-    darkElevated: palette.neutralGrey800,// #292929 — dark card
+    default: palette.neutralCream,       // #fff6ec — the sheet
+    elevated: palette.white,             // cards and rows on the sheet
+    muted: '#f6e9d8',                    // inset wells, pressed rows
+    subtle: '#fbf0e2',                   // softest tint, skeletons
+    dark: palette.neutralGrey900,        // #101010
+    darkElevated: '#1c1c1c',
   },
   text: {
-    primary: palette.neutralGrey900,     // #101010 — primary text
-    secondary: palette.neutralGrey700,   // #434343 — secondary text
-    muted: palette.neutralGrey500,       // #767676 — muted / captions
-    disabled: palette.neutralGrey300,    // #a5a5a5 — disabled text
-    inverse: palette.neutralCream,       // text on dark surfaces
-    accent: palette.brandPrimary,        // burnt-orange emphasis text
+    primary: palette.neutralGrey900,     // #101010
+    secondary: '#3f3830',
+    muted: '#6b6158',                    // 5.6:1 on cream
+    disabled: '#a89f95',
+    inverse: palette.neutralCream,
+    accent: '#b23c03',                   // orange text on cream (AA)
   },
   border: {
-    default: palette.neutralGrey100,     // #e6e6e6 — hairline / dividers
-    strong: palette.neutralGrey300,      // #a5a5a5 — strong border
-    warm: palette.neutralWarm,           // warm-tinted border on cream
-    dark: 'rgba(255,255,255,0.08)',      // border on dark surfaces
+    default: '#eee2d0',                  // hairline on cream
+    strong: '#d9c8b1',
+    warm: '#eee2d0',
+    dark: 'rgba(255,246,236,0.10)',
   },
   accent: {
-    primary: palette.brandPrimary,       // #e84f03 — primary CTA
-    primaryPressed: palette.amberDark,   // #b83f02 — pressed CTA
-    primaryTint: palette.brandPrimary100,// #ffd5a7 — subtle primary bg
-    secondary: palette.brandSecondary,   // #d48109 — ochre supporting accent
-    secondaryTint: palette.brandSecondary100, // #fbeb8c — subtle ochre bg
+    primary: palette.brandPrimary400,    // #ff6e0d — Tafel orange
+    primaryPressed: palette.brandPrimary,// #e84f03
+    primaryTint: '#ffe7cc',
+    secondary: palette.brandSecondary200,// #f9db50 — ochre
+    secondaryTint: '#fcf0b8',
+    onAccent: palette.neutralGrey900,    // ink text on orange / ochre
+  },
+  ink: {
+    bg: palette.neutralGrey900,
+    pressed: '#2b2a29',
+    fg: palette.neutralCream,
+  },
+  tone: {
+    attention: { bg: '#f9db50', fg: '#101010' },
+    progress: { bg: '#ff6e0d', fg: '#101010' },
+    done: { bg: '#d5e6c1', fg: '#2e5a1e' },
+    danger: { bg: '#f9deda', fg: '#b3261e' },
+    soft: { bg: '#ffe7cc', fg: '#b23c03' },
+    neutral: { bg: '#f1e4d2', fg: '#3f3830' },
+    peach: { bg: '#ffd5a7', fg: '#101010' },
   },
   status: {
-    success: palette.success,            // #4a7c2a — semantic success
-    warning: palette.brandSecondary,     // #d48109 — Brandbook ochre = warning
-    danger: palette.danger,              // #b3391a — semantic danger
-    info: palette.neutralGrey700,        // #434343 — neutral info
+    success: '#2e5a1e',
+    warning: '#8f5c00',
+    danger: '#b3261e',
+    info: '#3f3830',
   },
+  overlay: 'rgba(16,16,16,0.55)',
 } as const;
 
 export const semanticDark = {
+  shell: {
+    bg: '#0a0a0a',
+    raised: '#1f1d1b',
+    fg: palette.neutralCream,
+    muted: 'rgba(255,246,236,0.62)',
+    hairline: 'rgba(255,246,236,0.08)',
+  },
   bg: {
-    default: '#0a0a0a',                  // Brandbook dark background
-    elevated: '#1a1a1a',                 // dark card surface
-    muted: '#141414',                    // subtle dark surface
-    subtle: '#121212',                   // softest dark tint
-    dark: palette.neutralGrey900,        // #101010 — unchanged accent dark
-    darkElevated: palette.neutralGrey800,// #292929
+    default: '#171513',                  // warm charcoal sheet
+    elevated: '#221f1c',                 // cards
+    muted: '#2c2824',                    // inset wells, pressed rows
+    subtle: '#1d1a17',
+    dark: '#0a0a0a',
+    darkElevated: '#221f1c',
   },
   text: {
-    primary: palette.neutralGrey50,      // #fafafa — primary text on dark
-    secondary: palette.neutralGrey300,   // #a5a5a5 — secondary text
-    muted: palette.neutralGrey500,       // #767676 — muted / captions
-    disabled: palette.neutralGrey700,    // #434343 — disabled text
-    inverse: palette.neutralGrey900,     // text on light surfaces
-    accent: palette.brandPrimary400,     // #ff6e0d — slightly brighter on dark
+    primary: palette.neutralCream,       // #fff6ec — 16:1 on the sheet
+    secondary: '#d8cec2',                // 11:1
+    muted: '#a69c91',                    // 6.4:1
+    disabled: '#6e655c',
+    inverse: palette.neutralGrey900,
+    accent: '#ff9a4d',                   // orange text on dark (AA)
   },
   border: {
-    default: 'rgba(255,255,255,0.08)',   // hairline / dividers on dark
-    strong: 'rgba(255,255,255,0.16)',    // strong border on dark
-    warm: 'rgba(255,214,167,0.08)',      // warm-tinted border on dark
-    dark: 'rgba(255,255,255,0.08)',      // alias
+    default: 'rgba(255,246,236,0.08)',
+    strong: 'rgba(255,246,236,0.18)',
+    warm: 'rgba(255,246,236,0.08)',
+    dark: 'rgba(255,246,236,0.08)',
   },
   accent: {
-    primary: palette.brandPrimary,       // #e84f03 — primary CTA (unchanged)
-    primaryPressed: palette.brandPrimary400, // #ff6e0d — pressed on dark
-    primaryTint: 'rgba(232,79,3,0.12)',  // subtle primary tint on dark
-    secondary: palette.brandSecondary400,// #f2aa0e — brighter ochre on dark
-    secondaryTint: 'rgba(242,170,14,0.12)',
+    primary: palette.brandPrimary400,    // #ff6e0d
+    primaryPressed: palette.brandPrimary300, // #ff8d34
+    primaryTint: 'rgba(255,110,13,0.16)',
+    secondary: palette.brandSecondary200,
+    secondaryTint: 'rgba(249,219,80,0.14)',
+    onAccent: palette.neutralGrey900,
+  },
+  ink: {
+    // Inverted: on a dark sheet the strongest surface is cream.
+    bg: palette.neutralCream,
+    pressed: '#e9dccb',
+    fg: palette.neutralGrey900,
+  },
+  tone: {
+    attention: { bg: '#f9db50', fg: '#101010' },
+    progress: { bg: '#ff6e0d', fg: '#101010' },
+    done: { bg: '#26341e', fg: '#c2e0a6' },
+    danger: { bg: '#3d1d19', fg: '#ff9d8f' },
+    soft: { bg: 'rgba(255,110,13,0.16)', fg: '#ffb27a' },
+    neutral: { bg: '#2c2824', fg: '#d8cec2' },
+    peach: { bg: '#ffd5a7', fg: '#101010' },
   },
   status: {
-    success: '#5fa63b',                  // semantic success, lifted for dark
-    warning: palette.brandSecondary400,  // #f2aa0e
-    danger: '#e05a35',                   // semantic danger, lifted for dark
-    info: palette.neutralGrey300,        // #a5a5a5 — neutral info on dark
+    success: '#a9d18b',
+    warning: '#f9db50',
+    danger: '#ff8a7a',
+    info: '#d8cec2',
   },
+  overlay: 'rgba(0,0,0,0.66)',
 } as const;
 
 type Widen<T> = { [K in keyof T]: T[K] extends object ? Widen<T[K]> : string };
 export type Semantic = Widen<typeof semanticLight>;
+export type ToneName = keyof Semantic['tone'];
 
-// A1: `semantic` is the DEFAULT scheme (dark). Screens that still import
-// `semantic` directly render in dark mode without further changes. Screens
-// migrated to `useTheme()` switch live when the user flips the Theme row.
-// The remaining ~70 static imports are tracked for migration in
-// docs/APP-1-progress.md (follow-up to P0-7).
+// Static fallback for the few non-React call sites. Screens read the live
+// scheme from `useTheme()`.
 export const semantic = semanticDark;
 
 // ─── Spacing (4pt grid, PRD §35.1) ─────────────────────────────────────────
@@ -184,14 +236,16 @@ export const spacing = {
   huge: 64,
 } as const;
 
-// ─── Radius (PRD §35.2) ────────────────────────────────────────────────────
+// ─── Radius (redesign: big soft blocks, pill controls) ─────────────────────
 export const radius = {
   none: 0,
-  sm: 8,
-  input: 12,
-  button: 12,
-  card: 20,
-  sheet: 24,
+  sm: 10,
+  input: 18,
+  button: 100,
+  row: 22,
+  card: 26,
+  block: 30,
+  sheet: 34,
   pill: 100,
 } as const;
 
@@ -242,17 +296,24 @@ export const shadow: Record<
   },
 };
 
-// ─── Typography (PRD §33) ──────────────────────────────────────────────────
-// Font families match keys registered with expo-font in `design-system/fonts.ts`.
+// ─── Typography (redesign) ─────────────────────────────────────────────────
+// Display: Archivo Condensed ExtraBold, uppercase (page titles, card titles,
+// big numbers). Body: Jost. Numbers: IBM Plex Mono (times, prices, counts,
+// order codes). Family keys match the fonts registered in `fonts.ts`.
 export const fontFamily = {
   bodyLight: 'Jost_300Light',
   body: 'Jost_400Regular',
   bodyMedium: 'Jost_500Medium',
   bodySemibold: 'Jost_600SemiBold',
   bodyBold: 'Jost_700Bold',
-  display: 'Raleway_400Regular',
-  displayMedium: 'Raleway_500Medium',
-  displayBold: 'Raleway_700Bold',
+  display: 'ArchivoCondensed-ExtraBold',
+  displayMedium: 'ArchivoCondensed-ExtraBold',
+  displayBold: 'ArchivoCondensed-ExtraBold',
+  mono: 'IBMPlexMono_400Regular',
+  monoMedium: 'IBMPlexMono_500Medium',
+  monoSemibold: 'IBMPlexMono_600SemiBold',
+  // Legacy wordmark face (Logo text fallback only).
+  raleway: 'Raleway_700Bold',
 } as const;
 
 type TypographyStyle = {
@@ -263,34 +324,23 @@ type TypographyStyle = {
   textTransform?: 'uppercase';
 };
 
+const display = (fontSize: number, lineHeight: number): TypographyStyle => ({
+  fontFamily: fontFamily.display,
+  fontSize,
+  lineHeight,
+  letterSpacing: 0.1,
+  textTransform: 'uppercase',
+});
+
 export const typography = {
-  displayXL: {
-    fontFamily: fontFamily.displayBold,
-    fontSize: 40,
-    lineHeight: 44,
-    letterSpacing: -1.2, // -0.03em @ 40px
-  },
-  displayL: {
-    fontFamily: fontFamily.displayBold,
-    fontSize: 32,
-    lineHeight: 36,
-    letterSpacing: -0.8,
-  },
-  h1: {
-    fontFamily: fontFamily.bodySemibold,
-    fontSize: 24,
-    lineHeight: 28,
-    letterSpacing: -0.24,
-  },
-  h2: {
-    fontFamily: fontFamily.bodySemibold,
-    fontSize: 20,
-    lineHeight: 24,
-  },
+  displayXL: display(52, 50),
+  displayL: display(40, 40),
+  h1: display(32, 32),
+  h2: display(23, 24),
   h3: {
-    fontFamily: fontFamily.bodyMedium,
+    fontFamily: fontFamily.bodySemibold,
     fontSize: 16,
-    lineHeight: 20,
+    lineHeight: 21,
   },
   body: {
     fontFamily: fontFamily.body,
@@ -308,27 +358,53 @@ export const typography = {
     lineHeight: 18,
   },
   overline: {
-    fontFamily: fontFamily.bodyMedium,
+    fontFamily: fontFamily.bodySemibold,
     fontSize: 11,
     lineHeight: 14,
-    letterSpacing: 1.32,
+    letterSpacing: 1.2,
     textTransform: 'uppercase' as const,
   },
   button: {
-    fontFamily: fontFamily.bodyMedium,
+    fontFamily: fontFamily.bodySemibold,
     fontSize: 15,
     lineHeight: 20,
-    letterSpacing: 0.3,
+    letterSpacing: 0.1,
+  },
+  num: {
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 15,
+    lineHeight: 20,
+    letterSpacing: -0.2,
+  },
+  numS: {
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: -0.1,
+  },
+  numL: {
+    fontFamily: fontFamily.monoSemibold,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.4,
   },
 } satisfies Record<string, TypographyStyle>;
 
 export type TypographyVariant = keyof typeof typography;
 
-// ─── Motion (PRD §35.5) ────────────────────────────────────────────────────
+// ─── Motion ────────────────────────────────────────────────────────────────
+// Durations for timing animations, plus two springs: `press` for the tactile
+// scale-down on any tappable surface, `settle` for sheets and pills sliding.
 export const motion = {
   fast: 120,
   base: 200,
   slow: 280,
+  enter: 360,
+  pressScale: 0.97,
+  spring: {
+    press: { damping: 18, stiffness: 420, mass: 0.6 },
+    settle: { damping: 22, stiffness: 240, mass: 0.9 },
+  },
 } as const;
 
 // ─── Gradients (PRD §32) ───────────────────────────────────────────────────
