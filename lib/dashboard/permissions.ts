@@ -15,7 +15,8 @@ export type { StaffRole }
  *            closing the account
  *   service  Today, Bookings (all booking actions incl. walk-ins), Orders,
  *            Tabs (open/close), Guests read-only, own Account
- *   kitchen  Orders queue status changes + own Account
+ *   kitchen  Orders queue: only accepted orders, and only the cooking steps
+ *            (start preparing, mark ready) + own Account
  *
  * The map is a Record over the action union: adding an action without
  * classifying it is a compile error.
@@ -31,6 +32,7 @@ export type DashboardAction =
   | 'order.read'
   | 'order.accept'
   | 'order.status.advance'
+  | 'order.serve'
   | 'order.cancel'
   | 'order.refund'
   | 'tab.read'
@@ -93,6 +95,9 @@ export const PERMISSIONS: Record<DashboardAction, readonly StaffRole[]> = {
   'order.read': ALL,
   'order.accept': OMS,
   'order.status.advance': ALL,
+  // Moving an order on from 'ready' (served / picked up / completed) is front
+  // of house work: the kitchen's part ends at 'ready'.
+  'order.serve': OMS,
   'order.cancel': OMS,
   'order.refund': OM,
 

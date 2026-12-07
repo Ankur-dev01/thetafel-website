@@ -19,6 +19,7 @@
 // forever; the D1.2 alert strip already falls back to `updated_at` for that
 // case (lib/dashboard/queries/alerts.ts).
 
+import { advanceActionFor } from '@/lib/dashboard/orderRoleView';
 import { selectActingRestaurant } from '@/lib/dashboard/staff/actingRestaurant'
 import { after, NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient, createSupabaseServerClientAdmin } from '@/lib/supabase/server';
@@ -102,15 +103,18 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
   const fromStatus = order.status as OrderStatus;
 
-  // APP-12: accepting a pending order (pay-now, not yet paid; the Mollie
-  // webhook normally confirms it) is `order.accept` — owner/manager/service.
-  // `order.status.advance` alone (which kitchen has) used to be enough.
-  if (fromStatus === 'pending') {
-    const acceptGuard = await assertDashboardWriteAllowed(restaurant.id, 'order.accept');
-    if (!acceptGuard.ok) {
+  // Accepting a pending order (pay-now, not yet paid; the Mollie webhook
+  // normally confirms it) is `order.accept` (APP-12), and moving an order on
+  // from 'ready' (served / picked up / completed) is `order.serve`: both
+  // owner/manager/service. The kitchen only does the cooking steps
+  // (confirmed → preparing → ready), which `order.status.advance` covers.
+  const stepAction = advanceActionFor(fromStatus);
+  if (stepAction !== 'order.status.advance') {
+    const stepGuard = await assertDashboardWriteAllowed(restaurant.id, stepAction);
+    if (!stepGuard.ok) {
       return NextResponse.json(
-        { error: acceptGuard.reason },
-        { status: acceptGuard.httpStatus, headers: { 'Cache-Control': 'no-store' } },
+        { error: stepGuard.reason },
+        { status: stepGuard.httpStatus, headers: { 'Cache-Control': 'no-store' } },
       );
     }
   }

@@ -11,6 +11,7 @@ import { assertDashboardWriteAllowed } from '@/lib/dashboard/guards/assertDashbo
 import { selectActingRestaurant } from '@/lib/dashboard/staff/actingRestaurant'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getOrderById } from '@/lib/dashboard/queries/orders'
+import { orderDetailForRole } from '@/lib/dashboard/orderRoleView'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +44,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     return NextResponse.json({ error: 'not_found' }, { status: 404, headers: NO_STORE })
   }
 
-  const payload = await getOrderById(restaurant.id, orderId)
+  const payload = orderDetailForRole(await getOrderById(restaurant.id, orderId), readGuard.staff.role)
   if (!payload) {
     return NextResponse.json({ error: 'not_found' }, { status: 404, headers: NO_STORE })
   }

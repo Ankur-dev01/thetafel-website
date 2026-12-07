@@ -60,6 +60,10 @@ function isRefundable(status: OrderStatus, paymentStatus: string, orderType: str
 type OrderDetailProps = {
   payload: Omit<OrderDetailPayload, 'order'> & { order: OrderDetailPayload['order'] & { syncing?: boolean } };
   locale: 'nl' | 'en';
+  /** Role may cancel (owner/manager/service); the kitchen may not. */
+  canCancel: boolean;
+  /** Role may refund (owner/manager). */
+  canRefund: boolean;
 };
 
 /** Best-effort render of the (currently unpopulated) `modifiers` jsonb column — shape isn't fixed anywhere yet. */
@@ -76,7 +80,7 @@ function renderModifiers(modifiers: unknown): string[] {
   return [];
 }
 
-export default function OrderDetail({ payload, locale }: OrderDetailProps) {
+export default function OrderDetail({ payload, locale, canCancel, canRefund }: OrderDetailProps) {
   const t = useTranslations('dashboard.orders');
   const { order, items } = payload;
 
@@ -221,7 +225,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
             )}
           </button>
         )}
-        {isCancelable(order.status) && (
+        {canCancel && isCancelable(order.status) && (
           <button
             type="button"
             onClick={() => setCancelOpen(true)}
@@ -232,7 +236,7 @@ export default function OrderDetail({ payload, locale }: OrderDetailProps) {
             {t('action.cancel')}
           </button>
         )}
-        {isRefundable(order.status, order.payment_status, order.order_type) && (
+        {canRefund && isRefundable(order.status, order.payment_status, order.order_type) && (
           <button
             type="button"
             onClick={() => setRefundOpen(true)}

@@ -43,6 +43,10 @@ type OrdersClientProps = {
   locale: 'nl' | 'en';
   initialType: OrderTypeFilter;
   selectedOrder: OrderDetailPayload | null;
+  /** Role may cancel an order (owner/manager/service). */
+  canCancel: boolean;
+  /** Role may refund an order (owner/manager). */
+  canRefund: boolean;
 };
 
 async function fetchOrdersPayload(): Promise<OrdersPayload> {
@@ -62,6 +66,8 @@ export default function OrdersClient({
   locale,
   initialType,
   selectedOrder,
+  canCancel,
+  canRefund,
 }: OrdersClientProps) {
   const t = useTranslations('dashboard.orders');
   const router = useRouter();
@@ -77,7 +83,7 @@ export default function OrdersClient({
         ? LIVE_POLL_MS
         : FALLBACK_POLL_MS;
 
-  const chime = useOrderChime({ initialMaxCreatedAt: initial.server_max_created_at });
+  const chime = useOrderChime({ initialActiveIds: initial.active.map((o) => o.id) });
 
   // Instant feedback for the advance buttons (see orderSyncContext.ts).
   const [optimistic, setOptimistic] = useState<Record<string, Optimistic>>({});
@@ -104,7 +110,7 @@ export default function OrdersClient({
 
   const handleData = useCallback(
     (data: OrdersPayload) => {
-      chime.check(data.server_max_created_at, data.active.length);
+      chime.check(data.active.map((o) => o.id));
       // Fresh server data is in: confirmed optimistic statuses are now real.
       if (Object.values(optimisticRef.current).some((o) => o.settled)) {
         setOptimistic((prev) => {
@@ -257,12 +263,12 @@ export default function OrdersClient({
           <>
             <div className="hidden md:block">
               <DetailPanel testId="order-detail-desktop" title={`#${detail.order.order_ref}`} onClose={closeDetail}>
-                <OrderDetail payload={detail} locale={locale} />
+                <OrderDetail payload={detail} locale={locale} canCancel={canCancel} canRefund={canRefund} />
               </DetailPanel>
             </div>
             <div className="md:hidden">
               <DetailSheet testId="order-detail-phone" open onClose={closeDetail} title={`#${detail.order.order_ref}`}>
-                <OrderDetail payload={detail} locale={locale} />
+                <OrderDetail payload={detail} locale={locale} canCancel={canCancel} canRefund={canRefund} />
               </DetailSheet>
             </div>
           </>
