@@ -3,6 +3,7 @@ import { Link } from '@/i18n/routing'
 import { resolveDashboardContext } from '@/lib/dashboard/resolveDashboardContext'
 import { getOrderingInitialData } from '@/lib/dashboard/queries/ordering'
 import SectionHeader from '@/components/dashboard/ui/SectionHeader'
+import { canTakeOnlinePayments, type MollieConnectionFields } from '@/lib/payments/onlinePayments'
 import OrderingEditor from './OrderingEditor'
 
 export const dynamic = 'force-dynamic'
@@ -18,6 +19,12 @@ export default async function OrderingSettingsPage({ params }: { params: Promise
 
   const initialData = await getOrderingInitialData(context.restaurant.id)
 
+  // Takeaway is always paid online (LAUNCH-4 U1): without a working Mollie connection the guest
+  // takeaway page shows "online ordering is unavailable", even with orders open here. Say so here,
+  // where the owner switches takeaway on, instead of leaving them to find out from a guest.
+  const paymentsReady = canTakeOnlinePayments(context.restaurant as unknown as MollieConnectionFields)
+  const isOwner = context.staff.role === 'owner'
+
   return (
     <div className="max-w-[640px]">
       <Link
@@ -28,6 +35,26 @@ export default async function OrderingSettingsPage({ params }: { params: Promise
       </Link>
 
       <SectionHeader title={t('title')} subtitle={t('subtitle')} />
+
+      {!paymentsReady && (
+        <div
+          role="alert"
+          data-testid="ordering-mollie-required"
+          className="mt-4 rounded-row bg-danger-bg p-4 text-[14px] leading-relaxed text-danger"
+        >
+          <p className="font-semibold">{t('mollieRequired.title')}</p>
+          <p className="mt-1 font-normal">{isOwner ? t('mollieRequired.bodyOwner') : t('mollieRequired.bodyStaff')}</p>
+          {isOwner && (
+            <Link
+              href="/dashboard/settings/payments"
+              className="mt-2 inline-block font-semibold underline"
+              data-testid="ordering-mollie-required-link"
+            >
+              {t('mollieRequired.cta')} &rarr;
+            </Link>
+          )}
+        </div>
+      )}
 
       <OrderingEditor initialData={initialData} />
     </div>

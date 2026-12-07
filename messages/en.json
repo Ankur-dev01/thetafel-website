@@ -1955,7 +1955,8 @@
             "guests": "Guests can't pay upfront for takeaway and QR orders yet. Connect Mollie to receive payments."
           }
         },
-        "onlinePaymentAlert": "Mollie connection is broken — payments are not working."
+        "onlinePaymentAlert": "Mollie connection is broken — payments are not working.",
+        "onlinePaymentNotConnected": "Mollie is not connected yet, so guests can't order takeaway or pay online."
       },
       "floor": {
         "title": "Floor plan",
@@ -2100,6 +2101,12 @@
         "title": "Ordering & takeaway",
         "subtitle": "Settings for your takeaway service.",
         "back": "Back to settings",
+        "mollieRequired": {
+          "title": "Guests can't order yet",
+          "bodyOwner": "Takeaway is always paid online, so guests see “online ordering is unavailable” until your Mollie account is connected.",
+          "bodyStaff": "Takeaway is always paid online, so guests see “online ordering is unavailable” until the owner connects Mollie under Settings, Payments.",
+          "cta": "Connect Mollie"
+        },
         "disabledCard": {
           "title": "Takeaway is not active",
           "body": "This service is disabled. Want to offer takeaway? Contact us to turn it on."
