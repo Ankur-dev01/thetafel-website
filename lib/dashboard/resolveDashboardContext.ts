@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { after } from 'next/server'
@@ -47,48 +48,67 @@ export type DashboardContext = {
  * a synthetic owner and log a warning to dashboard_audit_logs. A user who is
  * neither staff nor the owner is bounced to /login.
  */
-export async function resolveDashboardContext(
+export const resolveDashboardContext = cache(resolveDashboardContextUncached)
+
+/**
+ * Speed notes (Dec 2026): the layout AND the page both call
+ * resolveDashboardContext on every request, so it is wrapped in React
+ * cache() above: one resolution per request instead of two. The identity
+ * check uses getClaims(), which verifies the session JWT locally when the
+ * project signs with asymmetric keys (falling back to the Auth server
+ * otherwise); the proxy has already called getUser() and refreshed the
+ * session for this same request. The staff and owner lookups run in
+ * parallel instead of one after the other.
+ */
+async function resolveDashboardContextUncached(
   locale: 'nl' | 'en'
 ): Promise<DashboardContext> {
   const localePrefix = locale === 'en' ? '/en' : ''
   const supabase = await createSupabaseServerClient()
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
+  const { data: claimsData, error: authError } = await supabase.auth.getClaims()
+  const claims = claimsData?.claims
+  const userId = typeof claims?.sub === 'string' ? claims.sub : null
 
-  if (authError || !user) {
+  if (authError || !userId) {
     const hdrs = await headers()
     const pathname = hdrs.get('x-pathname') ?? `${localePrefix}/dashboard`
     redirect(`${localePrefix}/login?next=${encodeURIComponent(pathname)}`)
   }
+  const userEmail = typeof claims?.email === 'string' && claims.email ? claims.email : null
 
   // The restaurant is resolved through the caller's ACTIVE restaurant_staff row
   // (owner and staff alike; RLS staff-membership policies, migration 031, make
   // the read work for non-owners). An owner without a staff row (STAFF-1 race)
-  // still resolves via restaurants.user_id.
-  const { data: memberships } = await supabase.from('restaurant_staff').select('*').eq('user_id', user.id)
+  // still resolves via restaurants.user_id. Both lookups run at once; for an
+  // owner the second one is usually the answer, so no third query is needed.
+  const [{ data: memberships }, { data: ownedRestaurant }] = await Promise.all([
+    supabase.from('restaurant_staff').select('*').eq('user_id', userId),
+    supabase
+      .from('restaurants')
+      .select('*')
+      .eq('user_id', userId)
+      .is('deleted_at', null)
+      .maybeSingle(),
+  ])
   const staffRow = (memberships ?? []).find((m) => m.deactivated_at === null) ?? null
 
   let restaurant = null
   if (staffRow) {
-    const { data } = await supabase
-      .from('restaurants')
-      .select('*')
-      .eq('id', staffRow.restaurant_id)
-      .is('deleted_at', null)
-      .maybeSingle()
-    restaurant = data
+    if (ownedRestaurant && ownedRestaurant.id === staffRow.restaurant_id) {
+      restaurant = ownedRestaurant
+    } else {
+      const { data } = await supabase
+        .from('restaurants')
+        .select('*')
+        .eq('id', staffRow.restaurant_id)
+        .is('deleted_at', null)
+        .maybeSingle()
+      restaurant = data
+    }
   }
   if (!restaurant) {
-    const { data } = await supabase
-      .from('restaurants')
-      .select('*')
-      .eq('user_id', user.id)
-      .is('deleted_at', null)
-      .maybeSingle()
-    restaurant = data
+    restaurant = ownedRestaurant ?? null
   }
 
   if (!restaurant) {
@@ -100,7 +120,7 @@ export async function resolveDashboardContext(
     redirect(`${localePrefix}/onboarding`)
   }
 
-  const isOwner = restaurant.user_id === user.id
+  const isOwner = restaurant.user_id === userId
   if (restaurant.status === 'onboarding') {
     redirect(isOwner ? `${localePrefix}/onboarding` : `${localePrefix}/login`)
   }
@@ -122,10 +142,10 @@ export async function resolveDashboardContext(
     staff = {
       id: null,
       role: 'owner',
-      display_name: user.email ?? 'Owner',
+      display_name: userEmail ?? 'Owner',
       language: locale,
     }
-    void logMissingOwnerRow(restaurant.id, user.id)
+    void logMissingOwnerRow(restaurant.id, userId)
   } else {
     redirect(`/api/auth/access-deactivated?locale=${locale}`)
   }
@@ -150,8 +170,8 @@ export async function resolveDashboardContext(
   }
 
   return {
-    userId: user.id,
-    userEmail: user.email ?? null,
+    userId,
+    userEmail,
     restaurant,
     staff,
   }

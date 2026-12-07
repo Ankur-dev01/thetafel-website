@@ -388,3 +388,113 @@
   background: var(--color-peach);
   color: var(--color-ink);
 }
+
+/* ── Dashboard motion (Dec 2026) ─────────────────────────────────────────
+ * Small, quick and purposeful: things answer the pointer, pages settle in,
+ * long lists reveal as they scroll into view. Everything is switched off
+ * for people who ask their system for reduced motion.
+ */
+
+/* Loading skeleton bones: warm shimmer on the cream sheet. */
+.tf-bone {
+  background: linear-gradient(100deg, rgb(16 16 16 / 0.06) 30%, rgb(16 16 16 / 0.11) 50%, rgb(16 16 16 / 0.06) 70%);
+  background-size: 300% 100%;
+  animation: tf-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes tf-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* Page enter: content settles in on every navigation (dashboard template). */
+@keyframes tf-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.tf-page-in {
+  animation: tf-rise 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Staggered entrance for grids of cards / tiles: add to the grid itself. */
+.tf-stagger > * {
+  animation: tf-rise 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.tf-stagger > *:nth-child(2) { animation-delay: 40ms; }
+.tf-stagger > *:nth-child(3) { animation-delay: 80ms; }
+.tf-stagger > *:nth-child(4) { animation-delay: 120ms; }
+.tf-stagger > *:nth-child(5) { animation-delay: 160ms; }
+.tf-stagger > *:nth-child(6) { animation-delay: 200ms; }
+.tf-stagger > *:nth-child(7) { animation-delay: 240ms; }
+.tf-stagger > *:nth-child(8) { animation-delay: 280ms; }
+.tf-stagger > *:nth-child(n + 9) { animation-delay: 320ms; }
+
+/* Hover lift for clickable cards and tiles (pointer devices only). */
+.tf-lift {
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.22s ease, background-color 0.2s ease;
+}
+@media (hover: hover) {
+  .tf-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -18px rgb(16 16 16 / 0.35);
+  }
+}
+.tf-lift:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Round arrow inside a hovered card turns to point the way. */
+.tf-arrow {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s ease, color 0.2s ease;
+}
+@media (hover: hover) {
+  .group:hover .tf-arrow {
+    transform: rotate(45deg);
+    background-color: var(--color-tf-orange);
+    color: var(--color-ink);
+  }
+}
+
+/* Icon disc in a hovered card warms up. */
+.tf-disc {
+  transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) {
+  .group:hover .tf-disc {
+    background-color: var(--color-peach);
+    transform: scale(1.06);
+  }
+}
+
+/* Scroll reveal: sections fade up as they enter the viewport (browsers that
+ * support scroll-driven animations; others simply show them). */
+@supports (animation-timeline: view()) {
+  .tf-reveal {
+    animation: tf-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+/* Dashboard buttons and links get a smooth colour change (zero specificity,
+ * so any element's own transition utilities still win). */
+:where(.tf-dash) :where(a, button) {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.18s;
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-bone,
+  .tf-page-in,
+  .tf-stagger > *,
+  .tf-reveal {
+    animation: none !important;
+  }
+  .tf-lift,
+  .tf-lift:hover,
+  .tf-arrow,
+  .tf-disc {
+    transition: none !important;
+    transform: none !important;
+  }
+}
