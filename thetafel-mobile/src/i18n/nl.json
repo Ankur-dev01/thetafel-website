@@ -1276,5 +1276,17 @@
     "body": "We konden geen scherm vinden voor {{path}}. Het is misschien verplaatst of heeft nooit bestaan.",
     "today": "Naar Vandaag",
     "back": "Terug"
+  },
+  "empty_more": {
+    "bookingsDayDesc": "Zodra gasten reserveren, zie je ze hier. Je kunt ook een walk-in toevoegen.",
+    "addWalkIn": "Walk-in toevoegen",
+    "guestsSearchDesc": "Niets gevonden voor “{{query}}”. Probeer een andere naam, e-mail of telefoonnummer.",
+    "guestsDesc": "Gasten verschijnen hier na hun eerste reservering of bestelling bij je restaurant.",
+    "noSection": "Er is geen instellingenonderdeel “{{section}}”.",
+    "trySettings": "Kies een ander onderdeel uit de instellingenlijst."
+  },
+  "perm_toasts": {
+    "closeTab": "Je hebt geen toestemming om deze rekening te sluiten.",
+    "editMenu": "Je hebt geen toestemming om het menu te wijzigen."
   }
 }

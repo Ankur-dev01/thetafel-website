@@ -11,8 +11,8 @@ export function EmptyBookings({ onWalkIn }: Props) {
     <Card>
       <EmptyState
         title={t("empty.noBookingsForDay")}
-        description="When guests reserve, they'll appear here. You can also add a walk-in."
-        actionLabel="Add walk-in"
+        description={t('empty_more.bookingsDayDesc')}
+        actionLabel={t('empty_more.addWalkIn')}
         onAction={onWalkIn}
       />
     </Card>

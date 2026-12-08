@@ -80,7 +80,7 @@ export function TabDetailScreen() {
       return;
     }
     if (err.status === 403 || err.kind === 'FORBIDDEN') {
-      toast.show("You don't have permission to close this tab.", 'error');
+      toast.show(t('perm_toasts.closeTab'), 'error');
       return;
     }
     // Friendly NL/EN fallback, never the raw server code (APP-9).

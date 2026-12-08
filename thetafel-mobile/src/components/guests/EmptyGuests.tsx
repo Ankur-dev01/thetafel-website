@@ -11,14 +11,14 @@ export function EmptyGuests({ query }: Props) {
     return (
       <EmptyState
         title={t("empty.noGuestsMatch")}
-        description={`Nothing found for “${query}”. Try a different name, email or phone.`}
+        description={t('empty_more.guestsSearchDesc', { query })}
       />
     );
   }
   return (
     <EmptyState
       title={t("empty.noGuestsYet")}
-      description="Guests appear here after their first booking or order at your restaurant."
+      description={t('empty_more.guestsDesc')}
     />
   );
 }

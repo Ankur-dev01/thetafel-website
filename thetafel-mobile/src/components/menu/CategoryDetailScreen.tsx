@@ -59,7 +59,7 @@ export function CategoryDetailScreen() {
       return;
     }
     if (err.status === 403 || err.kind === 'FORBIDDEN') {
-      toast.show("You don't have permission to modify the menu.", 'error');
+      toast.show(t('perm_toasts.editMenu'), 'error');
       return;
     }
     if (err.status === 429) {
