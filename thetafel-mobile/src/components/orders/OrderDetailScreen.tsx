@@ -6,6 +6,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TafelApiError } from '@/api';
 import { getOrder } from '@/api/orders';
@@ -45,6 +46,7 @@ import { RefundOrderSheet } from './RefundOrderSheet';
 import { errorMessage } from '@/lib/apiErrors';
 
 export function OrderDetailScreen() {
+  const safeBottom = useSafeAreaInsets();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -221,7 +223,7 @@ export function OrderDetailScreen() {
       </ScrollView>
 
       {order ? (
-        <View style={styles.actionBar}>
+        <View style={[styles.actionBar, { bottom: safeBottom.bottom + spacing.lg }]}>
           <Button
             label={t("labels.actions")}
             icon="more"

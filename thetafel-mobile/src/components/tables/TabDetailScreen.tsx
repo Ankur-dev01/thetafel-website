@@ -6,6 +6,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TafelApiError } from '@/api';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -30,6 +31,7 @@ import { WriteOffTabSheet } from './WriteOffTabSheet';
 import { errorMessage } from '@/lib/apiErrors';
 
 export function TabDetailScreen() {
+  const safeBottom = useSafeAreaInsets();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -162,7 +164,7 @@ export function TabDetailScreen() {
       </ScrollView>
 
       {tab ? (
-        <View style={styles.actionBar}>
+        <View style={[styles.actionBar, { bottom: safeBottom.bottom + spacing.lg }]}>
           <Button
             label={t("tabs_fields.closeTab")}
             variant="ink"
