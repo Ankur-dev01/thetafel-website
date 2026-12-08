@@ -15,7 +15,7 @@ import QRCode from 'react-native-qrcode-svg';
 
 import { useToast } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 import { base64ToBytes, buildZip, bytesToBase64 } from '@/lib/zip';
 
 import type { TableQrGroup } from '@/hooks/useTableQrLinks';
@@ -41,8 +41,8 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
   const refs = useRef<Record<string, SvgRef>>({});
 
   const eligible = groups
-    .flatMap((g) => g.tables.map((t) => ({ ...t, zoneName: g.zoneName })))
-    .filter((t) => t.publicUrl !== null);
+    .flatMap((g) => g.tables.map((tb) => ({ ...tb, zoneName: g.zoneName })))
+    .filter((tb) => tb.publicUrl !== null);
 
   async function handleDownload() {
     if (busy || eligible.length === 0) return;
@@ -58,8 +58,8 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
       await new Promise((r) => setTimeout(r, 400));
 
       const entries: { name: string; data: Uint8Array }[] = [];
-      for (const t of eligible) {
-        const svg = refs.current[t.tableId];
+      for (const tb of eligible) {
+        const svg = refs.current[tb.tableId];
         if (!svg?.toDataURL) continue;
         const base64 = await new Promise<string | null>((resolve) => {
           try {
@@ -69,8 +69,8 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
           }
         });
         if (!base64) continue;
-        const safeZone = t.zoneName.replace(/\W+/g, '-');
-        const safeLabel = t.label.replace(/\W+/g, '-');
+        const safeZone = tb.zoneName.replace(/\W+/g, '-');
+        const safeLabel = tb.label.replace(/\W+/g, '-');
         entries.push({
           name: `${safeZone}-table-${safeLabel}.png`,
           data: base64ToBytes(base64),
@@ -95,10 +95,10 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
       }
       await Sharing.shareAsync(path, {
         mimeType: 'application/zip',
-        dialogTitle: 'Save or share all table QR codes',
+        dialogTitle: t('share_ui.zipDialog'),
         UTI: 'public.zip-archive',
       });
-      toast.show(`Packed ${entries.length} QR code${entries.length === 1 ? '' : 's'}.`, 'success');
+      toast.show(t('share_ui.packed', { count: entries.length }), 'success');
     } catch {
       toast.show(t('share_toasts.qrPackageFailed'), 'error');
     } finally {
@@ -112,7 +112,8 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
   return (
     <View style={styles.wrap}>
       <Button
-        label={busy ? 'Packaging…' : `Download all (${totalWithToken})`}
+        label={busy ? t('share_ui.packaging') : t('share_ui.downloadAll', { count: totalWithToken })}
+        icon="download"
         variant="secondary"
         onPress={handleDownload}
         loading={busy}
@@ -121,22 +122,22 @@ export function DownloadAllTableQrs({ groups, totalWithToken }: Props) {
         accessibilityLabel={t("a11y_labels.downloadAllQrs")}
       />
       <Text tone="muted" variant="caption" style={styles.hint}>
-        One PNG per QR-ready table, packed into a .zip you can save or share.
+        {t('share_ui.zipHint')}
       </Text>
 
       {staging ? (
         <View style={styles.hidden} pointerEvents="none" accessibilityElementsHidden>
-          {eligible.map((t) => (
+          {eligible.map((tb) => (
             <QRCode
-              key={t.tableId}
-              value={t.publicUrl!}
+              key={tb.tableId}
+              value={tb.publicUrl!}
               size={320}
-              color={palette.earth}
+              color="#101010"
               backgroundColor="#ffffff"
               ecl="M"
               quietZone={16}
               getRef={(c) => {
-                refs.current[t.tableId] = c as SvgRef;
+                refs.current[tb.tableId] = c as SvgRef;
               }}
             />
           ))}
