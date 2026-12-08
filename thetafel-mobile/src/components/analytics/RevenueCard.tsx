@@ -2,11 +2,13 @@ import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
 import { Card, EmptyState } from '@/components/composite';
+import { Icon } from '@/components/kit';
 import { Text } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { formatEuros } from '@/lib/format';
 
+import { CardHead, SectionLabel } from './CardHead';
 import { MetricCard } from './MetricCard';
 import { VerticalBars } from './MiniBars';
 import type { NoShowCost, Revenue, RevenueBreakdown } from '@/types/analytics';
@@ -28,37 +30,33 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
   if (revenue.totalInclCents === 0) {
     return (
       <Card>
-        <Text variant="h3" style={styles.title}>
-          Revenue
-        </Text>
+        <CardHead icon="euro" title={t('analytics_cards.revenue')} />
         <EmptyState title={t("empty.noRevenue")} description={t("empty.noRevenueDesc")} />
       </Card>
     );
   }
 
-  const stepGross = Math.max(1, Math.ceil(revenue.days.length / 10));
+  const stepGross = Math.max(1, Math.ceil(revenue.days.length / 8));
 
   return (
     <Card>
-      <Text variant="h3" style={styles.title}>
-        Revenue
-      </Text>
+      <CardHead icon="euro" title={t('analytics_cards.revenue')} />
       <MetricCard
         columns={2}
         style={styles.metrics}
         metrics={[
-          { label: 'Orders gross', value: formatEuros(revenue.ordersGrossCents) },
-          { label: 'Orders net', value: formatEuros(revenue.ordersNetCents) },
-          { label: 'VAT', value: formatEuros(revenue.ordersVatCents) },
-          { label: 'Deposits', value: formatEuros(revenue.depositsCents) },
-          { label: 'Total incl.', value: formatEuros(revenue.totalInclCents) },
+          { label: t('analytics_cards.totalIncl'), value: formatEuros(revenue.totalInclCents), emphasis: true, wide: true },
+          { label: t('analytics_cards.ordersGross'), value: formatEuros(revenue.ordersGrossCents) },
+          { label: t('analytics_cards.ordersNet'), value: formatEuros(revenue.ordersNetCents) },
+          { label: t('analytics_cards.vat'), value: formatEuros(revenue.ordersVatCents) },
+          { label: t('analytics_cards.deposits'), value: formatEuros(revenue.depositsCents) },
         ]}
       />
 
-      <Text style={styles.section}>{t("inline_text.dailyGrossRevenue")}</Text>
+      <SectionLabel>{t('inline_text.dailyGrossRevenue')}</SectionLabel>
       <VerticalBars
         values={revenue.days.map((d) => d.ordersGrossCents)}
-        labels={revenue.days.map((d) => d.date.slice(5))}
+        labels={revenue.days.map((d) => `${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`)}
         axisLabelInterval={stepGross}
       />
 
@@ -66,7 +64,7 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
         <>
           {breakdown.perZone.length > 0 ? (
             <>
-              <Text style={[styles.section, styles.sectionGap]}>{t("inline_text.revenueByZone")}</Text>
+              <SectionLabel style={styles.sectionGap}>{t('inline_text.revenueByZone')}</SectionLabel>
               {breakdown.perZone.map((row) => (
                 <SplitRow key={row.key} label={row.label} cents={row.cents} />
               ))}
@@ -74,7 +72,7 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
           ) : null}
           {breakdown.perCategory.length > 0 ? (
             <>
-              <Text style={[styles.section, styles.sectionGap]}>{t("inline_text.revenueByCategory")}</Text>
+              <SectionLabel style={styles.sectionGap}>{t('inline_text.revenueByCategory')}</SectionLabel>
               {breakdown.perCategory.map((row) => (
                 <SplitRow key={row.key} label={row.label} cents={row.cents} />
               ))}
@@ -85,18 +83,25 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
 
       {noShowCost ? (
         <View style={styles.noShowBox}>
-          <Text style={styles.section}>Estimated no-show cost</Text>
+          <Text variant="overline" style={{ color: semantic.tone.attention.fg, opacity: 0.75 }}>
+            {t('analytics_cards.noShowCost')}
+          </Text>
           {noShowCost.estimateCents === null ? (
-            <Text tone="muted" style={{ fontSize: 12 }}>
-              Not enough data to estimate.
+            <Text variant="caption" style={{ color: semantic.tone.attention.fg }}>
+              {t('analytics_cards.notEnough')}
             </Text>
           ) : (
             <>
-              <Text variant="h2">{formatEuros(noShowCost.estimateCents)}</Text>
-              <Text tone="muted" style={{ fontSize: 12 }}>
-                {noShowCost.noShows} no-shows · {noShowCost.noShowCovers} covers
+              <Text variant="numL" style={{ color: semantic.tone.attention.fg }}>
+                {formatEuros(noShowCost.estimateCents)}
+              </Text>
+              <Text variant="numS" style={{ color: semantic.tone.attention.fg, opacity: 0.75 }}>
+                {t('analytics_cards.noShowLine', {
+                  noShows: noShowCost.noShows,
+                  covers: noShowCost.noShowCovers,
+                })}
                 {noShowCost.avgSpendPerCoverCents !== null
-                  ? ` · avg ${formatEuros(noShowCost.avgSpendPerCoverCents)}/cover`
+                  ? ` · ${t('analytics_cards.avgPerCover', { amount: formatEuros(noShowCost.avgSpendPerCoverCents) })}`
                   : ''}
               </Text>
             </>
@@ -115,29 +120,28 @@ function SplitRow({ label, cents }: { label: string; cents: number }) {
       <Text numberOfLines={1} style={styles.splitLabel}>
         {label}
       </Text>
-      <Text style={styles.splitValue}>{formatEuros(cents)}</Text>
+      <Text variant="num">{formatEuros(cents)}</Text>
     </View>
   );
 }
 
 function RevenueLocked() {
+  const { t } = useT();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <Card>
-      <Text variant="h3" style={styles.title}>
-        Revenue
-      </Text>
+      <CardHead icon="euro" title={t('analytics_cards.revenue')} />
       <View style={styles.lockedBox}>
-        <Text tone="muted" style={{ marginBottom: spacing.xs }}>
-          Premium feature
-        </Text>
-        <Text>
-          Revenue, breakdowns by zone and category, and no-show cost
-          estimates are included with the Premium plan.
-        </Text>
-        <Text tone="muted" style={{ marginTop: spacing.sm, fontSize: 12 }}>
-          Upgrade from the web dashboard to unlock.
+        <View style={styles.lockedHead}>
+          <Icon name="star" size={18} color={semantic.tone.attention.fg} />
+          <Text variant="overline" style={{ color: semantic.tone.attention.fg }}>
+            {t('analytics_cards.premium')}
+          </Text>
+        </View>
+        <Text style={{ color: semantic.tone.attention.fg }}>{t('analytics_cards.premiumBody')}</Text>
+        <Text variant="caption" style={{ marginTop: spacing.sm, color: semantic.tone.attention.fg, opacity: 0.75 }}>
+          {t('analytics_cards.premiumUpgrade')}
         </Text>
       </View>
     </Card>
@@ -145,35 +149,28 @@ function RevenueLocked() {
 }
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
-  title: { marginBottom: spacing.md },
-  metrics: { marginBottom: spacing.md },
-  section: {
-    fontSize: 11,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    marginBottom: spacing.sm,
-  },
+  metrics: { marginBottom: 20 },
   sectionGap: { marginTop: spacing.lg },
   splitRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.sm,
     gap: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: palette.stoneLight,
+    borderTopColor: semantic.border.default,
   },
   splitLabel: { flex: 1 },
-  splitValue: { fontVariant: ['tabular-nums'] },
   noShowBox: {
     marginTop: spacing.lg,
     padding: spacing.md,
-    backgroundColor: semantic.bg.muted,
-    borderRadius: 12,
-    gap: 2,
+    backgroundColor: semantic.tone.attention.bg,
+    borderRadius: 18,
+    gap: 4,
   },
   lockedBox: {
-    padding: spacing.md,
-    backgroundColor: semantic.bg.muted,
-    borderRadius: 12,
+    padding: spacing.lg,
+    backgroundColor: semantic.tone.attention.bg,
+    borderRadius: 18,
   },
+  lockedHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
 });

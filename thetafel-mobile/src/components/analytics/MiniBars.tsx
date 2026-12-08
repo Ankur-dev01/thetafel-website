@@ -8,7 +8,7 @@ import { View, StyleSheet, type ViewStyle } from 'react-native';
 import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { fontFamily, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 
 type VerticalBarsProps = {
@@ -24,11 +24,13 @@ export function VerticalBars({
   values,
   labels,
   height = 120,
-  color = palette.amber,
+  color,
   axisLabelInterval = 1,
   style,
 }: VerticalBarsProps) {
   const { semantic } = useTheme();
+  const fill = color ?? semantic.accent.primary;
+  const peak = Math.max(0, ...values);
   if (values.length === 0) return null;
   const WIDTH = Math.max(240, values.length * 10);
   const AXIS_H = labels ? 16 : 0;
@@ -45,25 +47,37 @@ export function VerticalBars({
           y1={PLOT_H}
           x2={WIDTH}
           y2={PLOT_H}
-          stroke={palette.stoneLight}
-          strokeWidth={0.5}
+          stroke={semantic.border.strong}
+          strokeWidth={1}
         />
         {values.map((v, i) => {
           const h = (v / max) * (PLOT_H - 2);
           const x = i * slot + (slot - barW) / 2;
           const y = PLOT_H - h;
-          return <Rect key={i} x={x} y={y} width={barW} height={h} fill={color} rx={1} />;
+          return (
+            <Rect
+              key={i}
+              x={x}
+              y={y}
+              width={barW}
+              height={h}
+              fill={fill}
+              opacity={v === peak && v > 0 ? 1 : 0.55}
+              rx={Math.min(3, barW / 2)}
+            />
+          );
         })}
         {labels && axisLabelInterval > 0
           ? labels.map((l, i) =>
               i % axisLabelInterval === 0 ? (
                 <SvgText
                   key={`l-${i}`}
-                  x={i * slot + slot / 2}
+                  x={i === 0 ? 0 : i * slot + slot / 2}
                   y={height - 3}
                   fontSize={9}
+                  fontFamily={fontFamily.mono}
                   fill={semantic.text.muted}
-                  textAnchor="middle">
+                  textAnchor={i === 0 ? 'start' : 'middle'}>
                   {l}
                 </SvgText>
               ) : null,
@@ -81,8 +95,9 @@ type RankedBarsProps = {
   color?: string;
 };
 
-export function RankedBars({ rows, color = palette.amber }: RankedBarsProps) {
+export function RankedBars({ rows, color }: RankedBarsProps) {
   const { semantic } = useTheme();
+  const fill = color ?? semantic.accent.primary;
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   if (rows.length === 0) return null;
   const max = Math.max(1, ...rows.map((r) => r.value));
@@ -93,7 +108,7 @@ export function RankedBars({ rows, color = palette.amber }: RankedBarsProps) {
         return (
           <View key={r.label} style={styles.rankedRow}>
             <View style={styles.rankedLabel}>
-              <Text numberOfLines={1} style={styles.rankedLabelText}>
+              <Text variant="caption" numberOfLines={1}>
                 {r.label}
               </Text>
             </View>
@@ -101,12 +116,12 @@ export function RankedBars({ rows, color = palette.amber }: RankedBarsProps) {
               <View
                 style={[
                   styles.rankedFill,
-                  { width: `${pct * 100}%`, backgroundColor: color },
+                  { width: `${pct * 100}%`, backgroundColor: fill },
                 ]}
               />
             </View>
             <View style={styles.rankedValue}>
-              <Text style={styles.rankedValueText}>
+              <Text variant="numS">
                 {r.display ?? String(r.value)}
               </Text>
             </View>
@@ -119,7 +134,7 @@ export function RankedBars({ rows, color = palette.amber }: RankedBarsProps) {
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
   rankedWrap: {
-    gap: spacing.xs,
+    gap: spacing.sm,
   },
   rankedRow: {
     flexDirection: 'row',
@@ -129,26 +144,19 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   rankedLabel: {
     width: 110,
   },
-  rankedLabelText: {
-    fontSize: 12,
-  },
   rankedTrack: {
     flex: 1,
-    height: 10,
+    height: 12,
     backgroundColor: semantic.bg.muted,
-    borderRadius: 5,
+    borderRadius: 6,
     overflow: 'hidden',
   },
   rankedFill: {
     height: '100%',
-    borderRadius: 5,
+    borderRadius: 6,
   },
   rankedValue: {
     minWidth: 44,
     alignItems: 'flex-end',
-  },
-  rankedValueText: {
-    fontSize: 12,
-    fontVariant: ['tabular-nums'],
   },
 });
