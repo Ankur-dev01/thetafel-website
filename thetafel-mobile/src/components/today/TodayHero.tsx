@@ -17,22 +17,28 @@ type Props = {
 // watermark. Always cream text (it never sits on a light surface).
 export function TodayHero({ eyebrow, title, subtitle }: Props) {
   const { isDark } = useTheme();
+  // The entering animation sits on an outer wrapper without clipping: on
+  // Android a clipped (overflow hidden + radius) view that also runs a layout
+  // animation can paint its children blank. The clipped ink block inside is
+  // a plain View, and the text sits above the watermark explicitly.
   return (
-    <Animated.View
-      entering={FadeInDown.duration(380)}
-      style={[styles.hero, isDark && { borderWidth: 1, borderColor: 'rgba(255,246,236,0.08)' }]}>
-      <View style={styles.watermark} pointerEvents="none">
-        <Logo variant="mark" tone="amber" size={170} style={{ opacity: 0.11 }} />
+    <Animated.View entering={FadeInDown.duration(380)}>
+      <View style={[styles.hero, isDark && { borderWidth: 1, borderColor: 'rgba(255,246,236,0.08)' }]}>
+        <View style={styles.watermark} pointerEvents="none">
+          <Logo variant="mark" tone="amber" size={170} style={{ opacity: 0.11 }} />
+        </View>
+        <View style={styles.content}>
+          <Text style={styles.eyebrow}>{eyebrow}</Text>
+          <Text variant="displayL" style={{ marginTop: spacing.sm, color: '#fff6ec' }}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={{ marginTop: spacing.sm, color: 'rgba(255,246,236,0.72)' }} numberOfLines={2}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
       </View>
-      <Text style={styles.eyebrow}>{eyebrow}</Text>
-      <Text variant="displayL" style={{ marginTop: spacing.sm, color: '#fff6ec' }}>
-        {title}
-      </Text>
-      {subtitle ? (
-        <Text style={{ marginTop: spacing.sm, color: 'rgba(255,246,236,0.72)' }} numberOfLines={2}>
-          {subtitle}
-        </Text>
-      ) : null}
     </Animated.View>
   );
 }
@@ -47,7 +53,8 @@ const styles = StyleSheet.create({
     minHeight: 190,
     justifyContent: 'flex-end',
   },
-  watermark: { position: 'absolute', right: -46, bottom: -40 },
+  watermark: { position: 'absolute', right: -46, bottom: -40, zIndex: 0 },
+  content: { zIndex: 1 },
   eyebrow: {
     color: '#ff8d34',
     fontFamily: fontFamily.monoMedium,
