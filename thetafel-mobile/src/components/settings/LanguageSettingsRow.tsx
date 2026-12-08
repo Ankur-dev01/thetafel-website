@@ -8,20 +8,16 @@
 // best-effort — if it fails (offline, rate limit, 401), the local switch
 // still applies and the next cold start re-reads /me's authoritative value.
 
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Card } from '@/components/composite';
+import { ChoicePills } from '@/components/kit';
 import { Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { getLocale, setLocale, useT, type AppLocale } from '@/i18n';
 
-type Option = { value: AppLocale; i18nKey: string };
 
-const OPTIONS: readonly Option[] = [
-  { value: 'nl', i18nKey: 'settings.appearance.language.nl' },
-  { value: 'en', i18nKey: 'settings.appearance.language.en' },
-];
 
 export function LanguageSettingsRow() {
   const { semantic } = useTheme();
@@ -47,54 +43,19 @@ export function LanguageSettingsRow() {
         {t('settings.appearance.language.help')}
       </Text>
 
-      <View style={[styles.row, { marginTop: spacing.base }]}>
-        {OPTIONS.map((opt) => {
-          const active = current === opt.value;
-          return (
-            <Pressable
-              key={opt.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => {
-                void pick(opt.value);
-              }}
-              style={[
-                styles.pill,
-                {
-                  backgroundColor: active
-                    ? semantic.accent.primary
-                    : semantic.bg.elevated,
-                  borderColor: active
-                    ? semantic.accent.primary
-                    : semantic.border.default,
-                },
-              ]}>
-              <Text
-                variant="bodyStrong"
-                style={{
-                  color: active ? palette.cream : semantic.text.primary,
-                }}>
-                {t(opt.i18nKey)}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View style={{ marginTop: spacing.base }}>
+        <ChoicePills
+          options={[
+            { value: 'nl' as const, label: t('settings.appearance.language.nl'), icon: 'globe' as const },
+            { value: 'en' as const, label: t('settings.appearance.language.en'), icon: 'globe' as const },
+          ]}
+          value={current}
+          onChange={(next) => {
+            void pick(next);
+          }}
+        />
       </View>
     </Card>
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  pill: {
-    flex: 1,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

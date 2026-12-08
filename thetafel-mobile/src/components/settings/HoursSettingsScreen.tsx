@@ -22,7 +22,7 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Tabs, Text, Toggle } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
@@ -227,8 +227,9 @@ export function HoursSettingsScreen() {
           <RefreshControl
             refreshing={state.refreshing}
             onRefresh={state.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {state.saveError ? (

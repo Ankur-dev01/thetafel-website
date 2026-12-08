@@ -18,7 +18,7 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, LoadingView, useToast } from '@/components/composite';
 import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
@@ -222,8 +222,9 @@ export function BookingSettingsScreen() {
           <RefreshControl
             refreshing={state.refreshing}
             onRefresh={state.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {state.saveError ? (
@@ -526,7 +527,7 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   errorCard: { borderWidth: 1, borderColor: semantic.status.danger },
   errorText: { color: semantic.status.danger },
-  infoCard: { backgroundColor: palette.warm2 },
+  infoCard: { backgroundColor: semantic.bg.muted },
   center: {
     flex: 1,
     padding: spacing.lg,

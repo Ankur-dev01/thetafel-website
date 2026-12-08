@@ -1025,5 +1025,10 @@
     "deleteItemBody": "“{{name}}” will be permanently deleted. Its variants are removed with it. Past orders keep their receipt data.",
     "delete": "Delete",
     "keep": "Keep"
+  },
+  "floor_ui": {
+    "unlabeled": "(unlabelled table)",
+    "new": "new",
+    "deleteTable": "Delete table {{label}}"
   }
 }

@@ -24,7 +24,7 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, IconButton, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
@@ -279,8 +279,9 @@ export function FloorSettingsScreen() {
           <RefreshControl
             refreshing={state.refreshing}
             onRefresh={state.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {state.saveError ? (
@@ -348,14 +349,15 @@ export function FloorSettingsScreen() {
                 <View key={tbl.clientId} style={styles.tableCard}>
                   <View style={styles.tableHeader}>
                     <Text variant="bodyStrong">
-                      {tbl.label.trim() || '(unlabeled table)'}
-                      {tbl.id === null ? '  · new' : ''}
+                      {tbl.label.trim() || t('floor_ui.unlabeled')}
+                      {tbl.id === null ? `  · ${t('floor_ui.new')}` : ''}
                     </Text>
                     <IconButton
-                      accessibilityLabel={`Delete table ${tbl.label || 'unlabeled'}`}
-                      onPress={() => removeTable(tbl)}>
-                      <Text tone="danger">✕</Text>
-                    </IconButton>
+                      icon="trash"
+                      color={semantic.status.danger}
+                      accessibilityLabel={t('floor_ui.deleteTable', { label: tbl.label || '' })}
+                      onPress={() => removeTable(tbl)}
+                    />
                   </View>
                   <Input
                     label={t("settings_fields.labelField")}
@@ -482,7 +484,7 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   errorCard: { borderWidth: 1, borderColor: semantic.status.danger, gap: spacing.sm },
   errorText: { color: semantic.status.danger },
-  infoCard: { backgroundColor: palette.warm2, gap: spacing.sm },
+  infoCard: { backgroundColor: semantic.bg.muted, gap: spacing.sm },
   center: {
     flex: 1,
     padding: spacing.lg,

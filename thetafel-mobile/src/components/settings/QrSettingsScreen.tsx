@@ -14,7 +14,7 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
@@ -136,8 +136,9 @@ export function QrSettingsScreen() {
           <RefreshControl
             refreshing={state.refreshing}
             onRefresh={state.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {state.saveError ? (
@@ -198,7 +199,7 @@ export function QrSettingsScreen() {
                 {
                   backgroundColor: ACCENT_COLOR_RE.test(payload.qr_widget_accent_color)
                     ? payload.qr_widget_accent_color
-                    : palette.warm2,
+                    : semantic.bg.muted,
                 },
               ]}
               accessibilityElementsHidden

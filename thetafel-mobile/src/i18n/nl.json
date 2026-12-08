@@ -1025,5 +1025,10 @@
     "deleteItemBody": "“{{name}}” wordt definitief verwijderd, samen met de varianten. Eerdere bestellingen houden hun bongegevens.",
     "delete": "Verwijderen",
     "keep": "Behouden"
+  },
+  "floor_ui": {
+    "unlabeled": "(tafel zonder naam)",
+    "new": "nieuw",
+    "deleteTable": "Tafel {{label}} verwijderen"
   }
 }
