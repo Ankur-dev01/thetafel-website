@@ -26,14 +26,14 @@ import { errorMessage } from '@/lib/apiErrors';
 
 const WEB_PAYMENTS_SETTINGS_URL = 'https://www.thetafel.nl/dashboard/settings/payments';
 
-function statusLabel(status: string): string {
+function statusLabel(status: string, t: (k: string) => string): string {
   switch (status) {
     case 'verified':
-      return 'Verified — payouts active';
+      return t('payments_ui.verified');
     case 'pending':
-      return 'Pending verification';
+      return t('payments_ui.pending');
     case 'not_started':
-      return 'Not started';
+      return t('payments_ui.notStarted');
     default:
       return status;
   }
@@ -74,12 +74,23 @@ export function PaymentsSettingsScreen() {
         ) : data ? (
           <View style={{ gap: spacing.sm }}>
             <Text variant="overline" tone="muted">
-              MOLLIE STATUS
+              {t('payments_ui.status')}
             </Text>
-            <Text variant="h2">{statusLabel(data.mollie_status)}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+              <View
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: 5,
+                  backgroundColor:
+                    data.mollie_status === 'verified' ? semantic.tone.done.fg : semantic.tone.attention.bg,
+                }}
+              />
+              <Text variant="h2" style={{ flexShrink: 1 }}>{statusLabel(data.mollie_status, t)}</Text>
+            </View>
             {data.mollie_verified_at ? (
               <Text tone="secondary" variant="caption">
-                Verified {formatDateIn(data.mollie_verified_at, timeZone, locale, 'short')}
+                {t('payments_ui.verifiedOn', { date: formatDateIn(data.mollie_verified_at, timeZone, locale, 'short') })}
               </Text>
             ) : null}
           </View>
@@ -90,11 +101,11 @@ export function PaymentsSettingsScreen() {
 
       <Card padding="lg" style={{ marginTop: spacing.md }}>
         <Text tone="secondary">
-          Onboarding, payout account changes and Mollie enrollment stay on the
-          web dashboard — this screen is read-only.
+          {t('payments_ui.readOnly')}
         </Text>
         <Button
           label={t("settings_fields.openPaymentsOnWeb")}
+          icon="external"
           variant="secondary"
           onPress={() => Linking.openURL(WEB_PAYMENTS_SETTINGS_URL)}
           style={{ marginTop: spacing.base }}

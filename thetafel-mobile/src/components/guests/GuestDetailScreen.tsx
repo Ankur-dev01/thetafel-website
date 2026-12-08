@@ -26,6 +26,7 @@ export function GuestDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const detail = useGuestDetail(id);
   const toast = useToast();
+  const { t } = useT();
 
   if (detail.loading && !detail.data) {
     return (
@@ -41,11 +42,11 @@ export function GuestDetailScreen() {
       <View style={styles.body}>
         <Card>
           <ErrorState
-            title={notFound ? 'Guest not found' : 'Could not load guest'}
+            title={notFound ? t('guest_detail.notFound') : t('guest_detail.loadError')}
             message={
               notFound
-                ? 'This guest has no bookings or orders at your restaurant, or they have been anonymised.'
-                : 'The guest details couldn’t load. Pull to refresh or try again.'
+                ? t('guest_detail.notFoundBody')
+                : t('guest_detail.loadErrorBody')
             }
             onRetry={notFound ? undefined : detail.refresh}
           />
@@ -77,9 +78,9 @@ export function GuestDetailScreen() {
         onSave={async (text) => {
           const res = await detail.saveNote(text);
           if (res.ok) {
-            toast.show(res.data ? 'Note saved' : 'Note cleared', 'success');
+            toast.show(res.data ? t('guest_detail.noteSaved') : t('guest_detail.noteCleared'), 'success');
           } else {
-            toast.show(messageForError(res.error, 'Could not save note'), 'error');
+            toast.show(messageForError(res.error, t('guest_detail.noteFailed')), 'error');
           }
           return res.ok;
         }}
@@ -90,22 +91,22 @@ export function GuestDetailScreen() {
         onToggle={async (next) => {
           const res = await detail.toggleVip(next);
           if (res.ok) {
-            toast.show(res.data ? 'Marked as VIP' : 'VIP removed', 'success');
+            toast.show(res.data ? t('guest_detail.vipOn') : t('guest_detail.vipOff'), 'success');
             return true;
           }
           // 402 = upgrade_required on the website. We also handle 403 / other.
           if (res.error.status === 402) {
             toast.show(
-              'VIP is a Premium feature — upgrade your plan on the web dashboard.',
+              t('guest_detail.vipPremium'),
               'info',
             );
           } else if (res.error.kind === 'FORBIDDEN') {
             toast.show(
-              'Only an owner or manager can mark a guest as VIP.',
+              t('guest_detail.vipRole'),
               'info',
             );
           } else {
-            toast.show(messageForError(res.error, 'Could not update VIP'), 'error');
+            toast.show(messageForError(res.error, t('guest_detail.vipFailed')), 'error');
           }
           return false;
         }}
@@ -125,7 +126,7 @@ function HeaderBlock({ data }: { data: GuestDetail }) {
     <View style={styles.header}>
       <View style={styles.titleRow}>
         <Text variant="h1" style={styles.name}>
-          {data.name || 'Unnamed guest'}
+          {data.name || t('guest_detail.unnamed')}
         </Text>
         {data.vip ? <Badge label={t("guests_fields.vip")} tone="accent" /> : null}
       </View>
@@ -143,7 +144,7 @@ function ContactCard({ data }: { data: GuestDetail }) {
   return (
     <Card>
       <Text variant="h3" style={styles.cardTitle}>
-        Contact
+        {t('guest_detail.contact')}
       </Text>
       <Row label={t("misc_fields.guestEmail")} value={data.email ?? '—'} />
       <Row label={t("bookings_fields.phone")} value={data.phone ?? '—'} />
@@ -152,9 +153,9 @@ function ContactCard({ data }: { data: GuestDetail }) {
         value={
           data.marketingConsent
             ? data.marketingConsentAt
-              ? `Opt-in · since ${formatCivil(data.marketingConsentAt)}`
-              : 'Opt-in'
-            : 'No consent'
+              ? t('guest_detail.optInSince', { date: formatCivil(data.marketingConsentAt) })
+              : t('guest_detail.optIn')
+            : t('guest_detail.noConsent')
         }
       />
     </Card>
@@ -168,7 +169,7 @@ function KpiCard({ data }: { data: GuestDetail }) {
   return (
     <Card>
       <Text variant="h3" style={styles.cardTitle}>
-        Activity
+        {t('guest_detail.activity')}
       </Text>
       <Row label={t("guests_fields.visits")} value={String(data.visits)} />
       <Row
@@ -212,7 +213,7 @@ function NoteCard({
   return (
     <Card>
       <Text variant="h3" style={styles.cardTitle}>
-        Private note
+        {t('guest_detail.privateNote')}
       </Text>
       <Text tone="muted" style={styles.cardHint}>
         Visible only to your restaurant staff. Max {GUEST_NOTE_MAX} characters.
@@ -231,7 +232,7 @@ function NoteCard({
       />
       <View style={styles.noteFooter}>
         <Text tone="muted" style={{ fontSize: 12 }}>
-          {updatedAt ? `Updated ${formatCivil(updatedAt)}` : 'Not yet saved'}
+          {updatedAt ? t('guest_detail.updated', { date: formatCivil(updatedAt) }) : t('guest_detail.notSaved')}
         </Text>
         <View style={styles.noteActions}>
           {!empty || note ? (
@@ -249,7 +250,7 @@ function NoteCard({
             />
           ) : null}
           <Button
-            label={saving ? 'Saving…' : 'Save note'}
+            label={saving ? t('guest_detail.saving') : t('guest_detail.saveNote')}
             onPress={async () => {
               const ok = await onSave(draft);
               if (ok) setDirty(false);
@@ -280,10 +281,10 @@ function VipCard({
       <View style={styles.vipRow}>
         <View style={{ flex: 1 }}>
           <Text variant="h3" style={styles.cardTitle}>
-            VIP
+            {t('guest_detail.vip')}
           </Text>
           <Text tone="muted" style={styles.cardHint}>
-            Mark regulars for extra attention. Requires the Premium plan.
+            {t('guest_detail.vipHelp')}
           </Text>
         </View>
         <Toggle
@@ -306,7 +307,7 @@ function HistoryCard({ history }: { history: GuestHistoryItem[] }) {
   return (
     <Card>
       <Text variant="h3" style={styles.cardTitle}>
-        History
+        {t('guest_detail.history')}
       </Text>
       {history.length === 0 ? (
         <Text tone="muted">{t("inline_text.noBookingsOrOrders")}</Text>

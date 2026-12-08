@@ -134,9 +134,7 @@ export function OrderingSettingsScreen() {
           <Card padding="lg">
             <Text variant="h2">{t("inline_text.takeawayNotEnabled")}</Text>
             <Text tone="secondary" style={styles.paragraph}>
-              Enable takeaway service on the web dashboard first, then come
-              back here to configure prep time, slot interval, and other
-              takeaway-ordering rules.
+              {t('ordering_ui.notEnabledBody')}
             </Text>
           </Card>
         </ScrollView>
@@ -170,12 +168,12 @@ export function OrderingSettingsScreen() {
         ) : null}
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Availability</Text>
+          <Text variant="h3">{t('ordering_ui.availability')}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
               <Text>{t("inline_text.acceptingOrders")}</Text>
               <Text tone="secondary" variant="caption">
-                When off, the takeaway menu is closed to new orders.
+                {t('ordering_ui.closedHelp')}
               </Text>
             </View>
             <Toggle
@@ -190,7 +188,7 @@ export function OrderingSettingsScreen() {
             <View style={styles.rowText}>
               <Text>{t("inline_text.scheduledOrders")}</Text>
               <Text tone="secondary" variant="caption">
-                Allow guests to book a pickup time later today or beyond.
+                {t('ordering_ui.advanceHelp')}
               </Text>
             </View>
             <Toggle
@@ -205,7 +203,7 @@ export function OrderingSettingsScreen() {
             <View style={styles.rowText}>
               <Text>{t("inline_text.guestItemNotes")}</Text>
               <Text tone="secondary" variant="caption">
-                Allow guests to add free-text notes to individual items.
+                {t('ordering_ui.notesHelp')}
               </Text>
             </View>
             <Toggle
@@ -219,7 +217,7 @@ export function OrderingSettingsScreen() {
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Timing</Text>
+          <Text variant="h3">{t('ordering_ui.timing')}</Text>
           <Select
             label={t("menu_fields.preparationTime")}
             value={String(payload.takeaway_prep_time_minutes)}
@@ -251,7 +249,7 @@ export function OrderingSettingsScreen() {
                 setPayload({ ...payload, takeaway_min_order_cents: cents });
               }
             }}
-            hint="Guests below this basket total cannot place an order."
+            hint={t('ordering_ui.minHint')}
           />
         </Card>
 
@@ -263,7 +261,7 @@ export function OrderingSettingsScreen() {
 
         <View style={styles.footer}>
           <Text tone="secondary" variant="caption" style={styles.dirtyLabel}>
-            {dirty ? 'Unsaved changes' : 'All changes saved'}
+            {dirty ? t('settings_ui.unsaved') : t('settings_ui.allSaved')}
           </Text>
           <Button
             label={t('common.saveChanges')}
@@ -274,7 +272,7 @@ export function OrderingSettingsScreen() {
           />
           {offline ? (
             <Text tone="secondary" variant="caption" style={styles.offlineHint}>
-              Reconnect to save changes.
+              {t('settings_ui.reconnect')}
             </Text>
           ) : null}
         </View>

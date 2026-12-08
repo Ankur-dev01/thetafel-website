@@ -32,11 +32,11 @@ export function GuestListScreen() {
   }, []);
 
   const subtitle = useMemo(() => {
-    if (g.loading) return 'Loading…';
-    if (g.error) return 'Could not load guests.';
-    const base = `${g.total} ${g.total === 1 ? 'guest' : 'guests'}`;
-    return g.query.length > 0 ? `${base} match` : base;
-  }, [g.loading, g.error, g.total, g.query]);
+    if (g.loading) return t('guests_ui.loading');
+    if (g.error) return t('guests_ui.loadError');
+    const base = g.total === 1 ? t('guests_ui.countOne') : t('guests_ui.count', { count: g.total });
+    return g.query.length > 0 ? t('guests_ui.match', { base }) : base;
+  }, [g.loading, g.error, g.total, g.query, t]);
 
   return (
     <View style={styles.root}>
@@ -89,7 +89,7 @@ export function GuestListScreen() {
               <View style={styles.footer}>
                 <Button
                   variant="secondary"
-                  label={g.loadingMore ? 'Loading…' : 'Load more'}
+                  label={g.loadingMore ? t('guests_ui.loading') : t('guests_ui.loadMore')}
                   loading={g.loadingMore}
                   onPress={g.loadMore}
                 />
@@ -112,20 +112,21 @@ function ErrorStateFromKind({
   kind: string;
   onRetry: () => void;
 }) {
+  const { t } = useT();
   const title =
     kind === 'UNAUTHENTICATED'
-      ? 'Please sign in again'
+      ? t('guests_ui.signIn')
       : kind === 'FORBIDDEN'
-        ? 'You can’t view guests'
+        ? t('guests_ui.forbidden')
         : kind === 'UNKNOWN' && (kind as string) === 'upgrade_required'
-          ? 'Upgrade required'
-          : 'Could not load guests';
+          ? t('guests_ui.upgrade')
+          : t('guests_ui.loadErrorTitle');
   const message =
     kind === 'UNAUTHENTICATED'
-      ? 'Your session may have expired. Sign in and try again.'
+      ? t('guests_ui.sessionBody')
       : kind === 'FORBIDDEN'
-        ? 'This account doesn’t have permission to view the guest list.'
-        : 'The guest list couldn’t load. Pull to refresh or try again.';
+        ? t('guests_ui.forbiddenBody')
+        : t('guests_ui.loadErrorBody');
   return <ErrorState title={title} message={message} onRetry={onRetry} />;
 }
 

@@ -25,20 +25,6 @@ import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useBookingSettings } from '@/hooks/useDashboardSettings';
 import { errorMessage } from '@/lib/apiErrors';
 
-const leadOptions = MIN_LEAD_TIME_OPTIONS.map((v) => ({
-  value: String(v),
-  label:
-    v === 0
-      ? 'None (until slot start)'
-      : v < 60
-        ? `${v} min`
-        : v === 60
-          ? '1 hour'
-          : v < 1440
-            ? `${v / 60} hours`
-            : '1 day',
-}));
-
 // Built inside the component so "No cap" + "{n} guests" can be translated.
 function usePartySizeOptions() {
   const { t } = useT();
@@ -54,15 +40,37 @@ function usePartySizeOptions() {
   );
 }
 
-const bookingWindowOptions = BOOKING_WINDOW_OPTIONS.map((v) => ({
-  value: String(v),
-  label: v === 365 ? '365 days (1 year)' : `${v} days`,
-}));
-
-const prepaidThresholdOptions = PREPAID_THRESHOLD_OPTIONS.map((v) => ({
-  value: String(v),
-  label: `${v}+ guests`,
-}));
+// Lead time, booking window and prepaid threshold labels follow the app
+// language (were hard-coded English).
+function useBookingOptionLists() {
+  const { t } = useT();
+  return useMemo(
+    () => ({
+      leadOptions: MIN_LEAD_TIME_OPTIONS.map((v) => ({
+        value: String(v),
+        label:
+          v === 0
+            ? t('booking_opts.none')
+            : v < 60
+              ? t('booking_opts.minutes', { count: v })
+              : v === 60
+                ? t('booking_opts.hourOne')
+                : v < 1440
+                  ? t('booking_opts.hours', { count: v / 60 })
+                  : t('booking_opts.dayOne'),
+      })),
+      bookingWindowOptions: BOOKING_WINDOW_OPTIONS.map((v) => ({
+        value: String(v),
+        label: v === 365 ? t('booking_opts.year') : t('booking_opts.days', { count: v }),
+      })),
+      prepaidThresholdOptions: PREPAID_THRESHOLD_OPTIONS.map((v) => ({
+        value: String(v),
+        label: t('booking_opts.guestsPlus', { count: v }),
+      })),
+    }),
+    [t],
+  );
+}
 
 const PLACEHOLDER_RE = /\{([a-zA-Z]+)\}/g;
 
@@ -103,6 +111,7 @@ export function BookingSettingsScreen() {
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t } = useT();
   const partySizeOptions = usePartySizeOptions();
+  const { leadOptions, bookingWindowOptions, prepaidThresholdOptions } = useBookingOptionLists();
 
   const initial = state.data?.rules ?? null;
   const [payload, setPayload] = useState<BookingRulesPayload | null>(null);
@@ -239,14 +248,13 @@ export function BookingSettingsScreen() {
         {state.data.hasAdvancedPrepaidWindow ? (
           <Card padding="md" style={styles.infoCard}>
             <Text variant="caption" tone="secondary">
-              Advanced prepaid-window rules are configured on this restaurant.
-              They are preserved as-is and are only editable on the web dashboard.
+              {t('booking_ui.advancedPrepaid')}
             </Text>
           </Card>
         ) : null}
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Reservations</Text>
+          <Text variant="h3">{t('booking_ui.reservations')}</Text>
           <Select
             label={t("settings_fields.minLeadTime")}
             value={String(payload.min_lead_time_minutes)}
@@ -286,13 +294,13 @@ export function BookingSettingsScreen() {
               }
             }}
             placeholder={t("misc_fields.bookingNoCap")}
-            hint="Guests, not tables — pacing across concurrent slot times."
+            hint={t('booking_ui.pacingHint')}
           />
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Waitlist</Text>
+              <Text>{t('booking_ui.waitlist')}</Text>
               <Text tone="secondary" variant="caption">
-                Let guests join a waitlist when a slot is full.
+                {t('booking_ui.waitlistHelp')}
               </Text>
             </View>
             <Toggle
@@ -305,7 +313,7 @@ export function BookingSettingsScreen() {
             <View style={styles.rowText}>
               <Text>{t("inline_text.guestZoneChoice")}</Text>
               <Text tone="secondary" variant="caption">
-                Let guests pick a preferred zone at booking time.
+                {t('booking_ui.zoneHelp')}
               </Text>
             </View>
             <Toggle
@@ -319,12 +327,12 @@ export function BookingSettingsScreen() {
         </Card>
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">No-show handling</Text>
+          <Text variant="h3">{t('booking_ui.noShow')}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
               <Text>{t("inline_text.emailReminders")}</Text>
               <Text tone="secondary" variant="caption">
-                Send an email the day before, asking guests to reconfirm.
+                {t('booking_ui.emailHelp')}
               </Text>
             </View>
             <Toggle
@@ -337,11 +345,11 @@ export function BookingSettingsScreen() {
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>WhatsApp reminders {isPremium ? '' : '· Premium'}</Text>
+              <Text>{t('booking_ui.whatsapp')}{isPremium ? '' : ' · Premium'}</Text>
               <Text tone="secondary" variant="caption">
                 {isPremium
-                  ? 'Send a WhatsApp reminder the day before.'
-                  : 'Requires Premium — upgrade on the web dashboard to enable.'}
+                  ? t('booking_ui.whatsappHelp')
+                  : t('booking_ui.whatsappLocked')}
               </Text>
             </View>
             <Toggle
@@ -357,7 +365,7 @@ export function BookingSettingsScreen() {
             <View style={styles.rowText}>
               <Text>{t("inline_text.requireReconfirmation")}</Text>
               <Text tone="secondary" variant="caption">
-                Bookings that aren&apos;t reconfirmed auto-cancel before the slot.
+                {t('booking_ui.reconfirmHelp')}
               </Text>
             </View>
             <Toggle
@@ -374,11 +382,11 @@ export function BookingSettingsScreen() {
           <Text variant="h3">{t("inline_text.prepaidDeposit")}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Enable prepaid deposit {mollieOk ? '' : '· Needs Mollie'}</Text>
+              <Text>{t('booking_ui.enablePrepaid')}{mollieOk ? '' : ` · ${t('booking_ui.needsMollie')}`}</Text>
               <Text tone="secondary" variant="caption">
                 {mollieOk
-                  ? 'Charge a deposit at booking for parties above the threshold.'
-                  : 'Requires a verified Mollie connection — set it up on the web dashboard.'}
+                  ? t('booking_ui.prepaidHelp')
+                  : t('booking_ui.prepaidLocked')}
               </Text>
             </View>
             <Toggle
@@ -403,7 +411,7 @@ export function BookingSettingsScreen() {
                     setPayload({ ...payload, noshow_prepaid_amount_cents: cents });
                   }
                 }}
-                hint={`Minimum €${(MIN_PREPAID_AMOUNT_CENTS / 100).toFixed(2)} per guest.`}
+                hint={t('booking_ui.minPerGuest', { amount: (MIN_PREPAID_AMOUNT_CENTS / 100).toFixed(2) })}
               />
               <Select
                 label={t("settings_fields.appliesToPartiesOf")}
@@ -494,7 +502,7 @@ export function BookingSettingsScreen() {
 
         <View style={styles.footer}>
           <Text tone="secondary" variant="caption" style={styles.dirtyLabel}>
-            {dirty ? 'Unsaved changes' : 'All changes saved'}
+            {dirty ? t('settings_ui.unsaved') : t('settings_ui.allSaved')}
           </Text>
           <Button
             label={t('common.saveChanges')}
@@ -505,7 +513,7 @@ export function BookingSettingsScreen() {
           />
           {offline ? (
             <Text tone="secondary" variant="caption" style={styles.offlineHint}>
-              Reconnect to save changes.
+              {t('settings_ui.reconnect')}
             </Text>
           ) : null}
         </View>

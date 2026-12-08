@@ -30,13 +30,13 @@ import { useHoursSettings } from '@/hooks/useDashboardSettings';
 import { errorMessage } from '@/lib/apiErrors';
 
 const DAY_LABELS: Record<DayOfWeek, string> = {
-  1: 'Monday',
-  2: 'Tuesday',
-  3: 'Wednesday',
-  4: 'Thursday',
-  5: 'Friday',
-  6: 'Saturday',
-  7: 'Sunday',
+  1: 'hours_ui.monday',
+  2: 'hours_ui.tuesday',
+  3: 'hours_ui.wednesday',
+  4: 'hours_ui.thursday',
+  5: 'hours_ui.friday',
+  6: 'hours_ui.saturday',
+  7: 'hours_ui.sunday',
 };
 
 const DAYS: readonly DayOfWeek[] = [1, 2, 3, 4, 5, 6, 7];
@@ -44,9 +44,9 @@ const DAYS: readonly DayOfWeek[] = [1, 2, 3, 4, 5, 6, 7];
 const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const SCOPE_LABELS: Record<Exclude<ServiceScope, 'all'>, string> = {
-  reservations: 'Reservations',
-  takeaway: 'Takeaway',
-  qr: 'QR ordering',
+  reservations: 'hours_ui.reservations',
+  takeaway: 'hours_ui.takeaway',
+  qr: 'hours_ui.qr',
 };
 
 function emptyDay(): DayConfig {
@@ -138,25 +138,26 @@ export function HoursSettingsScreen() {
     return JSON.stringify(state.data.days) !== JSON.stringify(days);
   }, [state.data, override, days]);
 
-  const localError = useMemo(() => {
+  // Plain computation: the React Compiler memoizes it.
+  const localError = (() => {
     const activeScopes: ServiceScope[] = override ? ['reservations', 'takeaway', 'qr'] : ['all'];
     for (const scope of activeScopes) {
       for (const day of DAYS) {
         const cfg = days[scope][day];
         if (!cfg.enabled) continue;
         if (!HHMM_RE.test(cfg.openTime)) {
-          return `${DAY_LABELS[day]} · ${scope}: open time must be HH:MM.`;
+          return t('hours_ui.errOpen', { day: t(DAY_LABELS[day]) });
         }
         if (!HHMM_RE.test(cfg.closeTime)) {
-          return `${DAY_LABELS[day]} · ${scope}: close time must be HH:MM.`;
+          return t('hours_ui.errClose', { day: t(DAY_LABELS[day]) });
         }
         if (cfg.openTime === cfg.closeTime) {
-          return `${DAY_LABELS[day]} · ${scope}: open and close cannot be equal.`;
+          return t('hours_ui.errEqual', { day: t(DAY_LABELS[day]) });
         }
       }
     }
     return null;
-  }, [override, days]);
+  })();
 
   async function onSave() {
     const payload = toPayload(override, days);
@@ -244,10 +245,9 @@ export function HoursSettingsScreen() {
         <Card padding="lg" style={styles.card}>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text variant="h3">Per-service override</Text>
+              <Text variant="h3">{t('hours_ui.perService')}</Text>
               <Text tone="secondary" variant="caption">
-                When off, one set of opening hours applies to everything. When
-                on, set separate hours per service (reservations, takeaway, QR).
+                {t('hours_ui.perServiceHelp')}
               </Text>
             </View>
             <Toggle
@@ -262,7 +262,7 @@ export function HoursSettingsScreen() {
           <Tabs<Exclude<ServiceScope, 'all'>>
             items={(['reservations', 'takeaway', 'qr'] as const).map((s) => ({
               value: s,
-              label: SCOPE_LABELS[s],
+              label: t(SCOPE_LABELS[s]),
             }))}
             value={activeScope}
             onChange={setActiveScope}
@@ -271,20 +271,20 @@ export function HoursSettingsScreen() {
 
         <Card padding="lg" style={styles.card}>
           <Text variant="h3">
-            {override ? SCOPE_LABELS[activeScope] : 'Weekly hours'}
+            {override ? t(SCOPE_LABELS[activeScope]) : t('hours_ui.weekly')}
           </Text>
           {DAYS.map((day) => {
             const cfg = days[activeScopeForRender][day];
             return (
               <View key={day} style={styles.dayCard}>
                 <View style={styles.row}>
-                  <Text variant="bodyStrong">{DAY_LABELS[day]}</Text>
+                  <Text variant="bodyStrong">{t(DAY_LABELS[day])}</Text>
                   <Toggle
                     value={cfg.enabled}
                     onValueChange={(v) =>
                       updateDay(activeScopeForRender, day, { enabled: v })
                     }
-                    accessibilityLabel={`${DAY_LABELS[day]} open`}
+                    accessibilityLabel={`${t(DAY_LABELS[day])} open`}
                   />
                 </View>
                 {cfg.enabled ? (
@@ -319,7 +319,7 @@ export function HoursSettingsScreen() {
                     HHMM_RE.test(cfg.closeTime) &&
                     cfg.closeTime <= cfg.openTime ? (
                       <Text tone="secondary" variant="caption">
-                        Closes the next day.
+                        {t('hours_ui.nextDay')}
                       </Text>
                     ) : null}
                     <View style={styles.tagsRow}>
@@ -351,7 +351,7 @@ export function HoursSettingsScreen() {
                   </>
                 ) : (
                   <Text tone="secondary" variant="caption">
-                    Closed
+                    {t('hours_ui.closed')}
                   </Text>
                 )}
               </View>
@@ -367,7 +367,7 @@ export function HoursSettingsScreen() {
 
         <View style={styles.footer}>
           <Text tone="secondary" variant="caption" style={styles.dirtyLabel}>
-            {dirty ? 'Unsaved changes' : 'All changes saved'}
+            {dirty ? t('settings_ui.unsaved') : t('settings_ui.allSaved')}
           </Text>
           <Button
             label={t('common.saveChanges')}
@@ -378,7 +378,7 @@ export function HoursSettingsScreen() {
           />
           {offline ? (
             <Text tone="secondary" variant="caption" style={styles.offlineHint}>
-              Reconnect to save changes.
+              {t('settings_ui.reconnect')}
             </Text>
           ) : null}
         </View>
