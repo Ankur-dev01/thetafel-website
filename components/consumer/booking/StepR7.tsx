@@ -9,6 +9,8 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { buildGoogleCalendarUrl } from '@/lib/booking/icsExport';
+import { CalendarIcon, CheckIcon } from './GuestIcons';
+import s from './guest.module.css';
 
 export type StepR7Data = {
   locale: 'nl' | 'en';
@@ -76,109 +78,79 @@ export async function StepR7({ data }: { data: StepR7Data }) {
   const manageUrl = `${localePrefix}/r/${restaurant.slug}/bookings/manage?t=${booking.magicLinkToken}`;
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-8 px-6 py-12 sm:py-16">
-      {/* Big tick + heading */}
-      <div className="flex flex-col items-center gap-5">
-        <div
-          aria-hidden="true"
-          className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#d4820a]"
-        >
-          <svg
-            width="36"
-            height="36"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#fdfaf5"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="5 12 10 17 19 8" />
-          </svg>
+    <div className={s.root}>
+      <div className={s.done}>
+        {/* Tick + heading */}
+        <div className={s.doneHero}>
+          <div aria-hidden="true" className={s.doneTick}>
+            <CheckIcon size={38} strokeWidth={2.6} />
+          </div>
+          <h1 className={s.doneTitle}>{t('heading')}</h1>
+          <p className={s.doneSub}>{t('sub', { restaurant: restaurant.displayName })}</p>
         </div>
 
-        <h1 className="text-center font-display text-[clamp(28px,5vw,40px)] font-black leading-tight text-[#0f0d08]">
-          {t('heading')}
-        </h1>
-
-        <p className="max-w-[440px] text-center font-body text-base text-[#0f0d08]/70">
-          {t('sub', { restaurant: restaurant.displayName })}
-        </p>
-      </div>
-
-      {/* Booking ref pill */}
-      <div className="flex flex-col items-center gap-2">
-        <span className="font-body text-xs font-medium uppercase tracking-wider text-[#0f0d08]/60">
-          {t('ref_label')}
-        </span>
-        <span className="rounded-pill bg-[#f5ede0] px-[18px] py-[10px] font-mono text-xl font-semibold tracking-wide text-[#0f0d08]">
-          {booking.ref}
-        </span>
-      </div>
-
-      {/* Booking summary card */}
-      <div className="flex flex-col gap-4 rounded-card bg-warm p-6">
-        <SummaryRow label={t('when_label')} value={slotStr} />
-        <SummaryRow
-          label={t('party_label')}
-          value={
-            data.locale === 'nl'
-              ? `${booking.partySize} personen`
-              : `${booking.partySize} guests`
-          }
-        />
-        {restaurant.addressLine && (
-          <SummaryRow label={t('where_label')} value={restaurant.addressLine} />
-        )}
-        {booking.depositAmountCents && booking.depositCurrency && (
-          <SummaryRow
-            label={t('deposit_label')}
-            value={`${formatMoney(booking.depositAmountCents, booking.depositCurrency, data.locale)} ${t('deposit_paid_suffix')}`}
-            valueClassName="text-[#d4820a]"
-          />
-        )}
-      </div>
-
-      {/* Calendar buttons */}
-      <div className="flex flex-col gap-3">
-        <span className="font-body text-[13px] font-medium text-[#0f0d08]/70">
-          {t('calendar_label')}
-        </span>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href={googleUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 min-w-[140px] rounded-card bg-[#fdfaf5] px-5 py-[14px] text-center font-body text-sm font-medium text-[#0f0d08]"
-          >
-            {t('calendar_google')}
-          </a>
-          <a
-            href={icsUrl}
-            download={`thetafel-${booking.ref}.ics`}
-            className="flex-1 min-w-[140px] rounded-card bg-[#fdfaf5] px-5 py-[14px] text-center font-body text-sm font-medium text-[#0f0d08]"
-          >
-            {t('calendar_apple_outlook')}
-          </a>
+        {/* Ticket: reference on top, details below */}
+        <div className={s.ticket}>
+          <div className={s.ticketTop} style={{ alignItems: 'center', textAlign: 'center' }}>
+            <span className={s.ticketWhenLabel}>{t('ref_label')}</span>
+            <span className={s.doneRef}>{booking.ref}</span>
+          </div>
+          <div className={s.ticketRows}>
+            <SummaryRow label={t('when_label')} value={slotStr} wide />
+            <SummaryRow
+              label={t('party_label')}
+              value={
+                data.locale === 'nl'
+                  ? `${booking.partySize} personen`
+                  : `${booking.partySize} guests`
+              }
+            />
+            {restaurant.addressLine && (
+              <SummaryRow label={t('where_label')} value={restaurant.addressLine} />
+            )}
+            {booking.depositAmountCents && booking.depositCurrency && (
+              <SummaryRow
+                label={t('deposit_label')}
+                value={`${formatMoney(booking.depositAmountCents, booking.depositCurrency, data.locale)} ${t('deposit_paid_suffix')}`}
+                accent
+                wide
+              />
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Manage / restaurant links */}
-      <div className="flex flex-col gap-3 pt-2">
-        <Link
-          href={manageUrl}
-          className="text-center font-body text-[15px] font-medium text-[#d4820a] underline underline-offset-2"
-        >
-          {t('manage_link')}
-        </Link>
-        {restaurant.phone && (
-          <p className="text-center font-body text-[13px] text-[#0f0d08]/60">
-            {t('contact_prefix')}{' '}
-            <a href={`tel:${restaurant.phone.replace(/\s+/g, '')}`} className="text-[#0f0d08] no-underline">
-              {restaurant.phone}
+        {/* Calendar buttons */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <span className={s.label}>{t('calendar_label')}</span>
+          <div className={s.doneCalRow}>
+            <a href={googleUrl} target="_blank" rel="noopener noreferrer" className={s.btnSecondary}>
+              <CalendarIcon size={18} />
+              {t('calendar_google')}
             </a>
-          </p>
-        )}
+            <a href={icsUrl} download={`thetafel-${booking.ref}.ics`} className={s.btnSecondary}>
+              <CalendarIcon size={18} />
+              {t('calendar_apple_outlook')}
+            </a>
+          </div>
+        </div>
+
+        {/* Manage / restaurant links */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, paddingTop: 4 }}>
+          <Link href={manageUrl} className={s.textLink} style={{ fontSize: 15 }}>
+            {t('manage_link')}
+          </Link>
+          {restaurant.phone && (
+            <p className={s.small} style={{ fontSize: 13, textAlign: 'center' }}>
+              {t('contact_prefix')}{' '}
+              <a
+                href={`tel:${restaurant.phone.replace(/\s+/g, '')}`}
+                style={{ color: 'var(--g-ink)', fontWeight: 600, textDecoration: 'none' }}
+              >
+                {restaurant.phone}
+              </a>
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -187,18 +159,21 @@ export async function StepR7({ data }: { data: StepR7Data }) {
 function SummaryRow({
   label,
   value,
-  valueClassName,
+  accent,
+  wide,
 }: {
   label: string;
   value: string;
-  valueClassName?: string;
+  accent?: boolean;
+  wide?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <span className="font-body text-[11px] font-medium uppercase tracking-wide text-[#0f0d08]/55">
-        {label}
-      </span>
-      <span className={`font-body text-base font-medium leading-relaxed text-[#0f0d08] ${valueClassName ?? ''}`}>
+    <div className={wide ? s.ticketRowWide : undefined}>
+      <span className={s.rowLabel}>{label}</span>
+      <span
+        className={`${s.rowValue} ${s.ticketWhenFirst}`}
+        style={accent ? { color: 'var(--g-orange-deep)', fontWeight: 600 } : undefined}
+      >
         {value}
       </span>
     </div>

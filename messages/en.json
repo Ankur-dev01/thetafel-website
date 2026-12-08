@@ -1314,10 +1314,12 @@
       "party_label": "How many people?",
       "prev_month": "Previous month",
       "next_month": "Next month",
-      "closed_day": "Closed"
+      "closed_day": "Closed",
+      "today": "Today"
     },
     "r2": {
       "edit_summary": "Edit",
+      "heading": "Pick a time",
       "section_morning": "Morning",
       "section_lunch": "Lunch",
       "section_dinner": "Dinner",
@@ -1971,7 +1973,6 @@
           "bookableHelp": "Bookable: guests can be assigned to this table for reservations.",
           "qrLabel": "QR ordering active",
           "qrHelp": "Turning this off disables the physical QR code at this table for guests.",
-          "qrNotGenerated": "QR code not yet generated.",
           "delete": "Delete",
           "deleteConfirm": "Are you sure you want to delete '{name}'?"
         },
@@ -2198,8 +2199,24 @@
           }
         },
         "codes": {
-          "sectionTitle": "QR codes",
-          "comingSoonBody": "Manage your per-table QR codes — coming in the next update."
+          "sectionTitle": "Table QR codes",
+          "description": "Every table has its own QR code. Guests scan it to order at the table. Download or print the code and put it on the table.",
+          "downloadAll": "Download all (ZIP)",
+          "empty": "You don't have any tables yet. Add them in Floor plan and their QR codes show up here.",
+          "noCode": "No QR code yet",
+          "openAria": "View the QR code for table {table}",
+          "statusOn": "QR ordering on",
+          "statusOff": "QR ordering is off",
+          "statusOffShort": "Ordering off",
+          "modalTitle": "Table {table}",
+          "imageAlt": "QR code for table {table}",
+          "downloadPng": "Download PNG",
+          "print": "Print",
+          "loading": "Loading QR code…",
+          "loadFailed": "The QR code couldn't be loaded. Please try again.",
+          "helpOn": "Guests who scan this code open this table's menu and order straight away.",
+          "helpOff": "This code only works for guests once you switch on QR ordering for this table in Floor plan.",
+          "view": "View QR code"
         },
         "actions": {
           "save": "Save",
@@ -2348,7 +2365,7 @@
           "fee": "Fee",
           "status": "Status",
           "empty": "No transaction fees this month yet.",
-          "export": "Download CSV",
+          "export": "Download Excel",
           "statuses": {
             "collected": "Collected",
             "owed_to_restaurant": "Credited back",
@@ -3483,7 +3500,7 @@
           "history": "Full visit history",
           "spend": "Total spend per guest",
           "notes": "Private notes per guest",
-          "export": "Export your guest list (CSV)",
+          "export": "Export your guest list (Excel)",
           "vip": "VIP marking (Premium)"
         },
         "cta": "Upgrade your plan",
@@ -3606,12 +3623,12 @@
       },
       "report": {
         "title": "Monthly report",
-        "bodyPlus": "Download a month as a PDF to read or print, or as a CSV for Excel or your accountant. It covers bookings, guests, no-shows, orders and your best-selling dishes, broken down per day.",
-        "bodyPremium": "Download a month as a PDF to read or print, or as a CSV for Excel or your accountant. It covers bookings, guests, no-shows, orders, revenue with VAT and your best-selling dishes, broken down per day.",
+        "bodyPlus": "Download a month as a PDF to read or print, or as an Excel file for your records or your accountant. It covers bookings, guests, no-shows, orders and your best-selling dishes, broken down per day.",
+        "bodyPremium": "Download a month as a PDF to read or print, or as an Excel file for your records or your accountant. It covers bookings, guests, no-shows, orders, revenue with VAT and your best-selling dishes, broken down per day.",
         "month": "Month",
         "soFar": "so far",
         "pdf": "PDF",
-        "csv": "CSV (Excel)"
+        "xlsx": "Excel"
       }
     }
   },

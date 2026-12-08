@@ -5,7 +5,8 @@ type FloorTableRowProps = {
   seats: number;
   isBookable: boolean;
   isQrEnabled: boolean;
-  qrImagePath: string | null;
+  /** Opens the table's QR code; null while the row isn't saved yet. */
+  onViewQr: (() => void) | null;
   onChangeLabel: (next: string) => void;
   onChangeSeats: (next: number) => void;
   onChangeBookable: (next: boolean) => void;
@@ -27,7 +28,7 @@ type FloorTableRowProps = {
   capacityLabel: string;
   bookableLabel: string;
   qrLabel: string;
-  qrNotGenerated: string;
+  qrViewLabel: string;
   deleteLabel: string;
 };
 
@@ -42,7 +43,7 @@ export default function FloorTableRow({
   seats,
   isBookable,
   isQrEnabled,
-  qrImagePath,
+  onViewQr,
   onChangeLabel,
   onChangeSeats,
   onChangeBookable,
@@ -64,7 +65,7 @@ export default function FloorTableRow({
   capacityLabel,
   bookableLabel,
   qrLabel,
-  qrNotGenerated,
+  qrViewLabel,
   deleteLabel,
 }: FloorTableRowProps) {
   function handleDelete() {
@@ -147,10 +148,15 @@ export default function FloorTableRow({
               {qrLabel}
             </span>
           </label>
-          {qrImagePath === null && (
-            <p className="mt-0.5 text-[11px] text-muted" data-testid={`${testIdPrefix}-qr-not-generated`}>
-              {qrNotGenerated}
-            </p>
+          {onViewQr && (
+            <button
+              type="button"
+              onClick={onViewQr}
+              data-testid={`${testIdPrefix}-qr-view`}
+              className="tafel-tap mt-0.5 text-[12px] font-semibold text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink"
+            >
+              {qrViewLabel}
+            </button>
           )}
         </div>
 

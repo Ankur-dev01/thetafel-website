@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabasePublicClient } from '@/lib/consumer/supabasePublic'
+import { QR_TOKEN_RE } from '@/lib/qr/token'
 
-const TOKEN_RE = /^[A-Za-z0-9_-]{20,32}$/
+const TOKEN_RE = QR_TOKEN_RE
 
 /**
  * Short-URL entry point for printed QR stickers: /q/{token}.

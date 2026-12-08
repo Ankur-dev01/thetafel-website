@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
-import { randomBytes } from 'node:crypto'
+import { makeQrToken } from '@/lib/qr/token'
 import {
   createSupabaseServerClient,
   createSupabaseServerClientAdmin,
@@ -23,10 +23,6 @@ const generateBodySchema = z
     regenerate: z.boolean().optional().default(false),
   })
   .strict()
-
-function makeToken(): string {
-  return randomBytes(16).toString('base64url').slice(0, 22)
-}
 
 export async function POST(req: NextRequest) {
   let body: unknown
@@ -89,7 +85,7 @@ export async function POST(req: NextRequest) {
 
   for (const table of targetTables) {
     try {
-      const token = makeToken()
+      const token = makeQrToken()
       const qrUrl = `${QR_BASE_URL}/q/${token}`
       const pngBuffer = await renderQrPng(qrUrl, {
         accentColor,

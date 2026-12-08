@@ -6,8 +6,9 @@ import { PlatformPausedBanner } from '@/components/consumer/PlatformPausedBanner
 import { getPlatformFlag } from '@/lib/platform/flags'
 import { QrHeader } from '@/components/consumer/qr/QrHeader'
 import { resolveBrandTokens } from '@/lib/consumer/brandTokens'
+import { QR_TOKEN_RE } from '@/lib/qr/token'
 
-const TOKEN_RE = /^[A-Za-z0-9_-]{20,32}$/
+const TOKEN_RE = QR_TOKEN_RE
 
 /**
  * Wraps every page under /r/[slug]/qr/[qrToken]/... in a single CartProvider

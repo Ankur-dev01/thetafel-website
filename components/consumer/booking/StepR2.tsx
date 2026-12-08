@@ -11,6 +11,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { AvailabilityResponse, AvailabilityResult, AvailabilitySlot } from '@/lib/booking/types';
 import { useBookingFlow } from '@/lib/booking/state';
 import { SlotGrid } from './SlotGrid';
+import { CalendarIcon, ClockIcon, GuestsIcon, InfoIcon } from './GuestIcons';
+import s from './guest.module.css';
 
 interface Props {
   slug: string;
@@ -95,56 +97,28 @@ export function StepR2({ slug }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Header summary row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          paddingBottom: 16,
-          borderBottom: '1px solid rgba(15, 13, 8, 0.1)',
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span
-            style={{
-              fontSize: 14,
-              fontFamily: 'var(--font-jost), sans-serif',
-              color: 'var(--night, #0f0d08)',
-              fontWeight: 500,
-            }}
-          >
-            {formatDateSummary(date, locale)}
+      <div className={s.summary}>
+        <div className={s.summaryItems}>
+          <span className={`${s.summaryItem} ${s.summaryItemFirst}`}>
+            <CalendarIcon size={18} />
+            <span>{formatDateSummary(date, locale)}</span>
           </span>
-          <span
-            style={{
-              fontSize: 12,
-              fontFamily: 'var(--font-jost), sans-serif',
-              color: 'rgba(15, 13, 8, 0.5)',
-            }}
-          >
-            {guestsLabel}
+          <span className={s.summaryItem}>
+            <GuestsIcon size={18} />
+            <span>{guestsLabel}</span>
           </span>
         </div>
-        <button
-          type="button"
-          onClick={handleEdit}
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            fontSize: 13,
-            fontFamily: 'var(--font-jost), sans-serif',
-            color: 'var(--amber, #d4820a)',
-            textDecoration: 'underline',
-            textUnderlineOffset: 2,
-            padding: 0,
-            transition: 'opacity 0.15s ease',
-          }}
-        >
+        <button type="button" onClick={handleEdit} className={s.summaryEdit}>
           {t('edit_summary')}
         </button>
       </div>
+
+      <h2 className={s.sectionTitle}>
+        <span className={s.stepBadge} aria-hidden="true">
+          <ClockIcon size={17} />
+        </span>
+        {t('heading')}
+      </h2>
 
       {/* Body */}
       {view.kind === 'loading' && <LoadingSkeleton />}
@@ -225,36 +199,16 @@ function ResultBody({
 function LoadingSkeleton() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }} aria-live="polite" aria-busy="true">
-      {[0, 1, 2].map((row) => (
-        <div key={row} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {/* Section heading placeholder */}
-          <div
-            style={{
-              height: 10,
-              width: 64,
-              borderRadius: 4,
-              background: 'rgba(15, 13, 8, 0.08)',
-              animation: 'pulse 1.5s ease-in-out infinite',
-            }}
-          />
-          {/* Slot placeholders */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-            {Array.from({ length: 9 }).map((_, i) => (
-              <div
-                key={i}
-                style={{
-                  height: 60,
-                  borderRadius: 8,
-                  background: 'rgba(15, 13, 8, 0.05)',
-                  animation: 'pulse 1.5s ease-in-out infinite',
-                  animationDelay: `${i * 40}ms`,
-                }}
-              />
+      {[0, 1].map((row) => (
+        <div key={row} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className={s.skeleton} style={{ height: 32, width: 140, borderRadius: 999 }} />
+          <div className={s.slotGrid}>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className={s.skeleton} style={{ height: 60, animationDelay: `${i * 60}ms` }} />
             ))}
           </div>
         </div>
       ))}
-      <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}`}</style>
     </div>
   );
 }
@@ -262,56 +216,13 @@ function LoadingSkeleton() {
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations('booking.r2');
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        gap: 10,
-        padding: 20,
-        borderRadius: 8,
-        background: 'rgba(15, 13, 8, 0.04)',
-        border: '1px solid rgba(156, 139, 106, 0.15)',
-      }}
-    >
-      <h3
-        style={{
-          fontFamily: 'var(--font-raleway), serif',
-          fontWeight: 900,
-          fontSize: 17,
-          color: 'var(--night, #0f0d08)',
-          margin: 0,
-        }}
-      >
-        {t('error_title')}
-      </h3>
-      <p
-        style={{
-          fontSize: 14,
-          fontFamily: 'var(--font-jost), sans-serif',
-          color: 'rgba(15, 13, 8, 0.65)',
-          margin: 0,
-        }}
-      >
-        {t('error_body')}
-      </p>
-      <button
-        type="button"
-        onClick={onRetry}
-        style={{
-          marginTop: 4,
-          padding: '8px 20px',
-          background: 'var(--amber, #d4820a)',
-          border: 'none',
-          borderRadius: 6,
-          color: '#fff',
-          fontSize: 13,
-          fontFamily: 'var(--font-jost), sans-serif',
-          fontWeight: 600,
-          cursor: 'pointer',
-          transition: 'opacity 0.15s ease',
-        }}
-      >
+    <div className={s.empty}>
+      <span className={s.emptyIcon} aria-hidden="true">
+        <InfoIcon size={22} />
+      </span>
+      <h3 className={s.emptyTitle}>{t('error_title')}</h3>
+      <p className={s.emptyBody}>{t('error_body')}</p>
+      <button type="button" onClick={onRetry} className={s.btnSecondary} style={{ marginTop: 6 }}>
         {t('retry')}
       </button>
     </div>
@@ -331,56 +242,13 @@ function EmptyState({
 }) {
   const t = useTranslations('booking.r2');
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        gap: 10,
-        padding: 20,
-        borderRadius: 8,
-        background: 'rgba(15, 13, 8, 0.04)',
-        border: '1px solid rgba(156, 139, 106, 0.15)',
-      }}
-    >
-      <h3
-        style={{
-          fontFamily: 'var(--font-raleway), serif',
-          fontWeight: 900,
-          fontSize: 17,
-          color: 'var(--night, #0f0d08)',
-          margin: 0,
-        }}
-      >
-        {t(titleKey)}
-      </h3>
-      <p
-        style={{
-          fontSize: 14,
-          fontFamily: 'var(--font-jost), sans-serif',
-          color: 'rgba(15, 13, 8, 0.65)',
-          margin: 0,
-        }}
-      >
-        {t(bodyKey)}
-      </p>
-      <button
-        type="button"
-        onClick={onChangeDate}
-        style={{
-          marginTop: 4,
-          padding: '8px 20px',
-          background: 'var(--amber, #d4820a)',
-          border: 'none',
-          borderRadius: 6,
-          color: '#fff',
-          fontSize: 13,
-          fontFamily: 'var(--font-jost), sans-serif',
-          fontWeight: 600,
-          cursor: 'pointer',
-          transition: 'opacity 0.15s ease',
-        }}
-      >
+    <div className={s.empty}>
+      <span className={s.emptyIcon} aria-hidden="true">
+        <CalendarIcon size={22} />
+      </span>
+      <h3 className={s.emptyTitle}>{t(titleKey)}</h3>
+      <p className={s.emptyBody}>{t(bodyKey)}</p>
+      <button type="button" onClick={onChangeDate} className={s.btnSecondary} style={{ marginTop: 6 }}>
         {t(changeDateKey)}
       </button>
     </div>

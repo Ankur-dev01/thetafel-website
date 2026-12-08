@@ -10,6 +10,8 @@ import { TurnstileWidget } from '@/components/consumer/booking/TurnstileWidget';
 import { computeDepositAmountCents, depositApplies } from '@/lib/booking/deposit';
 import { DEPOSIT_STASH_PREFIX, type DepositStash } from '@/lib/booking/depositStash';
 import { closePaymentTab, deliverToPaymentTab, openPaymentTab } from '@/lib/embed/paymentHandoff';
+import { ArrowRightIcon, CheckIcon } from './GuestIcons';
+import s from './guest.module.css';
 
 interface Props {
   config: BookingConfig;
@@ -24,16 +26,11 @@ interface ErrorDetail {
   details?: string;
 }
 
-const AMBER = '#d4820a';
-const AMBER_HOVER = '#b8710a';
-const NIGHT = '#1a1a1a';
-const WHITE = '#ffffff';
-const DISABLED_BG = '#e8e4dc';
-const DISABLED_TEXT = '#7a7670';
 
 export function StepR6({ config, zones }: Props) {
   const t = useTranslations('booking.r6');
   const td = useTranslations('booking.r5');
+  const tShared = useTranslations('booking.shared');
   const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -42,7 +39,6 @@ export function StepR6({ config, zones }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorDetail, setErrorDetail] = useState<ErrorDetail | null>(null);
-  const [isHover, setIsHover] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [payingMethod, setPayingMethod] = useState<'ideal' | 'creditcard' | null>(null);
   const [paymentInNewTab, setPaymentInNewTab] = useState(false);
@@ -221,66 +217,54 @@ export function StepR6({ config, zones }: Props) {
     }
   }
 
-  const buttonStyle: React.CSSProperties = submitting
-    ? {
-        backgroundColor: DISABLED_BG,
-        color: DISABLED_TEXT,
-        cursor: 'not-allowed',
-        border: 'none',
-        borderRadius: 6,
-        padding: '10px 24px',
-        fontSize: 14,
-        fontWeight: 500,
-        boxShadow: 'none',
-        alignSelf: 'flex-end',
-        transition: 'background-color 120ms',
-      }
-    : {
-        backgroundColor: isHover ? AMBER_HOVER : AMBER,
-        color: WHITE,
-        cursor: 'pointer',
-        border: 'none',
-        borderRadius: 6,
-        padding: '10px 24px',
-        fontSize: 14,
-        fontWeight: 500,
-        boxShadow: '0 1px 2px rgba(0,0,0,0.08)',
-        alignSelf: 'flex-end',
-        transition: 'background-color 120ms',
-      };
+  const notes = [
+    draft.guest.allergies && `${t('label_allergies')}: ${draft.guest.allergies}`,
+    draft.guest.occasion && `${t('label_occasion')}: ${draft.guest.occasion}`,
+    draft.guest.requests && `${t('label_requests')}: ${draft.guest.requests}`,
+    draft.guest.note && `${t('label_note')}: ${draft.guest.note}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return (
-    <div className="flex flex-col gap-6">
-      <h2 className="font-display text-xl text-night sm:text-2xl">{t('heading')}</h2>
+    <div className={s.section} style={{ gap: 22 }}>
+      <h2 className={s.sectionTitle}>
+        <span className={s.stepBadge} aria-hidden="true">
+          <CheckIcon size={17} />
+        </span>
+        {t('heading')}
+      </h2>
 
-      <div className="flex flex-col gap-4">
-        <SummaryRow label={t('summary_when')} value={slotLabel} />
-        <SummaryRow label={t('summary_party')} value={String(draft.partySize ?? '')} />
-        <SummaryRow label={t('summary_zone')} value={zoneLabel} />
-        <SummaryRow label={t('summary_name')} value={draft.guest.name} />
-        <SummaryRow label={t('summary_email')} value={draft.guest.email} />
-        <SummaryRow label={t('summary_phone')} value={draft.guest.phone} />
-        {(draft.guest.allergies || draft.guest.occasion || draft.guest.requests || draft.guest.note) && (
+      {/* Booking "ticket": when on top, the rest below */}
+      <div className={s.ticket}>
+        <div className={s.ticketTop}>
+          <span className={s.ticketWhenLabel}>{t('summary_when')}</span>
+          <span className={s.ticketWhen}>{slotLabel}</span>
+        </div>
+        <div className={s.ticketRows}>
           <SummaryRow
-            label={t('summary_notes')}
-            value={[
-              draft.guest.allergies && `${t('label_allergies')}: ${draft.guest.allergies}`,
-              draft.guest.occasion && `${t('label_occasion')}: ${draft.guest.occasion}`,
-              draft.guest.requests && `${t('label_requests')}: ${draft.guest.requests}`,
-              draft.guest.note && `${t('label_note')}: ${draft.guest.note}`,
-            ]
-              .filter(Boolean)
-              .join('\n')}
-            multiline
+            label={t('summary_party')}
+            value={
+              draft.partySize == null
+                ? ''
+                : draft.partySize === 1
+                  ? tShared('guests_one', { count: 1 })
+                  : tShared('guests_other', { count: draft.partySize })
+            }
           />
-        )}
+          <SummaryRow label={t('summary_zone')} value={zoneLabel} />
+          <SummaryRow label={t('summary_name')} value={draft.guest.name} />
+          <SummaryRow label={t('summary_phone')} value={draft.guest.phone} />
+          <SummaryRow label={t('summary_email')} value={draft.guest.email} wide />
+          {notes && <SummaryRow label={t('summary_notes')} value={notes} multiline wide />}
+        </div>
       </div>
 
       {depositRequired && (
-        <div className="flex flex-col gap-3 rounded-card bg-warm p-4" data-testid="r6-deposit-block">
-          <h3 className="font-display text-base text-night">{td('heading')}</h3>
-          <p className="text-sm text-night/70">{td('intro')}</p>
-          <div className="flex justify-between text-sm text-night/70">
+        <div className={s.deposit} data-testid="r6-deposit-block">
+          <h3 className={s.depositTitle}>{td('heading')}</h3>
+          <p className={s.small} style={{ fontSize: 14, color: 'var(--g-ink-2)' }}>{td('intro')}</p>
+          <div className={s.depositLine}>
             <span>
               {td('per_guest_label', {
                 amount: `${currencySymbol} ${formatAmount(config.noShowPrepaidAmountCents ?? 0)}`,
@@ -288,83 +272,69 @@ export function StepR6({ config, zones }: Props) {
             </span>
             <span>× {draft.partySize}</span>
           </div>
-          <div className="flex justify-between border-t border-night/10 pt-2 text-lg font-bold text-night">
+          <div className={s.depositTotal}>
             <span>{td('total_label')}</span>
             <span data-testid="r6-deposit-total">
               {currencySymbol} {formatAmount(depositTotalCents)}
             </span>
           </div>
-          <p className="text-xs text-night/60">{td('cancellation_policy')}</p>
+          <p className={s.small}>{td('cancellation_policy')}</p>
         </div>
       )}
 
-      <div className="flex flex-col gap-3 border-t border-night/10 pt-4">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <TurnstileWidget onSuccess={setTurnstileToken} onError={() => setTurnstileToken(null)} />
         {error && (
-          <div className="flex flex-col gap-1">
-            <p className="text-sm text-red-700">{error}</p>
-            {errorDetail && (
-              <pre
-                style={{
-                  fontFamily: 'ui-monospace, SFMono-Regular, monospace',
-                  fontSize: 11,
-                  color: NIGHT,
-                  backgroundColor: '#f5efe6',
-                  padding: 8,
-                  borderRadius: 4,
-                  whiteSpace: 'pre-wrap',
-                  margin: 0,
-                  border: '1px solid #e0d8c8',
-                }}
-              >
-                {JSON.stringify(errorDetail, null, 2)}
-              </pre>
-            )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <p className={s.errorBox}>{error}</p>
+            {errorDetail && <pre className={s.errorDetail}>{JSON.stringify(errorDetail, null, 2)}</pre>}
           </div>
         )}
         {depositRequired && paymentInNewTab ? (
-          <p
-            role="status"
-            data-testid="r6-pay-new-tab"
-            className="rounded-md bg-[#fef3e2] px-4 py-3 text-sm text-night"
-          >
+          <p role="status" data-testid="r6-pay-new-tab" className={s.status}>
             {te('paymentInNewTab')}
           </p>
         ) : depositRequired ? (
-          <div className="flex flex-col gap-3">
+          <div className={s.payStack}>
             <button
               type="button"
               onClick={() => handlePay('ideal')}
               disabled={payingMethod !== null || !turnstileToken}
               data-testid="r6-pay-ideal"
-              className="rounded-md bg-amber px-6 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-[#e8e4dc] disabled:text-[#7a7670]"
+              className={s.btnPrimary}
             >
-              {payingMethod === 'ideal' ? td('processing') : td('pay_ideal')}
+              <span>{payingMethod === 'ideal' ? td('processing') : td('pay_ideal')}</span>
+              <span className={s.btnArrow} aria-hidden="true">
+                <ArrowRightIcon size={18} />
+              </span>
             </button>
             <button
               type="button"
               onClick={() => handlePay('creditcard')}
               disabled={payingMethod !== null || !turnstileToken}
               data-testid="r6-pay-card"
-              className="rounded-md border border-night/20 px-6 py-2.5 text-sm font-medium text-night disabled:cursor-not-allowed disabled:opacity-50"
+              className={s.btnSecondary}
             >
               {payingMethod === 'creditcard' ? td('processing') : td('pay_card')}
             </button>
-            <p className="text-xs text-night/60">{td('pay_note')}</p>
+            <p className={s.small}>{td('pay_note')}</p>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={submitting || !turnstileToken}
-            onMouseEnter={() => setIsHover(true)}
-            onMouseLeave={() => setIsHover(false)}
-            style={buttonStyle}
-          >
-            {submitting ? t('confirming') : t('confirm')}
-          </button>
+          <div className={s.confirmRow}>
+            <button
+              type="button"
+              onClick={handleConfirm}
+              disabled={submitting || !turnstileToken}
+              className={s.btnPrimary}
+            >
+              <span>{submitting ? t('confirming') : t('confirm')}</span>
+              <span className={s.btnArrow} aria-hidden="true">
+                <CheckIcon size={18} />
+              </span>
+            </button>
+          </div>
         )}
-        <p className="text-xs text-night/50">{t('terms_disclaimer')}</p>
+        <p className={s.small}>{t('terms_disclaimer')}</p>
       </div>
     </div>
   );
@@ -374,17 +344,17 @@ function SummaryRow({
   label,
   value,
   multiline,
+  wide,
 }: {
   label: string;
   value: string;
   multiline?: boolean;
+  wide?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-xs uppercase tracking-wider text-night/50">{label}</span>
-      <span className={['text-sm text-night', multiline ? 'whitespace-pre-line' : ''].join(' ')}>
-        {value}
-      </span>
+    <div className={wide ? s.ticketRowWide : undefined}>
+      <span className={s.rowLabel}>{label}</span>
+      <span className={`${s.rowValue} ${multiline ? s.rowValueMulti : ''}`}>{value}</span>
     </div>
   );
 }
