@@ -8,6 +8,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { retryDepositRefund } from '@/api/bookings';
 import { TafelApiError } from '@/api/client';
@@ -58,6 +59,7 @@ const STATUS_CHIP: Record<BookingStatus, Status> = {
 };
 
 export function BookingDetailScreen() {
+  const safeBottom = useSafeAreaInsets();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -193,7 +195,7 @@ export function BookingDetailScreen() {
       </ScrollView>
 
       {booking && hasActionsAvailable ? (
-        <View style={styles.actionBar}>
+        <View style={[styles.actionBar, { bottom: safeBottom.bottom + spacing.lg }]}>
           <Button
             label={t("labels.actions")}
             icon="more"

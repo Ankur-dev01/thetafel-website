@@ -6,6 +6,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { TafelApiError } from '@/api/client';
 import type { PhotoAsset } from '@/api/menu';
@@ -35,6 +36,7 @@ import { VariantsEditor } from './VariantsEditor';
 import { VatPicker } from './VatPicker';
 
 export function ItemEditorScreen() {
+  const safeBottom = useSafeAreaInsets();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const params = useLocalSearchParams<{ itemId: string; category?: string }>();
@@ -454,7 +456,7 @@ export function ItemEditorScreen() {
         ) : null}
       </ScrollView>
 
-      <View style={styles.saveBar}>
+      <View style={[styles.saveBar, { bottom: safeBottom.bottom + spacing.lg }]}>
         <Button
           label={
             busy === 'save' ? t('menu_form.saving') : isCreate ? t('menu_form.createItem') : t('menu_form.saveItem')
