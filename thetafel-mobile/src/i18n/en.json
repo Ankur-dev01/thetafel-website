@@ -498,7 +498,13 @@
       "welcome": "Welcome back.",
       "signupPrefix": "New restaurant? Set up your account on ",
       "signupLink": "thetafel.nl",
-      "signupSuffix": " first."
+      "signupSuffix": " first.",
+      "cardTitle": "Sign in",
+      "cardIntro": "Use your restaurant’s account.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "newHere": "New restaurant?",
+      "startOn": "Start on thetafel.nl"
     },
     "forgot": {
       "title": "Forgot password",
@@ -519,7 +525,14 @@
       "invalid_credentials": "Invalid email or password.",
       "email_not_confirmed": "Please verify your email before signing in."
     },
-    "restoring": "Restoring your session…"
+    "restoring": "Restoring your session…",
+    "hero": {
+      "eyebrow": "The Tafel · for restaurants",
+      "line1": "Your shift",
+      "line2": "starts",
+      "line3": "here.",
+      "ticker": "Bookings · Orders · Tables · Menu · Guests · Takeaway"
+    }
   },
   "orders": {
     "title": "Orders",

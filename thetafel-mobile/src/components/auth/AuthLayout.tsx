@@ -13,6 +13,8 @@ import { IconButton, Text } from '@/components/primitives';
 import { fontFamily, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 
+import { LoginBackdrop } from './LoginBackdrop';
+
 type Props = {
   eyebrow: string;
   title: string;
@@ -29,6 +31,7 @@ export function AuthLayout({ eyebrow, title, intro, onBack, backLabel, children 
     <KeyboardAvoidingView
       style={[styles.root, { backgroundColor: semantic.shell.bg }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <LoginBackdrop />
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
