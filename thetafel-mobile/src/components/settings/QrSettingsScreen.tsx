@@ -14,7 +14,7 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
@@ -22,15 +22,11 @@ import { useQrSettings } from '@/hooks/useDashboardSettings';
 import { errorMessage } from '@/lib/apiErrors';
 
 const languageLabels: Record<QrMenuLanguage, string> = {
-  nl: 'Dutch only',
-  en: 'English only',
-  nl_en: 'Dutch + English',
+  nl: 'qr_ui.langNl',
+  en: 'qr_ui.langEn',
+  nl_en: 'qr_ui.langBoth',
 };
 
-const languageOptions = MENU_LANGUAGE_OPTIONS.map((v) => ({
-  value: v,
-  label: languageLabels[v],
-}));
 
 export function QrSettingsScreen() {
   const state = useQrSettings();
@@ -113,11 +109,9 @@ export function QrSettingsScreen() {
       <SafeAreaView style={styles.safe} edges={['bottom']}>
         <ScrollView contentContainerStyle={styles.body}>
           <Card padding="lg">
-            <Text variant="h2">QR ordering is not enabled</Text>
+            <Text variant="h2">{t('qr_ui.notEnabledTitle')}</Text>
             <Text tone="secondary" style={styles.paragraph}>
-              Enable QR service on the web dashboard first, then come back
-              here to configure auto-accept, menu language, accent colour
-              and payment methods.
+              {t('qr_ui.notEnabledBody')}
             </Text>
           </Card>
         </ScrollView>
@@ -136,8 +130,9 @@ export function QrSettingsScreen() {
           <RefreshControl
             refreshing={state.refreshing}
             onRefresh={state.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {state.saveError ? (
@@ -155,7 +150,7 @@ export function QrSettingsScreen() {
             <View style={styles.rowText}>
               <Text>Auto-accept orders</Text>
               <Text tone="secondary" variant="caption">
-                Skip the pending state and send new QR orders straight to the kitchen.
+                {t('qr_ui.autoHelp')}
               </Text>
             </View>
             <Toggle
@@ -168,7 +163,7 @@ export function QrSettingsScreen() {
             <View style={styles.rowText}>
               <Text>{t("inline_text.guestItemNotes")}</Text>
               <Text tone="secondary" variant="caption">
-                Allow guests to add free-text notes to individual items.
+                {t('qr_ui.notesHelp')}
               </Text>
             </View>
             <Toggle
@@ -184,7 +179,7 @@ export function QrSettingsScreen() {
           <Select
             label={t("settings_fields.languageShownToGuests")}
             value={payload.qr_menu_language}
-            options={languageOptions}
+            options={MENU_LANGUAGE_OPTIONS.map((v) => ({ value: v, label: t(languageLabels[v]) }))}
             onChange={(v) => setPayload({ ...payload, qr_menu_language: v })}
           />
         </Card>
@@ -198,7 +193,7 @@ export function QrSettingsScreen() {
                 {
                   backgroundColor: ACCENT_COLOR_RE.test(payload.qr_widget_accent_color)
                     ? payload.qr_widget_accent_color
-                    : palette.warm2,
+                    : semantic.bg.muted,
                 },
               ]}
               accessibilityElementsHidden
@@ -214,7 +209,7 @@ export function QrSettingsScreen() {
                   setPayload({ ...payload, qr_widget_accent_color: v })
                 }
                 placeholder="#e84f03"
-                hint="6-digit hex, e.g. #e84f03."
+                hint={t('qr_ui.hexHint')}
               />
             </View>
           </View>
@@ -226,7 +221,7 @@ export function QrSettingsScreen() {
             <View style={styles.rowText}>
               <Text>Pay now (online)</Text>
               <Text tone="secondary" variant="caption">
-                Guests pay when placing the order.
+                {t('qr_ui.payNowHelp')}
               </Text>
             </View>
             <Toggle
@@ -239,7 +234,7 @@ export function QrSettingsScreen() {
             <View style={styles.rowText}>
               <Text>{t("inline_text.payAtTable")}</Text>
               <Text tone="secondary" variant="caption">
-                Guests pay after service.
+                {t('qr_ui.payLaterHelp')}
               </Text>
             </View>
             <Toggle
@@ -260,7 +255,7 @@ export function QrSettingsScreen() {
 
         <View style={styles.footer}>
           <Text tone="secondary" variant="caption" style={styles.dirtyLabel}>
-            {dirty ? 'Unsaved changes' : 'All changes saved'}
+            {dirty ? t('settings_ui.unsaved') : t('settings_ui.allSaved')}
           </Text>
           <Button
             label={t('common.saveChanges')}
@@ -271,7 +266,7 @@ export function QrSettingsScreen() {
           />
           {offline ? (
             <Text tone="secondary" variant="caption" style={styles.offlineHint}>
-              Reconnect to save changes.
+              {t('settings_ui.reconnect')}
             </Text>
           ) : null}
         </View>

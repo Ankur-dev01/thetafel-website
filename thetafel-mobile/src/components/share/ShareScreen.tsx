@@ -12,15 +12,15 @@ import {
 } from 'react-native';
 
 import { Card, ErrorState, useToast } from '@/components/composite';
-import { Button, Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useShare } from '@/hooks/useShare';
 
+import { LinkActions } from './LinkActions';
 import { ShareSkeleton } from './ShareSkeleton';
 import { TableQrListSection } from './TableQrListSection';
 import { VenueQrCard, type VenueQrHandle } from './VenueQrCard';
@@ -83,15 +83,12 @@ export function ShareScreen() {
     try {
       const base64 = await (takeaway ? takeawayQrRef : qrRef).current?.toBase64();
       if (!base64) {
-        toast.show("Couldn't render the QR image just yet — try again.", 'error');
+        toast.show(t('share_ui.renderNotReady'), 'error');
         return;
       }
       const available = await Sharing.isAvailableAsync();
       if (!available) {
-        toast.show(
-          'Image sharing is not available on this device — use "Share link" instead.',
-          'info',
-        );
+        toast.show(t('share_ui.imageUnavailable'), 'info');
         return;
       }
       if (!CACHE_DIR) {
@@ -134,8 +131,8 @@ export function ShareScreen() {
           <RefreshControl
             refreshing={share.loading && share.slug !== null}
             onRefresh={share.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
           />
         }>
         {share.source === 'fixture' ? <DevFixtureBanner /> : null}
@@ -152,92 +149,46 @@ export function ShareScreen() {
           </Card>
         ) : (
           <>
-            <VenueQrCard ref={qrRef} url={url} />
-
-            <Card>
-              <Text variant="overline" tone="muted">
-                PUBLIC LINK
-              </Text>
-              <Text
-                variant="bodyStrong"
-                selectable
-                style={{ marginTop: spacing.xs }}
-                numberOfLines={2}>
-                {url}
-              </Text>
-            </Card>
-
-            <View style={styles.actions}>
-              <Button
-                label={t("labels.shareLink")}
-                onPress={() => handleShareUrl()}
-                loading={busy === 'shareUrl'}
-                disabled={busy !== null}
-                fullWidth
-                size="lg"
-              />
-              <Button
-                label={t("labels.copyLink")}
-                variant="secondary"
-                onPress={() => handleCopy()}
-                loading={busy === 'copy'}
-                disabled={busy !== null}
-                fullWidth
-              />
-              <Button
-                label={t("labels.shareQrImage")}
-                variant="ghost"
-                onPress={() => handleShareQrImage()}
-                loading={busy === 'shareQr'}
-                disabled={busy !== null}
-                fullWidth
-              />
-            </View>
+            <VenueQrCard
+              ref={qrRef}
+              url={url}
+              eyebrow={t('share_ui.booking')}
+              title={t('share_ui.bookingTitle')}
+            />
+            <LinkActions
+              url={url}
+              busy={busy === 'copy' || busy === 'shareUrl' || busy === 'shareQr' ? busy : null}
+              locked={busy !== null}
+              onShare={() => handleShareUrl()}
+              onCopy={() => handleCopy()}
+              onShareQr={() => handleShareQrImage()}
+            />
 
             {takeawayUrl ? (
               <>
-                <Text variant="overline" tone="muted" style={{ marginTop: spacing.lg }}>
-                  {t('share.takeawayHeading')}
-                </Text>
                 <VenueQrCard
                   ref={takeawayQrRef}
                   url={takeawayUrl}
+                  eyebrow={t('share_ui.takeaway')}
+                  title={t('share_ui.takeawayTitle')}
                   helper={t('share.takeawayQrHelper')}
                 />
-                <Card>
-                  <Text
-                    variant="bodyStrong"
-                    selectable
-                    numberOfLines={2}>
-                    {takeawayUrl}
-                  </Text>
-                </Card>
-                <View style={styles.actions}>
-                  <Button
-                    label={t('labels.shareLink')}
-                    onPress={() => handleShareUrl(takeawayUrl, true)}
-                    loading={busy === 'shareUrl:takeaway'}
-                    disabled={busy !== null}
-                    fullWidth
-                    size="lg"
-                  />
-                  <Button
-                    label={t('labels.copyLink')}
-                    variant="secondary"
-                    onPress={() => handleCopy(takeawayUrl, true)}
-                    loading={busy === 'copy:takeaway'}
-                    disabled={busy !== null}
-                    fullWidth
-                  />
-                  <Button
-                    label={t('labels.shareQrImage')}
-                    variant="ghost"
-                    onPress={() => handleShareQrImage(true)}
-                    loading={busy === 'shareQr:takeaway'}
-                    disabled={busy !== null}
-                    fullWidth
-                  />
-                </View>
+                <LinkActions
+                  url={takeawayUrl}
+                  busy={
+                    busy === 'copy:takeaway'
+                      ? 'copy'
+                      : busy === 'shareUrl:takeaway'
+                        ? 'shareUrl'
+                        : busy === 'shareQr:takeaway'
+                          ? 'shareQr'
+                          : null
+                  }
+                  locked={busy !== null}
+                  onShare={() => handleShareUrl(takeawayUrl, true)}
+                  onCopy={() => handleCopy(takeawayUrl, true)}
+                  onShareQr={() => handleShareQrImage(true)}
+                />
               </>
             ) : null}
 
@@ -258,8 +209,5 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     padding: spacing.lg,
     paddingBottom: spacing.xxxl,
     gap: spacing.lg,
-  },
-  actions: {
-    gap: spacing.md,
   },
 });

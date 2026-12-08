@@ -1,33 +1,28 @@
-import { StyleSheet } from 'react-native';
-
 import { Card, EmptyState } from '@/components/composite';
-import { Text } from '@/components/primitives';
-import { spacing } from '@/design-system';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 
+import { CardHead, SectionLabel } from './CardHead';
 import { RankedBars } from './MiniBars';
 import type { TopDishes } from '@/types/analytics';
-import { useT } from '@/i18n';
 
 type Props = { dishes: TopDishes };
 
 export function TopDishesCard({ dishes }: Props) {
   const { t } = useT();
+  const { semantic } = useTheme();
   if (dishes.distinct === 0) {
     return (
       <Card>
-        <Text variant="h3" style={styles.title}>
-          Top dishes
-        </Text>
-        <EmptyState title={t("empty.noDishes")} description={t("empty.noDishesDesc")} />
+        <CardHead icon="menu" title={t('analytics_cards.topDishes')} />
+        <EmptyState title={t('empty.noDishes')} description={t('empty.noDishesDesc')} />
       </Card>
     );
   }
   return (
     <Card>
-      <Text variant="h3" style={styles.title}>
-        Top dishes
-      </Text>
-      <Text style={styles.section}>{t("inline_text.bestSellers")}</Text>
+      <CardHead icon="menu" title={t('analytics_cards.topDishes')} />
+      <SectionLabel>{t('inline_text.bestSellers')}</SectionLabel>
       <RankedBars
         rows={dishes.top.map((d) => ({
           label: d.name,
@@ -37,10 +32,9 @@ export function TopDishesCard({ dishes }: Props) {
       />
       {dishes.bottom.length > 0 ? (
         <>
-          <Text style={[styles.section, { marginTop: spacing.lg }]}>
-            Slow movers
-          </Text>
+          <SectionLabel style={{ marginTop: 20 }}>{t('analytics_cards.slowMovers')}</SectionLabel>
           <RankedBars
+            color={semantic.text.muted}
             rows={dishes.bottom.map((d) => ({
               label: d.name,
               value: d.quantity,
@@ -52,13 +46,3 @@ export function TopDishesCard({ dishes }: Props) {
     </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { marginBottom: spacing.md },
-  section: {
-    fontSize: 11,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    marginBottom: spacing.sm,
-  },
-});

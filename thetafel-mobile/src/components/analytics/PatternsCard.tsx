@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Card, EmptyState } from '@/components/composite';
-import { Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
 import { useT } from '@/i18n';
 
+import { CardHead, SectionLabel } from './CardHead';
 import { MetricCard } from './MetricCard';
 import { RankedBars } from './MiniBars';
 import {
@@ -17,21 +17,7 @@ type Props = {
   patterns: Patterns;
 };
 
-const LEAD_LABELS: Record<(typeof LEAD_BUCKETS)[number], string> = {
-  same_day: 'Same day',
-  d1_2: '1–2 days',
-  d3_7: '3–7 days',
-  d8_30: '8–30 days',
-  d30_plus: '30+ days',
-};
-
-const PARTY_LABELS: Record<(typeof PARTY_BUCKETS)[number], string> = {
-  '1': 'Solo',
-  '2': 'Pair',
-  '3': '3',
-  '4': '4',
-  '5': '5',
-  '6': '6',
+const PARTY_FIXED: Partial<Record<(typeof PARTY_BUCKETS)[number], string>> = {
   '7_8': '7–8',
   '9_plus': '9+',
 };
@@ -39,12 +25,20 @@ const PARTY_LABELS: Record<(typeof PARTY_BUCKETS)[number], string> = {
 export function PatternsCard({ patterns }: Props) {
   const { t } = useT();
   const { current, previous, lead, party } = patterns;
+  const partyLabel = (k: (typeof PARTY_BUCKETS)[number]) =>
+    k === '1' ? t('analytics_cards.solo') : k === '2' ? t('analytics_cards.pair') : PARTY_FIXED[k] ?? k;
+  const delta = (cur: number | null, old: number | null): string | undefined => {
+    if (cur === null || old === null) return undefined;
+    const d = (cur - old) * 100;
+    const sign = d > 0 ? '+' : '';
+    return t('analytics_cards.delta', {
+      value: `${sign}${d.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}`,
+    });
+  };
   if (current.total === 0) {
     return (
       <Card>
-        <Text variant="h3" style={styles.title}>
-          Booking patterns
-        </Text>
+        <CardHead icon="insights" title={t('analytics_cards.patterns')} />
         <EmptyState title={t("empty.noBookings")} description={t("empty.noBookingsDesc")} />
       </Card>
     );
@@ -52,18 +46,16 @@ export function PatternsCard({ patterns }: Props) {
 
   return (
     <Card>
-      <Text variant="h3" style={styles.title}>
-        Booking patterns
-      </Text>
+      <CardHead icon="insights" title={t('analytics_cards.patterns')} />
 
-      <Text style={styles.section}>{t("inline_text.leadTime")}</Text>
+      <SectionLabel>{t('inline_text.leadTime')}</SectionLabel>
       <RankedBars
-        rows={LEAD_BUCKETS.map((k) => ({ label: LEAD_LABELS[k], value: lead[k] }))}
+        rows={LEAD_BUCKETS.map((k) => ({ label: t(`analytics_cards.lead.${k}`), value: lead[k] }))}
       />
 
-      <Text style={[styles.section, { marginTop: spacing.lg }]}>{t("inline_text.partySize")}</Text>
+      <SectionLabel style={{ marginTop: spacing.lg }}>{t('inline_text.partySize')}</SectionLabel>
       <RankedBars
-        rows={PARTY_BUCKETS.map((k) => ({ label: PARTY_LABELS[k], value: party[k] }))}
+        rows={PARTY_BUCKETS.map((k) => ({ label: partyLabel(k), value: party[k] }))}
       />
 
       <View style={styles.rates}>
@@ -95,20 +87,6 @@ function percent(v: number | null): string {
   return `${(v * 100).toLocaleString('nl-NL', { maximumFractionDigits: 1 })}%`;
 }
 
-function delta(cur: number | null, old: number | null): string | undefined {
-  if (cur === null || old === null) return undefined;
-  const d = (cur - old) * 100;
-  const sign = d > 0 ? '+' : '';
-  return `${sign}${d.toLocaleString('nl-NL', { maximumFractionDigits: 1 })} pts vs prev.`;
-}
-
 const styles = StyleSheet.create({
-  title: { marginBottom: spacing.md },
-  section: {
-    fontSize: 11,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    marginBottom: spacing.sm,
-  },
   rates: { marginTop: spacing.lg },
 });

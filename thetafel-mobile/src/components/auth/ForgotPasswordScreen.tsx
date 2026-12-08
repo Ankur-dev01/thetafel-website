@@ -1,20 +1,13 @@
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
-import { GradientBackdrop } from '@/components/brand';
-import { useToast } from '@/components/composite';
-import { Button, Input, Text } from '@/components/primitives';
-import { palette, spacing } from '@/design-system';
+import { Notice, useToast } from '@/components/composite';
+import { Button, Input } from '@/components/primitives';
+import { spacing } from '@/design-system';
 import { useT } from '@/i18n';
 import { useAuthStore } from '@/state/authStore';
+
+import { AuthLayout } from './AuthLayout';
 
 type Props = {
   onBack: () => void;
@@ -43,112 +36,52 @@ export function ForgotPasswordScreen({ onBack }: Props) {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={StyleSheet.absoluteFill}>
-        <GradientBackdrop variant="heroCinematic" />
-      </View>
-      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1 }}>
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('auth.forgot.back')}
+    <AuthLayout
+      eyebrow={t('auth.eyebrow')}
+      title={t('auth.forgot.title')}
+      intro={t('auth.forgot.subtitle')}
+      onBack={onBack}
+      backLabel={t('auth.forgot.back')}>
+      {sent ? (
+        <View style={{ gap: spacing.lg }}>
+          <Notice tone="done" icon="mail">
+            {t('auth.forgot.sent')}
+          </Notice>
+          <Button label={t('auth.forgot.back')} icon="chevL" onPress={onBack} fullWidth size="lg" />
+        </View>
+      ) : (
+        <View style={{ gap: spacing.base }}>
+          <Input
+            label={t('auth.login.emailLabel')}
+            placeholder={t('auth.login.emailPlaceholder')}
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoComplete="email"
+            autoCorrect={false}
+            keyboardType="email-address"
+            returnKeyType="send"
+            onSubmitEditing={handleSubmit}
+            editable={!submitting}
+          />
+          <Button
+            label={submitting ? t('auth.forgot.sending') : t('auth.forgot.send')}
+            icon={submitting ? undefined : 'mail'}
+            onPress={handleSubmit}
+            loading={submitting}
+            disabled={!email.trim() || submitting}
+            fullWidth
+            size="lg"
+          />
+          <Button
+            label={t('common.cancel')}
+            variant="ghost"
             onPress={onBack}
-            hitSlop={12}
-            style={styles.back}>
-            <Text tone="inverse">{`‹ ${t('common.back')}`}</Text>
-          </Pressable>
-
-          <View style={styles.header}>
-            <Text variant="overline" tone="accent">
-              {t('auth.eyebrow')}
-            </Text>
-            <Text variant="displayL" tone="inverse" style={{ marginTop: spacing.sm }}>
-              {t('auth.forgot.title')}
-            </Text>
-            <Text
-              tone="inverse"
-              style={{ opacity: 0.8, marginTop: spacing.sm }}>
-              {t('auth.forgot.subtitle')}
-            </Text>
-          </View>
-
-          <View style={styles.card}>
-            {sent ? (
-              <View style={{ gap: spacing.base }}>
-                <Text variant="h2">{t('auth.forgot.title')}</Text>
-                <Text tone="secondary">{t('auth.forgot.sent')}</Text>
-                <Button label={t('auth.forgot.back')} onPress={onBack} fullWidth size="lg" />
-              </View>
-            ) : (
-              <View style={{ gap: spacing.base }}>
-                <Input
-                  label={t('auth.login.emailLabel')}
-                  placeholder={t('auth.login.emailPlaceholder')}
-                  value={email}
-                  onChangeText={setEmail}
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  autoCorrect={false}
-                  keyboardType="email-address"
-                  returnKeyType="send"
-                  onSubmitEditing={handleSubmit}
-                  editable={!submitting}
-                />
-                <Button
-                  label={submitting ? t('auth.forgot.sending') : t('auth.forgot.send')}
-                  onPress={handleSubmit}
-                  loading={submitting}
-                  disabled={!email.trim() || submitting}
-                  fullWidth
-                  size="lg"
-                />
-                <Button
-                  label={t('common.cancel')}
-                  variant="ghost"
-                  onPress={onBack}
-                  disabled={submitting}
-                  fullWidth
-                />
-              </View>
-            )}
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </KeyboardAvoidingView>
+            disabled={submitting}
+            fullWidth
+          />
+        </View>
+      )}
+    </AuthLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: palette.night,
-  },
-  scroll: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
-  back: {
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-  },
-  header: {
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
-    gap: spacing.xs,
-  },
-  card: {
-    backgroundColor: palette.cream,
-    borderRadius: 24,
-    padding: spacing.xl,
-    shadowColor: palette.earth,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 24,
-    elevation: 8,
-  },
-});

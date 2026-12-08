@@ -1,14 +1,14 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
-import { Card } from '@/components/composite';
-import { Badge, IconButton, Text, Toggle } from '@/components/primitives';
-import { spacing, type Semantic } from '@/design-system';
+import { Icon, Pill, PressableScale } from '@/components/kit';
+import { IconButton, Text, Toggle } from '@/components/primitives';
+import { fontFamily, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { formatEuros } from '@/lib/format';
-import { splitTags, type MenuItem } from '@/lib/menu/types';
+import { DIET_LABELS, splitTags, type DietCode, type MenuItem } from '@/lib/menu/types';
 import { localisedName, secondaryName } from '@/lib/localisedName';
 
 type Props = {
@@ -40,92 +40,112 @@ export function ItemRow({
   const { allergens, diet } = splitTags(item.dietary_tags);
   const visibleLabel =
     item.visible_qr && item.visible_takeaway
-      ? 'QR · Takeaway'
+      ? t('menu_ui.visBoth')
       : item.visible_qr
-        ? 'QR only'
+        ? t('menu_ui.visQr')
         : item.visible_takeaway
-          ? 'Takeaway only'
-          : 'Hidden';
+          ? t('menu_ui.visTakeaway')
+          : t('menu_ui.visHidden');
 
+  // Redesign: white row card — photo (or a drawn placeholder), name, mono
+  // price, reorder arrows; below, quiet pills and the availability switch
+  // in a soft well. An 86'd item dims its photo and name.
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" disabled={disabled}>
-      {({ pressed }) => (
-        <Card padding="md" style={pressed ? styles.pressed : undefined}>
-          <View style={styles.top}>
-            {item.photo_thumb_url ? (
-              <Image
-                source={{ uri: item.photo_thumb_url }}
-                style={styles.thumb}
-                contentFit="cover"
-                transition={120}
-              />
-            ) : (
-              <View style={[styles.thumb, styles.thumbPlaceholder]}>
-                <Text tone="muted" variant="caption">
-                  No photo
-                </Text>
-              </View>
-            )}
-            <View style={{ flex: 1 }}>
-              <Text variant="bodyStrong" numberOfLines={1}>
-                {primaryName}
-              </Text>
-              {otherName ? (
-                <Text tone="secondary" variant="caption" numberOfLines={1}>
-                  {otherName}
-                </Text>
-              ) : null}
-              <Text variant="bodyStrong" style={{ marginTop: spacing.xs }}>
-                {formatEuros(item.price_cents)}
-              </Text>
-            </View>
-            <View style={styles.actions}>
-              <IconButton
-                accessibilityLabel={t("a11y_labels.moveUp")}
-                disabled={disabled || index === 0}
-                onPress={onMoveUp}>
-                <Text style={styles.arrow}>↑</Text>
-              </IconButton>
-              <IconButton
-                accessibilityLabel={t("a11y_labels.moveDown")}
-                disabled={disabled || index === total - 1}
-                onPress={onMoveDown}>
-                <Text style={styles.arrow}>↓</Text>
-              </IconButton>
-            </View>
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={primaryName}
+      disabled={disabled}
+      scaleTo={0.985}
+      style={({ pressed }) => [styles.card, { backgroundColor: pressed ? semantic.bg.muted : semantic.bg.elevated }]}>
+      <View style={styles.top}>
+        {item.photo_thumb_url ? (
+          <Image
+            source={{ uri: item.photo_thumb_url }}
+            style={[styles.thumb, !item.available && { opacity: 0.45 }]}
+            contentFit="cover"
+            transition={120}
+            accessibilityLabel={primaryName}
+          />
+        ) : (
+          <View style={[styles.thumb, styles.thumbPlaceholder]} accessibilityLabel={t('menu_ui.noPhoto')}>
+            <Icon name="camera" size={20} color={semantic.text.muted} />
           </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <Text variant="bodyStrong" numberOfLines={1} style={!item.available ? { color: semantic.text.muted } : null}>
+            {primaryName}
+          </Text>
+          {otherName ? (
+            <Text tone="muted" variant="caption" numberOfLines={1}>
+              {otherName}
+            </Text>
+          ) : null}
+          <Text variant="num" style={{ marginTop: 4 }}>
+            {formatEuros(item.price_cents)}
+          </Text>
+        </View>
+        <View>
+          <IconButton
+            icon="chevUp"
+            size={32}
+            accessibilityLabel={t('a11y_labels.moveUp')}
+            disabled={disabled || index === 0}
+            onPress={onMoveUp}
+          />
+          <IconButton
+            icon="chev"
+            size={32}
+            accessibilityLabel={t('a11y_labels.moveDown')}
+            disabled={disabled || index === total - 1}
+            onPress={onMoveDown}
+          />
+        </View>
+      </View>
 
-          <View style={styles.bottom}>
-            <View style={styles.badgeRow}>
-              <Badge label={visibleLabel} tone="neutral" />
-              {allergens.length > 0 ? (
-                <Badge label={`${allergens.length} allergen${allergens.length === 1 ? '' : 's'}`} tone="neutral" />
-              ) : null}
-              {diet.length > 0 ? (
-                <Badge label={diet.join(' · ')} tone="accent" />
-              ) : null}
-            </View>
-            <View style={styles.availRow}>
-              <Text variant="caption" tone={item.available ? 'primary' : 'muted'}>
-                {item.available ? 'Available' : '86 · not available'}
-              </Text>
-              <Toggle
-                value={item.available}
-                onValueChange={onToggleAvailable}
-                disabled={disabled}
-                accessibilityLabel={t("a11y_labels.available")}
-              />
-            </View>
-          </View>
-        </Card>
-      )}
-    </Pressable>
+      <View style={styles.badgeRow}>
+        <Pill tone="neutral" size="sm" icon={item.visible_qr || item.visible_takeaway ? 'eye' : 'eyeOff'}>
+          {visibleLabel}
+        </Pill>
+        {allergens.length > 0 ? (
+          <Pill tone="danger" size="sm" icon="alert">
+            {allergens.length === 1 ? t('menu_ui.allergensOne') : t('menu_ui.allergens', { count: allergens.length })}
+          </Pill>
+        ) : null}
+        {diet.length > 0 ? (
+          <Pill tone="done" size="sm" icon="leaf">
+            {diet.map((d) => DIET_LABELS[d as DietCode]?.[i18n.language?.startsWith('en') ? 'en' : 'nl'] ?? d).join(' · ')}
+          </Pill>
+        ) : null}
+      </View>
+
+      <View style={[styles.availRow, { backgroundColor: item.available ? semantic.tone.done.bg : semantic.bg.muted }]}>
+        <Text
+          variant="caption"
+          style={{
+            color: item.available ? semantic.tone.done.fg : semantic.text.muted,
+            fontFamily: fontFamily.bodySemibold,
+          }}>
+          {item.available ? t('menu_ui.available') : t('menu_ui.unavailable')}
+        </Text>
+        <Toggle
+          value={item.available}
+          onValueChange={onToggleAvailable}
+          disabled={disabled}
+          accessibilityLabel={t('a11y_labels.available')}
+        />
+      </View>
+    </PressableScale>
   );
 }
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
-  pressed: {
-    backgroundColor: semantic.bg.muted,
+  card: {
+    padding: spacing.md,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: semantic.border.default,
+    gap: spacing.md,
   },
   top: {
     flexDirection: 'row',
@@ -133,39 +153,27 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     gap: spacing.md,
   },
   thumb: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
+    width: 64,
+    height: 64,
+    borderRadius: 18,
     backgroundColor: semantic.bg.muted,
   },
   thumbPlaceholder: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  arrow: {
-    fontSize: 18,
-    color: semantic.text.primary,
-    fontFamily: 'Jost_600SemiBold',
-  },
-  bottom: {
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: semantic.border.default,
-    gap: spacing.sm,
-  },
   badgeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   availRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingLeft: spacing.md,
+    paddingRight: spacing.sm,
+    paddingVertical: 6,
+    borderRadius: radius.input,
   },
 });

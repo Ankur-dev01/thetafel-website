@@ -2,8 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
 import { Text } from '@/components/primitives';
-import { fontFamily, palette, radius, spacing, type Semantic } from '@/design-system';
+import { fontFamily, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
 import { VAT_HIGH_BP, VAT_LOW_BP } from '@/lib/menu/types';
 
 type Props = {
@@ -19,11 +20,12 @@ const OPTIONS: readonly { bp: number; label: string; hint: string }[] = [
 
 export function VatPicker({ value, onChange, disabled }: Props) {
   const { semantic } = useTheme();
+  const { t } = useT();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
     <View>
       <Text variant="caption" tone="secondary" style={{ marginBottom: spacing.xs }}>
-        VAT rate
+        {t('menu_ui.vatRate')}
       </Text>
       <View style={styles.row}>
         {OPTIONS.map((opt) => {
@@ -44,13 +46,13 @@ export function VatPicker({ value, onChange, disabled }: Props) {
               <Text
                 style={[
                   styles.pillText,
-                  { color: active ? palette.cream : semantic.text.primary },
+                  { color: active ? semantic.ink.fg : semantic.text.primary },
                 ]}>
                 {opt.label}
               </Text>
               <Text
                 variant="caption"
-                style={{ color: active ? palette.amberLight : semantic.text.muted }}>
+                style={{ color: active ? semantic.ink.fg : semantic.text.muted, opacity: active ? 0.7 : 1 }}>
                 {opt.hint}
               </Text>
             </Pressable>
@@ -70,18 +72,18 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     flex: 1,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.base,
-    borderRadius: radius.button,
-    backgroundColor: semantic.bg.muted,
+    borderRadius: radius.row,
+    backgroundColor: semantic.bg.elevated,
     borderWidth: 1,
     borderColor: semantic.border.default,
     alignItems: 'center',
   },
   pillActive: {
-    backgroundColor: palette.amber,
-    borderColor: palette.amber,
+    backgroundColor: semantic.ink.bg,
+    borderColor: semantic.ink.bg,
   },
   pillText: {
-    fontFamily: fontFamily.bodySemibold,
-    fontSize: 18,
+    fontFamily: fontFamily.monoSemibold,
+    fontSize: 20,
   },
 });

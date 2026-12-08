@@ -64,11 +64,11 @@ export default function SettingsSection() {
         <View>
           <Text variant="h2">{t('errors.unexpected')}</Text>
           <Text tone="secondary" style={{ marginTop: spacing.sm }}>
-            No settings section named &quot;{section}&quot;.
+            {t('empty_more.noSection', { section })}
           </Text>
           <EmptyState
             title={t('common.notAvailable')}
-            description="Try another entry from the settings list."
+            description={t('empty_more.trySettings')}
           />
         </View>
       </Card>

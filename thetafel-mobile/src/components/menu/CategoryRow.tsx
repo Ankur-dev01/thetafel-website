@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
-import { Card } from '@/components/composite';
-import { Badge, IconButton, Text } from '@/components/primitives';
-import { spacing, type Semantic } from '@/design-system';
+import { Icon, PressableScale } from '@/components/kit';
+import { IconButton, Text } from '@/components/primitives';
+import { fontFamily, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import type { MenuCategory } from '@/lib/menu/types';
@@ -20,6 +20,9 @@ type Props = {
   disabled?: boolean;
 };
 
+// Redesign: a white row card — mono position number, category name in
+// condensed caps, quiet meta line, and a compact column of drawn reorder
+// arrows next to the edit pencil.
 export function CategoryRow({
   category,
   index,
@@ -35,93 +38,118 @@ export function CategoryRow({
   const { t, i18n } = useT();
   const primaryName = localisedName(category.name_nl, category.name_en, i18n.language);
   const otherName = secondaryName(category.name_nl, category.name_en, i18n.language);
+  const hidden = !category.visible_qr && !category.visible_takeaway;
   const visibleLabel =
     category.visible_qr && category.visible_takeaway
-      ? 'QR · Takeaway'
+      ? t('menu_ui.visBoth')
       : category.visible_qr
-        ? 'QR only'
+        ? t('menu_ui.visQr')
         : category.visible_takeaway
-          ? 'Takeaway only'
-          : 'Hidden';
+          ? t('menu_ui.visTakeaway')
+          : t('menu_ui.visHidden');
+  const items =
+    category.item_count === 1 ? t('menu_ui.itemsOne') : t('menu_ui.items', { count: category.item_count });
 
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" disabled={disabled}>
-      {({ pressed }) => (
-        <Card padding="md" style={pressed ? styles.pressed : undefined}>
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <Text variant="h3" numberOfLines={1}>
-                {primaryName}
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={primaryName}
+      disabled={disabled}
+      scaleTo={0.985}
+      style={({ pressed }) => [styles.card, { backgroundColor: pressed ? semantic.bg.muted : semantic.bg.elevated }]}>
+      <View style={styles.index}>
+        <Text style={styles.indexText}>{String(index + 1).padStart(2, '0')}</Text>
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="h2" numberOfLines={1}>
+          {primaryName}
+        </Text>
+        {otherName ? (
+          <Text tone="muted" variant="caption" numberOfLines={1}>
+            {otherName}
+          </Text>
+        ) : null}
+        <View style={styles.metaRow}>
+          <Text style={styles.count}>{items}</Text>
+          <View style={styles.dot} />
+          <Icon name={hidden ? 'eyeOff' : 'eye'} size={13} color={semantic.text.muted} />
+          <Text tone="muted" variant="caption" numberOfLines={1}>
+            {visibleLabel}
+          </Text>
+          {category.window_start && category.window_end ? (
+            <>
+              <View style={styles.dot} />
+              <Text style={styles.count}>
+                {category.window_start}–{category.window_end}
               </Text>
-              {otherName ? (
-                <Text tone="secondary" variant="caption" numberOfLines={1}>
-                  {otherName}
-                </Text>
-              ) : null}
-              <View style={styles.metaRow}>
-                <Badge label={`${category.item_count} items`} tone="neutral" />
-                <Text tone="muted" variant="caption">
-                  {visibleLabel}
-                </Text>
-                {category.window_start && category.window_end ? (
-                  <Text tone="muted" variant="caption">
-                    · {category.window_start}–{category.window_end}
-                  </Text>
-                ) : null}
-              </View>
-            </View>
-            <View style={styles.actions}>
-              <IconButton
-                accessibilityLabel={t("a11y_labels.moveUp")}
-                disabled={disabled || index === 0}
-                onPress={onMoveUp}>
-                <Text style={styles.arrow}>↑</Text>
-              </IconButton>
-              <IconButton
-                accessibilityLabel={t("a11y_labels.moveDown")}
-                disabled={disabled || index === total - 1}
-                onPress={onMoveDown}>
-                <Text style={styles.arrow}>↓</Text>
-              </IconButton>
-              <IconButton accessibilityLabel={t("a11y_labels.edit")} onPress={onEdit} disabled={disabled}>
-                <Text style={styles.editGlyph}>✎</Text>
-              </IconButton>
-            </View>
-          </View>
-        </Card>
-      )}
-    </Pressable>
+            </>
+          ) : null}
+        </View>
+      </View>
+      <View style={styles.reorder}>
+        <IconButton
+          icon="chevUp"
+          size={32}
+          accessibilityLabel={t('a11y_labels.moveUp')}
+          disabled={disabled || index === 0}
+          onPress={onMoveUp}
+        />
+        <IconButton
+          icon="chev"
+          size={32}
+          accessibilityLabel={t('a11y_labels.moveDown')}
+          disabled={disabled || index === total - 1}
+          onPress={onMoveDown}
+        />
+      </View>
+      <IconButton icon="pencil" variant="filled" accessibilityLabel={t('a11y_labels.edit')} onPress={onEdit} disabled={disabled} />
+    </PressableScale>
   );
 }
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({
-  pressed: {
-    backgroundColor: semantic.bg.muted,
-  },
-  row: {
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.row,
+    borderWidth: 1,
+    borderColor: semantic.border.default,
+  },
+  index: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    backgroundColor: semantic.bg.default,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  indexText: {
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 13,
+    color: semantic.text.secondary,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
+    gap: 6,
+    marginTop: 4,
     flexWrap: 'wrap',
   },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
+  count: {
+    fontFamily: fontFamily.mono,
+    fontSize: 12,
+    color: semantic.text.secondary,
   },
-  arrow: {
-    fontSize: 18,
-    color: semantic.text.primary,
-    fontFamily: 'Jost_600SemiBold',
+  dot: {
+    width: 3,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: semantic.text.muted,
   },
-  editGlyph: {
-    fontSize: 16,
-    color: semantic.text.primary,
+  reorder: {
+    gap: 0,
   },
 });

@@ -1,58 +1,34 @@
-import { useMemo } from 'react';
 import { router, usePathname } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
-import { Card } from '@/components/composite';
-import { Button, Text } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
-import { useTheme } from '@/hooks/use-theme';
+import { AuthLayout } from '@/components/auth/AuthLayout';
+import { Button } from '@/components/primitives';
+import { spacing } from '@/design-system';
+import { useT } from '@/i18n';
 
 export default function NotFound() {
-  const { semantic } = useTheme();
-  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const pathname = usePathname();
+  const { t } = useT();
+  const canGoBack = router.canGoBack();
   return (
-    <View style={styles.root}>
-      <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
-        <Card padding="lg">
-          <Text variant="overline" tone="accent">
-            THE TAFEL · 404
-          </Text>
-          <Text variant="h1" style={{ marginTop: spacing.sm }}>
-            Route not found
-          </Text>
-          <Text tone="secondary" style={{ marginTop: spacing.sm }}>
-            We couldn&apos;t find a screen for {pathname}. It may have moved or
-            never existed.
-          </Text>
-          <View style={{ height: spacing.xl }} />
-          <Button
-            label="Go to Today"
-            onPress={() => router.replace('/today')}
-            fullWidth
-          />
-          {router.canGoBack() ? (
-            <>
-              <View style={{ height: spacing.md }} />
-              <Button label="Go back" variant="ghost" onPress={() => router.back()} fullWidth />
-            </>
-          ) : null}
-        </Card>
-      </SafeAreaView>
-    </View>
+    <AuthLayout
+      eyebrow={t('not_found.eyebrow')}
+      title={t('not_found.title')}
+      intro={t('not_found.body', { path: pathname })}
+      onBack={canGoBack ? () => router.back() : undefined}
+      backLabel={t('not_found.back')}>
+      <View style={{ gap: spacing.md }}>
+        <Button
+          label={t('not_found.today')}
+          icon="today"
+          onPress={() => router.replace('/today')}
+          fullWidth
+          size="lg"
+        />
+        {canGoBack ? (
+          <Button label={t('not_found.back')} variant="ghost" onPress={() => router.back()} fullWidth />
+        ) : null}
+      </View>
+    </AuthLayout>
   );
 }
-
-const makeStyles = (semantic: Semantic) => StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: palette.night,
-  },
-  safe: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.lg,
-    backgroundColor: semantic.bg.default,
-  },
-});

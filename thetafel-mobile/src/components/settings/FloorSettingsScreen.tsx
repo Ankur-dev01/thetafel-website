@@ -24,7 +24,7 @@ import {
 } from '@/api/settings';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Button, IconButton, Input, Select, Text, Toggle } from '@/components/primitives';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
@@ -279,8 +279,9 @@ export function FloorSettingsScreen() {
           <RefreshControl
             refreshing={state.refreshing}
             onRefresh={state.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {state.saveError ? (
@@ -295,7 +296,7 @@ export function FloorSettingsScreen() {
         {blockedTables.length > 0 ? (
           <Card padding="md" style={styles.errorCard}>
             <Text tone="danger">
-              These tables have upcoming bookings and cannot be deleted:
+              {t('floor_ui.blockedTitle')}
             </Text>
             {blockedTables.map((id) => (
               <View key={id} style={styles.blockedRow}>
@@ -309,21 +310,20 @@ export function FloorSettingsScreen() {
               </View>
             ))}
             <Text tone="secondary" variant="caption">
-              Move or complete those bookings first, then try again.
+              {t('floor_ui.blockedHelp')}
             </Text>
           </Card>
         ) : null}
 
         <Card padding="lg" style={styles.card}>
-          <Text variant="h3">Zones</Text>
+          <Text variant="h3">{t('floor_ui.zones')}</Text>
           <Text tone="secondary" variant="caption">
-            Rename existing zones. Adding or removing zones is done from the
-            web dashboard.
+            {t('floor_ui.zonesHelp')}
           </Text>
           {zones.map((zone) => (
             <Input
               key={zone.id}
-              label={`Zone ${zone.displayOrder + 1}`}
+              label={t('floor_ui.zoneN', { n: zone.displayOrder + 1 })}
               value={zone.name}
               onChangeText={(v) =>
                 setZones((prev) =>
@@ -341,21 +341,22 @@ export function FloorSettingsScreen() {
               <Text variant="h3">{zone.name.trim() || '(unnamed zone)'}</Text>
               {zoneTables.length === 0 ? (
                 <Text tone="secondary" variant="caption">
-                  No tables in this zone yet.
+                  {t('floor_ui.noTables')}
                 </Text>
               ) : null}
               {zoneTables.map((tbl) => (
                 <View key={tbl.clientId} style={styles.tableCard}>
                   <View style={styles.tableHeader}>
                     <Text variant="bodyStrong">
-                      {tbl.label.trim() || '(unlabeled table)'}
-                      {tbl.id === null ? '  · new' : ''}
+                      {tbl.label.trim() || t('floor_ui.unlabeled')}
+                      {tbl.id === null ? `  · ${t('floor_ui.new')}` : ''}
                     </Text>
                     <IconButton
-                      accessibilityLabel={`Delete table ${tbl.label || 'unlabeled'}`}
-                      onPress={() => removeTable(tbl)}>
-                      <Text tone="danger">✕</Text>
-                    </IconButton>
+                      icon="trash"
+                      color={semantic.status.danger}
+                      accessibilityLabel={t('floor_ui.deleteTable', { label: tbl.label || '' })}
+                      onPress={() => removeTable(tbl)}
+                    />
                   </View>
                   <Input
                     label={t("settings_fields.labelField")}
@@ -384,34 +385,35 @@ export function FloorSettingsScreen() {
                     <Toggle
                       value={tbl.isBookable}
                       onValueChange={(v) => updateTable(tbl.clientId, { isBookable: v })}
-                      accessibilityLabel={`Bookable ${tbl.label}`}
+                      accessibilityLabel={t('floor_ui.bookableA11y', { label: tbl.label })}
                     />
                   </View>
                   <View style={styles.row}>
                     <View style={styles.rowText}>
-                      <Text>QR ordering enabled</Text>
+                      <Text>{t('floor_ui.qrEnabled')}</Text>
                       <Text tone="secondary" variant="caption">
                         {tbl.id === null
-                          ? 'New tables have no printed QR yet — enable after printing.'
-                          : 'Turn off if the QR code is no longer valid.'}
+                          ? t('floor_ui.qrNew')
+                          : t('floor_ui.qrOff')}
                       </Text>
                     </View>
                     <Toggle
                       value={tbl.isQrEnabled}
                       onValueChange={(v) => updateTable(tbl.clientId, { isQrEnabled: v })}
                       disabled={tbl.id === null}
-                      accessibilityLabel={`QR enabled ${tbl.label}`}
+                      accessibilityLabel={t('floor_ui.qrA11y', { label: tbl.label })}
                     />
                   </View>
                   {blockedSet.has(tbl.id ?? '') ? (
                     <Text tone="danger" variant="caption">
-                      Delete blocked — table has future bookings.
+                      {t('floor_ui.deleteBlocked')}
                     </Text>
                   ) : null}
                 </View>
               ))}
               <Button
-                label={`+ Add table to ${zone.name.trim() || 'zone'}`}
+                label={t('floor_ui.addTable', { zone: zone.name.trim() || t('floor_ui.zone') })}
+                icon="plus"
                 variant="secondary"
                 onPress={() => addTable(zone.id)}
               />
@@ -449,7 +451,7 @@ export function FloorSettingsScreen() {
 
         <View style={styles.footer}>
           <Text tone="secondary" variant="caption" style={styles.dirtyLabel}>
-            {dirty ? 'Unsaved changes' : 'All changes saved'}
+            {dirty ? t('settings_ui.unsaved') : t('settings_ui.allSaved')}
           </Text>
           <Button
             label={t('common.saveChanges')}
@@ -460,7 +462,7 @@ export function FloorSettingsScreen() {
           />
           {offline ? (
             <Text tone="secondary" variant="caption" style={styles.offlineHint}>
-              Reconnect to save changes.
+              {t('settings_ui.reconnect')}
             </Text>
           ) : null}
         </View>
@@ -482,7 +484,7 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   errorCard: { borderWidth: 1, borderColor: semantic.status.danger, gap: spacing.sm },
   errorText: { color: semantic.status.danger },
-  infoCard: { backgroundColor: palette.warm2, gap: spacing.sm },
+  infoCard: { backgroundColor: semantic.bg.muted, gap: spacing.sm },
   center: {
     flex: 1,
     padding: spacing.lg,

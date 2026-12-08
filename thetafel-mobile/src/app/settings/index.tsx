@@ -6,11 +6,12 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { MeSettingsRow, MeTier } from '@/api/me';
 import { Card, ListRow, useToast } from '@/components/composite';
+import { Icon, type IconName } from '@/components/kit';
 import { Button, Text } from '@/components/primitives';
 import { LanguageSettingsRow } from '@/components/settings/LanguageSettingsRow';
 import { ThemeSettingsRow } from '@/components/settings/ThemeSettingsRow';
 import { ScreenHeader } from '@/components/shell';
-import { fontFamily, palette, spacing } from '@/design-system';
+import { spacing } from '@/design-system';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -25,6 +26,26 @@ import { useMeStore } from '@/state/meStore';
 type RowSpec =
   | { kind: 'route'; i18nKey: string; href: Parameters<typeof router.push>[0] }
   | { kind: 'web'; i18nKey: string; webPath: string };
+
+// Drawn icon per row (redesign), shown in a soft disc at the row's start.
+const ROW_ICONS: Record<MeSettingsRow, IconName> = {
+  account: 'user',
+  booking: 'bookings',
+  floor: 'floor',
+  hours: 'hours',
+  ordering: 'bag',
+  qr: 'qr',
+  share: 'share',
+  notifications: 'bell',
+  guests: 'guests',
+  analytics: 'insights',
+  payments: 'card',
+  team: 'team',
+  privacy: 'shield',
+  branding: 'brush',
+  business: 'invoice',
+  billing: 'euro',
+};
 
 const REGISTRY: Record<MeSettingsRow, RowSpec> = {
   account: { kind: 'web', i18nKey: 'settings.sections.account', webPath: WEB_PATHS.account },
@@ -88,10 +109,20 @@ export default function SettingsHome() {
     me && !serverRows.includes('notifications') ? ['notifications', ...serverRows] : serverRows;
   const hasAccountRow = rows.includes('account');
 
-  const chevron = (
-    <Text tone="muted" style={styles.chev}>
-      {t('common.chevron')}
-    </Text>
+  const chevron = <Icon name="chevR" size={18} color={semantic.text.muted} />;
+  const external = <Icon name="external" size={17} color={semantic.text.muted} />;
+  const disc = (name: IconName, tone: 'default' | 'locked' = 'default') => (
+    <View
+      style={[
+        styles.disc,
+        { backgroundColor: tone === 'locked' ? semantic.tone.attention.bg : semantic.bg.muted },
+      ]}>
+      <Icon
+        name={name}
+        size={19}
+        color={tone === 'locked' ? semantic.tone.attention.fg : semantic.text.primary}
+      />
+    </View>
   );
 
   return (
@@ -105,7 +136,7 @@ export default function SettingsHome() {
       <ScrollView
         contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
         showsVerticalScrollIndicator={false}>
-        <Card padding="none">
+        <Card padding="sm">
           {listRows.map((rowKey, i) => {
             const spec = REGISTRY[rowKey];
             const isLocked =
@@ -123,7 +154,8 @@ export default function SettingsHome() {
                 <ListRow
                   title={title}
                   subtitle={subtitle}
-                  trailing={chevron}
+                  leading={disc(isLocked ? 'star' : ROW_ICONS[rowKey], isLocked ? 'locked' : 'default')}
+                  trailing={spec.kind === 'web' ? external : chevron}
                   onPress={() => {
                     if (isLocked) return;
                     if (spec.kind === 'route') router.push(spec.href);
@@ -141,19 +173,21 @@ export default function SettingsHome() {
         <ThemeSettingsRow />
         <LanguageSettingsRow />
 
-        <Card padding="none" style={{ marginTop: spacing.lg }}>
+        <Card padding="sm" style={{ marginTop: spacing.lg }}>
           <Text variant="overline" tone="muted" style={styles.cardOverline}>
             {t('settings.legal.overline')}
           </Text>
           <ListRow
             title={t('settings.legal.privacyPolicy')}
-            trailing={chevron}
+            leading={disc('shield')}
+            trailing={external}
             onPress={() => openWebsite(WEB_PATHS.privacyPolicy, language)}
           />
           <View style={[styles.divider, { backgroundColor: semantic.border.default }]} />
           <ListRow
             title={t('settings.legal.terms')}
-            trailing={chevron}
+            leading={disc('note')}
+            trailing={external}
             onPress={() => openWebsite(WEB_PATHS.terms, language)}
           />
         </Card>
@@ -178,7 +212,8 @@ export default function SettingsHome() {
             <ListRow
               title={t('settings.sections.account.title')}
               subtitle={t('settings.sections.account.subtitle')}
-              trailing={chevron}
+              leading={disc('user')}
+              trailing={external}
               onPress={() => openWebsite(WEB_PATHS.account, language)}
               style={styles.accountRow}
             />
@@ -186,6 +221,7 @@ export default function SettingsHome() {
           <View style={{ height: spacing.base }} />
           <Button
             label={t('settings.account.signOut')}
+            icon="logout"
             variant="destructive"
             onPress={handleSignOut}
             fullWidth
@@ -228,11 +264,13 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    marginHorizontal: spacing.base,
+    marginLeft: spacing.base + 40 + spacing.md,
+    marginRight: spacing.base,
   },
   cardOverline: {
     paddingHorizontal: spacing.base,
-    paddingTop: spacing.base,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
   },
   accountRow: {
     marginTop: spacing.sm,
@@ -247,9 +285,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     textAlign: 'center',
   },
-  chev: {
-    fontSize: 22,
-    fontFamily: fontFamily.body,
-    color: palette.stone,
+  disc: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

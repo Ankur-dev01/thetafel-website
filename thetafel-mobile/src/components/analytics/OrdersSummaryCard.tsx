@@ -1,11 +1,8 @@
-import { StyleSheet } from 'react-native';
-
 import { Card, EmptyState } from '@/components/composite';
-import { Text } from '@/components/primitives';
-import { spacing } from '@/design-system';
 import { useT } from '@/i18n';
 import { formatEuros } from '@/lib/format';
 
+import { CardHead, FactRow, SectionLabel } from './CardHead';
 import { MetricCard } from './MetricCard';
 import { VerticalBars } from './MiniBars';
 import type { OrdersSummary } from '@/types/analytics';
@@ -17,57 +14,43 @@ export function OrdersSummaryCard({ orders }: Props) {
   if (orders.total === 0) {
     return (
       <Card>
-        <Text variant="h3" style={styles.title}>
-          Orders
-        </Text>
-        <EmptyState title={t("empty.noOrders")} description={t("empty.noBookingsDesc")} />
+        <CardHead icon="orders" title={t('analytics_cards.orders')} />
+        <EmptyState title={t('empty.noOrders')} description={t('empty.noBookingsDesc')} />
       </Card>
     );
   }
   return (
     <Card>
-      <Text variant="h3" style={styles.title}>
-        Orders
-      </Text>
+      <CardHead icon="orders" title={t('analytics_cards.orders')} />
       <MetricCard
-        columns={3}
-        style={styles.metrics}
+        style={{ marginBottom: 20 }}
         metrics={[
-          { label: 'QR', value: orders.qr.toLocaleString('nl-NL') },
-          { label: 'Takeaway', value: orders.takeaway.toLocaleString('nl-NL') },
           {
-            label: 'Avg. order',
+            label: t('analytics_cards.avgOrder'),
             value:
               orders.averageOrderValueCents === null
                 ? '—'
                 : formatEuros(orders.averageOrderValueCents),
-            note: `${orders.paidOrders} paid`,
+            note: t('analytics_cards.paid', { count: orders.paidOrders }),
+            emphasis: true,
+            wide: true,
           },
+          { label: t('analytics_cards.qr'), value: orders.qr.toLocaleString('nl-NL') },
+          { label: t('analytics_cards.takeaway'), value: orders.takeaway.toLocaleString('nl-NL') },
         ]}
       />
-      <Text style={styles.section}>Hours (orders per hour of day)</Text>
+      <SectionLabel>{t('analytics_cards.hours')}</SectionLabel>
       <VerticalBars
         values={orders.hours}
-        labels={orders.hours.map((_, h) => (h % 3 === 0 ? String(h) : ''))}
+        labels={orders.hours.map((_, h) => (h % 3 === 0 ? String(h).padStart(2, '0') : ''))}
         axisLabelInterval={1}
       />
       {orders.busiestHour !== null ? (
-        <Text style={styles.footerLine}>
-          Busiest hour: {String(orders.busiestHour).padStart(2, '0')}:00
-        </Text>
+        <FactRow
+          label={t('analytics_cards.busiestHour')}
+          value={`${String(orders.busiestHour).padStart(2, '0')}:00`}
+        />
       ) : null}
     </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { marginBottom: spacing.md },
-  metrics: { marginBottom: spacing.md },
-  section: {
-    fontSize: 11,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    marginBottom: spacing.sm,
-  },
-  footerLine: { marginTop: spacing.sm, fontSize: 13 },
-});

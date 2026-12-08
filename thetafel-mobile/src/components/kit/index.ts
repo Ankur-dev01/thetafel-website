@@ -7,3 +7,5 @@ export type { PillTone } from './Pill';
 export { FilterPill } from './FilterPill';
 export { TimeTile } from './TimeTile';
 export { SectionTitle } from './SectionTitle';
+export { Fab } from './Fab';
+export { ChoicePills } from './ChoicePills';

@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useLayoutEffect, useMemo } from 'react';
 import {
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -10,8 +9,10 @@ import {
 
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Text } from '@/components/primitives';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Fab, Pill } from '@/components/kit';
 import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { fontFamily, motion, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useMenu } from '@/hooks/useMenu';
@@ -25,7 +26,7 @@ import { errorMessage } from '@/lib/apiErrors';
 import { localisedName, secondaryName } from '@/lib/localisedName';
 
 export function CategoryDetailScreen() {
-  const { semantic } = useTheme();
+  const { semantic, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
   const navigation = useNavigation();
@@ -58,7 +59,7 @@ export function CategoryDetailScreen() {
       return;
     }
     if (err.status === 403 || err.kind === 'FORBIDDEN') {
-      toast.show("You don't have permission to modify the menu.", 'error');
+      toast.show(t('perm_toasts.editMenu'), 'error');
       return;
     }
     if (err.status === 429) {
@@ -97,8 +98,9 @@ export function CategoryDetailScreen() {
           <RefreshControl
             refreshing={menu.refreshing}
             onRefresh={menu.refresh}
-            tintColor={palette.amber}
-            colors={[palette.amber]}
+            tintColor={semantic.accent.primary}
+            colors={[semantic.accent.primary]}
+            progressBackgroundColor={semantic.bg.elevated}
           />
         }>
         {menu.source === 'fixture' ? <DevFixtureBanner /> : null}
@@ -117,37 +119,41 @@ export function CategoryDetailScreen() {
           <Card>
             <ErrorState
               title={t("empty.categoryNotFound")}
-              message="It may have been deleted or the link is stale."
+              message={t('menu_ui.catNotFoundBody')}
               onRetry={menu.refresh}
             />
           </Card>
         ) : (
           <>
-            <Card>
-              <Text variant="overline" tone="accent">
-                CATEGORY
-              </Text>
-              <Text variant="h2" style={{ marginTop: spacing.xs }}>
+            <Animated.View
+              entering={FadeInDown.duration(motion.enter)}
+              style={[styles.hero, isDark && styles.heroDarkEdge]}>
+              <Text style={styles.heroEyebrow}>{t('menu_ui.category')}</Text>
+              <Text variant="displayL" style={{ color: '#fff6ec', marginTop: spacing.sm }} numberOfLines={2}>
                 {localisedName(category.name_nl, category.name_en, i18n.language)}
               </Text>
               {secondaryName(category.name_nl, category.name_en, i18n.language) ? (
-                <Text tone="secondary" style={{ marginTop: 2 }}>
+                <Text style={styles.heroSub}>
                   {secondaryName(category.name_nl, category.name_en, i18n.language)}
                 </Text>
               ) : null}
-              <Text tone="muted" variant="caption" style={{ marginTop: spacing.sm }}>
-                {items.length} item{items.length === 1 ? '' : 's'}
-                {category.window_start && category.window_end
-                  ? ` · window ${category.window_start}–${category.window_end}`
-                  : ''}
-              </Text>
-            </Card>
+              <View style={styles.heroMeta}>
+                <Pill tone="onShell" icon="menu" num>
+                  {items.length === 1 ? t('menu_ui.itemsOne') : t('menu_ui.items', { count: items.length })}
+                </Pill>
+                {category.window_start && category.window_end ? (
+                  <Pill tone="onShell" icon="clock" num>
+                    {`${category.window_start}–${category.window_end}`}
+                  </Pill>
+                ) : null}
+              </View>
+            </Animated.View>
 
             {items.length === 0 ? (
               <EmptyMenu
                 title={t("empty.noItemsInCategory")}
-                description="Add your first item to start filling this category."
-                actionLabel="Add item"
+                description={t('menu_ui.emptyItemsBody')}
+                actionLabel={t('menu_ui.addItem')}
                 onAction={() =>
                   router.push(`/menu/item/new?category=${category.id}`)
                 }
@@ -165,19 +171,11 @@ export function CategoryDetailScreen() {
       </ScrollView>
 
       {category ? (
-        <Pressable
-          accessibilityRole="button"
+        <Fab
           accessibilityLabel={t("a11y_labels.addItem")}
           onPress={() => router.push(`/menu/item/new?category=${category.id}`)}
-          style={({ pressed }) => [
-            styles.fab,
-            { bottom: bottomInset },
-            pressed && { opacity: 0.85 },
-          ]}>
-          <Text tone="inverse" style={styles.fabGlyph}>
-            ＋
-          </Text>
-        </Pressable>
+          style={{ bottom: bottomInset }}
+        />
       ) : null}
     </View>
   );
@@ -190,26 +188,35 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   body: {
     padding: spacing.lg,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
-  fab: {
-    position: 'absolute',
-    right: spacing.lg,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: palette.amber,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: palette.amber,
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
+  hero: {
+    borderRadius: radius.block,
+    backgroundColor: '#101010',
+    padding: spacing.xl,
   },
-  fabGlyph: {
-    fontSize: 30,
-    lineHeight: 32,
-    fontFamily: 'Jost_500Medium',
+  heroDarkEdge: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,246,236,0.08)',
+  },
+  heroEyebrow: {
+    color: '#ff8d34',
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  heroSub: {
+    color: 'rgba(255,246,236,0.66)',
+    fontFamily: fontFamily.body,
+    fontSize: 15,
+    marginTop: 2,
+  },
+  heroMeta: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
 });

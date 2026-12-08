@@ -10,7 +10,7 @@ import {
 import { TafelApiError } from '@/api';
 import { Card, ErrorState, LoadingView } from '@/components/composite';
 import { ScreenHeader } from '@/components/shell';
-import { palette, spacing, type Semantic } from '@/design-system';
+import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useAnalytics } from '@/hooks/useAnalytics';
@@ -30,12 +30,18 @@ export function AnalyticsScreen() {
   const a = useAnalytics('30');
   const bottomInset = useBottomContentInset();
 
-  const subtitle = useMemo(() => {
-    if (a.loading && !a.data) return 'Loading…';
-    if (a.error && !a.data) return 'Could not load analytics.';
-    if (!a.data) return '';
-    return `${a.data.range.from} → ${a.data.range.to} · ${a.data.range.days} days`;
-  }, [a.loading, a.error, a.data]);
+  const subtitle =
+    a.loading && !a.data
+      ? t('analytics_cards.loading')
+      : a.error && !a.data
+        ? t('analytics_cards.couldNotLoad')
+        : a.data
+          ? t('analytics_cards.rangeLine', {
+              from: a.data.range.from,
+              to: a.data.range.to,
+              days: a.data.range.days,
+            })
+          : '';
 
   return (
     <View style={styles.root}>
@@ -52,7 +58,7 @@ export function AnalyticsScreen() {
             onChange={a.setRange}
           />
           {a.changingRange ? (
-            <ActivityIndicator color={palette.amber} style={styles.rangeSpinner} />
+            <ActivityIndicator color={semantic.accent.primary} style={styles.rangeSpinner} />
           ) : null}
         </View>
       </View>
@@ -73,7 +79,7 @@ export function AnalyticsScreen() {
             <RefreshControl
               refreshing={a.refreshing}
               onRefresh={a.refresh}
-              tintColor={palette.amber}
+              tintColor={semantic.accent.primary}
             />
           }>
           <OccupancyCard occupancy={a.data.occupancy} />
@@ -107,7 +113,7 @@ function TopLevelError({
     return (
       <ErrorState
         title={t("analytics_errors.plusFeature")}
-        message="Upgrade to the Plus plan on the web dashboard to see occupancy, booking patterns, orders and top dishes."
+        message={t('analytics_cards.errPlus')}
       />
     );
   }
@@ -115,7 +121,7 @@ function TopLevelError({
     return (
       <ErrorState
         title={t("analytics_errors.pleaseSignIn")}
-        message="Your session may have expired. Sign in and try again."
+        message={t('analytics_cards.errSession')}
       />
     );
   }
@@ -123,7 +129,7 @@ function TopLevelError({
     return (
       <ErrorState
         title={t("analytics_errors.cannotView")}
-        message="This account doesn’t have permission to see analytics."
+        message={t('analytics_cards.errForbidden')}
       />
     );
   }
@@ -131,14 +137,14 @@ function TopLevelError({
     return (
       <ErrorState
         title={t("analytics_errors.restaurantNotSetUp")}
-        message="This user isn’t linked to a restaurant yet."
+        message={t('analytics_cards.errNoRestaurant')}
       />
     );
   }
   return (
     <ErrorState
       title={t('analytics.errorTitle')}
-      message="Pull to refresh or try again."
+      message={t('analytics_cards.errRetry')}
       onRetry={onRetry}
     />
   );

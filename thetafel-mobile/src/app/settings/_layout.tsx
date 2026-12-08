@@ -10,7 +10,7 @@ export default function SettingsLayout() {
   return (
     <Stack
       screenOptions={stackOptions}>
-      <Stack.Screen name="index" options={{ title: t('settings.title'), headerBackTitle: t('common.more') }} />
+      <Stack.Screen name="index" options={{ headerShown: false, title: t('settings.title'), headerBackTitle: t('common.more') }} />
       <Stack.Screen name="[section]" options={{ title: t('settings.title') }} />
       <Stack.Screen name="guests" options={{ headerShown: false }} />
       <Stack.Screen name="analytics" options={{ headerShown: false }} />

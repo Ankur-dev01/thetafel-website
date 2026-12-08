@@ -1,15 +1,12 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
-import { Text } from '@/components/primitives';
-import { palette, radius, spacing } from '@/design-system';
+import { FilterPill } from '@/components/kit';
+import { spacing } from '@/design-system';
+import { useT } from '@/i18n';
 
 import type { AnalyticsRange } from '@/hooks/useAnalytics';
 
-const OPTIONS: { value: AnalyticsRange; label: string }[] = [
-  { value: '7', label: '7d' },
-  { value: '30', label: '30d' },
-  { value: '90', label: '90d' },
-];
+const OPTIONS: AnalyticsRange[] = ['7', '30', '90'];
 
 type Props = {
   value: AnalyticsRange;
@@ -17,68 +14,31 @@ type Props = {
   onChange: (next: AnalyticsRange) => void;
 };
 
-// Segmented 7 / 30 / 90 picker. Custom range intentionally omitted in v1 per
-// the Analytics plan — the backend's parseRange still accepts `custom`.
+// 7 / 30 / 90 day picker as filter pills (redesign). Custom range is
+// intentionally omitted in v1 per the Analytics plan.
 export function RangePicker({ value, disabled, onChange }: Props) {
+  const { t } = useT();
   return (
-    <View
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
       accessibilityRole="tablist"
-      style={[styles.wrap, disabled && { opacity: 0.6 }]}>
-      {OPTIONS.map((opt) => {
-        const selected = opt.value === value;
-        return (
-          <Pressable
-            key={opt.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected, disabled: !!disabled }}
-            accessibilityLabel={`${opt.label} range`}
-            disabled={disabled}
-            onPress={() => onChange(opt.value)}
-            style={({ pressed }) => [
-              styles.segment,
-              selected && styles.segmentSelected,
-              pressed && !selected && styles.segmentPressed,
-            ]}>
-            <Text
-              style={[styles.segmentLabel, selected && styles.segmentLabelSelected]}>
-              {opt.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+      contentContainerStyle={styles.row}
+      style={disabled ? { opacity: 0.6 } : undefined}>
+      {OPTIONS.map((opt) => (
+        <FilterPill
+          key={opt}
+          label={t('analytics_ui.days', { count: Number(opt) })}
+          active={opt === value}
+          onPress={() => {
+            if (!disabled) onChange(opt);
+          }}
+        />
+      ))}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: palette.cream,
-    borderRadius: radius.pill,
-    padding: 4,
-    gap: 4,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: palette.stoneLight,
-    alignSelf: 'flex-start',
-  },
-  segment: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
-  },
-  segmentSelected: {
-    backgroundColor: palette.amber,
-  },
-  segmentPressed: {
-    backgroundColor: palette.amberLight,
-  },
-  segmentLabel: {
-    fontSize: 13,
-    color: palette.earth,
-  },
-  segmentLabelSelected: {
-    color: palette.cream,
-    fontWeight: '600',
-  },
+  row: { gap: spacing.sm, alignItems: 'center' },
 });
