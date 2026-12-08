@@ -27,7 +27,7 @@ const PAD = (TRACK_H - KNOB) / 2;
 // Redesign: off = neutral well, on = sage ink (done/on, matching the web
 // switches); the knob springs across and stretches slightly while pressed.
 export function Toggle({ value, onValueChange, disabled, accessibilityLabel }: Props) {
-  const { semantic, isDark } = useTheme();
+  const { isDark } = useTheme();
   const t = useSharedValue(value ? 1 : 0);
   const press = useSharedValue(0);
   const reduced = useReducedMotion();

@@ -518,7 +518,8 @@
     "errors": {
       "invalid_credentials": "Invalid email or password.",
       "email_not_confirmed": "Please verify your email before signing in."
-    }
+    },
+    "restoring": "Restoring your session…"
   },
   "orders": {
     "title": "Orders",
@@ -1268,5 +1269,12 @@
     "downloadAll": "Download all ({{count}})",
     "zipHint": "One PNG per QR-ready table, packed into a .zip you can save or share.",
     "qrImage": "QR image"
+  },
+  "not_found": {
+    "eyebrow": "The Tafel · 404",
+    "title": "Page not found",
+    "body": "We couldn’t find a screen for {{path}}. It may have moved or never existed.",
+    "today": "Go to Today",
+    "back": "Go back"
   }
 }

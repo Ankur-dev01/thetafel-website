@@ -446,7 +446,7 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   },
   historyRowBorder: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: palette.stoneLight,
+    borderTopColor: semantic.border.default,
   },
   historyMain: {
     flex: 1,

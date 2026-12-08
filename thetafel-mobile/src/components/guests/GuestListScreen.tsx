@@ -146,7 +146,7 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     marginHorizontal: spacing.lg,
-    backgroundColor: palette.stoneLight,
+    backgroundColor: semantic.border.default,
   },
   loadingWrap: {
     paddingVertical: spacing.xxxl,

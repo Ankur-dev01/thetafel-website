@@ -518,7 +518,8 @@
     "errors": {
       "invalid_credentials": "Onjuist e-mailadres of wachtwoord.",
       "email_not_confirmed": "Bevestig eerst je e-mailadres voordat je inlogt."
-    }
+    },
+    "restoring": "Je sessie wordt hersteld…"
   },
   "orders": {
     "title": "Bestellingen",
@@ -1268,5 +1269,12 @@
     "downloadAll": "Alles downloaden ({{count}})",
     "zipHint": "Eén PNG per tafel met QR, samen in een .zip die je kunt bewaren of delen.",
     "qrImage": "QR-afbeelding"
+  },
+  "not_found": {
+    "eyebrow": "The Tafel · 404",
+    "title": "Pagina niet gevonden",
+    "body": "We konden geen scherm vinden voor {{path}}. Het is misschien verplaatst of heeft nooit bestaan.",
+    "today": "Naar Vandaag",
+    "back": "Terug"
   }
 }
