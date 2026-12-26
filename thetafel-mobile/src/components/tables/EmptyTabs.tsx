@@ -1,4 +1,5 @@
 import { Card, EmptyState } from '@/components/composite';
+import { useT } from '@/i18n';
 
 type Props = {
   title?: string;
@@ -6,14 +7,12 @@ type Props = {
 };
 
 export function EmptyTabs({ title, description }: Props) {
+  const { t } = useT();
   return (
     <Card>
       <EmptyState
-        title={title ?? 'No open tabs'}
-        description={
-          description ??
-          'When a guest opens a tab, it will show up here. Pull down to refresh or wait for the next poll.'
-        }
+        title={title ?? t('tabs_ui.noOpenTitle')}
+        description={description ?? t('tabs_ui.noOpenBody')}
       />
     </Card>
   );

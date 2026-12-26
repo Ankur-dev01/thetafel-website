@@ -5,10 +5,10 @@ import { Icon, type IconName } from '@/components/kit';
 import { Text } from '@/components/primitives';
 import { fontFamily, radius, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { formatEurosCompact } from '@/lib/format';
+import { formatEuros } from '@/lib/format';
 
 import type { TodayPayload } from '@/api';
-import { useT } from '@/i18n';
+import { getLocale, useT } from '@/i18n';
 
 type Props = {
   tiles: TodayPayload['tiles'];
@@ -38,7 +38,10 @@ export function TileGrid({ tiles }: Props) {
         icon="orders"
         label={t('today_labels.ordersToday')}
         primary={String(tiles.orders.count)}
-        secondary={formatEurosCompact(tiles.orders.revenue_cents)}
+        // Revenue counts paid orders only; orders on a still-open tab are
+        // in the count but paid when the tab closes (see the Open tabs tile).
+        // Exact cents: whole euros hid small amounts.
+        secondary={t('today_labels.paidAmount', { amount: formatEuros(tiles.orders.revenue_cents, getLocale()) })}
       />
       <Tile
         index={2}
@@ -46,7 +49,7 @@ export function TileGrid({ tiles }: Props) {
         icon="tabs"
         label={t('today_labels.openTabsLabel')}
         primary={String(tiles.open_tabs.count)}
-        secondary={formatEurosCompact(tiles.open_tabs.total_cents)}
+        secondary={t('today_labels.openAmount', { amount: formatEuros(tiles.open_tabs.total_cents, getLocale()) })}
       />
       <Tile
         index={3}

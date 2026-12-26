@@ -20,7 +20,11 @@
     "chevron": "›",
     "more": "Meer",
     "working": "Bezig…",
-    "select": "Kies…"
+    "select": "Kies…",
+    "unsavedTitle": "Wijzigingen weggooien?",
+    "unsavedBody": "Je hebt wijzigingen die nog niet zijn opgeslagen. Als je nu weggaat, ben je ze kwijt.",
+    "keepEditing": "Verder bewerken",
+    "discard": "Weggooien"
   },
   "inline_text": {
     "takeawayNotEnabled": "Afhalen is niet ingeschakeld",
@@ -55,7 +59,8 @@
     "revenueByCategory": "Omzet per categorie",
     "bestSellers": "Best verkocht",
     "noPaymentStatus": "Geen betaalstatus beschikbaar.",
-    "noBookingsOrOrders": "Nog geen reserveringen of bestellingen."
+    "noBookingsOrOrders": "Nog geen reserveringen of bestellingen.",
+    "payNowOnline": "Nu betalen (online)"
   },
   "bookings_toasts": {
     "seated": "Gast is binnen.",
@@ -80,7 +85,8 @@
     "walkInNoteHint": "Allergieën, zitplekvoorkeur…",
     "variantExample": "Extra cheddar",
     "guestSearchPlaceholder": "Zoek op naam, e-mail of telefoon",
-    "guestNoteHint": "Dieetwensen, servicenotities, verjaardagen…"
+    "guestNoteHint": "Dieetwensen, servicenotities, verjaardagen…",
+    "guestNameHint": "bijv. Jan de Boer"
   },
   "errors_detail": {
     "orderingSettings": "Kon bestelinstellingen niet laden",
@@ -137,7 +143,7 @@
   "status_chip": {
     "pending": "In afwachting",
     "confirmed": "Bevestigd",
-    "seated": "Geplaatst",
+    "seated": "Aangekomen",
     "inProgress": "Bezig",
     "ready": "Klaar",
     "completed": "Afgerond",
@@ -258,7 +264,9 @@
     "seeAllBookings": "Alle reserveringen",
     "seeAllOrders": "Alle bestellingen",
     "noAlerts": "Er is nu niets dat aandacht vraagt. Mooi zo.",
-    "stillToArrive": "nog te verwachten"
+    "stillToArrive": "nog te verwachten",
+    "paidAmount": "{{amount}} betaald",
+    "openAmount": "{{amount}} open"
   },
   "common_toasts": {
     "notConnected": "Nog niet verbonden met productie.",
@@ -296,7 +304,11 @@
     "photoPreparing": "Foto wordt voorbereid…",
     "cameraPermission": "Geef de app toegang tot je camera in de telefooninstellingen.",
     "libraryPermission": "Geef de app toegang tot je foto's in de telefooninstellingen.",
-    "categoryNotEmpty": "Deze categorie heeft nog gerechten. Verplaats of verwijder die eerst."
+    "categoryNotEmpty": "Deze categorie heeft nog gerechten. Verplaats of verwijder die eerst.",
+    "categoryUpdated": "Categorie bijgewerkt.",
+    "categoryCreated": "Categorie aangemaakt.",
+    "markedAvailable": "Weer beschikbaar.",
+    "marked86": "Op 86 gezet."
   },
   "orders_toasts": {
     "orderCancelled": "Bestelling geannuleerd."
@@ -341,7 +353,8 @@
     },
     "live": "Live",
     "paused": "Gepauzeerd",
-    "kitchen": "Keuken"
+    "kitchen": "Keuken",
+    "offlineChip": "Offline"
   },
   "today": {
     "banners": {
@@ -434,7 +447,8 @@
       "emptyBody": "Nieuwe reserveringen en walk-ins verschijnen hier vanzelf.",
       "emptyFilteredTitle": "Niets gevonden",
       "emptyFilteredBody": "Probeer een andere zoekterm of status.",
-      "errorBody": "Controleer je verbinding en probeer het opnieuw."
+      "errorBody": "Controleer je verbinding en probeer het opnieuw.",
+      "clearSearch": "Zoekopdracht wissen"
     },
     "filter": "Filter",
     "groups": {
@@ -668,7 +682,7 @@
       },
       "hours": {
         "title": "Openingstijden",
-        "subtitle": "Weekrooster en uitzonderingen"
+        "subtitle": "Weekrooster per service"
       },
       "ordering": {
         "title": "Bestellen",
@@ -720,7 +734,9 @@
     },
     "lockedByTier": {
       "plus": "Beschikbaar vanaf Plus",
-      "premium": "Beschikbaar vanaf Premium"
+      "premium": "Beschikbaar vanaf Premium",
+      "ownerHint": "Dit hoort bij {{plan}}. Upgrade via Abonnement & facturen op de website.",
+      "staffHint": "Dit hoort bij {{plan}}. Vraag de eigenaar om te upgraden."
     },
     "appVersion": {
       "line": "Versie {{version}} · {{build}}",
@@ -784,7 +800,8 @@
     "noGuestsMatch": "Geen gasten gevonden",
     "noGuestsYet": "Nog geen gasten",
     "orderLoadError": "Kon bestelling niet laden",
-    "orderNotFound": "Bestelling niet gevonden"
+    "orderNotFound": "Bestelling niet gevonden",
+    "menuLoadFailed": "Menu kon niet worden geladen"
   },
   "analytics_errors": {
     "plusFeature": "Analytics is een Plus-functie",
@@ -959,7 +976,19 @@
     "unlabelled": "Tafel zonder naam",
     "opened": "Geopend",
     "totals": "Totalen",
-    "notFoundBody": "Mogelijk is hij al gesloten, of is de link verlopen."
+    "notFoundBody": "Mogelijk is hij al gesloten, of is de link verlopen.",
+    "closedTab": "Gesloten rekening",
+    "paidAtTable": "Betaald aan tafel",
+    "writtenOff": "Afgeschreven",
+    "writeOffReason": "Reden: {{reason}}",
+    "itemsLabel": "Items",
+    "onTheBill": "Op de rekening",
+    "noOrdersYet": "Nog geen bestellingen op deze rekening.",
+    "cancelledOrders": "Geannuleerde bestellingen (niet op de rekening)",
+    "orderAt": "Bestelling {{ref}} · {{time}}",
+    "guestNote": "Notitie van gast: {{note}}",
+    "writingOff": "Afschrijven…",
+    "closeNote": "Hier wordt geen betaling verwerkt. Betalingen worden apart afgestemd in de boekhouding."
   },
   "menu_ui": {
     "visBoth": "QR · Afhalen",
@@ -998,7 +1027,8 @@
     "newCategory": "Nieuwe categorie",
     "catNlPh": "Voorgerechten",
     "catEnPh": "Starters",
-    "vatRate": "Btw-tarief"
+    "vatRate": "Btw-tarief",
+    "staleNotice": "Vernieuwen lukte niet. Je ziet het laatst geladen menu."
   },
   "menu_form": {
     "names": "Namen",
@@ -1038,7 +1068,9 @@
     "deleteCatBody": "“{{name}}” wordt verwijderd. Dit kan niet ongedaan worden gemaakt. Als er nog items in deze categorie staan, blokkeert de server het verwijderen.",
     "deleteItemBody": "“{{name}}” wordt definitief verwijderd, samen met de varianten. Eerdere bestellingen houden hun bongegevens.",
     "delete": "Verwijderen",
-    "keep": "Behouden"
+    "keep": "Behouden",
+    "vatLowHint": "Eten, alcoholvrij",
+    "vatHighHint": "Alcohol, overig"
   },
   "floor_ui": {
     "unlabeled": "(tafel zonder naam)",
@@ -1057,7 +1089,8 @@
     "bookableA11y": "Boekbaar {{label}}",
     "qrA11y": "QR aan {{label}}",
     "addTable": "Tafel toevoegen aan {{zone}}",
-    "zone": "zone"
+    "zone": "zone",
+    "blockedDelete": "Sommige tafels kunnen niet worden verwijderd omdat er nog reserveringen op staan."
   },
   "analytics_ui": {
     "days": "{{count}} dagen"
@@ -1104,7 +1137,8 @@
     "closed": "Gesloten",
     "errOpen": "{{day}}: openingstijd moet UU:MM zijn.",
     "errClose": "{{day}}: sluitingstijd moet UU:MM zijn.",
-    "errEqual": "{{day}}: openen en sluiten kunnen niet gelijk zijn."
+    "errEqual": "{{day}}: openen en sluiten kunnen niet gelijk zijn.",
+    "dayOpenA11y": "{{day}} open"
   },
   "booking_opts": {
     "none": "Geen (tot begin slot)",
@@ -1133,7 +1167,9 @@
     "whatsappLocked": "Vereist Premium. Upgrade in het webdashboard om dit aan te zetten.",
     "reconfirmHelp": "Niet-bevestigde reserveringen worden vóór het slot automatisch geannuleerd.",
     "prepaidHelp": "Reken bij het boeken een aanbetaling voor groepen boven de drempel.",
-    "prepaidLocked": "Vereist een geverifieerde Mollie-koppeling. Stel die in via het webdashboard."
+    "prepaidLocked": "Vereist een geverifieerde Mollie-koppeling. Stel die in via het webdashboard.",
+    "noShowOnlyConfirmed": "Alleen bevestigde reserveringen kun je als no-show markeren.",
+    "noShowAvailableIn": "Beschikbaar over {{mins}} min (wachttijd van {{grace}} min)."
   },
   "ordering_ui": {
     "notEnabledBody": "Zet afhalen eerst aan in het webdashboard en kom dan terug om bereidingstijd, slot-interval en andere afhaalregels in te stellen.",
@@ -1190,7 +1226,11 @@
     "history": "Geschiedenis",
     "optInSince": "Aangemeld · sinds {{date}}",
     "updated": "Bijgewerkt {{date}}",
-    "notSaved": "Nog niet opgeslagen"
+    "notSaved": "Nog niet opgeslagen",
+    "historyBooking": "Reservering",
+    "historyQrOrder": "QR-bestelling",
+    "historyTakeaway": "Afhalen",
+    "historyParty": "{{count}} personen"
   },
   "analytics_cards": {
     "loading": "Laden…",
@@ -1296,10 +1336,45 @@
     "guestsSearchDesc": "Niets gevonden voor “{{query}}”. Probeer een andere naam, e-mail of telefoonnummer.",
     "guestsDesc": "Gasten verschijnen hier na hun eerste reservering of bestelling bij je restaurant.",
     "noSection": "Er is geen instellingenonderdeel “{{section}}”.",
-    "trySettings": "Kies een ander onderdeel uit de instellingenlijst."
+    "trySettings": "Kies een ander onderdeel uit de instellingenlijst.",
+    "nothingYet": "Hier staat nog niets",
+    "addFirst": "Voeg je eerste onderdeel toe om te beginnen."
   },
   "perm_toasts": {
     "closeTab": "Je hebt geen toestemming om deze rekening te sluiten.",
     "editMenu": "Je hebt geen toestemming om het menu te wijzigen."
+  },
+  "walk_in": {
+    "tables": "Tafels",
+    "tablesLoadFailed": "Je tafels konden niet worden geladen.",
+    "noTables": "Nog geen tafels. Voeg eerst zones en tafels toe via Instellingen → Plattegrond.",
+    "unnamedZone": "Zone",
+    "tableBusy": "{{name}} · bezet",
+    "tableA11y": "{{name}}, {{seats}} plaatsen",
+    "pickTables": "Tik een of meer tafels aan.",
+    "seatsPicked": "{{seats}} plaatsen gekozen"
+  },
+  "validation": {
+    "zoneNameEmpty": "Zonenaam mag niet leeg zijn.",
+    "zoneNameTooLong": "Zonenaam is langer dan {{max}} tekens.",
+    "tableLabelEmpty": "Tafelnaam mag niet leeg zijn.",
+    "tableLabelTooLong": "Tafelnaam is langer dan {{max}} tekens.",
+    "seatsRange": "Plaatsen moet een heel getal van {{min}} tot {{max}} zijn.",
+    "tableUnknownZone": "Een tafel staat in een zone die niet meer bestaat.",
+    "templateNlTooLong": "Het Nederlandse sjabloon is langer dan {{max}} tekens.",
+    "templateEnTooLong": "Het Engelse sjabloon is langer dan {{max}} tekens.",
+    "unknownPlaceholders": "Onbekende plaatshouder(s): {{unknown}}. Toegestaan: {{allowed}}.",
+    "templateNeedsRestaurant": "Een bevestigingssjabloon moet {restaurant} bevatten als het niet leeg is.",
+    "prepaidMin": "De aanbetaling moet minstens {{amount}} zijn.",
+    "prepaidThreshold": "Kies vanaf welke groepsgrootte een aanbetaling geldt.",
+    "whatsappPremium": "WhatsApp-herinneringen horen bij het Premium-abonnement. Zet ze uit of upgrade via het webdashboard.",
+    "prepaidMollie": "Aanbetalingen tegen no-shows hebben een geverifieerde Mollie-koppeling nodig. Rond de Mollie-aansluiting af via het webdashboard.",
+    "prepTimeInvalid": "Kies een geldige bereidingstijd.",
+    "slotIntervalInvalid": "Kies een geldig tijdvak.",
+    "minOrderNegative": "Het minimale bestelbedrag kan niet negatief zijn.",
+    "minOrderTooHigh": "Het minimale bestelbedrag is te hoog (max {{max}}).",
+    "menuLanguageInvalid": "Kies een geldige menutaal.",
+    "accentColour": "De accentkleur moet een hexcode van 6 tekens zijn, zoals #e84f03.",
+    "paymentMethodRequired": "Zet minstens één betaalmanier aan (nu betalen of aan tafel betalen)."
   }
 }

@@ -1,17 +1,19 @@
 // Tabs data hook with 30 s polling and typed mutation helpers.
 //
-// Mirrors the shape of `useOrders`: AppState-gated polling, __DEV__ fixture
+// Mirrors the shape of `useOrders`: focus- and AppState-gated polling, __DEV__ fixture
 // fallback only on UNAUTHENTICATED reads, mutations that NEVER fake success
 // and refresh only after real server-side confirmation.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { notifyDataChanged } from '@/lib/dataChanges';
-import { AppState, type AppStateStatus } from 'react-native';
+
+import { notifyDataChanged, onDataChanged } from '@/lib/dataChanges';
 
 import { TafelApiError } from '@/api';
 import { getTabs, settleTab, writeOffTab } from '@/api/tabs';
 
 import type { TabsPayload } from '@/lib/tabs/types';
+
+import { usePolling } from './usePolling';
 
 export type TabsSource = 'live' | 'fixture';
 
@@ -41,19 +43,25 @@ export function useTabs(): TabsState {
   const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
 
   const activeReq = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  const inFlight = useRef(false);
+  const dataRef = useRef<TabsPayload | null>(null);
 
-  const load = useCallback(async (isRefresh: boolean) => {
+  // 'initial': skeleton while there is no data. 'refresh': pull-to-refresh
+  // spinner. 'silent': background poll or sync after a change; no spinner,
+  // and a failure keeps the tabs already on screen.
+  const load = useCallback(async (mode: 'initial' | 'refresh' | 'silent') => {
     const reqId = ++activeReq.current;
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
+    inFlight.current = true;
+    if (mode === 'refresh') setRefreshing(true);
+    else if (mode === 'initial') setLoading(!dataRef.current);
+    if (mode !== 'silent') setError(null);
     try {
       const payload = await getTabs();
       if (reqId !== activeReq.current) return;
+      dataRef.current = payload;
       setData(payload);
       setSource('live');
+      setError(null);
       setFetchedAt(new Date());
     } catch (err) {
       if (reqId !== activeReq.current) return;
@@ -64,58 +72,50 @@ export function useTabs(): TabsState {
       if (__DEV__ && apiErr.kind === 'UNAUTHENTICATED') {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const { makeTabsFixture } = require('@/api/dev/tabsFixture') as typeof import('@/api/dev/tabsFixture');
-        setData(makeTabsFixture());
+        const fixture = makeTabsFixture();
+        dataRef.current = fixture;
+        setData(fixture);
         setSource('fixture');
         setError(null);
         setFetchedAt(new Date());
+      } else if (mode === 'silent' && dataRef.current) {
+        // Keep what is on screen; the offline banner covers lost connection.
       } else {
         setError(apiErr);
       }
     } finally {
       if (reqId === activeReq.current) {
+        inFlight.current = false;
         setLoading(false);
         setRefreshing(false);
       }
     }
   }, []);
 
-  const refresh = useCallback(() => load(true), [load]);
+  const refresh = useCallback(() => load('refresh'), [load]);
+  // A background poll never stacks on a request that is still running.
+  const poll = useCallback(() => {
+    if (!inFlight.current) void load('silent');
+  }, [load]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load(false);
-
-    function startPoll() {
-      stopPoll();
-      timerRef.current = setInterval(() => {
-        void load(true);
-      }, POLL_INTERVAL_MS);
-    }
-    function stopPoll() {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-    }
-
-    if (appStateRef.current === 'active') startPoll();
-
-    const sub = AppState.addEventListener('change', (next) => {
-      const prev = appStateRef.current;
-      appStateRef.current = next;
-      if (next === 'active') {
-        if (prev !== 'active') void load(true);
-        startPoll();
-      } else {
-        stopPoll();
-      }
-    });
-
-    return () => {
-      stopPoll();
-      sub.remove();
-    };
+    void load('initial');
   }, [load]);
+
+  // Polls only while the screen is focused and the app is in the
+  // foreground. Before, it polled every 30 s with the visible pull-to-refresh
+  // spinner, even from a screen in the background.
+  usePolling(poll, POLL_INTERVAL_MS);
+
+  // A new order on a tab changes its total.
+  useEffect(
+    () =>
+      onDataChanged((kind) => {
+        if (kind === 'orders') poll();
+      }),
+    [poll],
+  );
 
   const wrap = useCallback(
     async (fn: () => Promise<void>): Promise<MutationResult> => {
@@ -128,7 +128,7 @@ export function useTabs(): TabsState {
             : new TafelApiError('UNKNOWN', String(err), 0);
         return { ok: false, error: apiErr };
       }
-      await load(true);
+      await load('silent');
       notifyDataChanged('tabs'); // Today + Orders follow (APP-9)
       return { ok: true };
     },

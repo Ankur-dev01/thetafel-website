@@ -14,8 +14,8 @@ type Props = {
 };
 
 const OPTIONS: readonly { bp: number; label: string; hint: string }[] = [
-  { bp: VAT_LOW_BP, label: '9%', hint: 'Food, non-alcoholic' },
-  { bp: VAT_HIGH_BP, label: '21%', hint: 'Alcohol, other' },
+  { bp: VAT_LOW_BP, label: '9%', hint: 'menu_form.vatLowHint' },
+  { bp: VAT_HIGH_BP, label: '21%', hint: 'menu_form.vatHighHint' },
 ];
 
 export function VatPicker({ value, onChange, disabled }: Props) {
@@ -53,7 +53,7 @@ export function VatPicker({ value, onChange, disabled }: Props) {
               <Text
                 variant="caption"
                 style={{ color: active ? semantic.ink.fg : semantic.text.muted, opacity: active ? 0.7 : 1 }}>
-                {opt.hint}
+                {t(opt.hint)}
               </Text>
             </Pressable>
           );

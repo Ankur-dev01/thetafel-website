@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 
-import { Card, ErrorState, useToast } from '@/components/composite';
+import { Card, ErrorState, Notice, useToast } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
 import { Fab } from '@/components/kit';
@@ -78,7 +78,7 @@ export function MenuCategoriesScreen() {
     if (result.ok) {
       setSheetOpen(null);
       setEditing(null);
-      toast.show(editing ? 'Category updated.' : 'Category created.', 'success');
+      toast.show(editing ? t('menu_toasts.categoryUpdated') : t('menu_toasts.categoryCreated'), 'success');
     } else {
       surface(result.error, editing ? 'update category' : 'create category');
     }
@@ -137,13 +137,16 @@ export function MenuCategoriesScreen() {
           />
         }>
         {menu.source === 'fixture' ? <DevFixtureBanner /> : null}
+        {menu.error && menu.data ? (
+          <Notice tone="attention">{t('menu_ui.staleNotice')}</Notice>
+        ) : null}
 
         {menu.loading && !menu.data ? (
           <MenuSkeleton />
-        ) : menu.error ? (
+        ) : menu.error && !menu.data ? (
           <Card>
             <ErrorState
-              title={t('menu.notConnected')}
+              title={t('empty.menuLoadFailed')}
               message={errorMessage(menu.error, t)}
               onRetry={menu.refresh}
             />

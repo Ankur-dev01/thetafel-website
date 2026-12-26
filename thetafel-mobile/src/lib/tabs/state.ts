@@ -6,7 +6,7 @@ import type { OpenTab, TabFilterKey } from './types';
 
 const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
 
-export function isStale(tab: OpenTab, now: Date = new Date()): boolean {
+export function isStale(tab: Pick<OpenTab, 'opened_at'>, now: Date = new Date()): boolean {
   return now.getTime() - new Date(tab.opened_at).getTime() > FOUR_HOURS_MS;
 }
 

@@ -83,7 +83,7 @@ export function WriteOffTabSheet({
             style={{ flex: 1 }}
           />
           <Button
-            label={submitting ? 'Writing off…' : 'Write off'}
+            label={submitting ? t('tabs_ui.writingOff') : t('tabs_fields.writeOff')}
             variant="destructive"
             onPress={() => {
               setTouched(true);

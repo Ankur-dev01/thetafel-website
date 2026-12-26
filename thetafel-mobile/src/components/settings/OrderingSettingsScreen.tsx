@@ -17,6 +17,8 @@ import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { formatEuros } from '@/lib/format';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useOrderingSettings } from '@/hooks/useDashboardSettings';
 import { errorMessage } from '@/lib/apiErrors';
@@ -73,21 +75,23 @@ export function OrderingSettingsScreen() {
   const localError = useMemo(() => {
     if (!payload) return null;
     if (!(PREP_TIME_OPTIONS as readonly number[]).includes(payload.takeaway_prep_time_minutes)) {
-      return 'Preparation time is invalid.';
+      return t('validation.prepTimeInvalid');
     }
     if (
       !(SLOT_INTERVAL_OPTIONS as readonly number[]).includes(payload.takeaway_slot_interval_minutes)
     ) {
-      return 'Slot interval is invalid.';
+      return t('validation.slotIntervalInvalid');
     }
     if (payload.takeaway_min_order_cents < 0) {
-      return 'Minimum order cannot be negative.';
+      return t('validation.minOrderNegative');
     }
     if (payload.takeaway_min_order_cents > MIN_ORDER_CENTS_MAX) {
-      return `Minimum order too high (max €${(MIN_ORDER_CENTS_MAX / 100).toFixed(2)}).`;
+      return t('validation.minOrderTooHigh', { max: formatEuros(MIN_ORDER_CENTS_MAX) });
     }
     return null;
-  }, [payload]);
+  }, [payload, t]);
+
+  useUnsavedChangesGuard(dirty);
 
   async function onSave() {
     if (!payload) return;
@@ -102,7 +106,7 @@ export function OrderingSettingsScreen() {
   if (state.loading && !state.data) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">Loading…</Text>
+        <Text tone="secondary">{t('common.loading')}</Text>
       </View>
     );
   }

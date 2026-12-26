@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TafelApiError } from '@/api';
+import { notifyDataChanged } from '@/lib/dataChanges';
 import {
   getGuestDetail,
   setGuestNote,
@@ -100,6 +101,7 @@ export function useGuestDetail(id: string | undefined): GuestDetailState {
         setData((prev) =>
           prev ? { ...prev, note: res.note, noteUpdatedAt: res.updatedAt } : prev,
         );
+        notifyDataChanged('guests'); // the guest list follows
         return { ok: true, data: res.note };
       } catch (err) {
         const apiErr =
@@ -126,6 +128,7 @@ export function useGuestDetail(id: string | undefined): GuestDetailState {
       try {
         const res = await setGuestVip(id, next);
         setData((prev) => (prev ? { ...prev, vip: res.vip } : prev));
+        notifyDataChanged('guests'); // the guest list follows
         return { ok: true, data: res.vip };
       } catch (err) {
         const apiErr =

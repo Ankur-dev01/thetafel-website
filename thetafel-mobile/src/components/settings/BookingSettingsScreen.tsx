@@ -21,6 +21,8 @@ import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { formatEuros } from '@/lib/format';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useBookingSettings } from '@/hooks/useDashboardSettings';
 import { errorMessage } from '@/lib/apiErrors';
@@ -136,34 +138,35 @@ export function BookingSettingsScreen() {
   const localError = useMemo(() => {
     if (!payload) return null;
     if (payload.confirmation_template_nl.length > MAX_TEMPLATE_LENGTH) {
-      return `Dutch template is over ${MAX_TEMPLATE_LENGTH} characters.`;
+      return t('validation.templateNlTooLong', { max: MAX_TEMPLATE_LENGTH });
     }
     if (payload.confirmation_template_en.length > MAX_TEMPLATE_LENGTH) {
-      return `English template is over ${MAX_TEMPLATE_LENGTH} characters.`;
+      return t('validation.templateEnTooLong', { max: MAX_TEMPLATE_LENGTH });
     }
-    for (const t of [payload.confirmation_template_nl, payload.confirmation_template_en]) {
-      const unknown = unknownPlaceholders(t);
+    for (const tpl of [payload.confirmation_template_nl, payload.confirmation_template_en]) {
+      const unknown = unknownPlaceholders(tpl);
       if (unknown.length > 0) {
-        return `Unknown placeholder(s): ${unknown.map((u) => `{${u}}`).join(', ')}. Allowed: ${KNOWN_PLACEHOLDERS.map(
-          (p) => `{${p}}`,
-        ).join(', ')}.`;
+        return t('validation.unknownPlaceholders', {
+          unknown: unknown.map((u) => `{${u}}`).join(', '),
+          allowed: KNOWN_PLACEHOLDERS.map((p) => `{${p}}`).join(', '),
+        });
       }
     }
     if (
       requiresRestaurantToken(payload.confirmation_template_nl) ||
       requiresRestaurantToken(payload.confirmation_template_en)
     ) {
-      return 'Confirmation templates must include {restaurant} when non-empty.';
+      return t('validation.templateNeedsRestaurant');
     }
     if (payload.noshow_prepaid_enabled) {
       if (
         payload.noshow_prepaid_amount_cents == null ||
         payload.noshow_prepaid_amount_cents < MIN_PREPAID_AMOUNT_CENTS
       ) {
-        return `Prepaid amount must be at least €${(MIN_PREPAID_AMOUNT_CENTS / 100).toFixed(2)}.`;
+        return t('validation.prepaidMin', { amount: formatEuros(MIN_PREPAID_AMOUNT_CENTS) });
       }
       if (payload.noshow_prepaid_threshold == null) {
-        return 'Prepaid threshold (minimum party size) is required when prepaid is enabled.';
+        return t('validation.prepaidThreshold');
       }
     }
     if (
@@ -171,17 +174,19 @@ export function BookingSettingsScreen() {
       state.data &&
       !state.data.isPremiumTier
     ) {
-      return 'WhatsApp reminders require the Premium tier. Turn them off or upgrade on the web dashboard.';
+      return t('validation.whatsappPremium');
     }
     if (
       payload.noshow_prepaid_enabled &&
       state.data &&
       !state.data.mollieVerified
     ) {
-      return 'Prepaid no-show deposits require a verified Mollie connection. Complete Mollie onboarding on the web dashboard.';
+      return t('validation.prepaidMollie');
     }
     return null;
-  }, [payload, state.data]);
+  }, [payload, state.data, t]);
+
+  useUnsavedChangesGuard(dirty);
 
   async function onSave() {
     if (!payload) return;

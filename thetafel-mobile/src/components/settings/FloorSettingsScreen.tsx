@@ -27,6 +27,7 @@ import { Button, IconButton, Input, Select, Text, Toggle } from '@/components/pr
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useFloorSettings } from '@/hooks/useDashboardSettings';
 import { errorMessage } from '@/lib/apiErrors';
@@ -144,28 +145,31 @@ export function FloorSettingsScreen() {
     return false;
   }, [zones, tables, deletedIds, state.data]);
 
-  const localError = useMemo(() => {
+  // Plain computation: the React Compiler memoizes it.
+  const localError = (() => {
     for (const z of zones) {
       const trimmed = z.name.trim();
-      if (trimmed.length === 0) return `Zone name cannot be empty.`;
+      if (trimmed.length === 0) return t('validation.zoneNameEmpty');
       if (trimmed.length > MAX_ZONE_NAME_LENGTH) {
-        return `Zone name is over ${MAX_ZONE_NAME_LENGTH} characters.`;
+        return t('validation.zoneNameTooLong', { max: MAX_ZONE_NAME_LENGTH });
       }
     }
     const zoneIds = new Set(zones.map((z) => z.id));
-    for (const t of tables) {
-      const label = t.label.trim();
-      if (label.length === 0) return 'Table label cannot be empty.';
+    for (const tbl of tables) {
+      const label = tbl.label.trim();
+      if (label.length === 0) return t('validation.tableLabelEmpty');
       if (label.length > MAX_TABLE_LABEL_LENGTH) {
-        return `Table label is over ${MAX_TABLE_LABEL_LENGTH} characters.`;
+        return t('validation.tableLabelTooLong', { max: MAX_TABLE_LABEL_LENGTH });
       }
-      if (!Number.isInteger(t.seats) || t.seats < MIN_SEATS || t.seats > MAX_SEATS) {
-        return `Seats must be an integer between ${MIN_SEATS} and ${MAX_SEATS}.`;
+      if (!Number.isInteger(tbl.seats) || tbl.seats < MIN_SEATS || tbl.seats > MAX_SEATS) {
+        return t('validation.seatsRange', { min: MIN_SEATS, max: MAX_SEATS });
       }
-      if (!zoneIds.has(t.zoneId)) return 'Table is assigned to an unknown zone.';
+      if (!zoneIds.has(tbl.zoneId)) return t('validation.tableUnknownZone');
     }
     return null;
-  }, [zones, tables]);
+  })();
+
+  useUnsavedChangesGuard(dirty);
 
   async function onSave() {
     setBlockedTables([]);
@@ -181,10 +185,7 @@ export function FloorSettingsScreen() {
       if (Array.isArray(blocked)) {
         setBlockedTables(blocked.filter((x): x is string => typeof x === 'string'));
       }
-      toast.show(
-        "Some tables can't be deleted — they have upcoming bookings.",
-        'error',
-      );
+      toast.show(t('floor_ui.blockedDelete'), 'error');
       return;
     }
     toast.show(errorMessage(result.error, t), 'error');
@@ -193,7 +194,7 @@ export function FloorSettingsScreen() {
   if (state.loading && !state.data) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">Loading…</Text>
+        <Text tone="secondary">{t('common.loading')}</Text>
       </View>
     );
   }

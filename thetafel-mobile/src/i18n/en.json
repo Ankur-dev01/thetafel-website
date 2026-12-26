@@ -20,7 +20,11 @@
     "chevron": "›",
     "more": "More",
     "working": "Working…",
-    "select": "Choose…"
+    "select": "Choose…",
+    "unsavedTitle": "Discard changes?",
+    "unsavedBody": "You have changes that aren't saved yet. If you leave now, they're lost.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
   },
   "inline_text": {
     "takeawayNotEnabled": "Takeaway is not enabled",
@@ -55,7 +59,8 @@
     "revenueByCategory": "Revenue by category",
     "bestSellers": "Best sellers",
     "noPaymentStatus": "No payment status available.",
-    "noBookingsOrOrders": "No bookings or orders yet."
+    "noBookingsOrOrders": "No bookings or orders yet.",
+    "payNowOnline": "Pay now (online)"
   },
   "bookings_toasts": {
     "seated": "Guest seated.",
@@ -80,7 +85,8 @@
     "walkInNoteHint": "Allergies, seating preference…",
     "variantExample": "Extra cheddar",
     "guestSearchPlaceholder": "Search by name, email or phone",
-    "guestNoteHint": "Dietary preferences, service notes, anniversaries…"
+    "guestNoteHint": "Dietary preferences, service notes, anniversaries…",
+    "guestNameHint": "e.g. Jan de Boer"
   },
   "errors_detail": {
     "orderingSettings": "Could not load ordering settings",
@@ -258,7 +264,9 @@
     "seeAllBookings": "See all bookings",
     "seeAllOrders": "See all orders",
     "noAlerts": "No attention items right now. Nice one.",
-    "stillToArrive": "still to arrive"
+    "stillToArrive": "still to arrive",
+    "paidAmount": "{{amount}} paid",
+    "openAmount": "{{amount}} open"
   },
   "common_toasts": {
     "notConnected": "Not connected to production yet.",
@@ -296,7 +304,11 @@
     "photoPreparing": "Preparing photo…",
     "cameraPermission": "Allow the app to use your camera in your phone settings.",
     "libraryPermission": "Allow the app to access your photos in your phone settings.",
-    "categoryNotEmpty": "This category still has items. Move or delete them first."
+    "categoryNotEmpty": "This category still has items. Move or delete them first.",
+    "categoryUpdated": "Category updated.",
+    "categoryCreated": "Category created.",
+    "markedAvailable": "Marked available.",
+    "marked86": "Marked 86."
   },
   "orders_toasts": {
     "orderCancelled": "Order cancelled."
@@ -341,7 +353,8 @@
     },
     "live": "Live",
     "paused": "Paused",
-    "kitchen": "Kitchen"
+    "kitchen": "Kitchen",
+    "offlineChip": "Offline"
   },
   "today": {
     "banners": {
@@ -434,7 +447,8 @@
       "emptyBody": "New bookings and walk-ins will show up here.",
       "emptyFilteredTitle": "Nothing found",
       "emptyFilteredBody": "Try a different search or status.",
-      "errorBody": "Check your connection and try again."
+      "errorBody": "Check your connection and try again.",
+      "clearSearch": "Clear search"
     },
     "filter": "Filter",
     "groups": {
@@ -668,7 +682,7 @@
       },
       "hours": {
         "title": "Opening hours",
-        "subtitle": "Weekly schedule and exceptions"
+        "subtitle": "Weekly schedule per service"
       },
       "ordering": {
         "title": "Ordering",
@@ -720,7 +734,9 @@
     },
     "lockedByTier": {
       "plus": "Available from Plus",
-      "premium": "Available from Premium"
+      "premium": "Available from Premium",
+      "ownerHint": "This is part of {{plan}}. Upgrade under Subscription & invoices on the website.",
+      "staffHint": "This is part of {{plan}}. Ask the owner to upgrade."
     },
     "appVersion": {
       "line": "Version {{version}} · {{build}}",
@@ -784,7 +800,8 @@
     "noGuestsMatch": "No guests match",
     "noGuestsYet": "No guests yet",
     "orderLoadError": "Could not load order",
-    "orderNotFound": "Order not found"
+    "orderNotFound": "Order not found",
+    "menuLoadFailed": "Couldn't load the menu"
   },
   "analytics_errors": {
     "plusFeature": "Analytics is a Plus feature",
@@ -959,7 +976,19 @@
     "unlabelled": "Unlabelled table",
     "opened": "Opened",
     "totals": "Totals",
-    "notFoundBody": "It may have been closed already, or the link is stale."
+    "notFoundBody": "It may have been closed already, or the link is stale.",
+    "closedTab": "Closed tab",
+    "paidAtTable": "Paid at the table",
+    "writtenOff": "Written off",
+    "writeOffReason": "Reason: {{reason}}",
+    "itemsLabel": "Items",
+    "onTheBill": "On the bill",
+    "noOrdersYet": "No orders on this tab yet.",
+    "cancelledOrders": "Cancelled orders (not on the bill)",
+    "orderAt": "Order {{ref}} · {{time}}",
+    "guestNote": "Guest note: {{note}}",
+    "writingOff": "Writing off…",
+    "closeNote": "No payment is taken here. Payments are reconciled separately in the accounting flow."
   },
   "menu_ui": {
     "visBoth": "QR · Takeaway",
@@ -998,7 +1027,8 @@
     "newCategory": "New category",
     "catNlPh": "Voorgerechten",
     "catEnPh": "Starters",
-    "vatRate": "VAT rate"
+    "vatRate": "VAT rate",
+    "staleNotice": "Couldn't refresh. You're seeing the last loaded menu."
   },
   "menu_form": {
     "names": "Names",
@@ -1038,7 +1068,9 @@
     "deleteCatBody": "“{{name}}” will be removed. This cannot be undone. If items still belong to this category, the server will block the delete.",
     "deleteItemBody": "“{{name}}” will be permanently deleted. Its variants are removed with it. Past orders keep their receipt data.",
     "delete": "Delete",
-    "keep": "Keep"
+    "keep": "Keep",
+    "vatLowHint": "Food, non-alcoholic",
+    "vatHighHint": "Alcohol, other"
   },
   "floor_ui": {
     "unlabeled": "(unlabelled table)",
@@ -1057,7 +1089,8 @@
     "bookableA11y": "Bookable {{label}}",
     "qrA11y": "QR enabled {{label}}",
     "addTable": "Add table to {{zone}}",
-    "zone": "zone"
+    "zone": "zone",
+    "blockedDelete": "Some tables can't be deleted because they have upcoming bookings."
   },
   "analytics_ui": {
     "days": "{{count}} days"
@@ -1104,7 +1137,8 @@
     "closed": "Closed",
     "errOpen": "{{day}}: open time must be HH:MM.",
     "errClose": "{{day}}: close time must be HH:MM.",
-    "errEqual": "{{day}}: open and close cannot be equal."
+    "errEqual": "{{day}}: open and close cannot be equal.",
+    "dayOpenA11y": "{{day}} open"
   },
   "booking_opts": {
     "none": "None (until slot start)",
@@ -1133,7 +1167,9 @@
     "whatsappLocked": "Requires Premium — upgrade on the web dashboard to enable.",
     "reconfirmHelp": "Bookings that are not reconfirmed auto-cancel before the slot.",
     "prepaidHelp": "Charge a deposit at booking for parties above the threshold.",
-    "prepaidLocked": "Requires a verified Mollie connection — set it up on the web dashboard."
+    "prepaidLocked": "Requires a verified Mollie connection — set it up on the web dashboard.",
+    "noShowOnlyConfirmed": "Only confirmed bookings can be marked no-show.",
+    "noShowAvailableIn": "Available in {{mins}} min ({{grace}}-min grace window)."
   },
   "ordering_ui": {
     "notEnabledBody": "Enable takeaway service on the web dashboard first, then come back here to configure prep time, slot interval, and other takeaway-ordering rules.",
@@ -1190,7 +1226,11 @@
     "history": "History",
     "optInSince": "Opt-in · since {{date}}",
     "updated": "Updated {{date}}",
-    "notSaved": "Not yet saved"
+    "notSaved": "Not yet saved",
+    "historyBooking": "Booking",
+    "historyQrOrder": "QR order",
+    "historyTakeaway": "Takeaway",
+    "historyParty": "party of {{count}}"
   },
   "analytics_cards": {
     "loading": "Loading…",
@@ -1296,10 +1336,45 @@
     "guestsSearchDesc": "Nothing found for “{{query}}”. Try a different name, email or phone.",
     "guestsDesc": "Guests appear here after their first booking or order at your restaurant.",
     "noSection": "No settings section named “{{section}}”.",
-    "trySettings": "Try another entry from the settings list."
+    "trySettings": "Try another entry from the settings list.",
+    "nothingYet": "Nothing here yet",
+    "addFirst": "Add your first entry to get started."
   },
   "perm_toasts": {
     "closeTab": "You don’t have permission to close this tab.",
     "editMenu": "You don’t have permission to modify the menu."
+  },
+  "walk_in": {
+    "tables": "Tables",
+    "tablesLoadFailed": "Couldn't load your tables.",
+    "noTables": "No tables yet. Add zones and tables under Settings → Floor first.",
+    "unnamedZone": "Zone",
+    "tableBusy": "{{name}} · busy",
+    "tableA11y": "{{name}}, {{seats}} seats",
+    "pickTables": "Tap one or more tables.",
+    "seatsPicked": "{{seats}} seats selected"
+  },
+  "validation": {
+    "zoneNameEmpty": "Zone name can't be empty.",
+    "zoneNameTooLong": "Zone name is over {{max}} characters.",
+    "tableLabelEmpty": "Table name can't be empty.",
+    "tableLabelTooLong": "Table name is over {{max}} characters.",
+    "seatsRange": "Seats must be a whole number from {{min}} to {{max}}.",
+    "tableUnknownZone": "A table is in a zone that no longer exists.",
+    "templateNlTooLong": "The Dutch template is over {{max}} characters.",
+    "templateEnTooLong": "The English template is over {{max}} characters.",
+    "unknownPlaceholders": "Unknown placeholder(s): {{unknown}}. Allowed: {{allowed}}.",
+    "templateNeedsRestaurant": "A confirmation template must include {restaurant} when it isn't empty.",
+    "prepaidMin": "The deposit must be at least {{amount}}.",
+    "prepaidThreshold": "Choose from which party size a deposit applies.",
+    "whatsappPremium": "WhatsApp reminders need the Premium plan. Turn them off or upgrade on the web dashboard.",
+    "prepaidMollie": "No-show deposits need a verified Mollie connection. Finish Mollie onboarding on the web dashboard.",
+    "prepTimeInvalid": "Choose a valid preparation time.",
+    "slotIntervalInvalid": "Choose a valid slot interval.",
+    "minOrderNegative": "The minimum order can't be negative.",
+    "minOrderTooHigh": "The minimum order is too high (max {{max}}).",
+    "menuLanguageInvalid": "Choose a valid menu language.",
+    "accentColour": "The accent colour must be a 6-digit hex code like #e84f03.",
+    "paymentMethodRequired": "Turn on at least one way to pay (pay now or pay at the table)."
   }
 }

@@ -49,16 +49,6 @@ export function FloatingTabBar({ state, navigation, tabs }: Props) {
   const focusedName = state.routes[state.index]?.name;
   const activeIdx = Math.max(0, items.findIndex((r) => r.name === focusedName));
 
-  const x = useSharedValue(activeIdx * ITEM);
-  useEffect(() => {
-    x.set(
-      reduced
-        ? withTiming(activeIdx * ITEM, { duration: 0 })
-        : withSpring(activeIdx * ITEM, { damping: 18, stiffness: 220, mass: 0.7 }),
-    );
-  }, [activeIdx, reduced, x]);
-  const discStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
-
   // Detail screens pushed inside a tab (an order, a booking, the item
   // editor) have their own bottom action bar, so the pill steps aside.
   const nested = state.routes[state.index]?.state as { index?: number } | undefined;
@@ -79,10 +69,7 @@ export function FloatingTabBar({ state, navigation, tabs }: Props) {
           { backgroundColor: '#101010', width: items.length * ITEM + PAD * 2 },
           isDark && { borderWidth: 1, borderColor: semantic.shell.hairline },
         ]}>
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.disc, { backgroundColor: semantic.accent.primary }, discStyle]}
-        />
+        <ActiveDisc index={activeIdx} reduced={reduced} color={semantic.accent.primary} />
         {items.map((route) => {
           const meta = tabs[route.name];
           const focused = route.name === focusedName;
@@ -107,6 +94,29 @@ export function FloatingTabBar({ state, navigation, tabs }: Props) {
         })}
       </View>
     </Animated.View>
+  );
+}
+
+// The orange disc behind the active tab. Its own component so it mounts
+// fresh, already on the active tab, every time the bar comes back from a
+// detail screen. Before, the disc's position lived in the bar, which stays
+// mounted while hidden; on return the disc could be drawn on the first slot
+// (or wherever it last was) while another tab was active.
+function ActiveDisc({ index, reduced, color }: { index: number; reduced: boolean; color: string }) {
+  const x = useSharedValue(index * ITEM);
+  useEffect(() => {
+    x.set(
+      reduced
+        ? withTiming(index * ITEM, { duration: 0 })
+        : withSpring(index * ITEM, { damping: 18, stiffness: 220, mass: 0.7 }),
+    );
+  }, [index, reduced, x]);
+  const discStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.disc, { backgroundColor: color }, discStyle]}
+    />
   );
 }
 

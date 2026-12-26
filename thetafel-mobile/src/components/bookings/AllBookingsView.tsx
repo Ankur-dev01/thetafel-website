@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import {
   ActivityIndicator,
+  Pressable,
   RefreshControl,
   ScrollView,
   SectionList,
@@ -14,7 +15,7 @@ import {
 } from 'react-native';
 
 import { Card, EmptyState, ErrorState } from '@/components/composite';
-import { FilterPill, SectionTitle } from '@/components/kit';
+import { FilterPill, Icon, SectionTitle } from '@/components/kit';
 import { Input } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
@@ -73,7 +74,19 @@ export function AllBookingsView({ list }: Props) {
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        clearButtonMode="while-editing"
+        leadingIcon={<Icon name="search" size={20} color={semantic.text.muted} />}
+        trailingIcon={
+          // Android has no built-in clear button (clearButtonMode is iOS-only).
+          search.length > 0 ? (
+            <Pressable
+              onPress={() => list.setSearch('')}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t('bookings.all.clearSearch')}>
+              <Icon name="close" size={18} color={semantic.text.muted} />
+            </Pressable>
+          ) : undefined
+        }
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         <FilterPill label={t('bookings.all.upcoming')} active={scope === 'upcoming'} onPress={() => list.setScope('upcoming')} />
@@ -138,7 +151,7 @@ export function AllBookingsView({ list }: Props) {
       ListFooterComponent={
         list.loadingMore ? <ActivityIndicator color={semantic.accent.primary} style={styles.spinner} /> : null
       }
-      contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
+      contentContainerStyle={[styles.body, { paddingBottom: bottomInset + 80 }]}
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl

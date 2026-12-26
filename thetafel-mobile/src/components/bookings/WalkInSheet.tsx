@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { Sheet } from '@/components/composite';
-import { Button, Input } from '@/components/primitives';
-import { spacing } from '@/design-system';
+import { Notice, Sheet } from '@/components/composite';
+import { FilterPill } from '@/components/kit';
+import { Button, Input, Text } from '@/components/primitives';
+import { fontFamily, spacing } from '@/design-system';
 import type { WalkInBody } from '@/api/bookings';
+import { getTables, type TableRow } from '@/api/tables';
+import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 
 type Props = {
@@ -14,16 +17,19 @@ type Props = {
   submitting?: boolean;
 };
 
-// Walk-in sheet. The website API requires `zone_id` + `table_ids`; no
-// dashboard endpoint exposes the restaurant's zones/tables to mobile yet,
-// so this sheet accepts raw zone/table IDs. Nothing is fabricated against
-// Supabase; the backend contract is unchanged.
+// Walk-in sheet. The website API requires `zone_id` + `table_ids`. The
+// restaurant's zones and tables come from GET /api/dashboard/tables, so the
+// host picks a zone and taps the tables instead of typing ids.
 export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props) {
   const { t } = useT();
+  const { semantic } = useTheme();
   const [fullName, setFullName] = useState('');
   const [partySize, setPartySize] = useState('2');
-  const [zoneId, setZoneId] = useState('');
-  const [tableIds, setTableIds] = useState('');
+  const [pickedZoneId, setPickedZoneId] = useState('');
+  const [tableIds, setTableIds] = useState<string[]>([]);
+  const [tables, setTables] = useState<TableRow[] | null>(null);
+  const [tablesState, setTablesState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const tablesReq = useRef(0);
   const [phone, setPhone] = useState('');
   const [guestNote, setGuestNote] = useState('');
   const [duration, setDuration] = useState('');
@@ -35,20 +41,67 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setFullName('');
       setPartySize('2');
-      setZoneId('');
-      setTableIds('');
+      setPickedZoneId('');
+      setTableIds([]);
       setPhone('');
       setGuestNote('');
       setDuration('');
     }
   }, [visible]);
 
+  const loadTables = useCallback(async () => {
+    const req = ++tablesReq.current;
+    setTablesState('loading');
+    try {
+      const res = await getTables();
+      if (req !== tablesReq.current) return;
+      setTables(res.tables);
+      setTablesState('idle');
+    } catch {
+      if (req !== tablesReq.current) return;
+      setTablesState('error');
+    }
+  }, []);
+
+  // Fresh table list on every open: occupancy changes during service.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (visible) void loadTables();
+  }, [visible, loadTables]);
+
+  // Zones in floor-plan order (the endpoint sorts tables by zone order).
+  const zones = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const tbl of tables ?? []) {
+      if (tbl.zone_id && !seen.has(tbl.zone_id)) seen.set(tbl.zone_id, tbl.zone_name ?? '');
+    }
+    return [...seen].map(([id, name]) => ({ id, name }));
+  }, [tables]);
+
+  // With one zone it is picked for the host.
+  const zoneId = pickedZoneId || (zones.length === 1 ? zones[0].id : '');
+
+  const zoneTables = useMemo(
+    () => (tables ?? []).filter((tbl) => tbl.zone_id === zoneId),
+    [tables, zoneId],
+  );
+  const seatsPicked = zoneTables
+    .filter((tbl) => tableIds.includes(tbl.id))
+    .reduce((sum, tbl) => sum + (tbl.capacity ?? 0), 0);
+
+  function pickZone(id: string) {
+    if (id === zoneId) return;
+    setPickedZoneId(id);
+    setTableIds([]);
+  }
+
+  function toggleTable(id: string) {
+    setTableIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
   const partySizeInt = parseInt(partySize, 10);
   const durationInt = duration ? parseInt(duration, 10) : NaN;
-  const parsedTables = tableIds
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const parsedTables = tableIds.filter((id) => zoneTables.some((tbl) => tbl.id === id));
 
   const isValid =
     fullName.trim().length > 0 &&
@@ -96,7 +149,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
         showsVerticalScrollIndicator={false}>
         <Input
           label={t("bookings_fields.guestName")}
-          placeholder="e.g. Jan de Boer"
+          placeholder={t('misc_fields.guestNameHint')}
           value={fullName}
           onChangeText={setFullName}
           editable={!submitting}
@@ -125,23 +178,63 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
           />
         </View>
 
-        <Input
-          label={t("bookings_fields.zoneId")}
-          placeholder="zone uuid"
-          value={zoneId}
-          onChangeText={setZoneId}
-          autoCapitalize="none"
-          editable={!submitting}
-        />
-        <Input
-          label={t("bookings_fields.tableIdsCsv")}
-          placeholder="table-uuid-1, table-uuid-2"
-          value={tableIds}
-          onChangeText={setTableIds}
-          autoCapitalize="none"
-          autoCorrect={false}
-          editable={!submitting}
-        />
+        {tablesState === 'loading' && !tables ? (
+          <View style={styles.tablesLoading}>
+            <ActivityIndicator color={semantic.accent.primary} />
+          </View>
+        ) : tablesState === 'error' && !tables ? (
+          <View style={{ gap: spacing.sm }}>
+            <Notice tone="danger">{t('walk_in.tablesLoadFailed')}</Notice>
+            <Button label={t('common.retry')} variant="secondary" onPress={() => void loadTables()} />
+          </View>
+        ) : zones.length === 0 ? (
+          <Notice tone="attention">{t('walk_in.noTables')}</Notice>
+        ) : (
+          <>
+            {zones.length > 1 ? (
+              <View style={{ gap: spacing.sm }}>
+                <Text tone="secondary" style={styles.fieldLabel}>{t('bookings_fields.zone')}</Text>
+                <View style={styles.pills}>
+                  {zones.map((z) => (
+                    <FilterPill
+                      key={z.id}
+                      label={z.name || t('walk_in.unnamedZone')}
+                      active={z.id === zoneId}
+                      onPress={() => pickZone(z.id)}
+                    />
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            {zoneId ? (
+              <View style={{ gap: spacing.sm }}>
+                <Text tone="secondary" style={styles.fieldLabel}>{t('walk_in.tables')}</Text>
+                <View style={styles.pills}>
+                  {zoneTables.map((tbl) => {
+                    const busy = Boolean(tbl.open_tab_id);
+                    const label = busy ? t('walk_in.tableBusy', { name: tbl.name }) : tbl.name;
+                    return (
+                      <FilterPill
+                        key={tbl.id}
+                        label={label}
+                        count={tbl.capacity}
+                        active={tableIds.includes(tbl.id)}
+                        onPress={() => toggleTable(tbl.id)}
+                        accessibilityLabel={t('walk_in.tableA11y', { name: label, seats: tbl.capacity })}
+                      />
+                    );
+                  })}
+                </View>
+                <Text variant="caption" tone="muted">
+                  {parsedTables.length === 0
+                    ? t('walk_in.pickTables')
+                    : t('walk_in.seatsPicked', { seats: seatsPicked })}
+                </Text>
+              </View>
+            ) : null}
+          </>
+        )}
 
         <Input
           label={t("bookings_fields.phoneOptional")}
@@ -192,6 +285,21 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: spacing.md,
+  },
+  fieldLabel: {
+    marginLeft: spacing.xs,
+    fontFamily: fontFamily.bodyMedium,
+    fontSize: 14,
+    lineHeight: 18,
+  },
+  pills: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  tablesLoading: {
+    paddingVertical: spacing.lg,
+    alignItems: 'center',
   },
   actions: {
     flexDirection: 'row',

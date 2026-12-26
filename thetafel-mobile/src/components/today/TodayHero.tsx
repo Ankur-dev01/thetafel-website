@@ -23,7 +23,10 @@ export function TodayHero({ eyebrow, title, subtitle }: Props) {
   // a plain View, and the text sits above the watermark explicitly.
   return (
     <Animated.View entering={FadeInDown.duration(380)}>
-      <View style={[styles.hero, isDark && { borderWidth: 1, borderColor: 'rgba(255,246,236,0.08)' }]}>
+      {/* Always a 1px border: on Android a clipped, rounded view with no
+          border painted its content blank (light mode, where the border was
+          left out). In light mode the border is the block's own colour. */}
+      <View style={[styles.hero, { borderColor: isDark ? 'rgba(255,246,236,0.08)' : '#101010' }]}>
         <View style={styles.watermark} pointerEvents="none">
           <Logo variant="mark" tone="amber" size={170} style={{ opacity: 0.11 }} />
         </View>
@@ -47,6 +50,7 @@ const styles = StyleSheet.create({
   hero: {
     overflow: 'hidden',
     borderRadius: radius.block,
+    borderWidth: 1,
     backgroundColor: '#101010',
     padding: spacing.xl,
     paddingTop: spacing.xxl,

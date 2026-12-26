@@ -26,6 +26,7 @@ import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useHoursSettings } from '@/hooks/useDashboardSettings';
 import { errorMessage } from '@/lib/apiErrors';
 
@@ -138,21 +139,27 @@ export function HoursSettingsScreen() {
     return JSON.stringify(state.data.days) !== JSON.stringify(days);
   }, [state.data, override, days]);
 
+  useUnsavedChangesGuard(dirty);
+
+  // The problem with one day's times, or null. Shown under that day and, for
+  // the first problem, again next to the save button.
+  function dayError(scope: ServiceScope, day: DayOfWeek): string | null {
+    const cfg = days[scope][day];
+    if (!cfg.enabled) return null;
+    if (!HHMM_RE.test(cfg.openTime)) return t('hours_ui.errOpen', { day: t(DAY_LABELS[day]) });
+    if (!HHMM_RE.test(cfg.closeTime)) return t('hours_ui.errClose', { day: t(DAY_LABELS[day]) });
+    if (cfg.openTime === cfg.closeTime) return t('hours_ui.errEqual', { day: t(DAY_LABELS[day]) });
+    return null;
+  }
+
   // Plain computation: the React Compiler memoizes it.
   const localError = (() => {
     const activeScopes: ServiceScope[] = override ? ['reservations', 'takeaway', 'qr'] : ['all'];
     for (const scope of activeScopes) {
       for (const day of DAYS) {
-        const cfg = days[scope][day];
-        if (!cfg.enabled) continue;
-        if (!HHMM_RE.test(cfg.openTime)) {
-          return t('hours_ui.errOpen', { day: t(DAY_LABELS[day]) });
-        }
-        if (!HHMM_RE.test(cfg.closeTime)) {
-          return t('hours_ui.errClose', { day: t(DAY_LABELS[day]) });
-        }
-        if (cfg.openTime === cfg.closeTime) {
-          return t('hours_ui.errEqual', { day: t(DAY_LABELS[day]) });
+        const err = dayError(scope, day);
+        if (err) {
+          return override ? `${t(SCOPE_LABELS[scope as Exclude<ServiceScope, 'all'>])}: ${err}` : err;
         }
       }
     }
@@ -172,7 +179,7 @@ export function HoursSettingsScreen() {
   if (state.loading && !state.data) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">Loading…</Text>
+        <Text tone="secondary">{t('common.loading')}</Text>
       </View>
     );
   }
@@ -284,7 +291,7 @@ export function HoursSettingsScreen() {
                     onValueChange={(v) =>
                       updateDay(activeScopeForRender, day, { enabled: v })
                     }
-                    accessibilityLabel={`${t(DAY_LABELS[day])} open`}
+                    accessibilityLabel={t('hours_ui.dayOpenA11y', { day: t(DAY_LABELS[day]) })}
                   />
                 </View>
                 {cfg.enabled ? (
@@ -315,6 +322,11 @@ export function HoursSettingsScreen() {
                         />
                       </View>
                     </View>
+                    {dayError(activeScopeForRender, day) ? (
+                      <Text tone="danger" variant="caption">
+                        {dayError(activeScopeForRender, day)}
+                      </Text>
+                    ) : null}
                     {HHMM_RE.test(cfg.openTime) &&
                     HHMM_RE.test(cfg.closeTime) &&
                     cfg.closeTime <= cfg.openTime ? (

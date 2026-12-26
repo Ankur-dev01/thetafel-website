@@ -3,16 +3,17 @@
    i18n.changeLanguage). Named imports are available but unidiomatic. */
 // i18n runtime. Dutch is the default; English is the only other language.
 //
-// Language order per contract:
+// Language order:
 //   1. me.user.language (if set) — resolved asynchronously via setLanguageFromMe.
-//   2. device language if it is 'en' (any locale whose primary tag is 'en').
+//   2. the language the person picked earlier on this device (AsyncStorage).
 //   3. 'nl'.
 //
-// The device locale is also consulted for date/time/money formatting; all
-// times render in Europe/Amsterdam.
+// The device language is NOT used: Dutch is the default everywhere and
+// English is always a choice the person makes (Settings → Language), never
+// the default. Before, a phone set to English started the app in English.
+// All times render in Europe/Amsterdam.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Localization from 'expo-localization';
 import i18n, { type i18n as I18nType } from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
 
@@ -26,9 +27,6 @@ const STORAGE_KEY = 'tafel.locale.v1';
 export const TIMEZONE = 'Europe/Amsterdam';
 
 export function pickInitialLocale(): AppLocale {
-  // Device language — use expo-localization's primary locale (BCP47).
-  const device = Localization.getLocales()[0]?.languageCode;
-  if (device === 'en') return 'en';
   return DEFAULT_LOCALE;
 }
 
@@ -56,8 +54,8 @@ export function initI18n(): I18nType {
     });
 
   // Load a persisted override if present (user chose a language earlier).
-  // Done asynchronously; the UI starts in the device-derived language and
-  // flips if a saved preference comes back different.
+  // Done asynchronously; the UI starts in Dutch and flips if a saved
+  // preference comes back different.
   AsyncStorage.getItem(STORAGE_KEY)
     .then((raw) => {
       if (raw === 'nl' || raw === 'en') {
@@ -65,7 +63,7 @@ export function initI18n(): I18nType {
       }
     })
     .catch(() => {
-      // Storage failure is not fatal; the device default stands.
+      // Storage failure is not fatal; Dutch stands.
     });
 
   return i18n;
