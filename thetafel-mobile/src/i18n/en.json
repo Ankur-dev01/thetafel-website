@@ -264,7 +264,9 @@
     "seeAllBookings": "See all bookings",
     "seeAllOrders": "See all orders",
     "noAlerts": "No attention items right now. Nice one.",
-    "stillToArrive": "still to arrive"
+    "stillToArrive": "still to arrive",
+    "paidAmount": "{{amount}} paid",
+    "openAmount": "{{amount}} open"
   },
   "common_toasts": {
     "notConnected": "Not connected to production yet.",
@@ -445,7 +447,8 @@
       "emptyBody": "New bookings and walk-ins will show up here.",
       "emptyFilteredTitle": "Nothing found",
       "emptyFilteredBody": "Try a different search or status.",
-      "errorBody": "Check your connection and try again."
+      "errorBody": "Check your connection and try again.",
+      "clearSearch": "Clear search"
     },
     "filter": "Filter",
     "groups": {
@@ -984,7 +987,8 @@
     "cancelledOrders": "Cancelled orders (not on the bill)",
     "orderAt": "Order {{ref}} · {{time}}",
     "guestNote": "Guest note: {{note}}",
-    "writingOff": "Writing off…"
+    "writingOff": "Writing off…",
+    "closeNote": "No payment is taken here. Payments are reconciled separately in the accounting flow."
   },
   "menu_ui": {
     "visBoth": "QR · Takeaway",
@@ -1064,7 +1068,9 @@
     "deleteCatBody": "“{{name}}” will be removed. This cannot be undone. If items still belong to this category, the server will block the delete.",
     "deleteItemBody": "“{{name}}” will be permanently deleted. Its variants are removed with it. Past orders keep their receipt data.",
     "delete": "Delete",
-    "keep": "Keep"
+    "keep": "Keep",
+    "vatLowHint": "Food, non-alcoholic",
+    "vatHighHint": "Alcohol, other"
   },
   "floor_ui": {
     "unlabeled": "(unlabelled table)",
@@ -1161,7 +1167,9 @@
     "whatsappLocked": "Requires Premium — upgrade on the web dashboard to enable.",
     "reconfirmHelp": "Bookings that are not reconfirmed auto-cancel before the slot.",
     "prepaidHelp": "Charge a deposit at booking for parties above the threshold.",
-    "prepaidLocked": "Requires a verified Mollie connection — set it up on the web dashboard."
+    "prepaidLocked": "Requires a verified Mollie connection — set it up on the web dashboard.",
+    "noShowOnlyConfirmed": "Only confirmed bookings can be marked no-show.",
+    "noShowAvailableIn": "Available in {{mins}} min ({{grace}}-min grace window)."
   },
   "ordering_ui": {
     "notEnabledBody": "Enable takeaway service on the web dashboard first, then come back here to configure prep time, slot interval, and other takeaway-ordering rules.",

@@ -85,6 +85,7 @@ export function useTabDetail(id: string | undefined): TabDetailState {
   }, [load]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load('initial');
   }, [load]);
 

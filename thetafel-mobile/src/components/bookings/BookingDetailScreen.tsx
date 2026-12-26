@@ -281,7 +281,8 @@ function BookingDetailBody({
         style={[styles.hero, isDark && styles.heroDarkEdge]}>
         <View style={styles.heroTop}>
           <Text style={styles.heroEyebrow}>{source}</Text>
-          <StatusChip status={STATUS_CHIP[booking.status]} />
+          {/* One status, in the same words as the bookings list. */}
+          <StatusChip status={STATUS_CHIP[booking.status]} label={status} />
         </View>
         <Text variant="displayL" style={styles.heroName} numberOfLines={2}>
           {guestName}
@@ -293,7 +294,6 @@ function BookingDetailBody({
           <Pill tone="onShell" num icon="clock">
             {formatTime(booking.slot_time)}
           </Pill>
-          <Text style={styles.heroStatus}>{status}</Text>
         </View>
         {booking.guest_phone ? (
           <View style={styles.phoneRow}>
@@ -481,11 +481,6 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
-  },
-  heroStatus: {
-    color: 'rgba(255,246,236,0.6)',
-    fontFamily: fontFamily.body,
-    fontSize: 14,
   },
   phoneRow: {
     flexDirection: 'row',

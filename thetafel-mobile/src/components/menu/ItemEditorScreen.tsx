@@ -89,7 +89,9 @@ export function ItemEditorScreen() {
     categoryId, nameNl, nameEn, descriptionNl, descriptionEn, priceEuros,
     vatBp, tags, available, visibleTakeaway, visibleQr,
   ]);
-  const [baseline, setBaseline] = useState<string | null>(null);
+  // A new item starts from the empty form; an existing one gets its
+  // baseline when it hydrates below.
+  const [baseline, setBaseline] = useState<string | null>(() => (isCreate ? formKey : null));
 
   // Hydrate the form once per item. The shared menu refreshes in the
   // background (screen focus, photo upload, variant edits); re-hydrating on
@@ -106,7 +108,6 @@ export function ItemEditorScreen() {
       descriptionEn: item.description_en ?? '',
       priceEuros: formatCentsForInput(item.price_cents),
     };
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCategoryId(next.categoryId);
     setNameNl(next.nameNl);
     setNameEn(next.nameEn);
@@ -126,11 +127,6 @@ export function ItemEditorScreen() {
       ]),
     );
   }, [item, initialCategoryId]);
-
-  // A new item starts from the empty form.
-  useEffect(() => {
-    if (isCreate && baseline === null) setBaseline(formKey);
-  }, [isCreate, baseline, formKey]);
 
   useEffect(() => {
     if (exitAfter) router.back();

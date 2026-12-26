@@ -6,7 +6,7 @@
 // notifyDataChanged(kind); hooks that show that data subscribe and do a
 // silent refresh.
 
-export type DataKind = 'orders' | 'tabs' | 'bookings';
+export type DataKind = 'orders' | 'tabs' | 'bookings' | 'guests';
 
 type Listener = (kind: DataKind) => void;
 

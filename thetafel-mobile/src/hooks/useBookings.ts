@@ -130,10 +130,27 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
     await load(civilDate, true);
   }, [civilDate, load]);
 
-  const setDate = useCallback((next: string) => setCivilDate(next), []);
+  // True while the screen shows "today". Then the day follows the clock: an
+  // app left open overnight (or opened from the background next morning)
+  // moves on to the new day instead of staying on yesterday.
+  const followsToday = useRef(initialDate === todayCivilDate());
+
+  const setDate = useCallback((next: string) => {
+    followsToday.current = next === todayCivilDate();
+    setCivilDate(next);
+  }, []);
 
   // Keep the day and "Updated HH:MM" fresh while Bookings is open (APP-8).
-  const poll = useCallback(() => void load(civilDate, true, true), [civilDate, load]);
+  const poll = useCallback(() => {
+    if (followsToday.current) {
+      const today = todayCivilDate();
+      if (today !== civilDate) {
+        setCivilDate(today); // the effect above loads the new day
+        return;
+      }
+    }
+    void load(civilDate, true, true);
+  }, [civilDate, load]);
   usePolling(poll, POLL_INTERVAL_MS);
 
   // ─── Mutation helpers ────────────────────────────────────────────────────

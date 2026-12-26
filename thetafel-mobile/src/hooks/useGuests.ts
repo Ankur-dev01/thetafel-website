@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TafelApiError } from '@/api';
 import { getGuests, type GuestRow } from '@/api/guests';
+import { onDataChanged } from '@/lib/dataChanges';
 
 export type GuestsState = {
   rows: GuestRow[];
@@ -36,11 +37,19 @@ export function useGuests(initialQuery = ''): GuestsState {
   const [error, setError] = useState<TafelApiError | null>(null);
   const activeReq = useRef(0);
 
-  const loadFirst = useCallback(async (q: string, isRefresh: boolean) => {
+  // silent: a background sync after a guest changed elsewhere; no spinner,
+  // and a failure keeps the list on screen.
+  const loadFirst = useCallback(async (q: string, isRefresh: boolean, silent = false) => {
     const reqId = ++activeReq.current;
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
+    // This request supersedes any "load more" still running; its finally
+    // won't run its own reset (stale request id), so clear the flag here.
+    // Before, changing the search mid-load left the footer spinner stuck.
+    setLoadingMore(false);
+    if (!silent) {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+    }
     try {
       const res = await getGuests({ q, page: 1 });
       if (reqId !== activeReq.current) return;
@@ -54,6 +63,7 @@ export function useGuests(initialQuery = ''): GuestsState {
         err instanceof TafelApiError
           ? err
           : new TafelApiError('UNKNOWN', String(err), 0);
+      if (silent) return;
       setError(apiErr);
       // Clear rows on a hard failure so the error state is unambiguous.
       setRows([]);
@@ -77,6 +87,20 @@ export function useGuests(initialQuery = ''): GuestsState {
   const refresh = useCallback(async () => {
     await loadFirst(query.trim(), true);
   }, [query, loadFirst]);
+
+  // A VIP flag or note changed on the guest detail screen: refresh the list
+  // so going back shows it.
+  const queryRef = useRef(query);
+  useEffect(() => {
+    queryRef.current = query;
+  }, [query]);
+  useEffect(
+    () =>
+      onDataChanged((kind) => {
+        if (kind === 'guests') void loadFirst(queryRef.current.trim(), false, true);
+      }),
+    [loadFirst],
+  );
 
   const loadMore = useCallback(async () => {
     if (loadingMore || loading) return;

@@ -145,7 +145,8 @@ export function FloorSettingsScreen() {
     return false;
   }, [zones, tables, deletedIds, state.data]);
 
-  const localError = useMemo(() => {
+  // Plain computation: the React Compiler memoizes it.
+  const localError = (() => {
     for (const z of zones) {
       const trimmed = z.name.trim();
       if (trimmed.length === 0) return t('validation.zoneNameEmpty');
@@ -166,7 +167,7 @@ export function FloorSettingsScreen() {
       if (!zoneIds.has(tbl.zoneId)) return t('validation.tableUnknownZone');
     }
     return null;
-  }, [zones, tables, t]);
+  })();
 
   useUnsavedChangesGuard(dirty);
 

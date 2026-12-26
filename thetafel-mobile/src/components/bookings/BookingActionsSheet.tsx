@@ -75,7 +75,7 @@ export function BookingActionsSheet({
                 tone="muted"
                 variant="caption"
                 style={{ marginTop: spacing.xs, textAlign: 'center' }}>
-                {noShowHint}
+                {t(noShowHint.key, noShowHint.values)}
               </Text>
             ) : null}
           </View>

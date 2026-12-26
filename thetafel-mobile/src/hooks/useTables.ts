@@ -81,6 +81,7 @@ export function useTables(): TablesState {
 
   // First load, once.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load('initial');
   }, [load]);
 

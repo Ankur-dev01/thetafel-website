@@ -134,7 +134,9 @@ export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
   usePolling(poll, POLL_INTERVAL_MS);
   // Any order/tab/booking change made elsewhere in the app: refresh now
   // instead of waiting for the next 60 s poll (APP-9).
-  useEffect(() => onDataChanged(() => poll()), [poll]);
+  useEffect(() => onDataChanged((kind) => {
+    if (kind !== 'guests') poll();
+  }), [poll]);
 
   return { data, loading, refreshing, error, source, fetchedAt, tomorrowBookingCount, refresh };
 }

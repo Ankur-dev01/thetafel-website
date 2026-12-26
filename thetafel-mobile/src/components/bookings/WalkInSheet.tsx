@@ -25,7 +25,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
   const { semantic } = useTheme();
   const [fullName, setFullName] = useState('');
   const [partySize, setPartySize] = useState('2');
-  const [zoneId, setZoneId] = useState('');
+  const [pickedZoneId, setPickedZoneId] = useState('');
   const [tableIds, setTableIds] = useState<string[]>([]);
   const [tables, setTables] = useState<TableRow[] | null>(null);
   const [tablesState, setTablesState] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -41,7 +41,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setFullName('');
       setPartySize('2');
-      setZoneId('');
+      setPickedZoneId('');
       setTableIds([]);
       setPhone('');
       setGuestNote('');
@@ -65,6 +65,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
 
   // Fresh table list on every open: occupancy changes during service.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (visible) void loadTables();
   }, [visible, loadTables]);
 
@@ -77,10 +78,8 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
     return [...seen].map(([id, name]) => ({ id, name }));
   }, [tables]);
 
-  // One zone: pick it for the host.
-  useEffect(() => {
-    if (visible && !zoneId && zones.length === 1) setZoneId(zones[0].id);
-  }, [visible, zoneId, zones]);
+  // With one zone it is picked for the host.
+  const zoneId = pickedZoneId || (zones.length === 1 ? zones[0].id : '');
 
   const zoneTables = useMemo(
     () => (tables ?? []).filter((tbl) => tbl.zone_id === zoneId),
@@ -92,7 +91,7 @@ export function WalkInSheet({ visible, onDismiss, onSubmit, submitting }: Props)
 
   function pickZone(id: string) {
     if (id === zoneId) return;
-    setZoneId(id);
+    setPickedZoneId(id);
     setTableIds([]);
   }
 

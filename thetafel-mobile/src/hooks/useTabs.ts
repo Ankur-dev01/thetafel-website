@@ -99,6 +99,7 @@ export function useTabs(): TabsState {
   }, [load]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load('initial');
   }, [load]);
 

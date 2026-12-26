@@ -49,8 +49,7 @@ export function TabActionsSheet({
         />
         <View style={styles.hint}>
           <Text tone="muted" variant="caption" style={{ textAlign: 'center' }}>
-            No Mollie call is made here. Payment reconciliation runs
-            separately in the accounting flow.
+            {t('tabs_ui.closeNote')}
           </Text>
         </View>
         <Button label={t("common.cancel")} variant="ghost" onPress={onDismiss} fullWidth />

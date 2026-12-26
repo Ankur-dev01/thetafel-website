@@ -143,7 +143,7 @@
   "status_chip": {
     "pending": "In afwachting",
     "confirmed": "Bevestigd",
-    "seated": "Geplaatst",
+    "seated": "Aangekomen",
     "inProgress": "Bezig",
     "ready": "Klaar",
     "completed": "Afgerond",
@@ -264,7 +264,9 @@
     "seeAllBookings": "Alle reserveringen",
     "seeAllOrders": "Alle bestellingen",
     "noAlerts": "Er is nu niets dat aandacht vraagt. Mooi zo.",
-    "stillToArrive": "nog te verwachten"
+    "stillToArrive": "nog te verwachten",
+    "paidAmount": "{{amount}} betaald",
+    "openAmount": "{{amount}} open"
   },
   "common_toasts": {
     "notConnected": "Nog niet verbonden met productie.",
@@ -445,7 +447,8 @@
       "emptyBody": "Nieuwe reserveringen en walk-ins verschijnen hier vanzelf.",
       "emptyFilteredTitle": "Niets gevonden",
       "emptyFilteredBody": "Probeer een andere zoekterm of status.",
-      "errorBody": "Controleer je verbinding en probeer het opnieuw."
+      "errorBody": "Controleer je verbinding en probeer het opnieuw.",
+      "clearSearch": "Zoekopdracht wissen"
     },
     "filter": "Filter",
     "groups": {
@@ -984,7 +987,8 @@
     "cancelledOrders": "Geannuleerde bestellingen (niet op de rekening)",
     "orderAt": "Bestelling {{ref}} · {{time}}",
     "guestNote": "Notitie van gast: {{note}}",
-    "writingOff": "Afschrijven…"
+    "writingOff": "Afschrijven…",
+    "closeNote": "Hier wordt geen betaling verwerkt. Betalingen worden apart afgestemd in de boekhouding."
   },
   "menu_ui": {
     "visBoth": "QR · Afhalen",
@@ -1064,7 +1068,9 @@
     "deleteCatBody": "“{{name}}” wordt verwijderd. Dit kan niet ongedaan worden gemaakt. Als er nog items in deze categorie staan, blokkeert de server het verwijderen.",
     "deleteItemBody": "“{{name}}” wordt definitief verwijderd, samen met de varianten. Eerdere bestellingen houden hun bongegevens.",
     "delete": "Verwijderen",
-    "keep": "Behouden"
+    "keep": "Behouden",
+    "vatLowHint": "Eten, alcoholvrij",
+    "vatHighHint": "Alcohol, overig"
   },
   "floor_ui": {
     "unlabeled": "(tafel zonder naam)",
@@ -1161,7 +1167,9 @@
     "whatsappLocked": "Vereist Premium. Upgrade in het webdashboard om dit aan te zetten.",
     "reconfirmHelp": "Niet-bevestigde reserveringen worden vóór het slot automatisch geannuleerd.",
     "prepaidHelp": "Reken bij het boeken een aanbetaling voor groepen boven de drempel.",
-    "prepaidLocked": "Vereist een geverifieerde Mollie-koppeling. Stel die in via het webdashboard."
+    "prepaidLocked": "Vereist een geverifieerde Mollie-koppeling. Stel die in via het webdashboard.",
+    "noShowOnlyConfirmed": "Alleen bevestigde reserveringen kun je als no-show markeren.",
+    "noShowAvailableIn": "Beschikbaar over {{mins}} min (wachttijd van {{grace}} min)."
   },
   "ordering_ui": {
     "notEnabledBody": "Zet afhalen eerst aan in het webdashboard en kom dan terug om bereidingstijd, slot-interval en andere afhaalregels in te stellen.",

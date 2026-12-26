@@ -20,15 +20,19 @@ export function canMarkNoShow(booking: DayBooking, now: Date = new Date()): bool
   return now.getTime() >= grace;
 }
 
-export function noShowGraceReason(booking: DayBooking, now: Date = new Date()): string | null {
+/** Why no-show isn't available yet, as an i18n key + values, or null. */
+export function noShowGraceReason(
+  booking: DayBooking,
+  now: Date = new Date(),
+): { key: string; values?: Record<string, number> } | null {
   if (booking.status !== 'confirmed') {
-    return 'Only confirmed bookings can be marked no-show.';
+    return { key: 'booking_ui.noShowOnlyConfirmed' };
   }
   const slot = new Date(booking.slot_time).getTime();
   const grace = slot + NO_SHOW_GRACE_MINUTES * 60_000;
   if (now.getTime() < grace) {
     const mins = Math.ceil((grace - now.getTime()) / 60_000);
-    return `Available in ${mins} min (30-min grace window).`;
+    return { key: 'booking_ui.noShowAvailableIn', values: { mins, grace: NO_SHOW_GRACE_MINUTES } };
   }
   return null;
 }
