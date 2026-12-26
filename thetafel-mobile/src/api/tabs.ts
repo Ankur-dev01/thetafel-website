@@ -1,11 +1,16 @@
 // Typed wrappers for /api/dashboard/tabs/*.
-// Contract mirrors the website routes exactly. No new endpoints.
+// Contract mirrors the website routes exactly.
 
 import { api } from './client';
-import type { TabsPayload } from '@/lib/tabs/types';
+import type { TabDetailPayload, TabsPayload } from '@/lib/tabs/types';
 
 export function getTabs(): Promise<TabsPayload> {
   return api.get<TabsPayload>('/api/dashboard/tabs');
+}
+
+// One tab with its orders and items. Closed tabs are returned too.
+export function getTabDetail(id: string): Promise<TabDetailPayload> {
+  return api.get<TabDetailPayload>(`/api/dashboard/tabs/${encodeURIComponent(id)}`);
 }
 
 // Settle (paid at table). Body per website spec — settlement key only,

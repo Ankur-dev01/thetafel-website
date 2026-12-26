@@ -14,13 +14,13 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Icon } from '@/components/kit';
 import { Button, StatusChip, Text } from '@/components/primitives';
-import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { fontFamily, motion, radius, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { useTabs } from '@/hooks/useTabs';
+import { useTabDetail } from '@/hooks/useTabDetail';
 import { formatEuros, formatTime } from '@/lib/format';
 import { elapsedTabLabel, isStale } from '@/lib/tabs/state';
-import type { OpenTab } from '@/lib/tabs/types';
+import type { TabDetailPayload, TabOrder } from '@/lib/tabs/types';
+import { localisedName } from '@/lib/localisedName';
 import { useT } from '@/i18n';
 import { orderErrorKey } from '@/lib/orders/errors';
 
@@ -36,7 +36,7 @@ export function TabDetailScreen() {
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
-  const tabs = useTabs();
+  const tabs = useTabDetail(id);
   const toast = useToast();
   const { t } = useT();
 
@@ -44,10 +44,8 @@ export function TabDetailScreen() {
     navigation.setOptions({ title: t('tables.tabDetailTitle') });
   }, [navigation, t]);
 
-  const tab: OpenTab | null = useMemo(() => {
-    if (!tabs.data) return null;
-    return tabs.data.tabs.find((t) => t.id === id) ?? null;
-  }, [tabs.data, id]);
+  const tab = tabs.data?.tab ?? null;
+  const isOpen = tab?.status === 'open';
 
   const [actionsOpen, setActionsOpen] = useState(false);
   const [settleOpen, setSettleOpen] = useState(false);
@@ -92,7 +90,7 @@ export function TabDetailScreen() {
   async function handleSettle() {
     if (!tab) return;
     setBusy('settle');
-    const result = await tabs.settle(tab.id);
+    const result = await tabs.settle();
     setBusy(null);
     if (result.ok) {
       setSettleOpen(false);
@@ -107,7 +105,7 @@ export function TabDetailScreen() {
     if (!tab) return;
     setServerReasonError(false);
     setBusy('writeOff');
-    const result = await tabs.writeOff(tab.id, reason);
+    const result = await tabs.writeOff(reason);
     setBusy(null);
     if (result.ok) {
       setWriteOffOpen(false);
@@ -132,11 +130,9 @@ export function TabDetailScreen() {
             progressBackgroundColor={semantic.bg.elevated}
           />
         }>
-        {tabs.source === 'fixture' ? <DevFixtureBanner /> : null}
-
         {tabs.loading && !tabs.data ? (
           <TabsSkeleton />
-        ) : tabs.error ? (
+        ) : tabs.error && !tabs.data && tabs.error.status !== 404 ? (
           <Card>
             <ErrorState
               title={t("errors_detail.tabLoad")}
@@ -144,7 +140,7 @@ export function TabDetailScreen() {
               onRetry={tabs.refresh}
             />
           </Card>
-        ) : !tab ? (
+        ) : !tab || !tabs.data ? (
           <Card>
             <ErrorState
               title={t("errors_detail.tabNotFound")}
@@ -159,11 +155,11 @@ export function TabDetailScreen() {
             />
           </Card>
         ) : (
-          <TabDetailBody tab={tab} />
+          <TabDetailBody detail={tabs.data} />
         )}
       </ScrollView>
 
-      {tab ? (
+      {tab && isOpen ? (
         <View style={[styles.actionBar, { bottom: safeBottom.bottom + spacing.lg }]}>
           <Button
             label={t("tabs_fields.closeTab")}
@@ -214,13 +210,33 @@ export function TabDetailScreen() {
   );
 }
 
-function TabDetailBody({ tab }: { tab: OpenTab }) {
-  const { t } = useT();
+function TabDetailBody({ detail }: { detail: TabDetailPayload }) {
+  const { t, i18n } = useT();
   const { semantic, isDark } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  const { tab, orders } = detail;
   const now = new Date();
-  const stale = isStale(tab, now);
+  const isOpen = tab.status === 'open';
+  const stale = isOpen && isStale(tab, now);
   const table = tab.table_label ? t('tabs_ui.table', { label: tab.table_label }) : t('tabs_ui.unlabelled');
+  const itemCount = orders.reduce(
+    (sum, o) => sum + o.items.reduce((n, i) => n + i.quantity, 0),
+    0,
+  );
+  // Cancelled orders are listed but are not on the bill.
+  const billed = orders.filter((o) => o.status !== 'cancelled' && o.status !== 'refunded');
+  const cancelled = orders.filter((o) => o.status === 'cancelled' || o.status === 'refunded');
+
+  let closedLine: string | null = null;
+  if (!isOpen) {
+    const how =
+      tab.settlement === 'written_off'
+        ? t('tabs_ui.writtenOff')
+        : tab.settlement === 'paid_at_table'
+          ? t('tabs_ui.paidAtTable')
+          : t('status_chip.closed');
+    closedLine = tab.closed_at ? `${how} · ${formatTime(tab.closed_at)}` : how;
+  }
 
   return (
     <>
@@ -228,8 +244,12 @@ function TabDetailBody({ tab }: { tab: OpenTab }) {
         entering={FadeInDown.duration(motion.enter)}
         style={[styles.hero, isDark && styles.heroDarkEdge]}>
         <View style={styles.heroTop}>
-          <Text style={styles.heroEyebrow}>{t('tabs_ui.openTab')}</Text>
-          {stale ? (
+          <Text style={styles.heroEyebrow}>
+            {isOpen ? t('tabs_ui.openTab') : t('tabs_ui.closedTab')}
+          </Text>
+          {!isOpen ? (
+            <StatusChip status="closed" label={t('status_chip.closed')} />
+          ) : stale ? (
             <StatusChip status="pending" label={t('today_labels.staleOver4h')} />
           ) : (
             <StatusChip status="in-progress" label={t('labels.open')} />
@@ -239,8 +259,16 @@ function TabDetailBody({ tab }: { tab: OpenTab }) {
           {table}
         </Text>
         <Text style={styles.heroId}>#{tab.id.slice(0, 8)}</Text>
+        {closedLine ? <Text style={styles.heroClosed}>{closedLine}</Text> : null}
+        {tab.settlement === 'written_off' && tab.write_off_reason ? (
+          <Text style={styles.heroClosed}>
+            {t('tabs_ui.writeOffReason', { reason: tab.write_off_reason })}
+          </Text>
+        ) : null}
         <View style={styles.heroTotal}>
-          <Text style={styles.heroTotalLabel}>{t('inline_text.runningTotal')}</Text>
+          <Text style={styles.heroTotalLabel}>
+            {isOpen ? t('inline_text.runningTotal') : t('tabs_ui.total')}
+          </Text>
           <Text variant="numL" style={{ color: '#fff6ec', fontSize: 34, lineHeight: 40 }}>
             {formatEuros(tab.total_cents)}
           </Text>
@@ -256,9 +284,11 @@ function TabDetailBody({ tab }: { tab: OpenTab }) {
           <Text variant="numL" style={{ marginTop: spacing.sm }}>
             {formatTime(tab.opened_at)}
           </Text>
-          <Text tone="muted" variant="caption">
-            {elapsedTabLabel(tab.opened_at, now)}
-          </Text>
+          {isOpen ? (
+            <Text tone="muted" variant="caption">
+              {elapsedTabLabel(tab.opened_at, now)}
+            </Text>
+          ) : null}
         </Card>
         <Card style={styles.half}>
           <View style={styles.label}>
@@ -267,15 +297,82 @@ function TabDetailBody({ tab }: { tab: OpenTab }) {
           </View>
           <View style={styles.totalsRow}>
             <Text tone="secondary">{t('tabs_ui.orders')}</Text>
-            <Text variant="num">{tab.order_count}</Text>
+            <Text variant="num">{billed.length}</Text>
           </View>
           <View style={styles.totalsRow}>
-            <Text tone="secondary">{t('tabs_ui.guests')}</Text>
-            <Text variant="num">{tab.guest_count}</Text>
+            <Text tone="secondary">{t('tabs_ui.itemsLabel')}</Text>
+            <Text variant="num">{itemCount}</Text>
           </View>
         </Card>
       </View>
+
+      <Card>
+        <Text variant="overline" tone="muted">{t('tabs_ui.onTheBill')}</Text>
+        {billed.length === 0 ? (
+          <Text tone="muted" style={{ marginTop: spacing.sm }}>
+            {t('tabs_ui.noOrdersYet')}
+          </Text>
+        ) : (
+          <View style={{ marginTop: spacing.sm, gap: spacing.lg }}>
+            {billed.map((order) => (
+              <TabOrderBlock key={order.id} order={order} language={i18n.language} />
+            ))}
+          </View>
+        )}
+      </Card>
+
+      {cancelled.length > 0 ? (
+        <Card>
+          <Text variant="overline" tone="muted">{t('tabs_ui.cancelledOrders')}</Text>
+          <View style={{ marginTop: spacing.sm, gap: spacing.lg, opacity: 0.6 }}>
+            {cancelled.map((order) => (
+              <TabOrderBlock key={order.id} order={order} language={i18n.language} />
+            ))}
+          </View>
+        </Card>
+      ) : null}
     </>
+  );
+}
+
+function TabOrderBlock({ order, language }: { order: TabOrder; language: string }) {
+  const { t } = useT();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
+  return (
+    <View style={{ gap: spacing.xs }}>
+      <View style={styles.orderHead}>
+        <Text variant="bodyStrong" style={{ flex: 1 }}>
+          {t('tabs_ui.orderAt', { ref: order.order_ref, time: formatTime(order.created_at) })}
+        </Text>
+        <Text variant="num">{formatEuros(order.total_cents)}</Text>
+      </View>
+      {order.items.length === 0 ? (
+        <Text tone="muted" variant="caption">{t('order_labels.noItems')}</Text>
+      ) : (
+        order.items.map((item) => (
+          <View key={item.id} style={styles.itemRow}>
+            <Text variant="numS" tone="secondary" style={styles.itemQty}>
+              {item.quantity}×
+            </Text>
+            <View style={{ flex: 1 }}>
+              <Text>{localisedName(item.name_snapshot, item.name_en, language)}</Text>
+              {item.item_notes?.trim() ? (
+                <Text tone="accent" variant="caption">
+                  {t('order_labels.itemNote', { note: item.item_notes.trim() })}
+                </Text>
+              ) : null}
+            </View>
+            <Text variant="numS" tone="secondary">{formatEuros(item.line_total_cents)}</Text>
+          </View>
+        ))
+      )}
+      {order.guest_note?.trim() ? (
+        <Text tone="secondary" variant="caption">
+          {t('tabs_ui.guestNote', { note: order.guest_note.trim() })}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -318,6 +415,24 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     color: 'rgba(255,246,236,0.55)',
     fontFamily: fontFamily.mono,
     fontSize: 13,
+  },
+  heroClosed: {
+    color: 'rgba(255,246,236,0.8)',
+    fontFamily: fontFamily.body,
+    fontSize: 14,
+  },
+  orderHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  itemRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  itemQty: {
+    minWidth: 28,
   },
   heroTotal: {
     marginTop: spacing.md,

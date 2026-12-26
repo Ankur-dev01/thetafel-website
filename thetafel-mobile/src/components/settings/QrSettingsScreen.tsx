@@ -17,6 +17,7 @@ import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useQrSettings } from '@/hooks/useDashboardSettings';
 import { errorMessage } from '@/lib/apiErrors';
@@ -55,16 +56,18 @@ export function QrSettingsScreen() {
   const localError = useMemo(() => {
     if (!payload) return null;
     if (!(MENU_LANGUAGE_OPTIONS as readonly string[]).includes(payload.qr_menu_language)) {
-      return 'Menu language is invalid.';
+      return t('validation.menuLanguageInvalid');
     }
     if (!ACCENT_COLOR_RE.test(payload.qr_widget_accent_color)) {
-      return 'Accent colour must be a 6-digit hex like #e84f03.';
+      return t('validation.accentColour');
     }
     if (!payload.qr_pay_now_enabled && !payload.qr_pay_at_table_enabled) {
-      return 'Enable at least one payment method (pay-now or pay-at-table).';
+      return t('validation.paymentMethodRequired');
     }
     return null;
-  }, [payload]);
+  }, [payload, t]);
+
+  useUnsavedChangesGuard(dirty);
 
   async function onSave() {
     if (!payload) return;
@@ -79,7 +82,7 @@ export function QrSettingsScreen() {
   if (state.loading && !state.data) {
     return (
       <View style={styles.center}>
-        <Text tone="secondary">Loading…</Text>
+        <Text tone="secondary">{t('common.loading')}</Text>
       </View>
     );
   }
@@ -219,7 +222,7 @@ export function QrSettingsScreen() {
           <Text variant="h3">{t("inline_text.paymentMethods")}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Pay now (online)</Text>
+              <Text>{t('inline_text.payNowOnline')}</Text>
               <Text tone="secondary" variant="caption">
                 {t('qr_ui.payNowHelp')}
               </Text>

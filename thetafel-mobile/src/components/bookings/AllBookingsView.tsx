@@ -138,7 +138,7 @@ export function AllBookingsView({ list }: Props) {
       ListFooterComponent={
         list.loadingMore ? <ActivityIndicator color={semantic.accent.primary} style={styles.spinner} /> : null
       }
-      contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
+      contentContainerStyle={[styles.body, { paddingBottom: bottomInset + 80 }]}
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl

@@ -157,7 +157,7 @@ export function BookingsScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.body,
-          { paddingBottom: bottomInset, flexGrow: 1 },
+          { paddingBottom: bottomInset + 80, flexGrow: 1 },
         ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -215,7 +215,11 @@ export function BookingsScreen() {
       </ScrollView>
       )}
 
-      <Fab accessibilityLabel={t('bookings.addWalkIn')} onPress={() => setWalkIn(true)} />
+      <Fab
+        accessibilityLabel={t('bookings.addWalkIn')}
+        onPress={() => setWalkIn(true)}
+        style={{ bottom: bottomInset }}
+      />
 
       <BookingFilterSheet
         visible={filterSheet}

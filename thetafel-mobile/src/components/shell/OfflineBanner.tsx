@@ -2,6 +2,10 @@
 // (src/app/_layout.tsx), above the tab navigator, so it's visible from any
 // screen without each screen wiring its own connectivity check.
 //
+// It floats at the bottom, just above the tab bar. At the top it covered
+// the restaurant name and the screen title; the header's status chip now
+// also reads "Offline".
+//
 // Connectivity-awareness only — no cache, no queued mutations, no retry.
 // Existing per-request error handling (TafelApiError, dev fixtures) is
 // unchanged; a request that fails while offline still surfaces its own
@@ -14,10 +18,11 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fontFamily, motion, spacing } from '@/design-system';
 import { Icon } from '@/components/kit/Icon';
+import { TAB_BAR_SPACE } from './FloatingTabBar';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useT } from '@/i18n';
@@ -27,6 +32,7 @@ export function OfflineBanner() {
   const offline = useIsOffline();
   const reducedMotion = useReducedMotion();
   const { t: tr } = useT();
+  const insets = useSafeAreaInsets();
   // Keep the banner mounted through its hide animation instead of
   // unmounting the instant connectivity returns, so the transition is a
   // visible collapse rather than a jump cut.
@@ -51,14 +57,16 @@ export function OfflineBanner() {
 
   const style = useAnimatedStyle(() => ({
     opacity: t.value,
-    transform: [{ translateY: (1 - t.value) * -12 }],
+    transform: [{ translateY: (1 - t.value) * 12 }],
   }));
 
   if (!mounted) return null;
 
   return (
-    <Animated.View style={[styles.wrap, style]} pointerEvents="none">
-      <SafeAreaView edges={['top']}>
+    <Animated.View
+      style={[styles.wrap, { bottom: insets.bottom + TAB_BAR_SPACE + spacing.sm }, style]}
+      pointerEvents="none">
+      <View>
         <View
           style={styles.banner}
           accessibilityRole="alert"
@@ -67,7 +75,7 @@ export function OfflineBanner() {
           <Icon name="wifiOff" size={16} color="#101010" strokeWidth={2.1} />
           <Text style={styles.label}>{tr('shell.offline.title')}</Text>
         </View>
-      </SafeAreaView>
+      </View>
     </Animated.View>
   );
 }
@@ -75,17 +83,15 @@ export function OfflineBanner() {
 const styles = StyleSheet.create({
   wrap: {
     position: 'absolute',
-    top: 0,
     left: 0,
     right: 0,
     zIndex: 999,
   },
-  // Redesign: an ochre "needs attention" capsule floating under the status bar.
+  // Redesign: an ochre "needs attention" capsule floating above the tab bar.
   banner: {
     alignSelf: 'center',
     flexDirection: 'row',
     gap: spacing.sm,
-    marginTop: spacing.xs,
     backgroundColor: '#f9db50',
     paddingVertical: 9,
     paddingHorizontal: spacing.base,

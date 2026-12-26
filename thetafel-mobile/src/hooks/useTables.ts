@@ -1,16 +1,25 @@
-// Tables data hook. 10 s polling while foregrounded (matches orders /
-// kitchen cadence per contract §5). Read-only — this hook never mutates;
-// Settle / write-off still goes through useTabs since those are tab ops.
+// Tables data hook. 10 s polling while the Tables screen is focused and the
+// app is in the foreground (matches orders / kitchen cadence per contract
+// §5). Read-only — this hook never mutates; Settle / write-off still goes
+// through useTabs since those are tab ops.
 //
 // `getTables` is accessible to owner / manager / service; kitchen gets 403
 // and the central deactivated/forbidden handling in apiRequest surfaces
 // that as a normal error.
+//
+// Before this rewrite `load` depended on `data`, and the mount effect
+// depended on `load`. Every response created a new `load`, which re-ran the
+// effect, which fetched again: an endless request loop (about two requests
+// a second, even with another tab open). `load` is now stable and reads the
+// current data through a ref; polling goes through the shared usePolling.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, type AppStateStatus } from 'react-native';
 
 import { TafelApiError } from '@/api';
 import { getTables, type TablesResponse } from '@/api/tables';
+import { onDataChanged } from '@/lib/dataChanges';
+
+import { usePolling } from './usePolling';
 
 export type TablesState = {
   data: TablesResponse | null;
@@ -23,6 +32,8 @@ export type TablesState = {
 
 const POLL_INTERVAL_MS = 10_000;
 
+type LoadMode = 'initial' | 'refresh' | 'silent';
+
 export function useTables(): TablesState {
   const [data, setData] = useState<TablesResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -30,16 +41,18 @@ export function useTables(): TablesState {
   const [error, setError] = useState<TafelApiError | null>(null);
   const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
   const activeReq = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  const inFlight = useRef(false);
+  const dataRef = useRef<TablesResponse | null>(null);
 
-  const load = useCallback(async (isRefresh: boolean) => {
-    if (isRefresh) setRefreshing(true);
-    else if (!data) setLoading(true);
+  const load = useCallback(async (mode: LoadMode) => {
+    if (mode === 'refresh') setRefreshing(true);
+    else if (mode === 'initial' && !dataRef.current) setLoading(true);
     const token = ++activeReq.current;
+    inFlight.current = true;
     try {
       const res = await getTables();
       if (token !== activeReq.current) return;
+      dataRef.current = res;
       setData(res);
       setError(null);
       setFetchedAt(new Date());
@@ -47,54 +60,40 @@ export function useTables(): TablesState {
       if (token !== activeReq.current) return;
       const apiErr =
         err instanceof TafelApiError ? err : new TafelApiError('UNKNOWN', String(err), 0);
-      // Keep stale data on screen if we had it (network blip); only wipe
-      // on first-load failure. The global offline banner + deactivated
-      // handling in apiRequest already cover the big cases.
-      setError(apiErr);
+      // A failed background poll keeps the tables on screen (network blip);
+      // the global offline banner already tells the operator. A first load
+      // or a pull-to-refresh that fails shows the error.
+      if (!(mode === 'silent' && dataRef.current)) setError(apiErr);
     } finally {
       if (token === activeReq.current) {
+        inFlight.current = false;
         setLoading(false);
         setRefreshing(false);
       }
     }
-  }, [data]);
-  // dataRef avoids re-firing the mount effect every time data changes.
-  const dataRef = useRef<TablesResponse | null>(null);
-  useEffect(() => {
-    dataRef.current = data;
-  }, [data]);
+  }, []);
 
-  const refresh = useCallback(() => load(true), [load]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load(false);
-    const start = () => {
-      if (timerRef.current) return;
-      timerRef.current = setInterval(() => {
-        if (appStateRef.current === 'active') void load(false);
-      }, POLL_INTERVAL_MS);
-    };
-    const stop = () => {
-      if (!timerRef.current) return;
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    };
-    start();
-    const sub = AppState.addEventListener('change', (next) => {
-      appStateRef.current = next;
-      if (next === 'active') {
-        start();
-        void load(false);
-      } else {
-        stop();
-      }
-    });
-    return () => {
-      stop();
-      sub.remove();
-    };
+  const refresh = useCallback(() => load('refresh'), [load]);
+  // A background poll never stacks on a request that is still running.
+  const poll = useCallback(() => {
+    if (!inFlight.current) void load('silent');
   }, [load]);
+
+  // First load, once.
+  useEffect(() => {
+    void load('initial');
+  }, [load]);
+
+  usePolling(poll, POLL_INTERVAL_MS);
+
+  // A tab settled or written off, or an order placed, changes table occupancy.
+  useEffect(
+    () =>
+      onDataChanged((kind) => {
+        if (kind === 'tabs' || kind === 'orders') poll();
+      }),
+    [poll],
+  );
 
   return { data, loading, refreshing, error, fetchedAt, refresh };
 }

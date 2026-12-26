@@ -8,7 +8,6 @@ import {
   View,
 } from 'react-native';
 
-import { TafelApiError } from '@/api';
 import { Card, ErrorState, useToast } from '@/components/composite';
 import { Badge, Button, Input, Text, Toggle } from '@/components/primitives';
 import { palette, spacing, type Semantic } from '@/design-system';
@@ -17,6 +16,9 @@ import { GUEST_NOTE_MAX, type GuestDetail, type GuestHistoryItem } from '@/api/g
 import { useGuestDetail } from '@/hooks/useGuestDetail';
 import { formatEuros } from '@/lib/format';
 import { useT } from '@/i18n';
+import { errorMessage } from '@/lib/apiErrors';
+import { BOOKING_STATUS_LABELS } from '@/lib/bookings/types';
+import { ORDER_STATUS_LABELS } from '@/lib/orders/types';
 import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
 import { civilDateIn } from '@/lib/time/restaurantTime';
 
@@ -80,7 +82,7 @@ export function GuestDetailScreen() {
           if (res.ok) {
             toast.show(res.data ? t('guest_detail.noteSaved') : t('guest_detail.noteCleared'), 'success');
           } else {
-            toast.show(messageForError(res.error, t('guest_detail.noteFailed')), 'error');
+            toast.show(errorMessage(res.error, t, 'guest_detail.noteFailed'), 'error');
           }
           return res.ok;
         }}
@@ -106,7 +108,7 @@ export function GuestDetailScreen() {
               'info',
             );
           } else {
-            toast.show(messageForError(res.error, t('guest_detail.vipFailed')), 'error');
+            toast.show(errorMessage(res.error, t, 'guest_detail.vipFailed'), 'error');
           }
           return false;
         }}
@@ -301,7 +303,8 @@ function VipCard({
 }
 
 function HistoryCard({ history }: { history: GuestHistoryItem[] }) {
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const lang: 'nl' | 'en' = i18n.language?.startsWith('en') ? 'en' : 'nl';
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   return (
@@ -318,14 +321,20 @@ function HistoryCard({ history }: { history: GuestHistoryItem[] }) {
             style={[styles.historyRow, i > 0 && styles.historyRowBorder]}>
             <View style={styles.historyMain}>
               <Text style={styles.historyRef}>
-                {item.kind === 'booking' ? 'Booking' : item.orderType === 'qr' ? 'QR order' : 'Takeaway'}
+                {item.kind === 'booking'
+                  ? t('guest_detail.historyBooking')
+                  : item.orderType === 'qr'
+                    ? t('guest_detail.historyQrOrder')
+                    : t('guest_detail.historyTakeaway')}
                 {' · '}
                 {item.ref}
               </Text>
               <Text tone="muted" style={styles.historyMeta}>
-                {formatCivil(item.date)} · {prettyStatus(item.status)}
-                {item.kind === 'booking' ? ` · party of ${item.partySize}` : ''}
-                {item.kind === 'order' ? ` · ${item.paid ? 'paid' : 'unpaid'}` : ''}
+                {formatCivil(item.date)} · {statusLabel(item.kind, item.status, lang)}
+                {item.kind === 'booking' ? ` · ${t('guest_detail.historyParty', { count: item.partySize })}` : ''}
+                {item.kind === 'order'
+                  ? ` · ${item.paid ? t('order_labels.payment.paid') : t('order_labels.payment.unpaid')}`
+                  : ''}
               </Text>
             </View>
             <Text style={styles.historyAmount}>
@@ -363,16 +372,14 @@ function formatCivil(iso: string): string {
   return `${d}/${m}/${y}`;
 }
 
-function prettyStatus(s: string): string {
-  return s.replace(/_/g, ' ');
-}
-
-function messageForError(err: TafelApiError, fallback: string): string {
-  if (err.kind === 'UNAUTHENTICATED') return 'Please sign in again.';
-  if (err.kind === 'FORBIDDEN') return 'You don’t have permission for this action.';
-  if (err.kind === 'RATE_LIMITED') return 'Too many requests — try again in a moment.';
-  if (err.kind === 'NETWORK') return 'Network error. Check your connection.';
-  return fallback;
+// Booking and order statuses in the app language, from the shared label
+// maps. An unknown status falls back to the raw value without underscores.
+function statusLabel(kind: 'booking' | 'order', s: string, lang: 'nl' | 'en'): string {
+  const map = (kind === 'booking' ? BOOKING_STATUS_LABELS : ORDER_STATUS_LABELS) as Record<
+    string,
+    { nl: string; en: string }
+  >;
+  return map[s]?.[lang] ?? s.replace(/_/g, ' ');
 }
 
 const makeStyles = (semantic: Semantic) => StyleSheet.create({

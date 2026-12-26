@@ -157,7 +157,18 @@ export default function SettingsHome() {
                   leading={disc(isLocked ? 'star' : ROW_ICONS[rowKey], isLocked ? 'locked' : 'default')}
                   trailing={spec.kind === 'web' ? external : chevron}
                   onPress={() => {
-                    if (isLocked) return;
+                    if (isLocked) {
+                      // Explain instead of doing nothing. The owner can
+                      // upgrade on the web billing page; others are told who can.
+                      const plan = tier === 'starter' ? 'Plus' : 'Premium';
+                      if (isOwner) {
+                        toast.show(t('settings.lockedByTier.ownerHint', { plan }), 'info');
+                        openWebsite(WEB_PATHS.billing, language);
+                      } else {
+                        toast.show(t('settings.lockedByTier.staffHint', { plan }), 'info');
+                      }
+                      return;
+                    }
                     if (spec.kind === 'route') router.push(spec.href);
                     else openWebsite(spec.webPath, language);
                   }}

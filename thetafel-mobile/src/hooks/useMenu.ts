@@ -1,21 +1,18 @@
 // Menu data hook.
 //
-// Read layer:
-//   - Attempts `GET /api/dashboard/menu` (endpoint doesn't exist yet).
-//   - In __DEV__, falls back to the synthetic fixture on
-//     UNAUTHENTICATED / NOT_FOUND / SERVER errors so the UI is testable.
-//   - In production, propagates the error so the UI renders a clear
-//     "Menu data is not connected yet" state.
+// Read layer: one shared copy of GET /api/dashboard/menu (state/menuStore.ts)
+// for every menu screen, loaded on first show and resynced silently when a
+// menu screen gains focus.
 //
 // Mutation layer:
 //   - Every mutation hits the real endpoint via the Bearer client.
 //   - Optimistic ONLY for toggle86 and toggleVisibility (PRD line);
-//     everything else is pessimistic and refreshes after success.
-//   - 401 → "Not connected to production yet." (returned inside the error
-//     so callers can surface toast messages consistently).
+//     everything else is pessimistic and refreshes the shared copy after
+//     success, so every open menu screen updates at once.
 //   - Fixture is never mutated locally.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 
 import { TafelApiError } from '@/api';
 import {
@@ -26,7 +23,6 @@ import {
   deleteItem,
   deleteItemPhoto,
   deleteVariant,
-  getMenu,
   reorderCategories,
   reorderItems,
   toggle86,
@@ -45,7 +41,13 @@ import type {
   VariantPatch,
 } from '@/lib/menu/types';
 
-export type MenuSource = 'live' | 'fixture';
+import { useMenuStore, type MenuSource } from '@/state/menuStore';
+
+export type { MenuSource };
+
+function toApiError(err: unknown): TafelApiError {
+  return err instanceof TafelApiError ? err : new TafelApiError('UNKNOWN', String(err), 0);
+}
 
 export type MenuMutationResult = { ok: true } | { ok: false; error: TafelApiError };
 
@@ -89,63 +91,25 @@ export type MenuState = {
 };
 
 export function useMenu(): MenuState {
-  const [data, setData] = useState<MenuPayload | null>(null);
-  const [source, setSource] = useState<MenuSource | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<TafelApiError | null>(null);
-  const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  // One shared copy for every menu screen (see state/menuStore.ts).
+  const data = useMenuStore((s) => s.data);
+  const source = useMenuStore((s) => s.source);
+  const loading = useMenuStore((s) => s.loading);
+  const refreshing = useMenuStore((s) => s.refreshing);
+  const error = useMenuStore((s) => s.error);
+  const fetchedAt = useMenuStore((s) => s.fetchedAt);
 
-  const activeReq = useRef(0);
+  // Load on first show; afterwards resync silently whenever a menu screen
+  // gains focus, so changes made elsewhere (another screen, the website)
+  // are on screen when you come back.
+  useFocusEffect(
+    useCallback(() => {
+      const { data: current, load } = useMenuStore.getState();
+      void load(current ? 'silent' : 'initial');
+    }, []),
+  );
 
-  const load = useCallback(async (isRefresh: boolean) => {
-    const reqId = ++activeReq.current;
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
-    try {
-      const payload = await getMenu();
-      if (reqId !== activeReq.current) return;
-      setData(payload);
-      setSource('live');
-      setFetchedAt(new Date());
-    } catch (err) {
-      if (reqId !== activeReq.current) return;
-      const apiErr =
-        err instanceof TafelApiError
-          ? err
-          : new TafelApiError('UNKNOWN', String(err), 0);
-      // Dev-only fallback — matches useToday's policy: only serve the local
-      // fixture when the client has NO session (UNAUTHENTICATED) so a signed-
-      // out dev build can still render the UI. A deployed backend returning
-      // NOT_FOUND / SERVER / anything else is a real failure and must surface
-      // as an error state — never silently masked by fake production-looking
-      // data.
-      if (__DEV__ && apiErr.kind === 'UNAUTHENTICATED') {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const { makeMenuFixture } = require('@/api/dev/menuFixture') as typeof import('@/api/dev/menuFixture');
-        setData(makeMenuFixture());
-        setSource('fixture');
-        setError(null);
-        setFetchedAt(new Date());
-      } else {
-        setError(apiErr);
-      }
-    } finally {
-      if (reqId === activeReq.current) {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    }
-  }, []);
-
-  // Fire the initial fetch on mount.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load(false);
-  }, [load]);
-
-  const refresh = useCallback(() => load(true), [load]);
+  const refresh = useCallback(() => useMenuStore.getState().load('refresh'), []);
 
   // ─── Mutation helpers ───────────────────────────────────────────────────
   const wrap = useCallback(
@@ -153,16 +117,12 @@ export function useMenu(): MenuState {
       try {
         await fn();
       } catch (err) {
-        const apiErr =
-          err instanceof TafelApiError
-            ? err
-            : new TafelApiError('UNKNOWN', String(err), 0);
-        return { ok: false, error: apiErr };
+        return { ok: false, error: toApiError(err) };
       }
-      await load(true);
+      await useMenuStore.getState().load('silent');
       return { ok: true };
     },
-    [load],
+    [],
   );
 
   // Optimistic pattern for toggles — we snapshot, apply, and revert on error.
@@ -172,9 +132,10 @@ export function useMenu(): MenuState {
       mutate: (item: MenuPayload['items'][number]) => MenuPayload['items'][number],
       fn: () => Promise<void>,
     ): Promise<MenuMutationResult> => {
-      const prev = data;
+      const store = useMenuStore.getState();
+      const prev = store.data;
       if (prev) {
-        setData({
+        store.setData({
           ...prev,
           items: prev.items.map((it) => (it.id === id ? mutate(it) : it)),
         });
@@ -182,21 +143,13 @@ export function useMenu(): MenuState {
       try {
         await fn();
       } catch (err) {
-        // Revert on failure. We keep the possibly-stale snapshot rather
-        // than triggering a full refresh — a refresh would show the fixture
-        // shape again and mask the actual error.
-        if (prev) setData(prev);
-        const apiErr =
-          err instanceof TafelApiError
-            ? err
-            : new TafelApiError('UNKNOWN', String(err), 0);
-        return { ok: false, error: apiErr };
+        if (prev) useMenuStore.getState().setData(prev);
+        return { ok: false, error: toApiError(err) };
       }
-      // On real success, sync with the server.
-      await load(true);
+      await useMenuStore.getState().load('silent');
       return { ok: true };
     },
-    [data, load],
+    [],
   );
 
   return {

@@ -7,6 +7,7 @@ import { Logo } from '@/components/brand';
 import { IconButton, Text } from '@/components/primitives';
 import { fontFamily, radius, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useT } from '@/i18n';
 import { useMeStore } from '@/state/meStore';
 
@@ -35,6 +36,9 @@ export function ScreenHeader({ eyebrow, title, subtitle, trailing, showBack, onB
   const me = useMeStore((s) => s.data);
   const name = me?.restaurant.name ?? 'Tafel';
   const paused = !!me?.restaurant.paused;
+  // Without a connection the app can't confirm anything is live, so the chip
+  // says so instead of staying green.
+  const offline = useIsOffline();
   const showEyebrow = eyebrow && eyebrow !== t('shell.eyebrow');
 
   return (
@@ -58,9 +62,26 @@ export function ScreenHeader({ eyebrow, title, subtitle, trailing, showBack, onB
           {name}
         </Text>
         <View style={[styles.status, { backgroundColor: semantic.shell.raised }]}>
-          <View style={[styles.dot, { backgroundColor: paused ? semantic.tone.attention.bg : '#7fd06b' }]} />
+          <View
+            style={[
+              styles.dot,
+              {
+                backgroundColor: offline
+                  ? semantic.status.danger
+                  : paused
+                    ? semantic.tone.attention.bg
+                    : '#7fd06b',
+              },
+            ]}
+          />
           <Text style={[styles.statusText, { color: semantic.shell.fg }]}>
-            {me?.kitchen_mode ? t('shell.kitchen') : paused ? t('shell.paused') : t('shell.live')}
+            {offline
+              ? t('shell.offlineChip')
+              : me?.kitchen_mode
+                ? t('shell.kitchen')
+                : paused
+                  ? t('shell.paused')
+                  : t('shell.live')}
           </Text>
         </View>
       </View>

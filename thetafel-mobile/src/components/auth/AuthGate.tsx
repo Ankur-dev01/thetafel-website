@@ -12,6 +12,7 @@ import {
 import { useOrderAlertSetup } from '@/hooks/useOrderAlertSetup';
 import { attachAuthListener, useAuthStore } from '@/state/authStore';
 import { useMeStore } from '@/state/meStore';
+import { useMenuStore } from '@/state/menuStore';
 import { useT } from '@/i18n';
 
 import { AuthNavigator } from './AuthNavigator';
@@ -82,6 +83,8 @@ export function AuthGate({ children }: Props) {
     }
     if (status === 'unauthenticated') {
       resetMe();
+      // Drop the shared menu cache so the next account never sees it.
+      useMenuStore.getState().reset();
     }
     return;
   }, [status, loadMe, resetMe]);

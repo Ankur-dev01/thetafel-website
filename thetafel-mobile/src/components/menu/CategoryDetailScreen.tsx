@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 
-import { Card, ErrorState, useToast } from '@/components/composite';
+import { Card, ErrorState, Notice, useToast } from '@/components/composite';
 import { Text } from '@/components/primitives';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Fab, Pill } from '@/components/kit';
@@ -49,9 +49,9 @@ export function CategoryDetailScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: category ? localisedName(category.name_nl, category.name_en, i18n.language) : 'Category',
+      title: category ? localisedName(category.name_nl, category.name_en, i18n.language) : t('menu_ui.category'),
     });
-  }, [navigation, category, i18n.language]);
+  }, [navigation, category, i18n.language, t]);
 
   function surface(err: { kind: string; status: number; message: string }, verb: string) {
     if (err.kind === 'UNAUTHENTICATED') {
@@ -72,7 +72,7 @@ export function CategoryDetailScreen() {
   async function handleToggleAvailable(item: MenuItem, next: boolean) {
     const result = await menu.setAvailability(item.id, next);
     if (result.ok) {
-      toast.show(next ? 'Marked available.' : 'Marked 86.', 'success');
+      toast.show(next ? t('menu_toasts.markedAvailable') : t('menu_toasts.marked86'), 'success');
     } else {
       surface(result.error, 'toggle availability');
     }
@@ -104,13 +104,16 @@ export function CategoryDetailScreen() {
           />
         }>
         {menu.source === 'fixture' ? <DevFixtureBanner /> : null}
+        {menu.error && menu.data ? (
+          <Notice tone="attention">{t('menu_ui.staleNotice')}</Notice>
+        ) : null}
 
         {menu.loading && !menu.data ? (
           <MenuSkeleton />
-        ) : menu.error ? (
+        ) : menu.error && !menu.data ? (
           <Card>
             <ErrorState
-              title={t("empty.menuNotConnected")}
+              title={t('empty.menuLoadFailed')}
               message={errorMessage(menu.error, t)}
               onRetry={menu.refresh}
             />

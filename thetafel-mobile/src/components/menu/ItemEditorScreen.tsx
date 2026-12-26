@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -16,6 +16,7 @@ import { DevFixtureBanner } from '@/components/today/DevFixtureBanner';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useMenu } from '@/hooks/useMenu';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { ItemPatch, MenuItem } from '@/lib/menu/types';
 import {
   MAX_DESCRIPTION_LENGTH,
@@ -78,22 +79,65 @@ export function ItemEditorScreen() {
   const [photoSheetOpen, setPhotoSheetOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  // Hydrate form when the item loads.
+  // Set once the save or delete is done; the effect below then leaves the
+  // screen. Kept in state (not a direct router.back()) so the unsaved-changes
+  // guard has already switched off when the screen is removed.
+  const [exitAfter, setExitAfter] = useState(false);
+
+  // Snapshot of the form as loaded. The form is "dirty" when it differs.
+  const formKey = JSON.stringify([
+    categoryId, nameNl, nameEn, descriptionNl, descriptionEn, priceEuros,
+    vatBp, tags, available, visibleTakeaway, visibleQr,
+  ]);
+  const [baseline, setBaseline] = useState<string | null>(null);
+
+  // Hydrate the form once per item. The shared menu refreshes in the
+  // background (screen focus, photo upload, variant edits); re-hydrating on
+  // every refresh would wipe what the person is typing.
+  const hydratedId = useRef<string | null>(null);
   useEffect(() => {
-    if (!item) return;
+    if (!item || hydratedId.current === item.id) return;
+    hydratedId.current = item.id;
+    const next = {
+      categoryId: item.category_id ?? initialCategoryId,
+      nameNl: item.name_nl ?? '',
+      nameEn: item.name_en ?? '',
+      descriptionNl: item.description_nl ?? '',
+      descriptionEn: item.description_en ?? '',
+      priceEuros: formatCentsForInput(item.price_cents),
+    };
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCategoryId(item.category_id ?? initialCategoryId);
-    setNameNl(item.name_nl ?? '');
-    setNameEn(item.name_en ?? '');
-    setDescriptionNl(item.description_nl ?? '');
-    setDescriptionEn(item.description_en ?? '');
-    setPriceEuros(formatCentsForInput(item.price_cents));
+    setCategoryId(next.categoryId);
+    setNameNl(next.nameNl);
+    setNameEn(next.nameEn);
+    setDescriptionNl(next.descriptionNl);
+    setDescriptionEn(next.descriptionEn);
+    setPriceEuros(next.priceEuros);
     setVatBp(item.vat_rate_bp);
     setTags(item.dietary_tags);
     setAvailable(item.available);
     setVisibleTakeaway(item.visible_takeaway);
     setVisibleQr(item.visible_qr);
+    setBaseline(
+      JSON.stringify([
+        next.categoryId, next.nameNl, next.nameEn, next.descriptionNl, next.descriptionEn,
+        next.priceEuros, item.vat_rate_bp, item.dietary_tags, item.available,
+        item.visible_takeaway, item.visible_qr,
+      ]),
+    );
   }, [item, initialCategoryId]);
+
+  // A new item starts from the empty form.
+  useEffect(() => {
+    if (isCreate && baseline === null) setBaseline(formKey);
+  }, [isCreate, baseline, formKey]);
+
+  useEffect(() => {
+    if (exitAfter) router.back();
+  }, [exitAfter]);
+
+  const dirty = baseline !== null && formKey !== baseline && !exitAfter;
+  useUnsavedChangesGuard(dirty);
 
   const parsedPriceCents = parseCentsInput(priceEuros);
   const patch: ItemPatch = normalizeItemPatch({
@@ -129,7 +173,8 @@ export function ItemEditorScreen() {
     setBusy(null);
     if (result.ok) {
       toast.show(isCreate ? t('menu_toasts.itemCreated') : t('menu_toasts.itemSaved'), 'success');
-      if (isCreate) router.back();
+      if (isCreate) setExitAfter(true);
+      else setBaseline(formKey);
     } else {
       surface(result.error, 'menu_toasts.saveFailed');
     }
@@ -143,7 +188,7 @@ export function ItemEditorScreen() {
     setDeleteOpen(false);
     if (result.ok) {
       toast.show(t('menu_toasts.itemDeleted'), 'success');
-      router.back();
+      setExitAfter(true);
     } else {
       surface(result.error, 'menu_toasts.deleteFailed');
     }
@@ -189,12 +234,18 @@ export function ItemEditorScreen() {
     );
   }
 
-  if (menu.error) {
+  // Leaving after a delete: the item is already gone from the refreshed
+  // menu, so render nothing instead of flashing "item not found".
+  if (exitAfter || (busy === 'delete' && !item)) {
+    return <View style={styles.root} />;
+  }
+
+  if (menu.error && !menu.data) {
     return (
       <ScrollView contentContainerStyle={styles.body}>
         <Card>
           <ErrorState
-            title={t("empty.menuNotConnected")}
+            title={t('empty.menuLoadFailed')}
             message={errorMessage(menu.error, t)}
             onRetry={menu.refresh}
           />
@@ -422,7 +473,7 @@ export function ItemEditorScreen() {
                 const r = await menu.createVariant(item.id, p);
                 setBusy(null);
                 if (r.ok) toast.show(t('menu_toasts.variantAdded'), 'success');
-                else surface(r.error, 'add variant');
+                else surface(r.error, 'menu_toasts.saveFailed');
                 return { ok: r.ok };
               }}
               onUpdate={async (id, p) => {
@@ -430,7 +481,7 @@ export function ItemEditorScreen() {
                 const r = await menu.updateVariant(item.id, id, p);
                 setBusy(null);
                 if (r.ok) toast.show(t('menu_toasts.variantSaved'), 'success');
-                else surface(r.error, 'save variant');
+                else surface(r.error, 'menu_toasts.saveFailed');
                 return { ok: r.ok };
               }}
               onDelete={async (id) => {
@@ -438,7 +489,7 @@ export function ItemEditorScreen() {
                 const r = await menu.deleteVariant(item.id, id);
                 setBusy(null);
                 if (r.ok) toast.show(t('menu_toasts.variantDeleted'), 'success');
-                else surface(r.error, 'delete variant');
+                else surface(r.error, 'menu_toasts.deleteFailed');
                 return { ok: r.ok };
               }}
             />
