@@ -52,7 +52,6 @@ export default function AppTabs() {
       ))}
       {/* Routes that live beside the tabs but have no button. */}
       <Tabs.Screen name="index" options={{ href: null }} />
-      <Tabs.Screen name="guests" options={{ href: null }} />
       <Tabs.Screen name="share" options={{ href: null }} />
     </Tabs>
   );

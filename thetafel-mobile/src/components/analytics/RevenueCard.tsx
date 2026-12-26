@@ -74,7 +74,14 @@ export function RevenueCard({ isPremium, revenue, breakdown, noShowCost }: Props
             <>
               <SectionLabel style={styles.sectionGap}>{t('inline_text.revenueByCategory')}</SectionLabel>
               {breakdown.perCategory.map((row) => (
-                <SplitRow key={row.key} label={row.label} cents={row.cents} />
+                // Items without a menu category come back under the key
+                // 'other' with that raw word as the label; show it translated
+                // (same as the website's insights page).
+                <SplitRow
+                  key={row.key}
+                  label={row.key === 'other' ? t('inline_text.otherCategory') : row.label}
+                  cents={row.cents}
+                />
               ))}
             </>
           ) : null}
