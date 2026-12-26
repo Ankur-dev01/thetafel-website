@@ -60,7 +60,8 @@
     "bestSellers": "Best verkocht",
     "noPaymentStatus": "Geen betaalstatus beschikbaar.",
     "noBookingsOrOrders": "Nog geen reserveringen of bestellingen.",
-    "payNowOnline": "Nu betalen (online)"
+    "payNowOnline": "Nu betalen (online)",
+    "otherCategory": "Overig"
   },
   "bookings_toasts": {
     "seated": "Gast is binnen.",

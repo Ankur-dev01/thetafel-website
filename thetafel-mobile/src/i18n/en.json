@@ -60,7 +60,8 @@
     "bestSellers": "Best sellers",
     "noPaymentStatus": "No payment status available.",
     "noBookingsOrOrders": "No bookings or orders yet.",
-    "payNowOnline": "Pay now (online)"
+    "payNowOnline": "Pay now (online)",
+    "otherCategory": "Other"
   },
   "bookings_toasts": {
     "seated": "Guest seated.",

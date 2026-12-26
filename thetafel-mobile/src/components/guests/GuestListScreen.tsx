@@ -28,7 +28,7 @@ export function GuestListScreen() {
   const bottomInset = useBottomContentInset();
 
   const onPressGuest = useCallback((id: string) => {
-    router.push({ pathname: '/guests/[id]', params: { id } });
+    router.push({ pathname: '/settings/guest/[id]', params: { id } });
   }, []);
 
   const subtitle = useMemo(() => {
