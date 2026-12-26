@@ -3,6 +3,12 @@ import { Stack } from 'expo-router';
 import { useStackScreenOptions } from '@/design-system';
 import { useT } from '@/i18n';
 
+// Keep this section's list under any detail screen opened from elsewhere
+// (another section, a notification or a cold-start link), so back returns to
+// the list and the tab bar steps aside on the detail. Links into this
+// section from another one pass { withAnchor: true } for the same reason.
+export const unstable_settings = { anchor: 'index' };
+
 export default function OrdersLayout() {
   const stackOptions = useStackScreenOptions();
   // APP-4: header titles follow the app language (were hard-coded English).

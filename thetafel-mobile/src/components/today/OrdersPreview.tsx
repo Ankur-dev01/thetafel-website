@@ -66,7 +66,7 @@ export function OrdersPreview({ orders, openTabs }: Props) {
             }
             description={t('today_orders.openTabsHint')}
             actionLabel={single ? t('today_orders.openTabOne') : t('today_orders.openTabOther')}
-            onAction={() => router.push(single ? `/tables/${single.id}` : { pathname: '/tables', params: { segment: 'tabs' } })}
+            onAction={() => (single ? router.push(`/tables/${single.id}`, { withAnchor: true }) : router.push({ pathname: '/tables', params: { segment: 'tabs' } }))}
           />
         </Card>
       );
@@ -107,7 +107,7 @@ export function OrdersPreview({ orders, openTabs }: Props) {
             accessibilityRole="button"
             accessibilityLabel={`${t('orders.detailTitle')} ${o.order_ref}`}
             scaleTo={0.985}
-            onPress={() => router.push(`/orders/${o.id}`)}
+            onPress={() => router.push(`/orders/${o.id}`, { withAnchor: true })}
             style={({ pressed }) => [styles.orderRow, pressed && { backgroundColor: '#2a2826' }]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={styles.ref} numberOfLines={1}>

@@ -183,7 +183,7 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
             <PressableScale
               accessibilityRole="link"
               accessibilityLabel={t('orders_tab.viewTab')}
-              onPress={() => router.push(`/tables/${order.tab_id}`)}
+              onPress={() => router.push(`/tables/${order.tab_id}`, { withAnchor: true })}
               hitSlop={8}
               style={styles.tabHint}>
               <Icon name="tabs" size={18} color={semantic.text.muted} />
