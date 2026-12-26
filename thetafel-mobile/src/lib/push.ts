@@ -161,9 +161,9 @@ function navigateFromTap(data: TapData): void {
   const id = typeof data.id === 'string' ? data.id : null;
   if (!id) return;
   if (type === 'order') {
-    router.push({ pathname: '/orders/[id]' as const, params: { id } });
+    router.push({ pathname: '/orders/[id]' as const, params: { id } }, { withAnchor: true });
   } else if (type === 'booking') {
-    router.push({ pathname: '/bookings/[id]' as const, params: { id } });
+    router.push({ pathname: '/bookings/[id]' as const, params: { id } }, { withAnchor: true });
   }
   // Unknown types are intentionally ignored (contract §5.6).
 }

@@ -86,7 +86,7 @@ export function BookingsPreview({ bookings, nowIso, tomorrowCount }: Props) {
             accessibilityRole="button"
             accessibilityLabel={b.guest_name || t('today_upcoming.guest')}
             scaleTo={0.985}
-            onPress={() => router.push(`/bookings/${b.id}`)}
+            onPress={() => router.push(`/bookings/${b.id}`, { withAnchor: true })}
             style={({ pressed }) => [styles.row, { backgroundColor: pressed ? semantic.bg.muted : semantic.bg.subtle }]}>
             <TimeTile time={formatTime(b.slot_time)} style={{ backgroundColor: semantic.bg.elevated }} />
             <View style={{ flex: 1, gap: 2 }}>

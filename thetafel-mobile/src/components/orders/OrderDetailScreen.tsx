@@ -342,7 +342,7 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
               icon="tabs"
               variant="ink"
               size="sm"
-              onPress={() => router.push(`/tables/${order.tab_id}`)}
+              onPress={() => router.push(`/tables/${order.tab_id}`, { withAnchor: true })}
               style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
             />
           ) : null}
@@ -396,7 +396,7 @@ function OrderDetailBody({ order }: { order: OrderListRow }) {
             <PressableScale
               accessibilityRole="link"
               accessibilityLabel={t("a11y_labels.viewTab")}
-              onPress={() => router.push(`/tables/${order.tab_id}`)}
+              onPress={() => router.push(`/tables/${order.tab_id}`, { withAnchor: true })}
               hitSlop={8}
               style={styles.viewTabLink}>
               <Text tone="accent" variant="bodyStrong">
