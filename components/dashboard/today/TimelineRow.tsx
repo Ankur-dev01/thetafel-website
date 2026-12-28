@@ -95,12 +95,12 @@ export default function TimelineRow({ item }: TimelineRowProps) {
         </span>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[16px] font-semibold text-ink">Afhaal — {o.order_ref}</div>
+        <div className="truncate text-[16px] font-semibold text-ink">{t('timelinePickup', { ref: o.order_ref })}</div>
         <div className="truncate text-[14px] text-muted">
           {o.guest_anonymised ? t('anonymisedGuest') : o.guest_name ?? '—'}
         </div>
         <div className="truncate text-[13px] text-muted">
-          Afhaalmoment {o.pickup_time ? formatWallClockAmsterdam(o.pickup_time) : '—'}
+          {t('timelinePickupTime', { time: o.pickup_time ? formatWallClockAmsterdam(o.pickup_time) : '—' })}
         </div>
       </div>
       <div className={ACTIONS}>
