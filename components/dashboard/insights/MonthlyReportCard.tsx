@@ -39,7 +39,7 @@ export default function MonthlyReportCard({ months, locale, revenueIncluded }: P
     <section className="mt-4 rounded-block bg-ink p-5 text-sheet md:p-6" data-testid="insights-monthly-report">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="max-w-[520px]">
-          <h2 className="tf-display text-[30px] md:text-[36px]">{t('title')}</h2>
+          <h2 className="tf-display text-[30px] text-sheet md:text-[36px]">{t('title')}</h2>
           <p className="mt-1 text-[14px] text-muted-on-dark">
             {revenueIncluded ? t('bodyPremium') : t('bodyPlus')}
           </p>

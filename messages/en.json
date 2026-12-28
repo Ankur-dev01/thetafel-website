@@ -1647,7 +1647,9 @@
       "anonymisedGuest": "Deleted guest",
       "depositDeduct": "Deposit {amount} — deduct from the bill",
       "timelineParty": "{count, plural, one {# guest} other {# guests}}",
-      "timelineNoTable": "no table"
+      "timelineNoTable": "no table",
+      "timelinePickup": "Takeaway — {ref}",
+      "timelinePickupTime": "Pickup time {time}"
     },
     "alerts": {
       "dismiss": "Dismiss"

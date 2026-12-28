@@ -1647,7 +1647,9 @@
       "anonymisedGuest": "Verwijderde gast",
       "depositDeduct": "Aanbetaling {amount} — verrekenen met de rekening",
       "timelineParty": "{count, plural, one {# persoon} other {# personen}}",
-      "timelineNoTable": "geen tafel"
+      "timelineNoTable": "geen tafel",
+      "timelinePickup": "Afhaal — {ref}",
+      "timelinePickupTime": "Afhaalmoment {time}"
     },
     "alerts": {
       "dismiss": "Sluiten"

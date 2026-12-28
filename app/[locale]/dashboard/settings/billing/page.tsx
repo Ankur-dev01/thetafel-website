@@ -215,7 +215,7 @@ export default async function BillingSettingsPage({
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="tf-display text-[56px] md:text-[72px]" data-testid="billing-plan-name">
+          <h2 className="tf-display text-[56px] text-sheet md:text-[72px]" data-testid="billing-plan-name">
             {t(`tier.${currentTier}`)}
           </h2>
           <p className="tf-num pb-2 text-[22px]" data-testid="billing-price">
@@ -268,7 +268,7 @@ export default async function BillingSettingsPage({
                 data-testid={`billing-plan-${tier}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="tf-display text-[36px]">{t(`tier.${tier}`)}</h3>
+                  <h3 className={`tf-display text-[36px] ${dark ? 'text-sheet' : 'text-ink'}`}>{t(`tier.${tier}`)}</h3>
                   {isCurrent && (
                     <Pill tone="progress" size="sm">
                       {t('plans.yourPlan')}
