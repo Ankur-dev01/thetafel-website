@@ -1,7 +1,7 @@
 # Runbook: monitoring and alerting
 
 Two independent signals: **Sentry** (errors inside the app) and an **uptime
-monitor** (is the site and database answering). Both are off until you set them up.
+monitor** (is the site and database answering). Both are set up (checked December 2026).
 
 ## What is in the code
 
@@ -17,8 +17,10 @@ monitor** (is the site and database answering). Both are off until you set them 
   - `environment` comes from `VERCEL_ENV` (`production` / `preview`); `release` from `VERCEL_GIT_COMMIT_SHA`.
   - Errors, plus tracing at **10% in production only** (0 elsewhere). **Session replay is off**
     (`replaysSessionSampleRate: 0`, `replaysOnErrorSampleRate: 0`, no Replay integration): it would record
-    guests' screens (names, emails, phones), a GDPR risk. Logs integration is off. `sendDefaultPii: false`, no breadcrumbs.
-  - Every event and transaction is scrubbed by `lib/monitoring/scrub.ts`: user dropped; request cookies, body and
+    guests' screens (names, emails, phones), a GDPR risk. Logs integration is off, no breadcrumbs.
+    `dataCollection` turns off IP addresses, cookies, headers, bodies, URL queries and database values.
+  - Every error (`beforeSend`) and trace span (`beforeSendSpan`) is scrubbed by `lib/monitoring/scrub.ts`: URL query
+    strings and link tokens dropped; user dropped; request cookies, body and
     query string dropped; keys such as email, phone, authorization, cookie, token become
     `[Filtered]`; emails and phone-like numbers inside text become `[email]` / `[phone]`.
   - `next.config.ts` is wrapped in `withSentryConfig`. Source maps upload during the Vercel build **only** when
@@ -40,15 +42,13 @@ monitor** (is the site and database answering). Both are off until you set them 
 6. Verify: Sentry → Settings → Projects → your project → Client Keys shows the DSN as active.
    The first real error in production appears under Issues; there is deliberately no test route.
 
-## Ankur: set up the uptime monitor (about 5 minutes)
+## Uptime monitor (Better Stack)
 
-Use Better Stack or UptimeRobot (both have a free plan).
+One monitor, "The Tafel website": `https://www.thetafel.nl/api/health` every 3 minutes (the free plan's shortest
+interval) from four regions. Up means the answer contains `"ok":true`. After a failure lasting 60 seconds it opens an
+incident and e-mails everyone on the Better Stack team. Phone push, SMS and calls need a paid plan or extra setup.
 
-1. New HTTP monitor, URL `https://www.thetafel.nl/api/health`, interval **1 minute**.
-2. Success = HTTP 200. Optionally also check the body contains `"ok":true`.
-3. Alerts: enable the provider's mobile app push and SMS (or phone call on Better Stack), to your own phone.
-4. Alert after 2 failed checks in a row to avoid noise from a single slow request.
-5. Optional second monitor on `https://www.thetafel.nl/` (200) to catch a broken frontend.
+If the monitor is ever paused, it sends nothing: check that it says "Up" before a launch.
 
 ## When an alert fires
 
