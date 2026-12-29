@@ -1,4 +1,5 @@
-import { DarkTheme, DefaultTheme, ThemeProvider as NavThemeProvider } from 'expo-router';
+import * as Sentry from '@sentry/react-native';
+import { DarkTheme, DefaultTheme, ThemeProvider as NavThemeProvider, useNavigationContainerRef } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -12,6 +13,10 @@ import { semanticDark, semanticLight, ThemeProvider, useTafelFonts } from '@/des
 import { useTheme } from '@/hooks/use-theme';
 import { useOtaUpdates } from '@/hooks/useOtaUpdates';
 import { initI18n } from '@/i18n';
+import { initSentry, navigationIntegration } from '@/lib/monitoring';
+
+// First, so that a crash during start-up is reported too.
+initSentry();
 
 initI18n();
 
@@ -63,10 +68,17 @@ function AppShell() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
+  const navigationRef = useNavigationContainerRef();
+  useEffect(() => {
+    navigationIntegration.registerNavigationContainer(navigationRef);
+  }, [navigationRef]);
+
   return (
     <ThemeProvider>
       <AppShell />
     </ThemeProvider>
   );
 }
+
+export default Sentry.wrap(RootLayout);
