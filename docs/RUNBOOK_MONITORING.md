@@ -27,6 +27,18 @@ monitor** (is the site and database answering). Both are set up (checked Decembe
     `SENTRY_AUTH_TOKEN` (plus `SENTRY_ORG`, `SENTRY_PROJECT`) is set; otherwise nothing is uploaded, build telemetry
     is off, and the build is otherwise unchanged.
 
+## Mobile app (Sentry project `tafel-mobile-app`)
+
+- `@sentry/react-native`, started in `thetafel-mobile/src/lib/monitoring/sentry.ts`. Reports from installed
+  builds only: uncaught errors, the full-screen error page, native crashes, and 10% performance traces.
+- Personal data: IP address, user, breadcrumbs, screenshots and replay are off; the rest goes through
+  `scrubEvent` (errors and traces). Offline / expired-session errors are not reported.
+- The SDK has native code, so it only works in builds made after it was added; an over-the-air update cannot
+  add it to an older build.
+- Readable stack traces: add `SENTRY_AUTH_TOKEN` (a Sentry organization token) to the EAS **production**
+  environment, visibility "Sensitive". Builds and over-the-air updates then upload source maps by themselves.
+  Without it (`SENTRY_ALLOW_FAILURE`) nothing breaks, but errors show minified code positions.
+
 ## Ankur: set up Sentry (about 10 minutes)
 
 1. Create a Sentry account at sentry.io, choose the **EU (Frankfurt) data region**.

@@ -1,4 +1,6 @@
+import * as Sentry from '@sentry/react-native';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,6 +22,10 @@ type Props = {
 export function RootErrorBoundary({ error, retry }: Props) {
   const { semantic } = useTheme();
   const { t } = useT();
+  // Expo Router has already caught the error, so Sentry only hears of it from here.
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
   // APP-12: kitchen has no Today tab — "go home" must go to a tab they can open.
   const home = homeAppTab(useMeStore((s) => s.data));
   return (
