@@ -1075,7 +1075,7 @@
     "qr": {
       "welcome": {
         "eyebrow": "TABLE {label}",
-        "tagline": "Order from your table — pay in the app.",
+        "tagline": "Order straight from your table.",
         "cta": "View menu",
         "footerNote": "Something not right? Just ask our staff."
       },
@@ -2211,6 +2211,10 @@
           "downloadAll": "Download all (ZIP)",
           "empty": "You don't have any tables yet. Add them in Floor plan and their QR codes show up here.",
           "noCode": "No QR code yet",
+          "missing": "{count, plural, one {# table has no QR code yet.} other {# tables have no QR code yet.}}",
+          "create": "Create QR codes",
+          "creating": "Creating…",
+          "createFailed": "The QR codes couldn't be created. Please try again.",
           "openAria": "View the QR code for table {table}",
           "statusOn": "QR ordering on",
           "statusOff": "QR ordering is off",

@@ -1075,7 +1075,7 @@
     "qr": {
       "welcome": {
         "eyebrow": "TAFEL {label}",
-        "tagline": "Bestel direct vanaf je tafel — betaal in de app.",
+        "tagline": "Bestel direct vanaf je tafel.",
         "cta": "Bekijk menu",
         "footerNote": "Iets niet in orde? Vraag ons personeel."
       },
@@ -2211,6 +2211,10 @@
           "downloadAll": "Alles downloaden (ZIP)",
           "empty": "Je hebt nog geen tafels. Voeg ze toe bij Plattegrond, dan verschijnen hun QR-codes hier.",
           "noCode": "Nog geen QR-code",
+          "missing": "{count, plural, one {# tafel heeft nog geen QR-code.} other {# tafels hebben nog geen QR-code.}}",
+          "create": "QR-codes maken",
+          "creating": "Bezig met maken…",
+          "createFailed": "De QR-codes konden niet worden gemaakt. Probeer het opnieuw.",
           "openAria": "QR-code van tafel {table} bekijken",
           "statusOn": "QR-bestellen aan",
           "statusOff": "QR-bestellen staat uit",
