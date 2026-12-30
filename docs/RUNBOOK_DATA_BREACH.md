@@ -60,7 +60,7 @@ changing variables: Deployments → latest → Redeploy.
 | Key (Vercel variable name) | Where to make a new one | Notes |
 |---|---|---|
 | `SUPABASE_PROD_SERVICE_ROLE_KEY` | Supabase → project **thetafel-prod** → Project Settings → API keys | The most dangerous key. Rotate first if in doubt. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → project **thetafel-website** (signup leads) → API keys | Holds the website signup list. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → project **thetafel-website** (old, paused) → API keys | No longer used by the site. Holds the website signup list from before 30 Dec 2026; newer signups are in `public.signups` in thetafel-prod. |
 | `RESEND_API_KEY` | resend.com → API Keys | Someone could send email as The Tafel. |
 | `RESEND_WEBHOOK_SECRET` | resend.com → Webhooks → our endpoint → rotate signing secret | Lets someone fake bounce reports. |
 | `MOLLIE_API_KEY` | Mollie dashboard → Developers → API keys | Our own subscription billing. |
