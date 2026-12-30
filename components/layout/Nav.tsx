@@ -72,7 +72,7 @@ export default function Nav({ solid = false }: Props) {
 
   return (
     <>
-      <header className={`${s.nav} ${scrolled ? s.scrolled : ''}`}>
+      <header data-app-hide className={`${s.nav} ${scrolled ? s.scrolled : ''}`}>
         <div className={s.stage}>
           <div className={s.pill}>
             <Link href={locale === 'nl' ? '/' : '/en'} className={s.logo} aria-label={t('home')}>

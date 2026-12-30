@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { motion, radius, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { BLOCK_MAX_WIDTH } from '@/hooks/useWideLayout';
 import { useT } from '@/i18n';
 import { IconButton } from '../primitives/IconButton';
 import { Text } from '../primitives/Text';
@@ -86,6 +87,10 @@ export function Sheet({ visible, onDismiss, title, subtitle, children, size = 'h
 const styles = StyleSheet.create({
   wrap: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
+    // Tablets: a centred sheet instead of an edge-to-edge one.
+    width: '100%',
+    maxWidth: BLOCK_MAX_WIDTH,
+    alignSelf: 'center',
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     maxHeight: '88%',

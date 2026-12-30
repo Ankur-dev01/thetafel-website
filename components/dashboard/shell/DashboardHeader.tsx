@@ -70,6 +70,7 @@ export default function DashboardHeader({
         <div className="order-last w-full min-w-0 md:order-none md:w-auto md:flex-1">
           {/* Desktop: dashboard / section / page */}
           <nav
+            data-app-hide
             aria-label={locale === 'en' ? 'Breadcrumb' : 'Kruimelpad'}
             className={`tf-num mb-2.5 truncate text-[13px] text-muted-on-dark ${showLogout ? 'hidden' : 'hidden md:block'}`}
             data-testid="header-breadcrumb"

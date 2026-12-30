@@ -350,7 +350,7 @@ export function BookingSettingsScreen() {
           </View>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>{t('booking_ui.whatsapp')}{isPremium ? '' : ' · Premium'}</Text>
+              <Text>{t('booking_ui.whatsapp')}</Text>
               <Text tone="secondary" variant="caption">
                 {isPremium
                   ? t('booking_ui.whatsappHelp')

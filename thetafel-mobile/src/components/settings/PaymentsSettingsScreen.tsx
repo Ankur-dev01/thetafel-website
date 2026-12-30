@@ -10,7 +10,7 @@
 // the Mollie endpoint itself only resolves for `restaurants.user_id =
 // auth.uid()`, so the server is the real authority regardless.
 
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
 import { Card, EmptyState, ErrorState } from '@/components/composite';
@@ -23,8 +23,7 @@ import { useRestaurantTime } from '@/hooks/useRestaurantTime';
 import { useT } from '@/i18n';
 import { formatDateIn } from '@/lib/time/restaurantTime';
 import { errorMessage } from '@/lib/apiErrors';
-
-const WEB_PAYMENTS_SETTINGS_URL = 'https://www.thetafel.nl/dashboard/settings/payments';
+import { openWebsite, WEB_PATHS } from '@/lib/web';
 
 function statusLabel(status: string, t: (k: string) => string): string {
   switch (status) {
@@ -107,7 +106,7 @@ export function PaymentsSettingsScreen() {
           label={t("settings_fields.openPaymentsOnWeb")}
           icon="external"
           variant="secondary"
-          onPress={() => Linking.openURL(WEB_PAYMENTS_SETTINGS_URL)}
+          onPress={() => openWebsite(WEB_PATHS.payments, locale)}
           style={{ marginTop: spacing.base }}
           fullWidth
         />

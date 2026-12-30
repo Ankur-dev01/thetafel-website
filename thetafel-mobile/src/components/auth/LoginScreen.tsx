@@ -1,4 +1,3 @@
-import * as WebBrowser from 'expo-web-browser';
 import { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -18,12 +17,11 @@ import { Icon } from '@/components/kit';
 import { Button, Input, Text } from '@/components/primitives';
 import { fontFamily, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { BLOCK_MAX_WIDTH } from '@/hooks/useWideLayout';
 import { useT } from '@/i18n';
 import { useAuthStore } from '@/state/authStore';
 
 import { LiveClock, LoginBackdrop, Ticker } from './LoginBackdrop';
-
-const SIGNUP_URL = 'https://www.thetafel.nl';
 
 type Props = {
   onForgotPassword: () => void;
@@ -214,18 +212,12 @@ export function LoginScreen({ onForgotPassword }: Props) {
           </View>
         </Animated.View>
 
-        {/* New restaurant */}
+        {/* Plain text on purpose: the app stores don't allow a link from the
+            app to a page that sells the subscription (the homepage does). */}
         <Animated.View entering={FadeIn.duration(500).delay(800)}>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => {
-              WebBrowser.openBrowserAsync(SIGNUP_URL).catch(() => {});
-            }}
-            style={[styles.signup, { paddingBottom: insets.bottom + spacing.lg }]}>
-            <Text style={styles.signupMuted}>{t('auth.login.newHere')}</Text>
-            <Text style={styles.signupLink}>{t('auth.login.startOn')}</Text>
-            <Icon name="external" size={15} color="#ff8d34" />
-          </Pressable>
+          <Text style={[styles.existingOnly, { paddingBottom: insets.bottom + spacing.lg }]}>
+            {t('auth.login.existingOnly')}
+          </Text>
         </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -234,7 +226,13 @@ export function LoginScreen({ onForgotPassword }: Props) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#101010' },
-  scroll: { flexGrow: 1, paddingHorizontal: spacing.md },
+  scroll: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: BLOCK_MAX_WIDTH,
+    alignSelf: 'center',
+    paddingHorizontal: spacing.md,
+  },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -273,13 +271,11 @@ const styles = StyleSheet.create({
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   keyDisc: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   forgotWrap: { alignSelf: 'flex-end', paddingVertical: 2 },
-  signup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+  existingOnly: {
+    fontFamily: fontFamily.body,
+    fontSize: 14,
+    textAlign: 'center',
     paddingTop: spacing.lg,
+    color: 'rgba(255,246,236,0.6)',
   },
-  signupMuted: { fontFamily: fontFamily.body, fontSize: 14, color: 'rgba(255,246,236,0.6)' },
-  signupLink: { fontFamily: fontFamily.bodySemibold, fontSize: 14, color: '#ff8d34' },
 });

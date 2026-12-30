@@ -24,6 +24,7 @@ export default function BillingPastDueBanner({ locale, offlineDate }: Props) {
   return (
     <div
       role="status"
+      data-app-hide
       data-testid="billing-past-due-banner"
       className="mb-4 flex flex-wrap items-center gap-4 rounded-block bg-ochre p-3 pl-4"
     >

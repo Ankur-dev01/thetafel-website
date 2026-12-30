@@ -11,17 +11,25 @@ export const WEB_PATHS = {
   accountDelete: '/dashboard/settings/account/delete',
   staff: '/dashboard/settings/staff',
   business: '/dashboard/settings/business',
-  billing: '/dashboard/settings/billing',
+  payments: '/dashboard/settings/payments',
   privacy: '/dashboard/settings/privacy',
   branding: '/dashboard/settings/branding',
   privacyPolicy: '/privacybeleid',
   terms: '/algemene-voorwaarden',
 } as const;
 
-/** Absolute website URL for `path` in the app's current language. */
+/**
+ * Absolute website URL for `path` in the app's current language.
+ *
+ * `?app=1` opens the page in the website's "app view" (lib/appView on the
+ * website): no menu, no way to the subscription pages or the homepage. The
+ * app stores reject apps that lead people to a page selling a subscription,
+ * so never link to a billing or pricing page from the app, and never drop
+ * this parameter.
+ */
 export function websiteUrl(path: string, language: string | undefined): string {
   const prefix = language?.startsWith('en') ? '/en' : '';
-  return `${WEBSITE_ORIGIN}${prefix}${path}`;
+  return `${WEBSITE_ORIGIN}${prefix}${path}?app=1`;
 }
 
 /** Open a website page in the in-app browser, matching the app language. */

@@ -12,6 +12,7 @@ import { Logo } from '@/components/brand';
 import { IconButton, Text } from '@/components/primitives';
 import { fontFamily, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
+import { BLOCK_MAX_WIDTH } from '@/hooks/useWideLayout';
 
 import { LoginBackdrop } from './LoginBackdrop';
 
@@ -33,7 +34,7 @@ export function AuthLayout({ eyebrow, title, intro, onBack, backLabel, children 
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <LoginBackdrop />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
         bounces={false}>
         <Animated.View
@@ -73,6 +74,7 @@ export function AuthLayout({ eyebrow, title, intro, onBack, backLabel, children 
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flexGrow: 1, width: '100%', maxWidth: BLOCK_MAX_WIDTH, alignSelf: 'center' },
   shell: {
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,

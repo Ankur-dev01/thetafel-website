@@ -41,6 +41,7 @@ export default function MoreSheet({ open, onClose, locale, items }: MoreSheetPro
 
       {/* Sheet */}
       <div
+        data-app-hide
         role="dialog"
         aria-modal="true"
         aria-label={locale === 'nl' ? 'Meer secties' : 'More sections'}

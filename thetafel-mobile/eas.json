@@ -39,6 +39,7 @@
     },
     "production": {
       "autoIncrement": true,
+      "environment": "production",
       "channel": "production",
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://www.thetafel.nl",
@@ -52,6 +53,11 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    }
   }
 }

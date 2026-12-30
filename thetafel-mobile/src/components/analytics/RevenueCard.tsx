@@ -143,13 +143,10 @@ function RevenueLocked() {
         <View style={styles.lockedHead}>
           <Icon name="star" size={18} color={semantic.tone.attention.fg} />
           <Text variant="overline" style={{ color: semantic.tone.attention.fg }}>
-            {t('analytics_cards.premium')}
+            {t('analytics_cards.revenueLocked')}
           </Text>
         </View>
-        <Text style={{ color: semantic.tone.attention.fg }}>{t('analytics_cards.premiumBody')}</Text>
-        <Text variant="caption" style={{ marginTop: spacing.sm, color: semantic.tone.attention.fg, opacity: 0.75 }}>
-          {t('analytics_cards.premiumUpgrade')}
-        </Text>
+        <Text style={{ color: semantic.tone.attention.fg }}>{t('analytics_cards.revenueLockedBody')}</Text>
       </View>
     </Card>
   );

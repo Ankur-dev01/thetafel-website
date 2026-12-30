@@ -4,7 +4,7 @@ import * as Updates from 'expo-updates';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import type { MeSettingsRow, MeTier } from '@/api/me';
+import type { MeSettingsRow } from '@/api/me';
 import { Card, ListRow, useToast } from '@/components/composite';
 import { Icon, type IconName } from '@/components/kit';
 import { Button, Text } from '@/components/primitives';
@@ -22,13 +22,19 @@ import { useMeStore } from '@/state/meStore';
 // Static registry: every row the server can send via `me.settings_rows`,
 // mapped to its localisation prefix + a navigation action. Rows the mobile
 // app has no native screen for in v1 (account / team / privacy / branding /
-// business / billing) open the matching website page in the in-app browser.
+// business) open the matching website page in the in-app browser.
+//
+// `billing` is left out on purpose: the app stores don't allow the app to
+// lead to a page that sells or changes the subscription. Owners manage it on
+// the website themselves.
+type AppSettingsRow = Exclude<MeSettingsRow, 'billing'>;
+
 type RowSpec =
   | { kind: 'route'; i18nKey: string; href: Parameters<typeof router.push>[0] }
   | { kind: 'web'; i18nKey: string; webPath: string };
 
 // Drawn icon per row (redesign), shown in a soft disc at the row's start.
-const ROW_ICONS: Record<MeSettingsRow, IconName> = {
+const ROW_ICONS: Record<AppSettingsRow, IconName> = {
   account: 'user',
   booking: 'bookings',
   floor: 'floor',
@@ -44,10 +50,9 @@ const ROW_ICONS: Record<MeSettingsRow, IconName> = {
   privacy: 'shield',
   branding: 'brush',
   business: 'invoice',
-  billing: 'euro',
 };
 
-const REGISTRY: Record<MeSettingsRow, RowSpec> = {
+const REGISTRY: Record<AppSettingsRow, RowSpec> = {
   account: { kind: 'web', i18nKey: 'settings.sections.account', webPath: WEB_PATHS.account },
   // Native settings screens:
   booking: { kind: 'route', i18nKey: 'settings.sections.booking', href: '/settings/booking' },
@@ -69,16 +74,7 @@ const REGISTRY: Record<MeSettingsRow, RowSpec> = {
   privacy: { kind: 'web', i18nKey: 'settings.sections.privacy', webPath: WEB_PATHS.privacy },
   branding: { kind: 'web', i18nKey: 'settings.sections.branding', webPath: WEB_PATHS.branding },
   business: { kind: 'web', i18nKey: 'settings.sections.business', webPath: WEB_PATHS.business },
-  billing: { kind: 'web', i18nKey: 'settings.sections.billing', webPath: WEB_PATHS.billing },
 };
-
-function upgradeLabel(tier: MeTier, t: (k: string) => string): string {
-  // Contract §4 gates `guests_*` + `insights_read` behind Plus+, and
-  // `guests_vip` + `insights_revenue` behind Premium.
-  return tier === 'starter'
-    ? t('settings.lockedByTier.plus')
-    : t('settings.lockedByTier.premium');
-}
 
 export default function SettingsHome() {
   const session = useAuthStore((s) => s.session);
@@ -92,7 +88,6 @@ export default function SettingsHome() {
   const isOwner = me?.role === 'owner';
   const rows = me?.settings_rows ?? [];
   const locked = useMemo(() => new Set(me?.locked_by_tier ?? []), [me]);
-  const tier = me?.restaurant.tier ?? 'starter';
 
   async function handleSignOut() {
     await signOut();
@@ -104,8 +99,10 @@ export default function SettingsHome() {
   // APP-11: the Notifications screen is a per-device setting (push permission,
   // new-order sound, haptics), so every role gets it, kitchen included, even
   // when the server's `settings_rows` (restaurant-level permissions) omit it.
-  const serverRows = rows.filter((r) => r !== 'account');
-  const listRows: MeSettingsRow[] =
+  const serverRows = rows.filter(
+    (r): r is AppSettingsRow => r !== 'account' && r in REGISTRY,
+  );
+  const listRows: AppSettingsRow[] =
     me && !serverRows.includes('notifications') ? ['notifications', ...serverRows] : serverRows;
   const hasAccountRow = rows.includes('account');
 
@@ -147,7 +144,7 @@ export default function SettingsHome() {
                   : false;
             const title = t(`${spec.i18nKey}.title`);
             const subtitle = isLocked
-              ? upgradeLabel(tier, t)
+              ? t('settings.lockedByTier.label')
               : t(`${spec.i18nKey}.subtitle`);
             return (
               <View key={rowKey}>
@@ -158,15 +155,9 @@ export default function SettingsHome() {
                   trailing={spec.kind === 'web' ? external : chevron}
                   onPress={() => {
                     if (isLocked) {
-                      // Explain instead of doing nothing. The owner can
-                      // upgrade on the web billing page; others are told who can.
-                      const plan = tier === 'starter' ? 'Plus' : 'Premium';
-                      if (isOwner) {
-                        toast.show(t('settings.lockedByTier.ownerHint', { plan }), 'info');
-                        openWebsite(WEB_PATHS.billing, language);
-                      } else {
-                        toast.show(t('settings.lockedByTier.staffHint', { plan }), 'info');
-                      }
+                      // Explain instead of doing nothing. No plan name, price
+                      // or upgrade link here (app store payment rules).
+                      toast.show(t('settings.lockedByTier.hint'), 'info');
                       return;
                     }
                     if (spec.kind === 'route') router.push(spec.href);
