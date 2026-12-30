@@ -56,6 +56,7 @@ export default function PhoneTabBar({ locale, items }: PhoneTabBarProps) {
       />
 
       <nav
+        data-app-hide
         aria-label={locale === 'nl' ? 'Hoofdnavigatie' : 'Main navigation'}
         className="md:hidden fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 rounded-[30px] bg-ink px-1.5 py-2 shadow-[0_10px_30px_rgba(16,16,16,0.28)]"
       >

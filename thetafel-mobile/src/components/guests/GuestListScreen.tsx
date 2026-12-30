@@ -94,7 +94,7 @@ export function GuestListScreen() {
                   onPress={g.loadMore}
                 />
                 <Text tone="muted" style={styles.footerMeta}>
-                  Showing {g.rows.length} of {g.total}
+                  {t('guests_ui.showing', { shown: g.rows.length, total: g.total })}
                 </Text>
               </View>
             ) : null

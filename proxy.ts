@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { createServerClient } from '@supabase/ssr'
+import { APP_VIEW_HEADER, APP_VIEW_PARAM } from '@/lib/appView/appView'
 import { lookupSlugAliasRest } from '@/lib/restaurants/slugAliasRest'
 
 // next-intl routing config
@@ -72,6 +73,10 @@ export async function proxy(request: NextRequest) {
   // Inject the request pathname so server components (e.g. onboarding layout)
   // can conditionally skip wrappers for auth sub-pages like /set-password.
   response.headers.set('x-pathname', request.nextUrl.pathname)
+  // Opened from the mobile app: the sign-in redirect must keep that (lib/appView/appView.ts).
+  if (request.nextUrl.searchParams.get(APP_VIEW_PARAM) === '1') {
+    response.headers.set(APP_VIEW_HEADER, '1')
+  }
 
   return response
 }

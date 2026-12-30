@@ -34,7 +34,7 @@ export default function SettingsFrame({ locale, links, children }: SettingsFrame
     <div className="xl:grid xl:grid-cols-[minmax(0,700px)_300px] xl:gap-12 2xl:grid-cols-[minmax(0,780px)_320px] 2xl:gap-16">
       <div className="min-w-0">{children}</div>
 
-      <aside className="hidden xl:block" aria-label={t('title')}>
+      <aside data-app-hide className="hidden xl:block" aria-label={t('title')}>
         <div className="sticky top-6 flex flex-col gap-3 pt-6">
           <nav className="tf-page-in rounded-block bg-paper p-3">
             <div className="tf-display px-3 pb-2 pt-2 text-[22px] text-ink">{t('title')}</div>

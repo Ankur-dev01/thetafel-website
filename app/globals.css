@@ -556,3 +556,18 @@
     transform: none !important;
   }
 }
+
+/* App view: pages opened from the mobile app (lib/appView/appView.ts). Hides every way to the
+ * subscription pages and the homepage, which the app stores don't allow an app to lead to. */
+html[data-app-view] [data-app-hide],
+html[data-app-view] a[href*='/settings/billing'],
+html[data-app-view] a[href$='/dashboard/settings'] {
+  display: none !important;
+}
+html[data-app-view] [data-app-full] {
+  padding-left: 0 !important;
+}
+html[data-app-view] a[href='/'],
+html[data-app-view] a[href='/en'] {
+  pointer-events: none;
+}

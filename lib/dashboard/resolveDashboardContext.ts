@@ -10,6 +10,7 @@ import {
 } from '@/lib/supabase/server'
 import type { Database } from '@/packages/db/types'
 import type { StaffRole } from '@/lib/dashboard/nav'
+import { APP_VIEW_HEADER, withAppView } from '@/lib/appView/appView'
 import { canViewPath, homePathFor } from '@/lib/dashboard/permissions'
 import { isDraftSlug } from '@/lib/restaurants/slug'
 import { ensureReadableSlugServer } from '@/lib/restaurants/slugServer'
@@ -73,7 +74,12 @@ async function resolveDashboardContextUncached(
   if (authError || !userId) {
     const hdrs = await headers()
     const pathname = hdrs.get('x-pathname') ?? `${localePrefix}/dashboard`
-    redirect(`${localePrefix}/login?next=${encodeURIComponent(pathname)}`)
+    redirect(
+      withAppView(
+        `${localePrefix}/login?next=${encodeURIComponent(pathname)}`,
+        hdrs.get(APP_VIEW_HEADER) === '1'
+      )
+    )
   }
   const userEmail = typeof claims?.email === 'string' && claims.email ? claims.email : null
 
@@ -161,11 +167,17 @@ async function resolveDashboardContextUncached(
   // role that may not view this path is bounced BEFORE any data is fetched
   // (kitchen → the orders queue, everyone else → Today). The proxy sets
   // x-pathname on every request, including client-side navigations.
-  const requestedPath = (await headers()).get('x-pathname')
+  const requestHeaders = await headers()
+  const requestedPath = requestHeaders.get('x-pathname')
   if (requestedPath) {
     const stripped = requestedPath.replace(/^\/(en|nl)(?=\/|$)/, '') || '/'
     if (stripped.startsWith('/dashboard') && !canViewPath(staff.role, stripped)) {
-      redirect(`${localePrefix}${homePathFor(staff.role)}`)
+      redirect(
+        withAppView(
+          `${localePrefix}${homePathFor(staff.role)}`,
+          requestHeaders.get(APP_VIEW_HEADER) === '1'
+        )
+      )
     }
   }
 

@@ -1,0 +1,4 @@
+# eas.json only says how builds are made and uploaded; nothing in it ends up in
+# the app's native code. Without this line every edit to it (for example adding
+# the App Store id) would cut installed apps off from automatic updates.
+eas.json

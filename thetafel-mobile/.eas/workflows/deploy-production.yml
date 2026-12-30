@@ -1,0 +1,74 @@
+# Ship JS/TS-only changes to the apps installed from Google Play and the App
+# Store, as an over-the-air update on channel "production".
+#
+# Started by hand (or by Claude, on Ankur's word), never by a merge: every
+# merge already reaches the test app through deploy-preview.yml, and this is
+# the step that puts a tested version on restaurants' phones.
+#
+# For each platform:
+#   1. compute the project's fingerprint (the native "shape" of the app);
+#   2. look for a PRODUCTION (store) build with that same fingerprint;
+#   3. found     -> publish the update for that platform;
+#      not found -> that platform is skipped: the native side changed, or there
+#                   is no store build yet, and a new store build is needed.
+# The run fails when neither platform could be updated.
+
+name: Release update to store apps (Android + iOS)
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    environment: production
+
+  get_android_build:
+    name: Find Android store build with this fingerprint
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: android
+      profile: production
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+
+  get_ios_build:
+    name: Find iOS store build with this fingerprint
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: ios
+      profile: production
+      fingerprint_hash: ${{ needs.fingerprint.outputs.ios_fingerprint_hash }}
+
+  update_android:
+    name: Publish Android update to production
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: production
+    params:
+      channel: production
+      platform: android
+
+  update_ios:
+    name: Publish iOS update to production
+    needs: [get_ios_build]
+    if: ${{ needs.get_ios_build.outputs.build_id }}
+    type: update
+    environment: production
+    params:
+      channel: production
+      platform: ios
+
+  no_store_build:
+    name: No matching store build — new build needed
+    needs: [get_android_build, get_ios_build]
+    if: ${{ !needs.get_android_build.outputs.build_id && !needs.get_ios_build.outputs.build_id }}
+    steps:
+      - name: Stop
+        run: |
+          echo "No Android or iOS store build matches this version of the app."
+          echo "Make a new store build with the production profile and upload it to the stores."
+          exit 1

@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 
 import { FloatingTabBar, type TabMeta } from '@/components/shell/FloatingTabBar';
 import { useTheme } from '@/hooks/use-theme';
+import { useSideGutter } from '@/hooks/useWideLayout';
 import { useT } from '@/i18n';
 import { FULL_TAB_ORDER, visibleAppTabs } from '@/lib/appTabs';
 import { useMeStore } from '@/state/meStore';
@@ -25,6 +26,7 @@ import { useMeStore } from '@/state/meStore';
 export default function AppTabs() {
   const { t } = useT();
   const { semantic } = useTheme();
+  const gutter = useSideGutter();
   const me = useMeStore((s) => s.data);
   const activeKeys = visibleAppTabs(me);
 
@@ -43,7 +45,11 @@ export default function AppTabs() {
       screenOptions={{
         headerShown: false,
         animation: 'fade',
-        sceneStyle: { backgroundColor: semantic.bg.default },
+        // Tablets: every screen sits in one centred column on the ink shell.
+        sceneStyle: {
+          backgroundColor: gutter > 0 ? semantic.shell.bg : semantic.bg.default,
+          paddingHorizontal: gutter,
+        },
       }}>
       {FULL_TAB_ORDER.map((key) => (
         <Tabs.Protected key={key} guard={activeKeys.includes(key)}>

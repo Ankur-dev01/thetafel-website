@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Raleway, Jost } from 'next/font/google'
 import PlausibleLoader from '@/components/consent/PlausibleLoader'
 import { PRODUCTION_ORIGIN } from '@/lib/url/publicOrigin'
+import { APP_VIEW_SCRIPT } from '@/lib/appView/appView'
 import { requestLocale } from '@/lib/i18n/requestLocale'
 import nl from '@/messages/nl.json'
 import en from '@/messages/en.json'
@@ -40,8 +41,13 @@ export default async function RootLayout({
 }) {
   const lang = await requestLocale()
   return (
-    <html lang={lang} className={`${raleway.variable} ${jost.variable}`} data-scroll-behavior="smooth">
-      <body>{children}</body>
+    <html lang={lang} className={`${raleway.variable} ${jost.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <body>
+        {/* Pages opened from the mobile app: hides menus and billing links (sets <html data-app-view>,
+            hence suppressHydrationWarning above). */}
+        <script dangerouslySetInnerHTML={{ __html: APP_VIEW_SCRIPT }} />
+        {children}
+      </body>
       <PlausibleLoader />
     </html>
   )

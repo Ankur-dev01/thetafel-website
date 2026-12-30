@@ -33,12 +33,12 @@ export default function MobileShellWrapper({
           (md:max-[1099px] / min-[1100px]) on purpose: two competing
           breakpoint utilities on the same property don't reliably cascade
           (caught in D1.3, broke click targeting). */}
-      <aside className="hidden md:flex md:flex-col fixed top-0 left-0 h-screen max-md:w-0 md:max-[1099px]:w-[72px] min-[1100px]:w-[248px] bg-ink text-sheet overflow-y-auto z-20">
+      <aside data-app-hide className="hidden md:flex md:flex-col fixed top-0 left-0 h-screen max-md:w-0 md:max-[1099px]:w-[72px] min-[1100px]:w-[248px] bg-ink text-sheet overflow-y-auto z-20">
         {sidebar}
       </aside>
 
       {/* Main pane */}
-      <div className="max-md:pl-0 md:max-[1099px]:pl-[72px] min-[1100px]:pl-[248px] min-h-screen flex flex-col">
+      <div data-app-full className="max-md:pl-0 md:max-[1099px]:pl-[72px] min-[1100px]:pl-[248px] min-h-screen flex flex-col">
         {header}
         <main className="flex-1 bg-sheet px-4 pb-32 pt-2 max-md:rounded-t-[32px] md:mr-3 md:mb-3 md:rounded-sheet md:px-7 md:pb-10 md:pt-4">
           {children}

@@ -331,7 +331,7 @@
     "rate_limited": "Te veel acties achter elkaar. Probeer het zo opnieuw.",
     "not_found": "Dit bestaat niet meer. Ververs de lijst.",
     "server": "Er ging iets mis op de server. Probeer het opnieuw.",
-    "upgrade_required": "Dit hoort bij een hoger abonnement.",
+    "upgrade_required": "Dit zit niet in het huidige abonnement van je restaurant.",
     "photo_too_large": "Deze foto is te groot (max. 5 MB).",
     "photo_bad_type": "Dit bestandstype wordt niet ondersteund. Gebruik een JPG-, PNG- of WebP-foto.",
     "photo_too_small": "Deze foto is te klein. De kortste kant moet minstens 400 pixels zijn.",
@@ -360,9 +360,9 @@
   "today": {
     "banners": {
       "pausedManual": "Restaurant gepauzeerd — nieuwe reserveringen zijn uitgeschakeld.",
-      "pausedBilling": "Restaurant gepauzeerd wegens een factureringsprobleem.",
-      "pausedCancelled": "Abonnement opgezegd — restaurant staat op pauze.",
-      "pastDue": "Betaling achterstallig — werk je betaalmethode bij om pauzering te voorkomen.",
+      "pausedBilling": "Je restaurant staat op pauze door een probleem met het account.",
+      "pausedCancelled": "Het account van je restaurant is beëindigd. Het restaurant staat op pauze.",
+      "pastDue": "Een betaling voor het account van je restaurant is niet gelukt.",
       "resume": "Hervatten",
       "pause": "Pauzeren",
       "confirmPauseTitle": "Restaurant pauzeren?",
@@ -518,8 +518,7 @@
       "cardIntro": "Met het account van je restaurant.",
       "showPassword": "Wachtwoord tonen",
       "hidePassword": "Wachtwoord verbergen",
-      "newHere": "Nieuw restaurant?",
-      "startOn": "Begin op thetafel.nl"
+      "existingOnly": "Voor restaurants die al met The Tafel werken."
     },
     "forgot": {
       "title": "Wachtwoord vergeten",
@@ -716,10 +715,6 @@
       "business": {
         "title": "Bedrijfsgegevens",
         "subtitle": "Wettelijke en zakelijke gegevens · op de website"
-      },
-      "billing": {
-        "title": "Abonnement & facturen",
-        "subtitle": "Abonnement, betaalmethode en betaalbewijzen · op de website"
       }
     },
     "legal": {
@@ -734,10 +729,8 @@
       "delete": "Account verwijderen"
     },
     "lockedByTier": {
-      "plus": "Beschikbaar vanaf Plus",
-      "premium": "Beschikbaar vanaf Premium",
-      "ownerHint": "Dit hoort bij {{plan}}. Upgrade via Abonnement & facturen op de website.",
-      "staffHint": "Dit hoort bij {{plan}}. Vraag de eigenaar om te upgraden."
+      "label": "Niet in je huidige abonnement",
+      "hint": "Dit zit niet in het huidige abonnement van je restaurant."
     },
     "appVersion": {
       "line": "Versie {{version}} · {{build}}",
@@ -805,7 +798,7 @@
     "menuLoadFailed": "Menu kon niet worden geladen"
   },
   "analytics_errors": {
-    "plusFeature": "Analytics is een Plus-functie",
+    "plusFeature": "Analytics zit niet in je huidige abonnement",
     "pleaseSignIn": "Log opnieuw in",
     "cannotView": "Je kunt analytics niet bekijken",
     "restaurantNotSetUp": "Restaurant nog niet ingesteld"
@@ -1106,14 +1099,15 @@
     "loadMore": "Meer laden",
     "signIn": "Log opnieuw in",
     "forbidden": "Je kunt gasten niet bekijken",
-    "upgrade": "Upgrade nodig",
+    "upgrade": "Niet in je huidige abonnement",
     "loadErrorTitle": "Gasten konden niet worden geladen",
     "sessionBody": "Je sessie is mogelijk verlopen. Log in en probeer het opnieuw.",
     "forbiddenBody": "Dit account mag de gastenlijst niet bekijken.",
     "loadErrorBody": "De gastenlijst kon niet laden. Trek omlaag of probeer het opnieuw.",
     "count": "{{count}} gasten",
     "countOne": "1 gast",
-    "match": "{{base}} gevonden"
+    "match": "{{base}} gevonden",
+    "showing": "{{shown}} van {{total}} getoond"
   },
   "settings_ui": {
     "unsaved": "Niet-opgeslagen wijzigingen",
@@ -1165,7 +1159,7 @@
     "noShow": "No-shows",
     "emailHelp": "Stuur de dag ervoor een e-mail met het verzoek te bevestigen.",
     "whatsappHelp": "Stuur de dag ervoor een WhatsApp-herinnering.",
-    "whatsappLocked": "Vereist Premium. Upgrade in het webdashboard om dit aan te zetten.",
+    "whatsappLocked": "Zit niet in het huidige abonnement van je restaurant.",
     "reconfirmHelp": "Niet-bevestigde reserveringen worden vóór het slot automatisch geannuleerd.",
     "prepaidHelp": "Reken bij het boeken een aanbetaling voor groepen boven de drempel.",
     "prepaidLocked": "Vereist een geverifieerde Mollie-koppeling. Stel die in via het webdashboard.",
@@ -1211,7 +1205,7 @@
     "noteFailed": "Notitie kon niet worden opgeslagen",
     "vipOn": "Gemarkeerd als VIP",
     "vipOff": "VIP verwijderd",
-    "vipPremium": "VIP is een Premium-functie. Upgrade je abonnement in het webdashboard.",
+    "vipPremium": "Gasten als VIP markeren zit niet in het huidige abonnement van je restaurant.",
     "vipRole": "Alleen een eigenaar of manager kan een gast als VIP markeren.",
     "vipFailed": "VIP kon niet worden bijgewerkt",
     "unnamed": "Gast zonder naam",
@@ -1223,7 +1217,7 @@
     "saving": "Opslaan…",
     "saveNote": "Notitie opslaan",
     "vip": "VIP",
-    "vipHelp": "Markeer vaste gasten voor extra aandacht. Vereist Premium.",
+    "vipHelp": "Markeer vaste gasten voor extra aandacht.",
     "history": "Geschiedenis",
     "optInSince": "Aangemeld · sinds {{date}}",
     "updated": "Bijgewerkt {{date}}",
@@ -1237,7 +1231,7 @@
     "loading": "Laden…",
     "couldNotLoad": "Analyse kon niet worden geladen.",
     "rangeLine": "{{from}} → {{to}} · {{days}} dagen",
-    "errPlus": "Upgrade naar het Plus-abonnement via het webdashboard om bezetting, reserveringspatronen, bestellingen en topgerechten te zien.",
+    "errPlus": "Bezetting, reserveringspatronen, bestellingen en topgerechten zitten niet in het huidige abonnement van je restaurant.",
     "errSession": "Je sessie is mogelijk verlopen. Log in en probeer het opnieuw.",
     "errForbidden": "Dit account heeft geen toegang tot de analyse.",
     "errNoRestaurant": "Deze gebruiker is nog niet aan een restaurant gekoppeld.",
@@ -1285,9 +1279,8 @@
     "notEnough": "Niet genoeg gegevens voor een schatting.",
     "noShowLine": "{{noShows}} no-shows · {{covers}} couverts",
     "avgPerCover": "gem. {{amount}}/couvert",
-    "premium": "Premium-functie",
-    "premiumBody": "Omzet, uitsplitsing per zone en categorie en geschatte no-show-kosten zitten in het Premium-abonnement.",
-    "premiumUpgrade": "Upgrade via het webdashboard om dit te ontgrendelen.",
+    "revenueLocked": "Niet in je huidige abonnement",
+    "revenueLockedBody": "Omzet, uitsplitsing per zone en categorie en geschatte no-show-kosten zitten niet in het huidige abonnement van je restaurant.",
     "topDishes": "Topgerechten",
     "slowMovers": "Langzame verkopers"
   },
@@ -1368,7 +1361,7 @@
     "templateNeedsRestaurant": "Een bevestigingssjabloon moet {restaurant} bevatten als het niet leeg is.",
     "prepaidMin": "De aanbetaling moet minstens {{amount}} zijn.",
     "prepaidThreshold": "Kies vanaf welke groepsgrootte een aanbetaling geldt.",
-    "whatsappPremium": "WhatsApp-herinneringen horen bij het Premium-abonnement. Zet ze uit of upgrade via het webdashboard.",
+    "whatsappPremium": "WhatsApp-herinneringen zitten niet in het huidige abonnement van je restaurant. Zet ze uit om op te slaan.",
     "prepaidMollie": "Aanbetalingen tegen no-shows hebben een geverifieerde Mollie-koppeling nodig. Rond de Mollie-aansluiting af via het webdashboard.",
     "prepTimeInvalid": "Kies een geldige bereidingstijd.",
     "slotIntervalInvalid": "Kies een geldig tijdvak.",

@@ -331,7 +331,7 @@
     "rate_limited": "Too many actions in a row. Try again in a moment.",
     "not_found": "This no longer exists. Refresh the list.",
     "server": "Something went wrong on the server. Please try again.",
-    "upgrade_required": "This is part of a higher plan.",
+    "upgrade_required": "This isn't part of your restaurant's current plan.",
     "photo_too_large": "This photo is too large (max 5 MB).",
     "photo_bad_type": "This file type isn't supported. Use a JPG, PNG or WebP photo.",
     "photo_too_small": "This photo is too small. The shortest side must be at least 400 pixels.",
@@ -360,9 +360,9 @@
   "today": {
     "banners": {
       "pausedManual": "Restaurant paused — new bookings are off.",
-      "pausedBilling": "Restaurant paused due to a billing issue.",
-      "pausedCancelled": "Subscription cancelled — restaurant is paused.",
-      "pastDue": "Payment past due — update your billing to avoid a pause.",
+      "pausedBilling": "Your restaurant is paused because of an account issue.",
+      "pausedCancelled": "Your restaurant's account has ended. The restaurant is paused.",
+      "pastDue": "A payment for your restaurant's account did not go through.",
       "resume": "Resume",
       "pause": "Pause",
       "confirmPauseTitle": "Pause restaurant?",
@@ -518,8 +518,7 @@
       "cardIntro": "Use your restaurant’s account.",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
-      "newHere": "New restaurant?",
-      "startOn": "Start on thetafel.nl"
+      "existingOnly": "For restaurants that already use The Tafel."
     },
     "forgot": {
       "title": "Forgot password",
@@ -716,10 +715,6 @@
       "business": {
         "title": "Business details",
         "subtitle": "Legal and company details · on the website"
-      },
-      "billing": {
-        "title": "Subscription & invoices",
-        "subtitle": "Plan, payment method and receipts · on the website"
       }
     },
     "legal": {
@@ -734,10 +729,8 @@
       "delete": "Delete account"
     },
     "lockedByTier": {
-      "plus": "Available from Plus",
-      "premium": "Available from Premium",
-      "ownerHint": "This is part of {{plan}}. Upgrade under Subscription & invoices on the website.",
-      "staffHint": "This is part of {{plan}}. Ask the owner to upgrade."
+      "label": "Not in your current plan",
+      "hint": "This isn't part of your restaurant's current plan."
     },
     "appVersion": {
       "line": "Version {{version}} · {{build}}",
@@ -805,7 +798,7 @@
     "menuLoadFailed": "Couldn't load the menu"
   },
   "analytics_errors": {
-    "plusFeature": "Analytics is a Plus feature",
+    "plusFeature": "Insights are not in your current plan",
     "pleaseSignIn": "Please sign in again",
     "cannotView": "You can’t view analytics",
     "restaurantNotSetUp": "Restaurant not set up"
@@ -1106,14 +1099,15 @@
     "loadMore": "Load more",
     "signIn": "Please sign in again",
     "forbidden": "You can’t view guests",
-    "upgrade": "Upgrade required",
+    "upgrade": "Not in your current plan",
     "loadErrorTitle": "Could not load guests",
     "sessionBody": "Your session may have expired. Sign in and try again.",
     "forbiddenBody": "This account doesn’t have permission to view the guest list.",
     "loadErrorBody": "The guest list couldn’t load. Pull to refresh or try again.",
     "count": "{{count}} guests",
     "countOne": "1 guest",
-    "match": "{{base}} match"
+    "match": "{{base}} match",
+    "showing": "Showing {{shown}} of {{total}}"
   },
   "settings_ui": {
     "unsaved": "Unsaved changes",
@@ -1165,7 +1159,7 @@
     "noShow": "No-show handling",
     "emailHelp": "Send an email the day before, asking guests to reconfirm.",
     "whatsappHelp": "Send a WhatsApp reminder the day before.",
-    "whatsappLocked": "Requires Premium — upgrade on the web dashboard to enable.",
+    "whatsappLocked": "Not in your restaurant's current plan.",
     "reconfirmHelp": "Bookings that are not reconfirmed auto-cancel before the slot.",
     "prepaidHelp": "Charge a deposit at booking for parties above the threshold.",
     "prepaidLocked": "Requires a verified Mollie connection — set it up on the web dashboard.",
@@ -1211,7 +1205,7 @@
     "noteFailed": "Could not save note",
     "vipOn": "Marked as VIP",
     "vipOff": "VIP removed",
-    "vipPremium": "VIP is a Premium feature — upgrade your plan on the web dashboard.",
+    "vipPremium": "Marking guests as VIP isn't part of your restaurant's current plan.",
     "vipRole": "Only an owner or manager can mark a guest as VIP.",
     "vipFailed": "Could not update VIP",
     "unnamed": "Unnamed guest",
@@ -1223,7 +1217,7 @@
     "saving": "Saving…",
     "saveNote": "Save note",
     "vip": "VIP",
-    "vipHelp": "Mark regulars for extra attention. Requires the Premium plan.",
+    "vipHelp": "Mark regulars for extra attention.",
     "history": "History",
     "optInSince": "Opt-in · since {{date}}",
     "updated": "Updated {{date}}",
@@ -1237,7 +1231,7 @@
     "loading": "Loading…",
     "couldNotLoad": "Could not load analytics.",
     "rangeLine": "{{from}} → {{to}} · {{days}} days",
-    "errPlus": "Upgrade to the Plus plan on the web dashboard to see occupancy, booking patterns, orders and top dishes.",
+    "errPlus": "Occupancy, booking patterns, orders and top dishes aren't part of your restaurant's current plan.",
     "errSession": "Your session may have expired. Sign in and try again.",
     "errForbidden": "This account doesn’t have permission to see analytics.",
     "errNoRestaurant": "This user isn’t linked to a restaurant yet.",
@@ -1285,9 +1279,8 @@
     "notEnough": "Not enough data to estimate.",
     "noShowLine": "{{noShows}} no-shows · {{covers}} covers",
     "avgPerCover": "avg {{amount}}/cover",
-    "premium": "Premium feature",
-    "premiumBody": "Revenue, breakdowns by zone and category, and no-show cost estimates are included with the Premium plan.",
-    "premiumUpgrade": "Upgrade from the web dashboard to unlock.",
+    "revenueLocked": "Not in your current plan",
+    "revenueLockedBody": "Revenue, breakdowns by zone and category, and no-show cost estimates aren't part of your restaurant's current plan.",
     "topDishes": "Top dishes",
     "slowMovers": "Slow movers"
   },
@@ -1368,7 +1361,7 @@
     "templateNeedsRestaurant": "A confirmation template must include {restaurant} when it isn't empty.",
     "prepaidMin": "The deposit must be at least {{amount}}.",
     "prepaidThreshold": "Choose from which party size a deposit applies.",
-    "whatsappPremium": "WhatsApp reminders need the Premium plan. Turn them off or upgrade on the web dashboard.",
+    "whatsappPremium": "WhatsApp reminders aren't part of your restaurant's current plan. Turn them off to save.",
     "prepaidMollie": "No-show deposits need a verified Mollie connection. Finish Mollie onboarding on the web dashboard.",
     "prepTimeInvalid": "Choose a valid preparation time.",
     "slotIntervalInvalid": "Choose a valid slot interval.",

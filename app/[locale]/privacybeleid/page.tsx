@@ -55,7 +55,7 @@ type Props = {
   params: Promise<{ locale: string }>
 }
 
-// Page metadata only (LAUNCH-2 U3); the policy text below is unchanged.
+// Page metadata only (LAUNCH-2 U3).
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'meta' })
@@ -89,7 +89,7 @@ export default async function PrivacybeleidPage({ params }: Props) {
           >
             {isEn ? 'Privacy Policy' : 'Privacybeleid'}
           </h1>
-          <p style={metaStyle}>{isEn ? 'Last updated: 16 July 2026' : 'Laatst bijgewerkt: 16 juli 2026'}</p>
+          <p style={metaStyle}>{isEn ? 'Last updated: 30 December 2026' : 'Laatst bijgewerkt: 30 december 2026'}</p>
 
           {/* Section 1 */}
           <h2 style={headingStyle}>{isEn ? '1. Who are we' : '1. Wie zijn wij'}</h2>
@@ -171,6 +171,39 @@ export default async function PrivacybeleidPage({ params }: Props) {
             )}
           </ul>
 
+          <h3 id="app" style={subHeadingStyle}>
+            {isEn ? 'Data from restaurant staff using the Tafel app' : 'Gegevens van restaurantmedewerkers die de Tafel-app gebruiken'}
+          </h3>
+          <p style={bodyStyle}>
+            {isEn
+              ? 'The Tafel app for iPhone and Android is for restaurants that use The Tafel. It shows the same bookings, orders and guest details as the dashboard on our website. For the app itself we process:'
+              : 'De Tafel-app voor iPhone en Android is bedoeld voor restaurants die The Tafel gebruiken. De app toont dezelfde reserveringen, bestellingen en gastgegevens als het dashboard op onze website. Voor de app zelf verwerken wij:'}
+          </p>
+          <ul style={listStyle}>
+            {isEn ? (
+              <>
+                <li style={{ marginBottom: '6px' }}><strong>Account</strong> — name, email address, language and your role in the restaurant. Your password is only stored in encrypted (hashed) form. You stay signed in through a key kept in the secure storage of your phone.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Notifications</strong> — if you allow them: a notification address for your phone (push token), whether it is an iPhone or an Android phone, and when it was last used. The notifications contain no guest names or contact details.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Photos</strong> — only the photos you take or choose yourself for your menu. The app cannot see the rest of your photo library unless you allow it, and never uses your location or microphone.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Crash reports and speed measurements</strong> — when something goes wrong, and for a small sample of normal use: phone model, system version, app version, a random installation number and technical details of the error. We have switched off the storing of names, email addresses, IP addresses and screenshots. An approximate location (city) can be derived from the connection.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Updates</strong> — the app checks for a new version when it opens. Your IP address, system version and a random installation number are used for this.</li>
+              </>
+            ) : (
+              <>
+                <li style={{ marginBottom: '6px' }}><strong>Account</strong> — naam, e-mailadres, taal en uw rol in het restaurant. Uw wachtwoord wordt alleen versleuteld (gehasht) opgeslagen. U blijft ingelogd via een sleutel in de beveiligde opslag van uw telefoon.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Meldingen</strong> — als u deze toestaat: een meldingsadres van uw telefoon (pushtoken), of het een iPhone of een Android-telefoon is, en wanneer dit voor het laatst is gebruikt. De meldingen bevatten geen namen of contactgegevens van gasten.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Foto’s</strong> — alleen de foto’s die u zelf maakt of kiest voor uw menukaart. De app kan de rest van uw fotobibliotheek niet zien tenzij u dat toestaat, en gebruikt nooit uw locatie of microfoon.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Crashrapporten en snelheidsmetingen</strong> — als er iets misgaat, en bij een kleine steekproef van normaal gebruik: telefoonmodel, systeemversie, appversie, een willekeurig installatienummer en technische details van de fout. Het opslaan van namen, e-mailadressen, IP-adressen en schermafbeeldingen hebben wij uitgeschakeld. Uit de verbinding kan een globale locatie (stad) worden afgeleid.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Updates</strong> — de app controleert bij het openen of er een nieuwe versie is. Hiervoor worden uw IP-adres, systeemversie en een willekeurig installatienummer gebruikt.</li>
+              </>
+            )}
+          </ul>
+          <p style={bodyStyle}>
+            {isEn
+              ? 'The app contains no advertising and does not track you across other apps or websites.'
+              : 'De app bevat geen advertenties en volgt u niet in andere apps of op andere websites.'}
+          </p>
+
           {/* Section 3 */}
           <h2 style={headingStyle}>{isEn ? '3. Why do we use your data' : '3. Waarvoor gebruiken wij uw gegevens'}</h2>
           <p style={bodyStyle}>
@@ -236,12 +269,16 @@ export default async function PrivacybeleidPage({ params }: Props) {
                 <li style={{ marginBottom: '6px' }}><strong>Restaurant sign-up data</strong> — a maximum of 2 years after the last contact with you.</li>
                 <li style={{ marginBottom: '6px' }}><strong>Booking, order and payment records</strong> — 7 years, as required by Dutch tax law (Wet op de Rijksbelastingen, art. 52).</li>
                 <li style={{ marginBottom: '6px' }}><strong>Personal identifiers within those records</strong> — kept until you request deletion. At that point your identifiers are anonymised immediately, and the underlying records remain in anonymised form for the rest of the 7-year retention period.</li>
+                <li style={{ marginBottom: '6px' }}><strong>App notification address (push token)</strong> — until you sign out of the app, your access is removed, or your phone no longer accepts it.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Crash reports and speed measurements</strong> — a maximum of 90 days.</li>
               </>
             ) : (
               <>
                 <li style={{ marginBottom: '6px' }}><strong>Aanmeldgegevens van restaurants</strong> — maximaal 2 jaar na het laatste contact met u.</li>
                 <li style={{ marginBottom: '6px' }}><strong>Boekings-, bestel- en betaalgegevens</strong> — 7 jaar, conform de Nederlandse belastingwetgeving (Wet op de Rijksbelastingen, art. 52).</li>
                 <li style={{ marginBottom: '6px' }}><strong>Persoonsidentificerende gegevens binnen deze records</strong> — bewaard totdat u om verwijdering verzoekt. Op dat moment worden uw identificerende gegevens direct geanonimiseerd, en blijven de onderliggende records in geanonimiseerde vorm bewaard voor de resterende bewaartermijn van 7 jaar.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Meldingsadres van de app (pushtoken)</strong> — totdat u uitlogt in de app, uw toegang wordt ingetrokken of uw telefoon het adres niet meer accepteert.</li>
+                <li style={{ marginBottom: '6px' }}><strong>Crashrapporten en snelheidsmetingen</strong> — maximaal 90 dagen.</li>
               </>
             )}
           </ul>
@@ -260,7 +297,7 @@ export default async function PrivacybeleidPage({ params }: Props) {
                   <strong>Supabase</strong> — storage of submitted form data. Data is stored in the EU (Frankfurt, Germany).
                 </li>
                 <li style={{ marginBottom: '8px' }}>
-                  <strong>Resend</strong> — sending confirmation and notification emails. Resend processes email data in accordance with GDPR and is EU-based.
+                  <strong>Resend</strong> — sending confirmation and notification emails. Resend is a US company and stores the data in the United States. Transfers outside the EU are covered by the EU-US Data Privacy Framework or the EU standard contractual clauses.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>Mollie</strong> — payment processing for bookings and orders. Mollie is EU-based and GDPR-compliant.
@@ -269,16 +306,25 @@ export default async function PrivacybeleidPage({ params }: Props) {
                   <strong>Cloudflare Turnstile</strong> — bot detection on our public forms. Turnstile receives request metadata and your IP address.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
-                  <strong>Vercel</strong> — hosting infrastructure for our website and application. Vercel is EU-based and GDPR-compliant.
+                  <strong>Vercel</strong> — hosting infrastructure for our website and application. Our application runs in the EU (Frankfurt, Germany); Vercel is a US company. Transfers outside the EU are covered by the EU-US Data Privacy Framework or the EU standard contractual clauses.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>Plausible</strong> — anonymous website analytics, only if you have accepted the analytics cookie category. Plausible is EU-based and cookie-free.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
-                  <strong>Upstash Redis</strong> — session state and rate-limit tracking. Upstash is EU-based.
+                  <strong>Upstash Redis</strong> — session state and rate-limit tracking. Upstash is a US company. Transfers outside the EU are covered by the EU-US Data Privacy Framework or the EU standard contractual clauses.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>Meta WhatsApp Cloud API</strong> — order status notifications, only for guests who provide a phone number and opt in. Governed by Meta&apos;s own data processing agreement.
+                </li>
+                <li style={{ marginBottom: '8px' }}>
+                  <strong>Sentry</strong> — crash reports and speed measurements of our website and app. The data is stored in the EU (Frankfurt, Germany); Sentry is a US company. Transfers outside the EU are covered by the EU-US Data Privacy Framework or the EU standard contractual clauses.
+                </li>
+                <li style={{ marginBottom: '8px' }}>
+                  <strong>Expo</strong> — delivery of app notifications and app updates. Expo is a US company. Transfers outside the EU are covered by the EU-US Data Privacy Framework or the EU standard contractual clauses.
+                </li>
+                <li style={{ marginBottom: '8px' }}>
+                  <strong>Google (Firebase Cloud Messaging) and Apple (Apple Push Notification service)</strong> — delivery of notifications to Android phones and iPhones. They receive the push token and the text of the notification.
                 </li>
               </>
             ) : (
@@ -287,7 +333,7 @@ export default async function PrivacybeleidPage({ params }: Props) {
                   <strong>Supabase</strong> — opslag van ingediende formuliergegevens. De gegevens worden opgeslagen in de EU (Frankfurt, Duitsland).
                 </li>
                 <li style={{ marginBottom: '8px' }}>
-                  <strong>Resend</strong> — verzending van bevestigings- en notificatie-e-mails. Resend verwerkt e-mailgegevens conform de AVG/GDPR en is EU-gebaseerd.
+                  <strong>Resend</strong> — verzending van bevestigings- en notificatie-e-mails. Resend is een Amerikaans bedrijf en slaat de gegevens op in de Verenigde Staten. Doorgifte buiten de EU valt onder het EU-VS-kader voor gegevensbescherming (Data Privacy Framework) of de standaardcontractbepalingen van de EU.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>Mollie</strong> — betalingsverwerking voor boekingen en bestellingen. Mollie is EU-gebaseerd en AVG-conform.
@@ -296,16 +342,25 @@ export default async function PrivacybeleidPage({ params }: Props) {
                   <strong>Cloudflare Turnstile</strong> — botdetectie op onze openbare formulieren. Turnstile ontvangt verzoekmetadata en uw IP-adres.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
-                  <strong>Vercel</strong> — hostinginfrastructuur voor onze website en applicatie. Vercel is EU-gebaseerd en AVG-conform.
+                  <strong>Vercel</strong> — hostinginfrastructuur voor onze website en applicatie. Onze applicatie draait in de EU (Frankfurt, Duitsland); Vercel is een Amerikaans bedrijf. Doorgifte buiten de EU valt onder het EU-VS-kader voor gegevensbescherming (Data Privacy Framework) of de standaardcontractbepalingen van de EU.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>Plausible</strong> — anonieme websiteanalyse, uitsluitend als u de cookiecategorie analytics heeft geaccepteerd. Plausible is EU-gebaseerd en cookieloos.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
-                  <strong>Upstash Redis</strong> — sessiestatus en rate-limit tracking. Upstash is EU-gebaseerd.
+                  <strong>Upstash Redis</strong> — sessiestatus en rate-limit tracking. Upstash is een Amerikaans bedrijf. Doorgifte buiten de EU valt onder het EU-VS-kader voor gegevensbescherming (Data Privacy Framework) of de standaardcontractbepalingen van de EU.
                 </li>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>Meta WhatsApp Cloud API</strong> — statusmeldingen van bestellingen, uitsluitend voor gasten die een telefoonnummer opgeven en hiervoor kiezen. Valt onder de eigen verwerkersovereenkomst van Meta.
+                </li>
+                <li style={{ marginBottom: '8px' }}>
+                  <strong>Sentry</strong> — crashrapporten en snelheidsmetingen van onze website en app. De gegevens worden opgeslagen in de EU (Frankfurt, Duitsland); Sentry is een Amerikaans bedrijf. Doorgifte buiten de EU valt onder het EU-VS-kader voor gegevensbescherming (Data Privacy Framework) of de standaardcontractbepalingen van de EU.
+                </li>
+                <li style={{ marginBottom: '8px' }}>
+                  <strong>Expo</strong> — bezorging van appmeldingen en app-updates. Expo is een Amerikaans bedrijf. Doorgifte buiten de EU valt onder het EU-VS-kader voor gegevensbescherming (Data Privacy Framework) of de standaardcontractbepalingen van de EU.
+                </li>
+                <li style={{ marginBottom: '8px' }}>
+                  <strong>Google (Firebase Cloud Messaging) en Apple (Apple Push Notification service)</strong> — bezorging van meldingen op Android-telefoons en iPhones. Zij ontvangen het pushtoken en de tekst van de melding.
                 </li>
               </>
             )}
@@ -368,6 +423,34 @@ export default async function PrivacybeleidPage({ params }: Props) {
               <>
                 Om gebruik te maken van een recht dat een handmatig verzoek vereist, kunt u mailen naar{' '}
                 <a href="mailto:hello@thetafel.nl" style={linkStyle}>hello@thetafel.nl</a>. Wij streven ernaar binnen 30 dagen te reageren.
+              </>
+            )}
+          </p>
+
+          {/* Linked from Google Play (Data safety → account deletion). Keep the id. */}
+          <h3 id="account-verwijderen" style={subHeadingStyle}>
+            {isEn ? 'Deleting your Tafel restaurant account' : 'Uw Tafel-restaurantaccount verwijderen'}
+          </h3>
+          <p style={bodyStyle}>
+            {isEn ? (
+              <>
+                As the owner you can delete the restaurant account yourself: in the Tafel app under Settings, at
+                &apos;Delete account&apos;, or on the website via{' '}
+                <Link href="/en/dashboard/settings/account/delete" style={linkStyle}>the page for deleting your account</Link>{' '}
+                (sign in first). Can you no longer sign in, or are you a staff member? Email{' '}
+                <a href="mailto:hello@thetafel.nl" style={linkStyle}>hello@thetafel.nl</a>.
+                Your restaurant page goes offline, and your login, those of your staff and the push tokens are deleted.
+                We keep invoices, bookings and orders for as long as section 4 describes.
+              </>
+            ) : (
+              <>
+                Als eigenaar kunt u het restaurantaccount zelf verwijderen: in de Tafel-app onder Instellingen, bij
+                &apos;Account verwijderen&apos;, of op de website via{' '}
+                <Link href="/dashboard/settings/account/delete" style={linkStyle}>de pagina om uw account te verwijderen</Link>{' '}
+                (log eerst in). Kunt u niet meer inloggen, of bent u medewerker? Mail dan naar{' '}
+                <a href="mailto:hello@thetafel.nl" style={linkStyle}>hello@thetafel.nl</a>.
+                Uw restaurantpagina gaat offline, en uw login, die van uw medewerkers en de pushtokens worden verwijderd.
+                Facturen, reserveringen en bestellingen bewaren wij zo lang als in paragraaf 4 staat.
               </>
             )}
           </p>

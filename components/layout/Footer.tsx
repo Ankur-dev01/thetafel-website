@@ -39,7 +39,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className={s.footer}>
+    <footer data-app-hide className={s.footer}>
       <div className={s.main}>
         <Image src="/images/home/footer-ring.jpg" alt="" fill sizes="100vw" className={s.ring} />
         <div ref={revealRef} className={`${s.stage} ${s.reveal} ${revealed ? s.revealIn : ''}`}>
