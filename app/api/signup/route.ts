@@ -2,14 +2,10 @@ import { shouldSkipSuppressed } from '@/lib/email/suppressionStore'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { authUserExists } from '@/lib/auth/authUserExists'
+import { saveSignupLead } from '@/lib/auth/saveSignupLead'
 import { Resend } from 'resend'
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
 
 const supabaseProd = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_PROD_URL!,
@@ -42,8 +38,6 @@ export async function POST(request: NextRequest) {
   console.log('ENV CHECK:', {
     prodUrl: process.env.NEXT_PUBLIC_SUPABASE_PROD_URL ? 'SET' : 'MISSING',
     prodKey: process.env.SUPABASE_PROD_SERVICE_ROLE_KEY ? 'SET' : 'MISSING',
-    marketingUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ? 'SET' : 'MISSING',
-    marketingKey: process.env.SUPABASE_SERVICE_ROLE_KEY ? 'SET' : 'MISSING',
     resendKey: process.env.RESEND_API_KEY ? 'SET' : 'MISSING',
     upstashUrl: process.env.UPSTASH_REDIS_REST_URL ? 'SET' : 'MISSING',
   })
@@ -117,23 +111,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { error: dbError } = await supabase.from('signups').insert([
-      {
-        naam,
-        email: email.toLowerCase(),
-        telefoon,
-        restaurant,
-        stad,
-        bron,
-      },
-    ])
-
-    if (dbError) {
-      console.error('Supabase error:', dbError)
-      return NextResponse.json(
-        { error: 'Er is een fout opgetreden. Probeer het opnieuw.' },
-        { status: 500 }
-      )
+    // The lead list is for the team. A failure here must never stop the restaurant from signing up.
+    const lead = await saveSignupLead(supabaseProd, { naam, email, telefoon, restaurant, stad, bron, locale })
+    if (!lead.ok) {
+      console.error('[signup] saving the lead failed, sign-up continues', { code: lead.code })
     }
 
     // Create Supabase Auth user in thetafel-prod
@@ -164,13 +145,18 @@ export async function POST(request: NextRequest) {
         ok: false,
         code: linkError?.code ?? linkError?.status ?? 'no_hashed_token',
       })
+      // Without a link there is no activation e-mail, so don't tell the restaurant that it is on its way.
+      return NextResponse.json(
+        { error: 'Er is een fout opgetreden. Probeer het opnieuw.' },
+        { status: 500 }
+      )
     }
 
     // LAUNCH-5: never mail a hard-bounced / complained address (the signup itself still succeeds).
     const ownerSuppressed = await shouldSkipSuppressed(email, 'signup')
     if (ownerSuppressed) console.warn('[signup] activation email skipped: address is on the suppression list')
 
-    if (!linkError && linkData?.properties?.hashed_token && !ownerSuppressed) {
+    if (!ownerSuppressed) {
       const tokenHash = linkData.properties.hashed_token
       const localePrefix = locale === 'en' ? '/en' : ''
       const magicLink = `${SITE_URL}${localePrefix}/auth/confirm?token_hash=${encodeURIComponent(
