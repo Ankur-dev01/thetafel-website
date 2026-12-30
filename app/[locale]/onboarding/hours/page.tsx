@@ -460,7 +460,7 @@ export default function HoursPage() {
           textTransform: 'uppercase',
           color: 'var(--amber-deep)',
         }}>
-          Step {currentDisplayNum} of {totalSteps} — {heading.slice(0, -1)}
+          {t('stepLabel', { current: currentDisplayNum, total: totalSteps })} — {heading}
         </span>
       </div>
 
@@ -603,7 +603,7 @@ export default function HoursPage() {
             textTransform: 'uppercase',
             color: '#b79a5e',
           }}>
-            Open this week
+            {t('openThisWeek')}
           </div>
           <div style={{
             fontFamily: 'var(--font-raleway), Raleway, sans-serif',
@@ -613,9 +613,9 @@ export default function HoursPage() {
             marginTop: 6,
             color: '#f3e8d2',
           }}>
-            {totalHoursOpen} hrs
+            {t('hoursTotal', { count: totalHoursOpen })}
             <span style={{ color: '#7c6e55', fontSize: 18, fontWeight: 900 }}>
-              {' '}/ {openDaysCount} days
+              {' '}/ {t('daysTotal', { count: openDaysCount })}
             </span>
           </div>
         </div>
@@ -645,7 +645,7 @@ export default function HoursPage() {
         >
           <div /><div /><div /><div />
           <div style={{ position: 'relative', height: 16 }}>
-            {([['6a', 0], ['9a', 15], ['12p', 30], ['3p', 45], ['6p', 60], ['9p', 75], ['12a', 90], ['2a', 100]] as [string, number][]).map(([label, pct]) => (
+            {([['06', 0], ['09', 15], ['12', 30], ['15', 45], ['18', 60], ['21', 75], ['00', 90], ['02', 100]] as [string, number][]).map(([label, pct]) => (
               <span
                 key={label}
                 style={{
@@ -672,6 +672,7 @@ export default function HoursPage() {
           <DayRowV2
             key={dayNum}
             dayLabel={dayLabels[dayNum] ?? String(dayNum)}
+            closedLabel={t('closedDay')}
             config={days[dayNum]!}
             onChange={(changes) => handleDayChange(dayNum, changes)}
             onCopyToAll={() => handleCopyToAll(dayNum)}
@@ -859,11 +860,13 @@ function TimeStepper({
 
 function DayRowV2({
   dayLabel,
+  closedLabel,
   config,
   onChange,
   onCopyToAll,
 }: {
   dayLabel: string
+  closedLabel: string
   config: DayConfig
   onChange: (changes: Partial<DayConfig>) => void
   onCopyToAll: () => void
@@ -984,7 +987,7 @@ function DayRowV2({
             textTransform: 'uppercase',
             color: '#bbac8e',
           }}>
-            CLOSED
+            {closedLabel}
           </div>
         )}
       </div>

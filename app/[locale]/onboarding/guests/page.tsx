@@ -49,7 +49,7 @@ See you soon,
 
 const SAMPLE_GUEST_NAME = 'Jan'
 const SAMPLE_PARTY_SIZE = 4
-const SAMPLE_ADDRESS = 'Dommelstraat 36D, 5611CL Eindhoven'
+const SAMPLE_ADDRESS = 'Voorbeeldstraat 1, 1234 AB Amsterdam'
 
 // Sample slot time comes from a useSyncExternalStore snapshot (see
 // confirmationTemplate.ts) rather than a plain `new Date()` call — avoids a
@@ -304,6 +304,8 @@ export default function GuestsPage() {
   const initials = getInitials(restaurantName)
   const allergyChips = locale === 'nl' ? ALLERGY_CHIPS_NL : ALLERGY_CHIPS_EN
   const occasionChips = locale === 'nl' ? OCCASION_CHIPS_NL : OCCASION_CHIPS_EN
+
+  const guestSeesLabel = locale === 'en' ? 'What the guest sees' : 'Wat de gast ziet'
 
   const stepLabel = locale === 'en'
     ? `Step ${currentDisplayNum} of ${totalSteps} — Reservations`
@@ -623,7 +625,7 @@ export default function GuestsPage() {
                     <div style={{
                       fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 400,
                       fontSize: 12.5, color: '#9a8e7b', marginTop: 1,
-                    }}>to {SAMPLE_GUEST_NAME}</div>
+                    }}>{editingLocale === 'nl' ? 'aan' : 'to'} {SAMPLE_GUEST_NAME}</div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#a8997c', fontSize: 12, flexShrink: 0 }}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -773,6 +775,7 @@ export default function GuestsPage() {
             iconPath="M5 3v8a2 2 0 004 0V3M7 11v10M16 3c-1.5 0-2.5 2-2.5 5s1 4 2.5 4v9"
             title={t('questionAllergiesLabel')}
             description={t('questionAllergiesDescription')}
+            previewLabel={guestSeesLabel}
             isOn={questionAllergies}
             onToggle={handleAllergiesChange}
           >
@@ -784,6 +787,7 @@ export default function GuestsPage() {
             iconPath="M5 11h14v9H5zM3 11h18M12 11V7M12 7a2.5 2.5 0 11-2.2-2.5C11 4.5 12 7 12 7zM12 7a2.5 2.5 0 102.2-2.5C13 4.5 12 7 12 7z"
             title={t('questionOccasionLabel')}
             description={t('questionOccasionDescription')}
+            previewLabel={guestSeesLabel}
             isOn={questionOccasion}
             onToggle={handleOccasionChange}
           >
@@ -795,6 +799,7 @@ export default function GuestsPage() {
             iconPath="M4 5h16v11H8l-4 4zM8 9h8M8 12.5h5"
             title={t('questionRequestsLabel')}
             description={t('questionRequestsDescription')}
+            previewLabel={guestSeesLabel}
             isOn={questionRequests}
             onToggle={handleRequestsChange}
           >
@@ -830,13 +835,14 @@ export default function GuestsPage() {
 // ── QuestionCard ──────────────────────────────────────────────────────────────
 
 function QuestionCard({
-  iconBg, iconColor, iconPath, title, description, isOn, onToggle, children,
+  iconBg, iconColor, iconPath, title, description, previewLabel, isOn, onToggle, children,
 }: {
   iconBg: string
   iconColor: string
   iconPath: string
   title: string
   description: string
+  previewLabel: string
   isOn: boolean
   onToggle: (val: boolean) => void
   children: React.ReactNode
@@ -927,7 +933,7 @@ function QuestionCard({
               fontFamily: 'var(--font-jost), Jost, sans-serif', fontWeight: 700,
               fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#a89a80',
             }}>
-              What the guest sees
+              {previewLabel}
             </span>
           </div>
           {children}

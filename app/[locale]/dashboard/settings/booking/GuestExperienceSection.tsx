@@ -33,7 +33,7 @@ type GuestExperienceSectionProps = {
 // restaurant's own name).
 const SAMPLE_GUEST_NAME = 'Jan';
 const SAMPLE_PARTY_SIZE = 4;
-const SAMPLE_ADDRESS = 'Dommelstraat 36D, 5611CL Eindhoven';
+const SAMPLE_ADDRESS = 'Voorbeeldstraat 1, 1234 AB Amsterdam';
 
 // Sample slot time comes from a useSyncExternalStore snapshot (see
 // confirmationTemplate.ts) rather than a plain `new Date()` call — avoids a
