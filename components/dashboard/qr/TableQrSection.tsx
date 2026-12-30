@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { buttonClasses } from '@/components/dashboard/kit/Button';
+import Button, { buttonClasses } from '@/components/dashboard/kit/Button';
 import Icon from '@/components/dashboard/kit/Icon';
 import Pill from '@/components/dashboard/kit/Pill';
 import TableQrModal, { type TableQrModalTable } from './TableQrModal';
@@ -38,6 +39,27 @@ export default function TableQrSection({
   }, [tables]);
 
   const anyCode = tables.some((x) => x.hasCode);
+  const missing = tables.filter((x) => !x.hasCode).length;
+
+  const router = useRouter();
+  const [creating, setCreating] = useState(false);
+  const [createFailed, setCreateFailed] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const busy = creating || refreshing;
+
+  async function createCodes() {
+    setCreating(true);
+    setCreateFailed(false);
+    try {
+      const res = await fetch('/api/dashboard/qr/generate', { method: 'POST' });
+      if (!res.ok) throw new Error('generate_failed');
+      startRefresh(() => router.refresh());
+    } catch {
+      setCreateFailed(true);
+    } finally {
+      setCreating(false);
+    }
+  }
   const showZoneHeadings = groups.length > 1 || (groups[0]?.zone ?? null) !== null;
 
   return (
@@ -59,6 +81,31 @@ export default function TableQrSection({
           </a>
         )}
       </div>
+
+      {missing > 0 && (
+        <div
+          className="mt-5 flex flex-col gap-3 rounded-row bg-sheet p-4 sm:flex-row sm:items-center sm:justify-between"
+          data-testid="qr-codes-missing"
+        >
+          <div>
+            <p className="text-[14px] leading-relaxed text-ink">{t('missing', { count: missing })}</p>
+            {createFailed && (
+              <p role="alert" className="mt-1 text-[14px] text-danger">
+                {t('createFailed')}
+              </p>
+            )}
+          </div>
+          <Button
+            type="button"
+            onClick={() => void createCodes()}
+            disabled={busy}
+            className="shrink-0"
+            data-testid="qr-codes-create"
+          >
+            {busy ? t('creating') : t('create')}
+          </Button>
+        </div>
+      )}
 
       {tables.length === 0 ? (
         <p className="mt-5 rounded-row bg-sheet px-4 py-3 text-[14px] text-muted" data-testid="qr-codes-empty">

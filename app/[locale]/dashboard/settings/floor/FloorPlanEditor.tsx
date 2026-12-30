@@ -358,6 +358,7 @@ export default function FloorPlanEditor({ initialData }: { initialData: FloorPla
                   seats={table.seats}
                   isBookable={table.isBookable}
                   isQrEnabled={table.isQrEnabled}
+                  isSaved={table.id !== null}
                   onViewQr={
                     table.id && table.hasQrCode
                       ? () => {

@@ -122,8 +122,9 @@ export default function CookieBanner() {
 
   // The restaurant dashboard never prompts by itself: the banner sat on top of
   // dashboard dialogs and sheets. No choice there means no analytics (the
-  // safe default); the cookie-settings link can still reopen it.
-  const isDashboard = /^(?:\/en)?\/dashboard(?:\/|$)/.test(pathname ?? '')
+  // safe default); the cookie-settings link can still reopen it. Same for the
+  // onboarding wizard, where it covered the Continue button of the first page.
+  const isDashboard = /^(?:\/en)?\/(?:dashboard|onboarding)(?:\/|$)/.test(pathname ?? '')
   const visible = !isEmbed && (reopened || (!hasStoredConsent && !dismissedThisSession && !isDashboard))
   if (!visible && !leaving) return null
 

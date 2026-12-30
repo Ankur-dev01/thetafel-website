@@ -544,8 +544,8 @@ export default function ServicePickerPage() {
               display: 'inline-block',
             }} />
             {locale === 'en'
-              ? `Step 1 of ${totalSteps} — Services`
-              : `Stap 1 van ${totalSteps} — Diensten`}
+              ? `Step 1${totalSteps > 0 ? ` of ${totalSteps}` : ''} — Services`
+              : `Stap 1${totalSteps > 0 ? ` van ${totalSteps}` : ''} — Diensten`}
           </div>
 
           {/* Title */}
@@ -587,9 +587,11 @@ export default function ServicePickerPage() {
             color: 'var(--earth)',
           }}>
             01
-            <span style={{ fontSize: '17px', color: 'var(--stone-dim)', letterSpacing: '-0.01em' }}>
-              /{String(totalSteps).padStart(2, '0')}
-            </span>
+            {totalSteps > 0 && (
+              <span style={{ fontSize: '17px', color: 'var(--stone-dim)', letterSpacing: '-0.01em' }}>
+                /{String(totalSteps).padStart(2, '0')}
+              </span>
+            )}
           </div>
           <div style={{
             display: 'flex',

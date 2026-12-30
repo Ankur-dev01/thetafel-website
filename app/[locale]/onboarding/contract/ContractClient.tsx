@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
+import { useState, useEffect, useId, useRef, forwardRef, useImperativeHandle } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import StepFrame from '@/components/onboarding/shell/StepFrame'
@@ -308,10 +308,20 @@ const SignatureCanvas = forwardRef<
     const setupCanvas = () => {
       const rect = canvas.getBoundingClientRect()
       const dpr = window.devicePixelRatio || 1
-      canvas.width = Math.round(rect.width * dpr)
-      canvas.height = Math.round(rect.height * dpr)
-      canvas.style.width = `${rect.width}px`
-      canvas.style.height = `${rect.height}px`
+      const width = Math.round(rect.width * dpr)
+      const height = Math.round(rect.height * dpr)
+      // Phones fire resize when the address bar or keyboard moves. The canvas size is
+      // then unchanged, and resetting it would wipe the signature.
+      if (hasDrawnRef.current && canvas.width === width && canvas.height === height) return
+      // Keep what was drawn when the canvas really changes size (e.g. rotating a phone).
+      const drawn = hasDrawnRef.current ? document.createElement('canvas') : null
+      if (drawn) {
+        drawn.width = canvas.width
+        drawn.height = canvas.height
+        drawn.getContext('2d')?.drawImage(canvas, 0, 0)
+      }
+      canvas.width = width
+      canvas.height = height
       const ctx = canvas.getContext('2d')
       if (!ctx) return
       ctx.scale(dpr, dpr)
@@ -321,6 +331,11 @@ const SignatureCanvas = forwardRef<
       ctx.strokeStyle = '#1e1508'
       ctx.fillStyle = '#ffffff'
       ctx.fillRect(0, 0, rect.width, rect.height)
+      if (drawn) {
+        // Fit without stretching the strokes.
+        const scale = Math.min(width / drawn.width, height / drawn.height)
+        ctx.drawImage(drawn, 0, 0, (drawn.width * scale) / dpr, (drawn.height * scale) / dpr)
+      }
     }
 
     setupCanvas()
@@ -459,8 +474,14 @@ function Checkbox({
   onChange: (v: boolean) => void
   children: React.ReactNode
 }) {
+  const labelId = useId()
   return (
-    <label
+    <div
+      // The whole line toggles the box, except the links to the documents.
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('a')) return
+        onChange(!checked)
+      }}
       style={{
         display: 'flex',
         alignItems: 'flex-start',
@@ -469,7 +490,6 @@ function Checkbox({
       }}
     >
       <span
-        onClick={() => onChange(!checked)}
         style={{
           flexShrink: 0,
           width: '18px',
@@ -487,6 +507,7 @@ function Checkbox({
         }}
         role="checkbox"
         aria-checked={checked}
+        aria-labelledby={labelId}
         tabIndex={0}
         onKeyDown={(e) =>
           (e.key === ' ' || e.key === 'Enter') && onChange(!checked)
@@ -509,6 +530,7 @@ function Checkbox({
         )}
       </span>
       <span
+        id={labelId}
         style={{
           fontFamily: 'var(--font-jost), Jost, sans-serif',
           fontSize: '13px',
@@ -518,7 +540,7 @@ function Checkbox({
       >
         {children}
       </span>
-    </label>
+    </div>
   )
 }
 

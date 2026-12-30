@@ -99,7 +99,7 @@ export default async function ReviewPage({ params }: PageProps) {
               ? 'Mollie verified'
               : status === 'pending'
                 ? 'Mollie verification in progress'
-                : 'Mollie connection initiated',
+                : 'Not connected yet',
           addressLabel: (city: string | null) =>
             city ? `Registered at ${city}` : 'Restaurant details captured',
         }
@@ -123,7 +123,7 @@ export default async function ReviewPage({ params }: PageProps) {
               ? 'Mollie geverifieerd'
               : status === 'pending'
                 ? 'Mollie-verificatie loopt'
-                : 'Mollie-verbinding gestart',
+                : 'Nog niet gekoppeld',
           addressLabel: (city: string | null) =>
             city ? `Geregistreerd in ${city}` : 'Restaurantgegevens vastgelegd',
         }

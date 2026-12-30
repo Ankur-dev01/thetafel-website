@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import StepFrame from '@/components/onboarding/shell/StepFrame'
 
 export type ChecklistRow = {
@@ -49,7 +48,6 @@ const COPY = {
 } as const
 
 export default function ReviewClient({ locale, restaurantId, rows, optionalNudge }: Props) {
-  const router = useRouter()
   const t = COPY[locale]
 
   const [submitting, setSubmitting] = useState(false)
@@ -80,8 +78,9 @@ export default function ReviewClient({ locale, restaurantId, rows, optionalNudge
       }
       // Navigate to the dedicated submitted page. The shell also catches any
       // future /onboarding/* visit and routes there while status = pending_review.
-      router.refresh()
-      router.replace(submittedHref)
+      // A full page load on purpose: router.refresh() made the shell redirect at the
+      // same moment as router.replace(), and the page stayed blank after submitting.
+      window.location.replace(submittedHref)
     } catch (e) {
       console.error('[review] submit failed:', e)
       setError(t.errorGeneric)

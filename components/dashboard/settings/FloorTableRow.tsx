@@ -5,6 +5,7 @@ type FloorTableRowProps = {
   seats: number;
   isBookable: boolean;
   isQrEnabled: boolean;
+  isSaved: boolean;
   /** Opens the table's QR code; null while the row isn't saved yet. */
   onViewQr: (() => void) | null;
   onChangeLabel: (next: string) => void;
@@ -43,6 +44,7 @@ export default function FloorTableRow({
   seats,
   isBookable,
   isQrEnabled,
+  isSaved,
   onViewQr,
   onChangeLabel,
   onChangeSeats,
@@ -140,7 +142,9 @@ export default function FloorTableRow({
               type="checkbox"
               checked={isQrEnabled}
               onChange={(e) => onChangeQrEnabled(e.target.checked)}
-              disabled={disabled}
+              // A new table is always saved with QR ordering off (see the floor
+              // route), so the box only works once the table exists.
+              disabled={disabled || !isSaved}
               data-testid={`${testIdPrefix}-qr-enabled`}
               className="w-4 h-4 accent-tf-orange"
             />

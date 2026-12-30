@@ -128,7 +128,10 @@ export default function SubscriptionPicker({
     );
   }, []);
 
-  const pricing = calculatePricing({ tier: selectedTier, qrPlan, qrTableCount: tableCount });
+  // Checkout charges nothing on Starter, and there is nothing to charge before a plan is
+  // chosen, so a QR pack picked in the QR step must not show up in the total then.
+  const billedQrPlan = selectedTier === null || selectedTier === 'starter' ? null : qrPlan;
+  const pricing = calculatePricing({ tier: selectedTier, qrPlan: billedQrPlan, qrTableCount: tableCount });
   const isQrUnlocked = selectedTier === 'premium';
 
   // ---- Handlers --------------------------------------------------------------

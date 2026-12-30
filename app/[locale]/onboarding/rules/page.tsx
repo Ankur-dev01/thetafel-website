@@ -15,21 +15,79 @@ import { useDraftSave } from '@/lib/onboarding/useDraftSave'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const LEAD_TIME_CHIPS = [
-  { val: '30', label: '30 min' },
-  { val: '60', label: '1 hr' },
-  { val: '120', label: '2 hr' },
-  { val: '240', label: '4 hr' },
-  { val: '1440', label: '1 day' },
-]
+type Locale = 'nl' | 'en'
 
-const WINDOW_CHIPS = [
-  { val: '14', label: '14 d' },
-  { val: '30', label: '30 d' },
-  { val: '60', label: '60 d' },
-  { val: '90', label: '90 d' },
-  { val: '365', label: '1 yr' },
-]
+const LEAD_TIME_CHIPS: Record<Locale, { val: string; label: string }[]> = {
+  nl: [
+    { val: '30', label: '30 min' },
+    { val: '60', label: '1 uur' },
+    { val: '120', label: '2 uur' },
+    { val: '240', label: '4 uur' },
+    { val: '1440', label: '1 dag' },
+  ],
+  en: [
+    { val: '30', label: '30 min' },
+    { val: '60', label: '1 hr' },
+    { val: '120', label: '2 hr' },
+    { val: '240', label: '4 hr' },
+    { val: '1440', label: '1 day' },
+  ],
+}
+
+const WINDOW_CHIPS: Record<Locale, { val: string; label: string }[]> = {
+  nl: [
+    { val: '14', label: '14 d' },
+    { val: '30', label: '30 d' },
+    { val: '60', label: '60 d' },
+    { val: '90', label: '90 d' },
+    { val: '365', label: '1 jaar' },
+  ],
+  en: [
+    { val: '14', label: '14 d' },
+    { val: '30', label: '30 d' },
+    { val: '60', label: '60 d' },
+    { val: '90', label: '90 d' },
+    { val: '365', label: '1 yr' },
+  ],
+}
+
+// The "what guests see" card next to the rules.
+const PREVIEW_COPY = {
+  nl: {
+    title: 'Wat gasten zien',
+    reserve: 'Reserveer een tafel',
+    earliest: 'Eerste tijdstip',
+    until: 'Reserveren kan tot',
+    party: 'Aantal gasten',
+    seatsLeft: 'Vrije plaatsen per tijdslot',
+    noCap: 'Geen limiet',
+    seats: (n: number) => `${n} plaatsen`,
+    waitlist: (on: boolean) => (on ? 'Wachtlijst aan' : 'Wachtlijst uit'),
+    zones: (on: boolean) => (on ? 'Zones aan' : 'Zones uit'),
+    find: 'Zoek een tafel',
+    today: 'Vandaag',
+    tomorrow: 'Morgen',
+    days: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
+    months: ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'],
+  },
+  en: {
+    title: 'What guests see',
+    reserve: 'Reserve a table',
+    earliest: 'Earliest slot',
+    until: 'Booking open until',
+    party: 'Party size',
+    seatsLeft: 'Seats left this slot',
+    noCap: 'No cap',
+    seats: (n: number) => `${n} seats`,
+    waitlist: (on: boolean) => (on ? 'Waitlist on' : 'Waitlist off'),
+    zones: (on: boolean) => (on ? 'Zones on' : 'Zones off'),
+    find: 'Find a table',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  },
+}
 
 const PARTY_MIN = 1
 const PARTY_MAX = 40
@@ -483,13 +541,13 @@ export default function RulesPage() {
         // min_lead_time_minutes
         const ltRaw = parseInteger(r.min_lead_time_minutes, 60)
         const ltStr = String(ltRaw)
-        setLeadTime(LEAD_TIME_CHIPS.some((c) => c.val === ltStr) ? ltStr : '60')
+        setLeadTime(LEAD_TIME_CHIPS.nl.some((c) => c.val === ltStr) ? ltStr : '60')
 
         // booking_window_days
         const wdRaw = parseInteger(r.booking_window_days, 90)
         const wdStr = String(wdRaw)
         setWindowDays(
-          WINDOW_CHIPS.some((c) => c.val === wdStr) ? wdStr : '90'
+          WINDOW_CHIPS.nl.some((c) => c.val === wdStr) ? wdStr : '90'
         )
 
         // max_party_size
@@ -609,8 +667,8 @@ export default function RulesPage() {
 
   const canContinue =
     hydrated &&
-    LEAD_TIME_CHIPS.some((c) => c.val === leadTime) &&
-    WINDOW_CHIPS.some((c) => c.val === windowDays) &&
+    LEAD_TIME_CHIPS.nl.some((c) => c.val === leadTime) &&
+    WINDOW_CHIPS.nl.some((c) => c.val === windowDays) &&
     !submitting
 
   const handleContinue = useCallback(async () => {
@@ -660,6 +718,8 @@ export default function RulesPage() {
 
   // ── Preview computed values ────────────────────────────────────────────────
 
+  const preview = PREVIEW_COPY[locale]
+
   const previewEarliestSlot = useMemo(() => {
     const mins = parseInt(leadTime, 10) || 0
     const future = new Date(Date.now() + mins * 60 * 1000)
@@ -667,23 +727,17 @@ export default function RulesPage() {
     const h = String(future.getHours()).padStart(2, '0')
     const m = String(future.getMinutes()).padStart(2, '0')
     const time = `${h}:${m}`
-    if (future.toDateString() === now.toDateString()) return `Today · ${time}`
+    if (future.toDateString() === now.toDateString()) return `${preview.today} · ${time}`
     const tomorrow = new Date(now.getTime() + 86400000)
-    if (future.toDateString() === tomorrow.toDateString()) return `Tomorrow · ${time}`
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-    return `${days[future.getDay()]} · ${time}`
-  }, [leadTime])
+    if (future.toDateString() === tomorrow.toDateString()) return `${preview.tomorrow} · ${time}`
+    return `${preview.days[future.getDay()]} · ${time}`
+  }, [leadTime, preview])
 
   const previewBookingUntil = useMemo(() => {
     const days = parseInt(windowDays, 10) || 0
     const future = new Date(Date.now() + days * 86400000)
-    const dNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-    const mNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ]
-    return `${dNames[future.getDay()]} ${future.getDate()} ${mNames[future.getMonth()]}`
-  }, [windowDays])
+    return `${preview.days[future.getDay()]} ${future.getDate()} ${preview.months[future.getMonth()]}`
+  }, [windowDays, preview])
 
   // ── Routes ─────────────────────────────────────────────────────────────────
 
@@ -887,7 +941,7 @@ export default function RulesPage() {
               description={t('leadTimeHint')}
             />
             <ChipRow
-              chips={LEAD_TIME_CHIPS}
+              chips={LEAD_TIME_CHIPS[locale]}
               value={leadTime}
               onChange={handleLeadTime}
             />
@@ -912,7 +966,7 @@ export default function RulesPage() {
               description={t('windowHint')}
             />
             <ChipRow
-              chips={WINDOW_CHIPS}
+              chips={WINDOW_CHIPS[locale]}
               value={windowDays}
               onChange={handleWindow}
             />
@@ -1198,7 +1252,7 @@ export default function RulesPage() {
                 color: '#9a8259',
               }}
             >
-              What guests see
+              {preview.title}
             </span>
           </div>
 
@@ -1243,7 +1297,7 @@ export default function RulesPage() {
                       marginBottom: 5,
                     }}
                   >
-                    Reserve a table
+                    {preview.reserve}
                   </div>
                   <div
                     style={{
@@ -1302,7 +1356,7 @@ export default function RulesPage() {
                           marginBottom: 2,
                         }}
                       >
-                        Earliest slot
+                        {preview.earliest}
                       </div>
                       <div
                         style={{
@@ -1358,7 +1412,7 @@ export default function RulesPage() {
                           marginBottom: 2,
                         }}
                       >
-                        Booking open until
+                        {preview.until}
                       </div>
                       <div
                         style={{
@@ -1392,7 +1446,7 @@ export default function RulesPage() {
                         marginBottom: 8,
                       }}
                     >
-                      Party size
+                      {preview.party}
                     </div>
                     <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                       {(() => {
@@ -1470,7 +1524,7 @@ export default function RulesPage() {
                         marginBottom: 6,
                       }}
                     >
-                      Seats left this slot
+                      {preview.seatsLeft}
                     </div>
                     <div
                       style={{
@@ -1481,7 +1535,7 @@ export default function RulesPage() {
                         marginBottom: 8,
                       }}
                     >
-                      {capNoLimit ? 'No cap' : `${capValue} seats`}
+                      {capNoLimit ? preview.noCap : preview.seats(capValue)}
                     </div>
                     <div
                       style={{
@@ -1541,7 +1595,7 @@ export default function RulesPage() {
                           color: waitlist ? '#5a7330' : '#a89a80',
                         }}
                       >
-                        {waitlist ? 'Waitlist on' : 'Waitlist off'}
+                        {preview.waitlist(waitlist)}
                       </span>
                     </div>
 
@@ -1579,7 +1633,7 @@ export default function RulesPage() {
                           color: zonePref ? '#5a7330' : '#a89a80',
                         }}
                       >
-                        {zonePref ? 'Zones on' : 'Zones off'}
+                        {preview.zones(zonePref)}
                       </span>
                     </div>
                   </div>
@@ -1603,7 +1657,7 @@ export default function RulesPage() {
                       cursor: 'default',
                     }}
                   >
-                    Find a table
+                    {preview.find}
                   </button>
                 </div>
               </div>

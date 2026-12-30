@@ -130,7 +130,7 @@ function iconPathFor(code: AllergenCode) {
 }
 
 /**
- * Renders the allergen/spicy icon row. Unknown codes are silently skipped.
+ * Renders the allergen/spicy row: icon plus name. Unknown codes are silently skipped.
  */
 export function AllergenIcons({ codes }: { codes: string[] }) {
   const t = useTranslations('consumer.menu.allergens')
@@ -150,21 +150,28 @@ export function AllergenIcons({ codes }: { codes: string[] }) {
       }}
     >
       {known.map((code) => (
-        <svg
+        // The name stands next to the icon: guests with an allergy can't be
+        // left guessing what a small drawing means, and phones show no title.
+        <span
           key={code}
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          role="img"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '13px', lineHeight: 1.3 }}
         >
-          <title>{t(code)}</title>
-          {iconPathFor(code)}
-        </svg>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ flex: 'none' }}
+          >
+            {iconPathFor(code)}
+          </svg>
+          {t(code)}
+        </span>
       ))}
     </div>
   )
