@@ -41,7 +41,7 @@ const NL: Record<OrderStatus, StatusLabel> = {
   },
   confirmed: {
     title: 'Doorgezet naar de keuken',
-    body: 'De keuken heeft je bestelling gezien en start zo.',
+    body: 'Je bestelling is binnen bij de keuken.',
     tone: 'progress',
   },
   preparing: {

@@ -1245,7 +1245,7 @@
         "close": "Close",
         "editNote": "Edit note",
         "totalLabel": "Total",
-        "vatBreakdown": "incl. 9% VAT",
+        "vatBreakdown": "incl. VAT",
         "checkoutCta": "Continue to checkout",
         "clearCart": "Empty basket",
         "clearConfirm": "Are you sure you want to clear everything?",
@@ -2773,6 +2773,7 @@
           },
           "state": {
             "pending": "Awaiting payment",
+            "scheduled": "Scheduled",
             "paid": "Paid",
             "failed": "Failed",
             "refunded": "Refunded",

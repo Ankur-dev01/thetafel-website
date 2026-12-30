@@ -149,7 +149,7 @@ export default function DeliveryTimeline({
         chip={
           <StatusChip
             tone={state === 'failed' ? 'danger' : state === 'sent' ? 'success' : 'warning'}
-            label={t(`delivery.state.${state === 'scheduled' ? 'pending' : state === 'sent' ? 'sent' : 'failed'}`)}
+            label={t(`delivery.state.${state === 'scheduled' ? 'scheduled' : state === 'sent' ? 'sent' : 'failed'}`)}
           />
         }
         meta={delivery.reminder.at ? formatDateTimeShort(delivery.reminder.at, locale) : undefined}
