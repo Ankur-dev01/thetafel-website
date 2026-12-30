@@ -145,7 +145,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   tickerWrap: { overflow: 'hidden', height: 22 },
-  tickerRow: { flexDirection: 'row', alignSelf: 'flex-start' },
+  // Wider than any screen on purpose: a row as wide as the screen makes each
+  // text shrink to fit and end in "…", so the last words never came by.
+  tickerRow: { flexDirection: 'row', alignSelf: 'flex-start', width: 6000 },
   tickerText: {
     fontFamily: fontFamily.monoMedium,
     fontSize: 12,
