@@ -160,6 +160,27 @@ const COPY = {
   },
 } as const
 
+/** Booking, order and payment statuses share one list: a value means the same in each. */
+const STATUS_LABELS: Record<string, { nl: string; en: string }> = {
+  pending: { nl: 'In afwachting', en: 'Pending' },
+  confirmed: { nl: 'Bevestigd', en: 'Confirmed' },
+  cancelled: { nl: 'Geannuleerd', en: 'Cancelled' },
+  attended: { nl: 'Geweest', en: 'Attended' },
+  no_show: { nl: 'Niet gekomen', en: 'No-show' },
+  preparing: { nl: 'In bereiding', en: 'Preparing' },
+  ready: { nl: 'Klaar', en: 'Ready' },
+  served: { nl: 'Geserveerd', en: 'Served' },
+  completed: { nl: 'Afgerond', en: 'Completed' },
+  paid: { nl: 'Betaald', en: 'Paid' },
+  failed: { nl: 'Mislukt', en: 'Failed' },
+  refunded: { nl: 'Terugbetaald', en: 'Refunded' },
+  partially_refunded: { nl: 'Deels terugbetaald', en: 'Partially refunded' },
+}
+
+function describeStatus(status: string, locale: Locale): string {
+  return STATUS_LABELS[status]?.[locale] ?? status
+}
+
 const AUDIT_EVENT_LABELS: Record<string, { nl: string; en: string }> = {
   'booking.create.succeeded': { nl: 'Reservering geplaatst', en: 'Booking created' },
   'booking.cancelled_by_guest': { nl: 'Annulering aangevraagd', en: 'Cancellation requested' },
@@ -325,7 +346,7 @@ class Layout {
         thickness: 0.5,
         color: STONE,
       })
-      this.y -= rowPad
+      this.y -= rowPad + 4
     }
 
     drawHeaderRow()
@@ -423,13 +444,14 @@ export async function renderDataExportPdf(payload: ExportPayload, locale: Locale
     for (const [restaurantName, rows] of byRestaurant) {
       layout.heading(restaurantName, { size: 12, color: NIGHT })
       for (const line of givenContacts(rows)) layout.paragraph(line, { size: 9, color: STONE })
+      layout.gap(8)
       layout.table(
         [t.booking_date, t.booking_party, t.booking_zone, t.booking_status, t.booking_notes],
         rows.map((b) => [
           formatDate(b.slot_time, locale),
           String(b.party_size),
           b.zone_name ?? '—',
-          b.status,
+          describeStatus(b.status, locale),
           b.guest_note ?? '—',
         ]),
         [0.24, 0.12, 0.16, 0.16, 0.32]
@@ -468,6 +490,7 @@ export async function renderDataExportPdf(payload: ExportPayload, locale: Locale
     for (const [restaurantName, rows] of byRestaurant) {
       layout.heading(restaurantName, { size: 12, color: NIGHT })
       for (const line of givenContacts(rows)) layout.paragraph(line, { size: 9, color: STONE })
+      layout.gap(8)
       layout.table(
         [t.order_date, t.order_type, t.order_items, t.order_total, t.order_status],
         rows.map((o) => [
@@ -475,7 +498,7 @@ export async function renderDataExportPdf(payload: ExportPayload, locale: Locale
           o.order_type === 'qr' ? t.order_type_qr : t.order_type_takeaway,
           (o.items ?? []).map((it) => `${it.quantity}× ${it.name_snapshot}`).join(', ') || '—',
           formatMoney(o.total_cents, o.currency, locale),
-          o.status,
+          describeStatus(o.status, locale),
         ]),
         [0.16, 0.14, 0.4, 0.14, 0.16]
       )
@@ -520,7 +543,7 @@ export async function renderDataExportPdf(payload: ExportPayload, locale: Locale
         formatDate(p.created_at, locale),
         t[PAYMENT_PURPOSE_KEY[p.purpose] ?? 'purpose_deposit'] as string,
         formatMoney(p.amount_cents, p.currency, locale),
-        p.status,
+        describeStatus(p.status, locale),
         p.provider_payment_id ?? '—',
       ]),
       [0.2, 0.24, 0.16, 0.16, 0.24]
