@@ -20,6 +20,7 @@ import { useCan } from '@/hooks/useMe';
 import { useTheme } from '@/hooks/use-theme';
 import { useMollieStatus } from '@/hooks/useMollieStatus';
 import { useRestaurantTime } from '@/hooks/useRestaurantTime';
+import { useMeStore } from '@/state/meStore';
 import { useT } from '@/i18n';
 import { formatDateIn } from '@/lib/time/restaurantTime';
 import { errorMessage } from '@/lib/apiErrors';
@@ -40,11 +41,30 @@ function statusLabel(status: string, t: (k: string) => string): string {
 
 export function PaymentsSettingsScreen() {
   const { t } = useT();
-  const { timeZone, locale } = useRestaurantTime();
   const canManage = useCan('payments_manage');
-  const { data, loading, error, refresh } = useMollieStatus();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
+
+  const me = useMeStore();
+
+  // Without /me we don't know the role yet, so never claim "owner only".
+  if (!me.data) {
+    return (
+      <View style={styles.body}>
+        <Card padding="lg">
+          {me.error ? (
+            <ErrorState
+              title={t('errors_detail.paymentStatus')}
+              message={errorMessage(me.error, t)}
+              onRetry={() => void me.load()}
+            />
+          ) : (
+            <Text tone="secondary">{t('sheets.loadingMollie')}</Text>
+          )}
+        </Card>
+      </View>
+    );
+  }
 
   if (!canManage) {
     return (
@@ -58,6 +78,16 @@ export function PaymentsSettingsScreen() {
       </View>
     );
   }
+
+  return <PaymentsStatus />;
+}
+
+function PaymentsStatus() {
+  const { t } = useT();
+  const { timeZone, locale } = useRestaurantTime();
+  const { data, loading, error, refresh } = useMollieStatus();
+  const { semantic } = useTheme();
+  const styles = useMemo(() => makeStyles(semantic), [semantic]);
 
   return (
     <View style={styles.body}>

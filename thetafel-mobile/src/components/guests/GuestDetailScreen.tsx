@@ -14,6 +14,7 @@ import { palette, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { GUEST_NOTE_MAX, type GuestDetail, type GuestHistoryItem } from '@/api/guests';
 import { useGuestDetail } from '@/hooks/useGuestDetail';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { formatEuros } from '@/lib/format';
 import { useT } from '@/i18n';
 import { errorMessage } from '@/lib/apiErrors';
@@ -63,6 +64,8 @@ export function GuestDetailScreen() {
     <ScrollView
       style={styles.root}
       contentContainerStyle={styles.content}
+      // Without this the first tap on Save only closes the keyboard.
+      keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl
           refreshing={detail.refreshing}
@@ -208,6 +211,9 @@ function NoteCard({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!dirty) setDraft(note ?? '');
   }, [note, dirty]);
+
+  // Leaving with an unsaved note used to lose it without a word.
+  useUnsavedChangesGuard(dirty && draft !== (note ?? ''));
 
   const over = draft.length > GUEST_NOTE_MAX;
   const empty = draft.trim().length === 0;
