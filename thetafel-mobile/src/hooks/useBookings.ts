@@ -18,6 +18,7 @@ import {
 } from '@/api/bookings';
 import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
 import type { BookingsDayPayload } from '@/lib/bookings/types';
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import { restaurantToday } from '@/lib/time/restaurantTime';
 
 import { usePolling } from './usePolling';
@@ -54,17 +55,19 @@ export function todayCivilDate(): string {
 
 export function useBookings(initialDate: string = todayCivilDate()): BookingsState {
   const [civilDate, setCivilDate] = useState(initialDate);
-  const [data, setData] = useState<BookingsDayPayload | null>(null);
-  const [source, setSource] = useState<BookingsSource | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Start from the last copy of this day; the load below refreshes it silently.
+  const [cached] = useState(() => readScreen<BookingsDayPayload>(screenKeys.bookingsDay(initialDate)));
+  const [data, setData] = useState<BookingsDayPayload | null>(cached?.data ?? null);
+  const [source, setSource] = useState<BookingsSource | null>(cached ? 'live' : null);
+  const [loading, setLoading] = useState(!cached);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
-  const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<Date | null>(cached?.fetchedAt ?? null);
   const activeReq = useRef(0);
   const inFlight = useRef(false);
   // See useToday: track the latest payload outside render so a NETWORK
   // failure can be swallowed silently when usable data is already visible.
-  const dataRef = useRef<BookingsDayPayload | null>(null);
+  const dataRef = useRef<BookingsDayPayload | null>(cached?.data ?? null);
   useEffect(() => {
     dataRef.current = data;
   }, [data]);
@@ -82,8 +85,10 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
         setError(null);
       }
       try {
+        const startedIn = screenGeneration();
         const payload = await getBookings(target);
         if (reqId !== activeReq.current) return;
+        writeScreen(screenKeys.bookingsDay(target), payload, startedIn);
         setData(payload);
         // Also after a silent poll: back online, the error must go away by itself.
         setError(null);
@@ -122,10 +127,24 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
     [],
   );
 
-  // Fire the initial fetch on mount and whenever the day changes.
+  // Fire the initial fetch on mount and whenever the day changes. A day seen
+  // before shows at once; any other day starts empty, so the previous day's
+  // bookings never stand under the new date.
   useEffect(() => {
+    const known = readScreen<BookingsDayPayload>(screenKeys.bookingsDay(civilDate));
+    dataRef.current = known?.data ?? null;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load(civilDate, false);
+    setData(known?.data ?? null);
+    setFetchedAt(known?.fetchedAt ?? null);
+    inFlight.current = false; // a request for the previous day must not hold this one back
+    if (known) {
+      setLoading(false);
+      setRefreshing(false);
+      setError(null);
+      void load(civilDate, true, true);
+    } else {
+      void load(civilDate, false);
+    }
   }, [civilDate, load]);
 
   const refresh = useCallback(async () => {

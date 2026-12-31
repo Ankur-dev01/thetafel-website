@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TafelApiError } from '@/api';
 import { getAnalytics } from '@/api/analytics';
 import { useT } from '@/i18n';
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import type { AnalyticsResponse } from '@/types/analytics';
 
 export type AnalyticsRange = '7' | '30' | '90';
@@ -39,17 +40,27 @@ export function useAnalytics(initialRange: AnalyticsRange = '30'): AnalyticsStat
   const load = useCallback(
     async (target: AnalyticsRange, mode: 'initial' | 'refresh' | 'range') => {
       const reqId = ++activeReq.current;
-      if (mode === 'refresh') setRefreshing(true);
+      const key = screenKeys.analytics(target, locale);
+      const known = mode === 'refresh' ? null : readScreen<AnalyticsResponse>(key);
+      if (known) {
+        // Seen before: show it at once and refresh silently.
+        setData(known.data);
+        hasData.current = true;
+        setLoading(false);
+        setChangingRange(false);
+      } else if (mode === 'refresh') setRefreshing(true);
       else if (mode === 'range') setChangingRange(true);
       else setLoading(true);
       setError(null);
       try {
+        const startedIn = screenGeneration();
         const res = await getAnalytics({ range: target, locale });
         if (reqId !== activeReq.current) return;
+        writeScreen(key, res, startedIn);
         setData(res);
         hasData.current = true;
       } catch (err) {
-        if (reqId !== activeReq.current) return;
+        if (reqId !== activeReq.current || known) return;
         const apiErr =
           err instanceof TafelApiError
             ? err

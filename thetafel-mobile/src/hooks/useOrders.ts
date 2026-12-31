@@ -25,6 +25,7 @@ import {
   refundOrder,
 } from '@/api/orders';
 
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import type { OrderStatus, OrdersPayload } from '@/lib/orders/types';
 
 import { usePolling } from './usePolling';
@@ -51,16 +52,20 @@ export type OrdersState = {
 const POLL_INTERVAL_MS = 10_000;
 
 export function useOrders(): OrdersState {
-  const [data, setData] = useState<OrdersPayload | null>(null);
+  // Start from the last list; the load below refreshes it silently. `source`
+  // stays null until the server answers: the new-order chime must not compare
+  // against an old list (useOrderNotifier).
+  const [cached] = useState(() => readScreen<OrdersPayload>(screenKeys.orders));
+  const [data, setData] = useState<OrdersPayload | null>(cached?.data ?? null);
   const [source, setSource] = useState<OrdersSource | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cached);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
-  const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<Date | null>(cached?.fetchedAt ?? null);
 
   const activeReq = useRef(0);
   const inFlight = useRef(false);
-  const dataRef = useRef<OrdersPayload | null>(null);
+  const dataRef = useRef<OrdersPayload | null>(cached?.data ?? null);
   useEffect(() => {
     dataRef.current = data;
   }, [data]);
@@ -77,8 +82,10 @@ export function useOrders(): OrdersState {
       setError(null);
     }
     try {
+      const startedIn = screenGeneration();
       const payload = await getOrders();
       if (reqId !== activeReq.current) return;
+      writeScreen(screenKeys.orders, payload, startedIn);
       setData(payload);
       // Also after a silent poll: back online, the error must go away by itself.
       setError(null);
@@ -115,8 +122,8 @@ export function useOrders(): OrdersState {
 
   // Initial load; then silent polls while the screen is open.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load(false);
+    if (dataRef.current) load(true, true);
+    else load(false);
   }, [load]);
   const poll = useCallback(() => void load(true, true), [load]);
   usePolling(poll, POLL_INTERVAL_MS);

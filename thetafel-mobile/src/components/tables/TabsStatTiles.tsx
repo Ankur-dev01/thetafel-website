@@ -62,7 +62,7 @@ function Tile({
   index: number;
 }) {
   return (
-    <Animated.View entering={FadeInDown.delay(index * 60).duration(320)} style={[styles.tile, { backgroundColor: bg }]}>
+    <Animated.View entering={FadeInDown.delay(index * 20).duration(200)} style={[styles.tile, { backgroundColor: bg }]}>
       <Text numberOfLines={2} style={[styles.label, { color: fg }]}>
         {label}
       </Text>

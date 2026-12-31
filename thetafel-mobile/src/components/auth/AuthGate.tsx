@@ -10,6 +10,8 @@ import {
   registerCurrentToken,
 } from '@/lib/push';
 import { useMeRetry } from '@/hooks/useMeRetry';
+import { useWarmScreens } from '@/hooks/useWarmScreens';
+import { clearScreens } from '@/lib/screenCache';
 import { useOrderAlertSetup } from '@/hooks/useOrderAlertSetup';
 import { attachAuthListener, useAuthStore } from '@/state/authStore';
 import { useMeStore } from '@/state/meStore';
@@ -76,6 +78,8 @@ export function AuthGate({ children }: Props) {
   // foreground so the tab bar / role / plan stay honest after a long sleep.
   useEffect(() => {
     if (status === 'authenticated') {
+      const userId = useAuthStore.getState().session?.user.id;
+      if (userId) void useMeStore.getState().restore(userId);
       void loadMe();
       const sub = AppState.addEventListener('change', (next) => {
         if (next === 'active') void loadMe();
@@ -86,12 +90,16 @@ export function AuthGate({ children }: Props) {
       resetMe();
       // Drop the shared menu cache so the next account never sees it.
       useMenuStore.getState().reset();
+      clearScreens();
     }
     return;
   }, [status, loadMe, resetMe]);
 
   // A failed /me load is tried again by itself (app opened without internet).
   useMeRetry(status === 'authenticated');
+
+  // The other tabs load in the background, so they open without waiting.
+  useWarmScreens(status === 'authenticated');
 
   if (status === 'initializing') return <SessionRestoreSplash />;
   if (status === 'unauthenticated') return <AuthNavigator />;

@@ -6,8 +6,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TafelApiError } from '@/api';
-import { getBookingsList, type BookingsListScope } from '@/api/bookings';
+import { getBookingsList, type BookingsListPage, type BookingsListScope } from '@/api/bookings';
 import { onDataChanged } from '@/lib/dataChanges';
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import type { DayBooking } from '@/lib/bookings/types';
 
 import { usePolling } from './usePolling';
@@ -74,8 +75,16 @@ export function useAllBookings(enabled: boolean): AllBookingsState {
     async (mode: 'initial' | 'refresh') => {
       const gen = ++generation.current;
       busy.current = true;
+      const key = screenKeys.bookingsList(scope, status, query);
+      const known = mode === 'initial' ? readScreen<BookingsListPage>(key) : null;
       if (mode === 'refresh') setRefreshing(true);
-      else {
+      else if (known) {
+        // Seen before with these filters: show that while it refreshes.
+        setBookings(known.data.bookings);
+        setNextOffset(known.data.next_offset);
+        setFetchedAt(known.fetchedAt);
+        setLoading(false);
+      } else {
         // New filters: drop the old rows so they never show under the new chips.
         setBookings([]);
         setNextOffset(null);
@@ -83,14 +92,16 @@ export function useAllBookings(enabled: boolean): AllBookingsState {
       }
       setError(null);
       try {
+        const startedIn = screenGeneration();
         const page = await getBookingsList({ scope, status, q: query });
         if (gen !== generation.current) return;
+        writeScreen(key, page, startedIn);
         setBookings(page.bookings);
         setNextOffset(page.next_offset);
         setFetchedAt(new Date());
       } catch (err) {
         if (gen !== generation.current) return;
-        setError(toApiError(err));
+        if (!known) setError(toApiError(err));
       } finally {
         if (gen === generation.current) {
           busy.current = false;

@@ -1,9 +1,9 @@
 # Ship JS/TS-only changes to the apps installed from Google Play and the App
 # Store, as an over-the-air update on channel "production".
 #
-# Started by hand (or by Claude, on Ankur's word), never by a merge: every
-# merge already reaches the test app through deploy-preview.yml, and this is
-# the step that puts a tested version on restaurants' phones.
+# Runs on every merge to main that touches the app (Ankur, 31 Dec 2026), next
+# to deploy-preview.yml for the test app. So a merge reaches restaurants'
+# phones: test an app change before merging it. Can also be started by hand.
 #
 # For each platform:
 #   1. compute the project's fingerprint (the native "shape" of the app);
@@ -16,6 +16,10 @@
 name: Release update to store apps (Android + iOS)
 
 on:
+  push:
+    branches: ['main']
+    paths:
+      - 'thetafel-mobile/**'
   workflow_dispatch: {}
 
 jobs:

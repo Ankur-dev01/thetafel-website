@@ -7,8 +7,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TafelApiError } from '@/api';
-import { getGuests, type GuestRow } from '@/api/guests';
+import { getGuests, type GuestListPage, type GuestRow } from '@/api/guests';
 import { onDataChanged } from '@/lib/dataChanges';
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 
 export type GuestsState = {
   rows: GuestRow[];
@@ -27,11 +28,13 @@ export type GuestsState = {
 
 export function useGuests(initialQuery = ''): GuestsState {
   const [query, setQueryState] = useState(initialQuery);
-  const [rows, setRows] = useState<GuestRow[]>([]);
-  const [total, setTotal] = useState(0);
+  // Start from the last unfiltered list; the load below refreshes it silently.
+  const [cached] = useState(() => (initialQuery === '' ? readScreen<GuestListPage>(screenKeys.guests) : null));
+  const [rows, setRows] = useState<GuestRow[]>(cached?.data.rows ?? []);
+  const [total, setTotal] = useState(cached?.data.total ?? 0);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(50);
-  const [loading, setLoading] = useState(true);
+  const [pageSize, setPageSize] = useState(cached?.data.pageSize ?? 50);
+  const [loading, setLoading] = useState(!cached);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
@@ -51,8 +54,10 @@ export function useGuests(initialQuery = ''): GuestsState {
       setError(null);
     }
     try {
+      const startedIn = screenGeneration();
       const res = await getGuests({ q, page: 1 });
       if (reqId !== activeReq.current) return;
+      if (q === '') writeScreen(screenKeys.guests, res, startedIn);
       setRows(res.rows);
       setTotal(res.total);
       setPage(res.page);
@@ -77,13 +82,17 @@ export function useGuests(initialQuery = ''): GuestsState {
     }
   }, []);
 
-  // Debounce query → first-page refetch.
+  // Debounce query → first-page refetch. The very first one is silent when the
+  // last list is already on screen.
+  const firstLoad = useRef(true);
   useEffect(() => {
     const t = setTimeout(() => {
-      loadFirst(query.trim(), false);
+      const silent = firstLoad.current && cached !== null && query === initialQuery;
+      firstLoad.current = false;
+      void loadFirst(query.trim(), false, silent);
     }, query === initialQuery ? 0 : 250);
     return () => clearTimeout(t);
-  }, [query, initialQuery, loadFirst]);
+  }, [query, initialQuery, loadFirst, cached]);
 
   const refresh = useCallback(async () => {
     await loadFirst(query.trim(), true);

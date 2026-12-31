@@ -8,7 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { palette } from '@/design-system';
 
 const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90;
-const DURATION = 600;
+const DURATION = 300;
 
 export function AnimatedSplashOverlay() {
   const [animate, setAnimate] = useState(false);

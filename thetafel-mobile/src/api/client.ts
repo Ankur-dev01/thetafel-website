@@ -104,11 +104,20 @@ export type TafelRequestInit = {
 const READ_TIMEOUT_MS = 20_000;
 const WRITE_TIMEOUT_MS = 30_000;
 const UPLOAD_TIMEOUT_MS = 90_000;
+// The SDK itself refreshes from 90 s before the end.
+const TOKEN_MARGIN_MS = 2 * 60_000;
 
 // ── Internals ──────────────────────────────────────────────────────────────
 async function getAccessToken(): Promise<string | null> {
-  // Always ask the SDK — supabase-js handles auto-refresh and returns
-  // whatever is currently valid. Falls back to null when signed out.
+  // The session in memory, while it is clearly still valid. The SDK reads and
+  // decrypts secure storage on every call, one caller at a time, which held up
+  // every request on a phone. The auth listener keeps this copy current.
+  const current = useAuthStore.getState().session;
+  if (current?.expires_at && current.expires_at * 1000 - Date.now() > TOKEN_MARGIN_MS) {
+    return current.access_token;
+  }
+  // Otherwise ask the SDK: it refreshes the token when needed. Falls back to
+  // null when signed out.
   try {
     const { data } = await supabase.auth.getSession();
     return data.session?.access_token ?? null;
@@ -203,6 +212,11 @@ export async function apiRequest<T = unknown>(
   const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}${buildQueryString(query)}`;
 
   const token = await getAccessToken();
+  // Still signed in, but the token could not be renewed: that is a connection
+  // problem, not an ended session (the store has no session then).
+  if (!token && !allowUnauthenticated && useAuthStore.getState().session) {
+    throw await transportError(new Error('token refresh failed'));
+  }
   if (!token && !allowUnauthenticated) {
     throw new TafelApiError(
       'UNAUTHENTICATED',

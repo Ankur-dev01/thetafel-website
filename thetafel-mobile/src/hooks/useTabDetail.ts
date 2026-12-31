@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TafelApiError } from '@/api';
 import { getTabDetail, settleTab, writeOffTab } from '@/api/tabs';
 import { notifyDataChanged, onDataChanged } from '@/lib/dataChanges';
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import type { TabDetailPayload } from '@/lib/tabs/types';
 
 import { usePolling } from './usePolling';
@@ -32,13 +33,15 @@ function toApiError(err: unknown): TafelApiError {
 }
 
 export function useTabDetail(id: string | undefined): TabDetailState {
-  const [data, setData] = useState<TabDetailPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Opened before: show that at once; the load below refreshes it silently.
+  const [cached] = useState(() => readScreen<TabDetailPayload>(id ? screenKeys.tab(id) : null));
+  const [data, setData] = useState<TabDetailPayload | null>(cached?.data ?? null);
+  const [loading, setLoading] = useState(!cached);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
   const activeReq = useRef(0);
   const inFlight = useRef(false);
-  const dataRef = useRef<TabDetailPayload | null>(null);
+  const dataRef = useRef<TabDetailPayload | null>(cached?.data ?? null);
 
   const load = useCallback(
     async (mode: 'initial' | 'refresh' | 'silent') => {
@@ -51,8 +54,10 @@ export function useTabDetail(id: string | undefined): TabDetailState {
       if (mode === 'refresh') setRefreshing(true);
       else if (mode === 'initial') setLoading(!dataRef.current);
       try {
+        const startedIn = screenGeneration();
         const payload = await getTabDetail(id);
         if (reqId !== activeReq.current) return;
+        writeScreen(screenKeys.tab(id), payload, startedIn);
         dataRef.current = payload;
         setData(payload);
         setError(null);
@@ -85,8 +90,7 @@ export function useTabDetail(id: string | undefined): TabDetailState {
   }, [load]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load('initial');
+    void load(dataRef.current ? 'silent' : 'initial');
   }, [load]);
 
   // Only poll while the tab is open; a closed tab no longer changes.

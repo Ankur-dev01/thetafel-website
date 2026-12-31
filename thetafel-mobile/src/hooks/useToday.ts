@@ -15,6 +15,7 @@ import { onDataChanged } from '@/lib/dataChanges';
 import { getToday, TafelApiError, type TodayPayload } from '@/api';
 import { getBookings } from '@/api/bookings';
 import { currentRestaurantTimeZone } from '@/hooks/useRestaurantTime';
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import { addDays, restaurantToday } from '@/lib/time/restaurantTime';
 
 import { usePolling } from './usePolling';
@@ -42,7 +43,9 @@ export type TodayState = {
 async function loadTomorrowCount(): Promise<number | null> {
   try {
     const tomorrow = addDays(restaurantToday(currentRestaurantTimeZone()), 1);
+    const startedIn = screenGeneration();
     const day = await getBookings(tomorrow);
+    writeScreen(screenKeys.bookingsDay(tomorrow), day, startedIn); // Bookings can show it at once
     return day.bookings.filter((b) => b.status === 'pending' || b.status === 'confirmed').length;
   } catch {
     return null;
@@ -51,18 +54,20 @@ async function loadTomorrowCount(): Promise<number | null> {
 
 export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
   const withTomorrow = options.withTomorrow === true;
-  const [data, setData] = useState<TodayPayload | null>(null);
-  const [source, setSource] = useState<TodaySource | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Start from what Today showed last; the load below refreshes it silently.
+  const [cached] = useState(() => readScreen<TodayPayload>(screenKeys.today));
+  const [data, setData] = useState<TodayPayload | null>(cached?.data ?? null);
+  const [source, setSource] = useState<TodaySource | null>(cached ? 'live' : null);
+  const [loading, setLoading] = useState(!cached);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
-  const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<Date | null>(cached?.fetchedAt ?? null);
   const [tomorrowBookingCount, setTomorrowBookingCount] = useState<number | null>(null);
   // Track the latest data outside render so the catch below can decide
   // whether a NETWORK failure has usable prior data to preserve, without
   // adding `data` to `load`'s dependency array (which would recreate the
   // callback on every fetch and re-fire the mount effect).
-  const dataRef = useRef<TodayPayload | null>(null);
+  const dataRef = useRef<TodayPayload | null>(cached?.data ?? null);
   useEffect(() => {
     dataRef.current = data;
   }, [data]);
@@ -80,14 +85,12 @@ export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
       setError(null);
     }
     try {
-      const [payload, tomorrow] = await Promise.all([
-        getToday(),
-        withTomorrow ? loadTomorrowCount() : Promise.resolve(null),
-      ]);
+      const startedIn = screenGeneration();
+      const payload = await getToday();
+      writeScreen(screenKeys.today, payload, startedIn);
       setData(payload);
       // Also after a silent poll: back online, the error must go away by itself.
       setError(null);
-      setTomorrowBookingCount(tomorrow);
       setSource('live');
       setFetchedAt(new Date());
     } catch (err) {
@@ -119,20 +122,32 @@ export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
       setLoading(false);
       setRefreshing(false);
     }
+  }, []);
+
+  // One line at the bottom of the screen, so Today never waits for it. It is
+  // kept out of `load`: /me switches it on a moment after the start, which used
+  // to load all of Today a second time.
+  const loadTomorrow = useCallback(() => {
+    if (withTomorrow) void loadTomorrowCount().then(setTomorrowBookingCount);
   }, [withTomorrow]);
+  useEffect(loadTomorrow, [loadTomorrow]);
 
   // Fire the initial fetch on mount.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load(false);
+    if (dataRef.current) load(true, true);
+    else load(false);
   }, [load]);
 
   const refresh = useCallback(async () => {
+    loadTomorrow();
     await load(true);
-  }, [load]);
+  }, [load, loadTomorrow]);
 
   // Keep the data and "Updated HH:MM" fresh while Today is open (APP-8).
-  const poll = useCallback(() => void load(true, true), [load]);
+  const poll = useCallback(() => {
+    loadTomorrow();
+    void load(true, true);
+  }, [load, loadTomorrow]);
   usePolling(poll, POLL_INTERVAL_MS);
   // Any order/tab/booking change made elsewhere in the app: refresh now
   // instead of waiting for the next 60 s poll (APP-9).
