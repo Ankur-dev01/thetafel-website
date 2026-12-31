@@ -34,7 +34,9 @@ export function AnalyticsScreen() {
     a.loading && !a.data
       ? t('analytics_cards.loading')
       : a.error && !a.data
-        ? t('analytics_cards.couldNotLoad')
+        ? a.error.status === 402
+          ? ''
+          : t('analytics_cards.couldNotLoad')
         : a.data
           ? t('analytics_cards.rangeLine', {
               from: a.data.range.from,

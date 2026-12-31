@@ -917,6 +917,7 @@
     "totalLabel": "Total",
     "paymentStatus": "Payment status: {{status}}",
     "payment": {
+      "open_tab": "on the tab",
       "paid": "paid",
       "pending": "pending",
       "failed": "failed",
@@ -1140,6 +1141,7 @@
     "guestsPlus": "{{count}}+ guests"
   },
   "booking_ui": {
+    "templateHelp": "You can use these codes: {{tokens}}. If you fill in a template, it must contain {{required}}.",
     "whatsapp": "WhatsApp reminders",
     "enablePrepaid": "Enable prepaid deposit",
     "needsMollie": "Needs Mollie",

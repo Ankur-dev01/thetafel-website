@@ -437,9 +437,10 @@ export function BookingSettingsScreen() {
         <Card padding="lg" style={styles.card}>
           <Text variant="h3">{t("inline_text.confirmationTemplates")}</Text>
           <Text variant="caption" tone="secondary">
-            Placeholders: {KNOWN_PLACEHOLDERS.map((p) => `{${p}}`).join(', ')}.
-            {' '}
-            {'{restaurant}'} is required when the template is non-empty.
+            {t('booking_ui.templateHelp', {
+              tokens: KNOWN_PLACEHOLDERS.map((p) => `{${p}}`).join(', '),
+              required: '{restaurant}',
+            })}
           </Text>
           <Input
             label={t("settings_fields.dutchTemplate")}

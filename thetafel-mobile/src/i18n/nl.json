@@ -917,6 +917,7 @@
     "totalLabel": "Totaal",
     "paymentStatus": "Betaalstatus: {{status}}",
     "payment": {
+      "open_tab": "op de rekening",
       "paid": "betaald",
       "pending": "in afwachting",
       "failed": "mislukt",
@@ -1140,6 +1141,7 @@
     "guestsPlus": "{{count}}+ gasten"
   },
   "booking_ui": {
+    "templateHelp": "Je kunt deze codes gebruiken: {{tokens}}. Vul je een sjabloon in, dan moet {{required}} erin staan.",
     "whatsapp": "WhatsApp-herinneringen",
     "enablePrepaid": "Vooruitbetaalde aanbetaling aanzetten",
     "needsMollie": "Mollie nodig",

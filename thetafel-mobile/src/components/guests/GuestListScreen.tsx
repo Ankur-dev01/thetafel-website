@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 
+import type { TafelApiError } from '@/api';
 import { Card, ErrorState } from '@/components/composite';
 import { Button, Input, Text } from '@/components/primitives';
 import { ScreenHeader } from '@/components/shell';
@@ -33,7 +34,7 @@ export function GuestListScreen() {
 
   const subtitle = useMemo(() => {
     if (g.loading) return t('guests_ui.loading');
-    if (g.error) return t('guests_ui.loadError');
+    if (g.error) return g.error.status === 402 ? '' : t('guests_ui.loadError');
     const base = g.total === 1 ? t('guests_ui.countOne') : t('guests_ui.count', { count: g.total });
     return g.query.length > 0 ? t('guests_ui.match', { base }) : base;
   }, [g.loading, g.error, g.total, g.query, t]);
@@ -58,7 +59,7 @@ export function GuestListScreen() {
       {g.error ? (
         <View style={styles.body}>
           <Card>
-            <ErrorStateFromKind kind={g.error.kind} onRetry={g.refresh} />
+            <ErrorStateFromKind error={g.error} onRetry={g.refresh} />
           </Card>
         </View>
       ) : (
@@ -106,21 +107,24 @@ export function GuestListScreen() {
 }
 
 function ErrorStateFromKind({
-  kind,
+  error,
   onRetry,
 }: {
-  kind: string;
+  error: TafelApiError;
   onRetry: () => void;
 }) {
   const { t } = useT();
+  const { kind } = error;
+  // 402: guests aren't part of the restaurant's plan. Trying again won't help, so no retry button.
+  if (error.status === 402) {
+    return <ErrorState title={t('guests_ui.upgrade')} message={t('errors.upgrade_required')} />;
+  }
   const title =
     kind === 'UNAUTHENTICATED'
       ? t('guests_ui.signIn')
       : kind === 'FORBIDDEN'
         ? t('guests_ui.forbidden')
-        : kind === 'UNKNOWN' && (kind as string) === 'upgrade_required'
-          ? t('guests_ui.upgrade')
-          : t('guests_ui.loadErrorTitle');
+        : t('guests_ui.loadErrorTitle');
   const message =
     kind === 'UNAUTHENTICATED'
       ? t('guests_ui.sessionBody')
