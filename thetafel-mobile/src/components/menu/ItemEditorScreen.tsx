@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  Keyboard,
   ScrollView,
   StyleSheet,
   View,
@@ -35,6 +36,8 @@ import { MenuSkeleton } from './MenuSkeleton';
 import { PhotoActionSheet } from './PhotoActionSheet';
 import { VariantsEditor } from './VariantsEditor';
 import { VatPicker } from './VatPicker';
+
+const LEAVE_DELAY_MS = 120;
 
 export function ItemEditorScreen() {
   const safeBottom = useSafeAreaInsets();
@@ -128,8 +131,14 @@ export function ItemEditorScreen() {
     );
   }, [item, initialCategoryId]);
 
+  // Leave a moment later, not in the same update: on Android, dropping the
+  // unsaved-changes guard and removing the screen at once makes the header
+  // redraw on a screen that is already gone, which crashes the whole app.
   useEffect(() => {
-    if (exitAfter) router.back();
+    if (!exitAfter) return;
+    Keyboard.dismiss();
+    const timer = setTimeout(() => router.back(), LEAVE_DELAY_MS);
+    return () => clearTimeout(timer);
   }, [exitAfter]);
 
   const dirty = baseline !== null && formKey !== baseline && !exitAfter;
@@ -153,7 +162,7 @@ export function ItemEditorScreen() {
   const invalidPrice = parsedPriceCents == null;
   const errorFor = (field: string) =>
     touched ? errors.find((e) => e.field === field)?.code : undefined;
-  const canSave = errors.length === 0 && !invalidPrice && !busy;
+  const canSave = errors.length === 0 && !invalidPrice && !busy && !exitAfter;
 
   function surface(err: TafelApiError, fallbackKey: string) {
     toast.show(errorMessage(err, t, fallbackKey), 'error');
@@ -231,8 +240,9 @@ export function ItemEditorScreen() {
   }
 
   // Leaving after a delete: the item is already gone from the refreshed
-  // menu, so render nothing instead of flashing "item not found".
-  if (exitAfter || (busy === 'delete' && !item)) {
+  // menu, so render nothing instead of flashing "item not found". After
+  // creating, the form simply stays until the screen is gone.
+  if (!isCreate && !item && (exitAfter || busy === 'delete')) {
     return <View style={styles.root} />;
   }
 
