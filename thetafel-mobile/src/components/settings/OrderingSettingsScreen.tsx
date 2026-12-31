@@ -17,7 +17,7 @@ import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
-import { formatEuros } from '@/lib/format';
+import { centsForInput, formatEuros } from '@/lib/format';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useOrderingSettings } from '@/hooks/useDashboardSettings';
@@ -40,30 +40,26 @@ function centsFromEuroInput(raw: string): number | null {
   return Math.round(num * 100);
 }
 
-function euroFromCents(cents: number): string {
-  return (cents / 100).toFixed(2);
-}
-
 export function OrderingSettingsScreen() {
   const state = useOrderingSettings();
   const toast = useToast();
   const offline = useIsOffline();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
+  const { t, i18n } = useT();
 
   const initial = state.data?.config ?? null;
   const [payload, setPayload] = useState<OrderingPayload | null>(null);
-  const [minOrderInput, setMinOrderInput] = useState('0.00');
+  const [minOrderInput, setMinOrderInput] = useState('');
 
   // Hydrate form state when server data arrives.
   useEffect(() => {
     if (initial) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setPayload(initial);
-      setMinOrderInput(euroFromCents(initial.takeaway_min_order_cents));
+      setMinOrderInput(centsForInput(initial.takeaway_min_order_cents, i18n.language));
     }
-  }, [initial]);
+  }, [initial, i18n.language]);
 
   const dirty = useMemo(() => {
     if (!payload || !initial) return false;

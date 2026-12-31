@@ -410,7 +410,7 @@ function BookingDetailBody({
         )}
       </Card>
 
-      {booking.booking_ref ? (
+      {booking.booking_ref && booking.status !== 'cancelled' && booking.status !== 'no_show' ? (
         <BookingQrCard
           bookingRef={booking.booking_ref}
           guestName={booking.guest_anonymised ? null : booking.guest_name}

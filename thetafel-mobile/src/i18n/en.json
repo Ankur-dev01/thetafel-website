@@ -720,7 +720,7 @@
     },
     "account": {
       "overline": "ACCOUNT",
-      "sessionNote": "Session persisted in the OS keychain. Sign out to wipe local credentials from this device.",
+      "sessionNote": "You stay signed in on this device. Sign out if someone else is going to use it.",
       "signOut": "Sign out",
       "delete": "Delete account"
     },
@@ -1124,7 +1124,7 @@
     "reservations": "Reservations",
     "takeaway": "Takeaway",
     "qr": "QR ordering",
-    "perService": "Per-service override",
+    "perService": "Separate hours per service",
     "perServiceHelp": "When off, one set of opening hours applies to everything. When on, set separate hours per service (reservations, takeaway, QR).",
     "weekly": "Weekly hours",
     "nextDay": "Closes the next day.",

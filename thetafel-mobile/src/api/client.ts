@@ -99,6 +99,12 @@ export type TafelRequestInit = {
   allowUnauthenticated?: boolean;
 };
 
+// A request on a stalled connection never fails by itself, so a screen would
+// say "loading" forever. Reads give up sooner than saves; photos get longest.
+const READ_TIMEOUT_MS = 20_000;
+const WRITE_TIMEOUT_MS = 30_000;
+const UPLOAD_TIMEOUT_MS = 90_000;
+
 // ── Internals ──────────────────────────────────────────────────────────────
 async function getAccessToken(): Promise<string | null> {
   // Always ask the SDK — supabase-js handles auto-refresh and returns
@@ -220,7 +226,21 @@ export async function apiRequest<T = unknown>(
     ...extraHeaders,
   };
 
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(
+    () => {
+      timedOut = true;
+      controller.abort();
+    },
+    isFormData ? UPLOAD_TIMEOUT_MS : method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS,
+  );
+  const abortFromCaller = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener('abort', abortFromCaller);
+
   let response: Response;
+  let okText = '';
   try {
     response = await fetch(url, {
       method,
@@ -231,19 +251,24 @@ export async function apiRequest<T = unknown>(
           : isFormData
             ? (body as FormData)
             : JSON.stringify(body),
-      signal,
+      signal: controller.signal,
     });
+    // The body can stall as well, so it is read under the same limit.
+    if (response.ok) okText = await response.text();
   } catch (err) {
-    // Network / DNS / abort. We never surface the token here.
-    throw await transportError(err);
+    // Network / DNS / abort. We never surface the token here. Running out of
+    // time is a connection failure, not a cancelled request.
+    throw await transportError(timedOut ? new Error('timeout') : err);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', abortFromCaller);
   }
 
   if (response.ok) {
     // 204 or empty body → return null-ish
-    const text = await response.text();
-    if (!text) return undefined as unknown as T;
+    if (!okText) return undefined as unknown as T;
     try {
-      return JSON.parse(text) as T;
+      return JSON.parse(okText) as T;
     } catch {
       throw new TafelApiError(
         'PARSE',

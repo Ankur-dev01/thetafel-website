@@ -56,7 +56,7 @@ export function CancelOrderSheet({
             variant="ghost"
             onPress={onDismiss}
             disabled={submitting}
-            style={{ flex: 1 }}
+            fullWidth
           />
           <Button
             label={submitting ? t('sheet_text.cancelling') : t('sheet_text.cancelOrder')}
@@ -66,7 +66,7 @@ export function CancelOrderSheet({
               void onConfirm(trimmed.length > 0 ? trimmed : undefined);
             }}
             loading={submitting}
-            style={{ flex: 1 }}
+            fullWidth
           />
         </View>
       </View>
@@ -75,9 +75,11 @@ export function CancelOrderSheet({
 }
 
 const styles = StyleSheet.create({
+  // Stacked: these labels are too long to sit side by side. The action comes
+  // first, "keep" sits at the bottom.
   actions: {
-    flexDirection: 'row',
-    gap: spacing.md,
+    flexDirection: 'column-reverse',
+    gap: spacing.sm,
     marginTop: spacing.sm,
   },
 });

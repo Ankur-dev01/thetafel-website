@@ -28,6 +28,7 @@ import {
 } from '@/lib/menu/validation';
 import { VAT_LOW_BP } from '@/lib/menu/types';
 import { useT } from '@/i18n';
+import { centsForInput } from '@/lib/format';
 import { errorMessage } from '@/lib/apiErrors';
 
 import { DietaryTagPicker } from './DietaryTagPicker';
@@ -47,7 +48,7 @@ export function ItemEditorScreen() {
   const navigation = useNavigation();
   const menu = useMenu();
   const toast = useToast();
-  const { t } = useT();
+  const { t, i18n } = useT();
 
   const isCreate = params.itemId === 'new';
   const item: MenuItem | null = useMemo(() => {
@@ -109,7 +110,7 @@ export function ItemEditorScreen() {
       nameEn: item.name_en ?? '',
       descriptionNl: item.description_nl ?? '',
       descriptionEn: item.description_en ?? '',
-      priceEuros: formatCentsForInput(item.price_cents),
+      priceEuros: centsForInput(item.price_cents, i18n.language),
     };
     setCategoryId(next.categoryId);
     setNameNl(next.nameNl);
@@ -129,7 +130,7 @@ export function ItemEditorScreen() {
         item.visible_takeaway, item.visible_qr,
       ]),
     );
-  }, [item, initialCategoryId]);
+  }, [item, initialCategoryId, i18n.language]);
 
   // Leave a moment later, not in the same update: on Android, dropping the
   // unsaved-changes guard and removing the screen at once makes the header
@@ -419,7 +420,7 @@ export function ItemEditorScreen() {
                 touched && invalidPrice
                   ? t('menu_form.priceFormat')
                   : errorFor('price_cents') === 'price_too_high'
-                    ? t('menu_form.priceMax', { max: (MAX_PRICE_CENTS / 100).toFixed(2) })
+                    ? t('menu_form.priceMax', { max: centsForInput(MAX_PRICE_CENTS, i18n.language) })
                     : errorFor('price_cents') === 'price_negative'
                       ? t('menu_form.priceNegative')
                       : undefined
@@ -576,10 +577,6 @@ function ToggleRow({
       />
     </View>
   );
-}
-
-function formatCentsForInput(cents: number): string {
-  return (cents / 100).toFixed(2);
 }
 
 function parseCentsInput(v: string): number | null {

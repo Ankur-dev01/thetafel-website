@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card, Sheet } from '@/components/composite';
 import { Button, IconButton, Input, Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
-import { formatEuros } from '@/lib/format';
+import { centsForInput, formatEuros } from '@/lib/format';
 import type { MenuItemVariant, VariantPatch } from '@/lib/menu/types';
 import { useT } from '@/i18n';
 import {
@@ -134,7 +134,7 @@ function VariantEditSheet({
   onSubmit: (patch: VariantPatch) => Promise<void> | void;
   onDelete?: () => Promise<void> | void;
 }) {
-  const { t } = useT();
+  const { t, i18n } = useT();
   const [nameNl, setNameNl] = useState('');
   const [deltaEuros, setDeltaEuros] = useState('');
   const [touched, setTouched] = useState(false);
@@ -143,7 +143,7 @@ function VariantEditSheet({
   useEffectSync(visible, () => {
     setNameNl(initial?.name_nl ?? '');
     setDeltaEuros(
-      initial ? formatCentsForInput(initial.price_delta_cents) : '',
+      initial ? centsForInput(initial.price_delta_cents, i18n.language) : '',
     );
     setTouched(false);
   });
@@ -194,7 +194,7 @@ function VariantEditSheet({
             touched && invalidDelta
               ? t('menu_form.deltaFormat')
               : errorFor('price_delta_cents') === 'price_delta_too_extreme'
-                ? t('menu_form.deltaMax', { max: (MAX_PRICE_DELTA_CENTS / 100).toFixed(2) })
+                ? t('menu_form.deltaMax', { max: centsForInput(MAX_PRICE_DELTA_CENTS, i18n.language) })
                 : undefined
           }
         />
@@ -242,12 +242,6 @@ function useEffectSync(trigger: boolean, run: () => void) {
     // identity changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trigger]);
-}
-
-function formatCentsForInput(cents: number): string {
-  const sign = cents < 0 ? '-' : '';
-  const abs = Math.abs(cents);
-  return `${sign}${(abs / 100).toFixed(2)}`;
 }
 
 function parseCentsInput(v: string): number | null {

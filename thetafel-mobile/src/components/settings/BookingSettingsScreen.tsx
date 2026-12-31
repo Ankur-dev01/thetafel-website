@@ -21,7 +21,7 @@ import { Button, Input, Select, Text, Toggle } from '@/components/primitives';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
-import { formatEuros } from '@/lib/format';
+import { centsForInput, formatEuros } from '@/lib/format';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useIsOffline } from '@/hooks/useNetworkStatus';
 import { useBookingSettings } from '@/hooks/useDashboardSettings';
@@ -100,18 +100,13 @@ function centsFromEuroInput(raw: string): number | null {
   return Math.round(num * 100);
 }
 
-function euroFromCents(cents: number | null): string {
-  if (cents == null) return '';
-  return (cents / 100).toFixed(2);
-}
-
 export function BookingSettingsScreen() {
   const state = useBookingSettings();
   const toast = useToast();
   const offline = useIsOffline();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
+  const { t, i18n } = useT();
   const partySizeOptions = usePartySizeOptions();
   const { leadOptions, bookingWindowOptions, prepaidThresholdOptions } = useBookingOptionLists();
 
@@ -124,9 +119,9 @@ export function BookingSettingsScreen() {
     if (initial) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setPayload(initial);
-      setPrepaidAmountInput(euroFromCents(initial.noshow_prepaid_amount_cents));
+      setPrepaidAmountInput(initial.noshow_prepaid_amount_cents == null ? '' : centsForInput(initial.noshow_prepaid_amount_cents, i18n.language));
     }
-  }, [initial]);
+  }, [initial, i18n.language]);
 
   const dirty = useMemo(() => {
     if (!payload || !initial) return false;
@@ -416,7 +411,7 @@ export function BookingSettingsScreen() {
                     setPayload({ ...payload, noshow_prepaid_amount_cents: cents });
                   }
                 }}
-                hint={t('booking_ui.minPerGuest', { amount: (MIN_PREPAID_AMOUNT_CENTS / 100).toFixed(2) })}
+                hint={t('booking_ui.minPerGuest', { amount: centsForInput(MIN_PREPAID_AMOUNT_CENTS, i18n.language) })}
               />
               <Select
                 label={t("settings_fields.appliesToPartiesOf")}

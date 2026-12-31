@@ -662,7 +662,7 @@
       },
       "analytics": {
         "title": "Analytics",
-        "subtitle": "Omzet, dekkingen en topitems"
+        "subtitle": "Omzet, couverts en topitems"
       },
       "notifications": {
         "title": "Meldingen",
@@ -720,7 +720,7 @@
     },
     "account": {
       "overline": "ACCOUNT",
-      "sessionNote": "Sessie wordt opgeslagen in de systeemkluis. Log uit om de lokale gegevens van dit apparaat te wissen.",
+      "sessionNote": "Je blijft ingelogd op dit apparaat. Log uit als iemand anders het gaat gebruiken.",
       "signOut": "Uitloggen",
       "delete": "Account verwijderen"
     },
