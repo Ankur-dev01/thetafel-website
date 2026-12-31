@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TafelApiError } from '@/api';
 import { getOrderHistory } from '@/api/orders';
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import type { OrderHistoryPayload } from '@/lib/orders/types';
 
 export type OrderHistoryState = {
@@ -26,15 +27,21 @@ export function useOrderHistory(date: string): OrderHistoryState {
   const load = useCallback(
     async (isRefresh: boolean) => {
       const reqId = ++reqRef.current;
+      const key = screenKeys.orderHistory(date);
+      // A day seen before shows at once and refreshes silently.
+      const known = isRefresh ? null : readScreen<OrderHistoryPayload>(key);
       if (isRefresh) setRefreshing(true);
-      else setLoading(true);
+      else setLoading(!known);
+      if (known) setData(known.data);
       setError(null);
       try {
+        const startedIn = screenGeneration();
         const payload = await getOrderHistory(date);
         if (reqId !== reqRef.current) return;
+        writeScreen(key, payload, startedIn);
         setData(payload);
       } catch (err) {
-        if (reqId !== reqRef.current) return;
+        if (reqId !== reqRef.current || known) return;
         setError(
           err instanceof TafelApiError ? err : new TafelApiError('UNKNOWN', String(err), 0),
         );

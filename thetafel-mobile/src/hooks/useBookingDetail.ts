@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { notifyDataChanged } from '@/lib/dataChanges';
+import { BOOKINGS_PREFIX, findInScreens } from '@/lib/screenCache';
 
 import { TafelApiError } from '@/api';
 import {
@@ -38,27 +39,37 @@ function toApiError(err: unknown): TafelApiError {
   return err instanceof TafelApiError ? err : new TafelApiError('UNKNOWN', String(err), 0);
 }
 
+/** The row from any bookings list already loaded: the same shape as the detail. */
+function knownBooking(id: string | undefined): DayBooking | null {
+  if (!id) return null;
+  return findInScreens<{ bookings: DayBooking[] }, DayBooking>(BOOKINGS_PREFIX, (screen) =>
+    screen.bookings.find((b) => b.id === id),
+  );
+}
+
 export function useBookingDetail(id: string | undefined): BookingDetailState {
-  const [booking, setBooking] = useState<DayBooking | null>(null);
+  const [booking, setBooking] = useState<DayBooking | null>(() => knownBooking(id));
   const [notFound, setNotFound] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!booking);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
   const activeReq = useRef(0);
-  const bookingRef = useRef<DayBooking | null>(null);
+  const bookingRef = useRef<DayBooking | null>(booking);
   useEffect(() => {
     bookingRef.current = booking;
   }, [booking]);
 
   const load = useCallback(
-    async (isRefresh: boolean) => {
+    // silent = first load with the list's copy already on screen.
+    async (isRefresh: boolean, silent = false) => {
       if (!id) {
         setNotFound(true);
         setLoading(false);
         return;
       }
       const reqId = ++activeReq.current;
-      if (isRefresh) setRefreshing(true);
+      if (silent) setLoading(false);
+      else if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
       try {
@@ -72,7 +83,7 @@ export function useBookingDetail(id: string | undefined): BookingDetailState {
         if (apiErr.kind === 'NOT_FOUND') {
           setBooking(null);
           setNotFound(true);
-        } else if (apiErr.kind === 'NETWORK' && bookingRef.current) {
+        } else if ((silent || apiErr.kind === 'NETWORK') && bookingRef.current) {
           // Keep what is on screen; the offline banner explains why.
         } else {
           setError(apiErr);
@@ -89,8 +100,8 @@ export function useBookingDetail(id: string | undefined): BookingDetailState {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load(false);
-  }, [load]);
+    void load(false, bookingRef.current?.id === id);
+  }, [load, id]);
 
   const refresh = useCallback(() => load(true), [load]);
 

@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TafelApiError } from '@/api';
 import { notifyDataChanged } from '@/lib/dataChanges';
+import { dropScreen, readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import {
   getGuestDetail,
   setGuestNote,
@@ -36,8 +37,10 @@ export type GuestDetailState = {
 };
 
 export function useGuestDetail(id: string | undefined): GuestDetailState {
-  const [data, setData] = useState<GuestDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Opened before: show that at once; the load below refreshes it silently.
+  const [cached] = useState(() => readScreen<GuestDetail>(id ? screenKeys.guest(id) : null));
+  const [data, setData] = useState<GuestDetail | null>(cached?.data ?? null);
+  const [loading, setLoading] = useState(!cached);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
   const [savingNote, setSavingNote] = useState(false);
@@ -45,18 +48,21 @@ export function useGuestDetail(id: string | undefined): GuestDetailState {
   const activeReq = useRef(0);
 
   const load = useCallback(
-    async (isRefresh: boolean) => {
+    async (isRefresh: boolean, silent = false) => {
       if (!id) {
         setLoading(false);
         return;
       }
       const reqId = ++activeReq.current;
-      if (isRefresh) setRefreshing(true);
+      if (silent) setLoading(false);
+      else if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
       try {
+        const startedIn = screenGeneration();
         const res = await getGuestDetail(id);
         if (reqId !== activeReq.current) return;
+        writeScreen(screenKeys.guest(id), res.guest, startedIn);
         setData(res.guest);
       } catch (err) {
         if (reqId !== activeReq.current) return;
@@ -64,6 +70,9 @@ export function useGuestDetail(id: string | undefined): GuestDetailState {
           err instanceof TafelApiError
             ? err
             : new TafelApiError('UNKNOWN', String(err), 0);
+        if (apiErr.kind === 'NOT_FOUND') dropScreen(screenKeys.guest(id));
+        // A failed silent refresh keeps the copy on screen; pull down to retry.
+        else if (silent) return;
         setError(apiErr);
       } finally {
         if (reqId === activeReq.current) {
@@ -78,8 +87,8 @@ export function useGuestDetail(id: string | undefined): GuestDetailState {
   // Fire the initial fetch on mount.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load(false);
-  }, [load]);
+    void load(false, cached !== null);
+  }, [load, cached]);
 
   const refresh = useCallback(async () => {
     await load(true);
@@ -94,6 +103,7 @@ export function useGuestDetail(id: string | undefined): GuestDetailState {
         };
       }
       setSavingNote(true);
+      dropScreen(screenKeys.guest(id)); // the copy has the old note
       try {
         const res = await setGuestNote(id, note);
         // Server returns {note, updatedAt}; patch the current detail so the
@@ -125,6 +135,7 @@ export function useGuestDetail(id: string | undefined): GuestDetailState {
         };
       }
       setTogglingVip(true);
+      dropScreen(screenKeys.guest(id));
       try {
         const res = await setGuestVip(id, next);
         setData((prev) => (prev ? { ...prev, vip: res.vip } : prev));

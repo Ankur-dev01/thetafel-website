@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { AppState, Platform } from 'react-native';
@@ -121,6 +121,17 @@ function subscribeToAppState() {
   supabase.auth.startAutoRefresh();
 }
 subscribeToAppState();
+
+/** The session as the SDK stored it, possibly expired. Never goes online. */
+export async function readStoredSession(): Promise<Session | null> {
+  try {
+    const raw = await storage.getItem('tafel.auth');
+    const session = raw ? (JSON.parse(raw) as Session) : null;
+    return session?.access_token && session.refresh_token && session.user?.id ? session : null;
+  } catch {
+    return null;
+  }
+}
 
 // Wipes every SecureStore item Supabase may have written under our storageKey.
 export async function wipeAuthStorage(): Promise<void> {

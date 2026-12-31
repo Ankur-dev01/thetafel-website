@@ -88,7 +88,7 @@ function Tile({
   }[tone];
   return (
     <Animated.View
-      entering={FadeInDown.delay(60 * index).duration(360)}
+      entering={FadeInDown.delay(20 * index).duration(200)}
       accessible
       accessibilityLabel={`${label}: ${primary}, ${secondary}`}
       style={[styles.tile, { backgroundColor: c.bg }, tone === 'card' && { borderWidth: 1, borderColor: semantic.border.default }]}>

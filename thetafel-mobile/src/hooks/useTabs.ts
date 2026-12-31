@@ -11,6 +11,7 @@ import { notifyDataChanged, onDataChanged } from '@/lib/dataChanges';
 import { TafelApiError } from '@/api';
 import { getTabs, settleTab, writeOffTab } from '@/api/tabs';
 
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 import type { TabsPayload } from '@/lib/tabs/types';
 
 import { usePolling } from './usePolling';
@@ -35,16 +36,18 @@ export type TabsState = {
 const POLL_INTERVAL_MS = 30_000;
 
 export function useTabs(): TabsState {
-  const [data, setData] = useState<TabsPayload | null>(null);
-  const [source, setSource] = useState<TabsSource | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Start from the last list; the load below refreshes it silently.
+  const [cached] = useState(() => readScreen<TabsPayload>(screenKeys.tabs));
+  const [data, setData] = useState<TabsPayload | null>(cached?.data ?? null);
+  const [source, setSource] = useState<TabsSource | null>(cached ? 'live' : null);
+  const [loading, setLoading] = useState(!cached);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
-  const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<Date | null>(cached?.fetchedAt ?? null);
 
   const activeReq = useRef(0);
   const inFlight = useRef(false);
-  const dataRef = useRef<TabsPayload | null>(null);
+  const dataRef = useRef<TabsPayload | null>(cached?.data ?? null);
 
   // 'initial': skeleton while there is no data. 'refresh': pull-to-refresh
   // spinner. 'silent': background poll or sync after a change; no spinner,
@@ -56,8 +59,10 @@ export function useTabs(): TabsState {
     else if (mode === 'initial') setLoading(!dataRef.current);
     if (mode !== 'silent') setError(null);
     try {
+      const startedIn = screenGeneration();
       const payload = await getTabs();
       if (reqId !== activeReq.current) return;
+      writeScreen(screenKeys.tabs, payload, startedIn);
       dataRef.current = payload;
       setData(payload);
       setSource('live');
@@ -99,8 +104,7 @@ export function useTabs(): TabsState {
   }, [load]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load('initial');
+    void load(dataRef.current ? 'silent' : 'initial');
   }, [load]);
 
   // Polls only while the screen is focused and the app is in the

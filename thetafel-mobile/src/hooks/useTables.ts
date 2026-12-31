@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TafelApiError } from '@/api';
 import { getTables, type TablesResponse } from '@/api/tables';
 import { onDataChanged } from '@/lib/dataChanges';
+import { readScreen, screenGeneration, screenKeys, writeScreen } from '@/lib/screenCache';
 
 import { usePolling } from './usePolling';
 
@@ -35,14 +36,16 @@ const POLL_INTERVAL_MS = 10_000;
 type LoadMode = 'initial' | 'refresh' | 'silent';
 
 export function useTables(): TablesState {
-  const [data, setData] = useState<TablesResponse | null>(null);
+  // Start from the last list; the load below refreshes it silently.
+  const [cached] = useState(() => readScreen<TablesResponse>(screenKeys.tables));
+  const [data, setData] = useState<TablesResponse | null>(cached?.data ?? null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<TafelApiError | null>(null);
-  const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<Date | null>(cached?.fetchedAt ?? null);
   const activeReq = useRef(0);
   const inFlight = useRef(false);
-  const dataRef = useRef<TablesResponse | null>(null);
+  const dataRef = useRef<TablesResponse | null>(cached?.data ?? null);
 
   const load = useCallback(async (mode: LoadMode) => {
     if (mode === 'refresh') setRefreshing(true);
@@ -50,8 +53,10 @@ export function useTables(): TablesState {
     const token = ++activeReq.current;
     inFlight.current = true;
     try {
+      const startedIn = screenGeneration();
       const res = await getTables();
       if (token !== activeReq.current) return;
+      writeScreen(screenKeys.tables, res, startedIn);
       dataRef.current = res;
       setData(res);
       setError(null);
@@ -81,8 +86,7 @@ export function useTables(): TablesState {
 
   // First load, once.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load('initial');
+    void load(dataRef.current ? 'silent' : 'initial');
   }, [load]);
 
   usePolling(poll, POLL_INTERVAL_MS);

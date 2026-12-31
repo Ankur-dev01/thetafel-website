@@ -22,7 +22,7 @@ export function TodayHero({ eyebrow, title, subtitle }: Props) {
   // animation can paint its children blank. The clipped ink block inside is
   // a plain View, and the text sits above the watermark explicitly.
   return (
-    <Animated.View entering={FadeInDown.duration(380)}>
+    <Animated.View entering={FadeInDown.duration(200)}>
       {/* Always a 1px border: on Android a clipped, rounded view with no
           border painted its content blank (light mode, where the border was
           left out). In light mode the border is the block's own colour. */}

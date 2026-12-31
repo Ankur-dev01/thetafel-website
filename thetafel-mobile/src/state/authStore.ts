@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import NetInfo from '@react-native-community/netinfo';
 import { create } from 'zustand';
 
-import { supabase, wipeAuthStorage } from '@/lib/supabase';
+import { readStoredSession, supabase, wipeAuthStorage } from '@/lib/supabase';
 
 export type AuthStatus =
   | 'initializing' // cold start, restoring from SecureStore
@@ -62,9 +62,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   bootstrap: async () => {
+    // Open the app on the stored session right away. An access token lasts an
+    // hour, so most starts need a new one first; waiting for that held up the
+    // whole app, and without internet it ended on the login screen.
+    const stored = await readStoredSession();
+    if (stored) set({ status: statusFromSession(stored), session: stored, error: null });
     try {
       const { data, error } = await supabase.auth.getSession();
       if (error) {
+        // Couldn't reach the server: stay signed in, requests try again. Any
+        // other error means the session is really over.
+        if (stored && error.name === 'AuthRetryableFetchError') return;
         set({ status: 'unauthenticated', session: null, error: null });
         return;
       }
