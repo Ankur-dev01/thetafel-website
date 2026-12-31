@@ -1432,6 +1432,9 @@
     "r7": {
       "heading": "You're booked in",
       "sub": "See you at {restaurant}. We've emailed the details.",
+      "sub_no_email": "See you at {restaurant}.",
+      "cancelled_heading": "This booking has been cancelled",
+      "cancelled_sub": "Contact {restaurant} if this isn't right.",
       "ref_label": "Booking reference",
       "when_label": "When",
       "party_label": "Party size",

@@ -33,7 +33,11 @@ type LoadedBooking = {
   durationMinutes: number;
   depositAmountCents: number | null;
   depositCurrency: string | null;
+  /** Empty when the page was opened with only the reference (link or QR shared by the restaurant). */
   magicLinkToken: string;
+  cancelled: boolean;
+  /** A confirmation was e-mailed: walk-ins have no e-mail address. */
+  emailed: boolean;
 };
 
 export default async function BookingConfirmedPage({ params, searchParams }: PageProps) {
@@ -76,6 +80,8 @@ export default async function BookingConfirmedPage({ params, searchParams }: Pag
             depositAmountCents: booking.depositAmountCents,
             depositCurrency: booking.depositCurrency,
             magicLinkToken: booking.magicLinkToken,
+            cancelled: booking.cancelled,
+            emailed: booking.emailed,
           },
         }}
       />
@@ -98,6 +104,8 @@ async function loadBookingByToken(slug: string, token: string): Promise<LoadedBo
       party_size,
       deposit_amount_cents,
       deposit_currency,
+      status,
+      guest:guests ( email ),
       restaurant:restaurants!inner (
         slug,
         display_name,
@@ -146,6 +154,8 @@ async function loadBookingByToken(slug: string, token: string): Promise<LoadedBo
     depositAmountCents: (data.deposit_amount_cents as number | null) ?? null,
     depositCurrency: (data.deposit_currency as string | null) ?? null,
     magicLinkToken: token,
+    cancelled: data.status === 'cancelled',
+    emailed: Boolean((data.guest as unknown as { email: string | null } | null)?.email),
   };
 }
 
@@ -166,6 +176,8 @@ async function loadBookingByRef(slug: string, ref: string): Promise<LoadedBookin
       party_size,
       deposit_amount_cents,
       deposit_currency,
+      status,
+      guest:guests ( email ),
       restaurant:restaurants!inner (
         slug,
         display_name,
@@ -214,6 +226,8 @@ async function loadBookingByRef(slug: string, ref: string): Promise<LoadedBookin
     depositAmountCents: (data.deposit_amount_cents as number | null) ?? null,
     depositCurrency: (data.deposit_currency as string | null) ?? null,
     magicLinkToken: '', // no token available in ref-fallback path
+    cancelled: data.status === 'cancelled',
+    emailed: Boolean((data.guest as unknown as { email: string | null } | null)?.email),
   };
 }
 

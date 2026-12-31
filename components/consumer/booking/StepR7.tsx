@@ -27,7 +27,10 @@ export type StepR7Data = {
     durationMinutes: number;
     depositAmountCents: number | null;
     depositCurrency: string | null;
+    /** Empty when only the reference is known; then there is nothing to manage or download. */
     magicLinkToken: string;
+    cancelled: boolean;
+    emailed: boolean;
   };
 };
 
@@ -56,6 +59,7 @@ export async function StepR7({ data }: { data: StepR7Data }) {
   const t = await getTranslations({ locale: data.locale, namespace: 'booking.r7' });
   const { restaurant, booking } = data;
 
+  const hasToken = booking.magicLinkToken !== '';
   const slotStr = formatSlotForLocale(booking.slotStartUtc, data.locale);
   const description =
     data.locale === 'nl'
@@ -82,11 +86,17 @@ export async function StepR7({ data }: { data: StepR7Data }) {
       <div className={s.done}>
         {/* Tick + heading */}
         <div className={s.doneHero}>
-          <div aria-hidden="true" className={s.doneTick}>
-            <CheckIcon size={38} strokeWidth={2.6} />
-          </div>
-          <h1 className={s.doneTitle}>{t('heading')}</h1>
-          <p className={s.doneSub}>{t('sub', { restaurant: restaurant.displayName })}</p>
+          {!booking.cancelled && (
+            <div aria-hidden="true" className={s.doneTick}>
+              <CheckIcon size={38} strokeWidth={2.6} />
+            </div>
+          )}
+          <h1 className={s.doneTitle}>{t(booking.cancelled ? 'cancelled_heading' : 'heading')}</h1>
+          <p className={s.doneSub}>
+            {t(booking.cancelled ? 'cancelled_sub' : booking.emailed ? 'sub' : 'sub_no_email', {
+              restaurant: restaurant.displayName,
+            })}
+          </p>
         </div>
 
         {/* Ticket: reference on top, details below */}
@@ -120,25 +130,31 @@ export async function StepR7({ data }: { data: StepR7Data }) {
         </div>
 
         {/* Calendar buttons */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <span className={s.label}>{t('calendar_label')}</span>
-          <div className={s.doneCalRow}>
-            <a href={googleUrl} target="_blank" rel="noopener noreferrer" className={s.btnSecondary}>
-              <CalendarIcon size={18} />
-              {t('calendar_google')}
-            </a>
-            <a href={icsUrl} download={`thetafel-${booking.ref}.ics`} className={s.btnSecondary}>
-              <CalendarIcon size={18} />
-              {t('calendar_apple_outlook')}
-            </a>
+        {!booking.cancelled && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <span className={s.label}>{t('calendar_label')}</span>
+            <div className={s.doneCalRow}>
+              <a href={googleUrl} target="_blank" rel="noopener noreferrer" className={s.btnSecondary}>
+                <CalendarIcon size={18} />
+                {t('calendar_google')}
+              </a>
+              {hasToken && (
+                <a href={icsUrl} download={`thetafel-${booking.ref}.ics`} className={s.btnSecondary}>
+                  <CalendarIcon size={18} />
+                  {t('calendar_apple_outlook')}
+                </a>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Manage / restaurant links */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, paddingTop: 4 }}>
-          <Link href={manageUrl} className={s.textLink} style={{ fontSize: 15 }}>
-            {t('manage_link')}
-          </Link>
+          {hasToken && !booking.cancelled && (
+            <Link href={manageUrl} className={s.textLink} style={{ fontSize: 15 }}>
+              {t('manage_link')}
+            </Link>
+          )}
           {restaurant.phone && (
             <p className={s.small} style={{ fontSize: 13, textAlign: 'center' }}>
               {t('contact_prefix')}{' '}

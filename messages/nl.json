@@ -1432,6 +1432,9 @@
     "r7": {
       "heading": "Je reservering is bevestigd",
       "sub": "Tot ziens bij {restaurant}. We hebben de details gemaild.",
+      "sub_no_email": "Tot ziens bij {restaurant}.",
+      "cancelled_heading": "Deze reservering is geannuleerd",
+      "cancelled_sub": "Neem contact op met {restaurant} als dit niet klopt.",
       "ref_label": "Reserveringsnummer",
       "when_label": "Wanneer",
       "party_label": "Aantal gasten",
