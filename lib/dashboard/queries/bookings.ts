@@ -131,7 +131,9 @@ type BookingJoinRow = {
   cancelled_by: string | null
   cancellation_reason: string | null
   zone_id: string | null
-  guest: { id: string; full_name: string | null; phone: string | null; anonymised_at: string | null } | null
+  guest_name: string | null
+  guest_phone: string | null
+  guest: { id: string; anonymised_at: string | null } | null
   zone: { name: string | null } | null
   booking_tables: { restaurant_tables: { id: string; label: string | null } | null }[] | null
   // D5.6d — reminder state (getBookingDetail only; harmless on the other
@@ -143,7 +145,8 @@ type BookingJoinRow = {
 
 const BOOKING_SELECT = `id, booking_ref, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
        deposit_amount_cents, deposit_currency, deposit_intent_id, cancelled_by, cancellation_reason, zone_id, created_at, reminder_24h_sent_at, reminder_2h_sent_at,
-       guest:guests(id, full_name, phone, anonymised_at),
+       guest_name, guest_phone,
+       guest:guests(id, anonymised_at),
        zone:zones(name),
        booking_tables(restaurant_tables(id, label))`
 
@@ -168,8 +171,8 @@ function toDayBooking(row: BookingJoinRow, intentStatusById: Map<string, string>
     duration_minutes: row.duration_minutes,
     guest_note: row.guest_note,
     attended_at: row.attended_at,
-    guest_name: anonymised ? '' : row.guest?.full_name ?? '',
-    guest_phone: anonymised ? null : row.guest?.phone ?? null,
+    guest_name: anonymised ? '' : row.guest_name ?? '',
+    guest_phone: anonymised ? null : row.guest_phone ?? null,
     guest_anonymised: anonymised,
     zone_id: row.zone_id,
     zone_name: row.zone?.name ?? null,
@@ -284,20 +287,14 @@ export async function getBookingsPage(
   const supabase = await createSupabaseServerClient()
   const { startUtc } = amsterdamDayBoundsUtc(opts.todayCivilDate)
 
-  // With a search the guest join must be INNER so non-matching rows drop out.
-  const select = opts.search
-    ? BOOKING_SELECT.replace('guest:guests(', 'guest:guests!inner(')
-    : BOOKING_SELECT
-
-  let query = supabase.from('bookings').select(select).eq('restaurant_id', restaurantId)
+  let query = supabase.from('bookings').select(BOOKING_SELECT).eq('restaurant_id', restaurantId)
   query =
     opts.scope === 'upcoming' ? query.gte('slot_time', startUtc) : query.lt('slot_time', startUtc)
   if (opts.status) query = query.eq('status', opts.status)
   if (opts.search) {
     const like = `%${opts.search}%`
-    query = query.or(`full_name.ilike.${like},phone.ilike.${like},email.ilike.${like}`, {
-      referencedTable: 'guest',
-    })
+    // The booking's own contact details; empty once a guest is anonymised.
+    query = query.or(`guest_name.ilike.${like},guest_phone.ilike.${like},guest_email.ilike.${like}`)
   }
 
   const { data, error } = await query

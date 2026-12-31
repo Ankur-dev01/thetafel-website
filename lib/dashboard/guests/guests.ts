@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
+import { guestMatchesSearch, latestContact, type ContactRow, type GuestContact } from './contact'
 
 /**
  * The restaurant's guest book (PRD §4.5). Hard privacy rules, enforced here:
@@ -10,6 +11,9 @@ import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
  *    THIS restaurant. Every count, date and amount is computed from THIS
  *    restaurant's rows only (`guests` is a global table — never show
  *    cross-restaurant history).
+ *  - Name and phone come from THIS restaurant's most recent booking or order,
+ *    never from `guests`: that row is shared, so another restaurant's booking
+ *    could otherwise rename a guest here.
  *  - Anonymised guests (anonymised_at set) never appear in list/search/detail.
  *  - VIP is per restaurant (guest_notes.is_vip). guests.loyalty_tier is global
  *    and is never read or written here.
@@ -28,16 +32,22 @@ export type GuestAggregate = {
   lastVisit: string | null
   lastInteraction: string
   spendCents: number
+  contact: GuestContact
 }
 
 type BookingLite = {
   guest_id: string
+  guest_name: string | null
+  guest_phone: string | null
+  created_at: string
   slot_time: string
   status: string
   deposit_intent_id: string | null
 }
 type OrderLite = {
   guest_id: string | null
+  guest_name: string | null
+  guest_phone: string | null
   created_at: string
   status: string
   payment_status: string
@@ -90,12 +100,12 @@ export function depositKept(b: Pick<BookingLite, 'status' | 'deposit_intent_id'>
 export async function computeGuestAggregates(admin: Admin, restaurantId: string): Promise<Map<string, GuestAggregate>> {
   const [bookings, orders, tabs, intents] = await Promise.all([
     fetchAll<BookingLite>((f, t) =>
-      admin.from('bookings').select('guest_id, slot_time, status, deposit_intent_id').eq('restaurant_id', restaurantId).range(f, t),
+      admin.from('bookings').select('guest_id, guest_name, guest_phone, created_at, slot_time, status, deposit_intent_id').eq('restaurant_id', restaurantId).range(f, t),
     ),
     fetchAll<OrderLite>((f, t) =>
       admin
         .from('orders')
-        .select('guest_id, created_at, status, payment_status, total_cents, tab_id')
+        .select('guest_id, guest_name, guest_phone, created_at, status, payment_status, total_cents, tab_id')
         .eq('restaurant_id', restaurantId)
         .not('guest_id', 'is', null)
         .range(f, t),
@@ -116,10 +126,16 @@ export async function computeGuestAggregates(admin: Admin, restaurantId: string)
   const intentById = new Map(intents.map((i) => [i.id, i]))
   const now = Date.now()
   const agg = new Map<string, GuestAggregate>()
+  const contactRows = new Map<string, ContactRow[]>()
+  const addContact = (guestId: string, row: ContactRow) => {
+    const list = contactRows.get(guestId)
+    if (list) list.push(row)
+    else contactRows.set(guestId, [row])
+  }
   const touch = (guestId: string) => {
     let a = agg.get(guestId)
     if (!a) {
-      a = { visits: 0, lastVisit: null, lastInteraction: '', spendCents: 0 }
+      a = { visits: 0, lastVisit: null, lastInteraction: '', spendCents: 0, contact: { name: '', phone: null } }
       agg.set(guestId, a)
     }
     return a
@@ -128,6 +144,7 @@ export async function computeGuestAggregates(admin: Admin, restaurantId: string)
 
   for (const b of bookings) {
     const a = touch(b.guest_id)
+    addContact(b.guest_id, b)
     a.lastInteraction = later(a.lastInteraction || null, b.slot_time) as string
     if (isVisitBooking(b, now)) {
       a.visits += 1
@@ -138,6 +155,7 @@ export async function computeGuestAggregates(admin: Admin, restaurantId: string)
   for (const o of orders) {
     if (!o.guest_id) continue
     const a = touch(o.guest_id)
+    addContact(o.guest_id, o)
     a.lastInteraction = later(a.lastInteraction || null, o.created_at) as string
     if (!ORDER_DEAD.has(o.status)) {
       a.visits += 1
@@ -145,6 +163,7 @@ export async function computeGuestAggregates(admin: Admin, restaurantId: string)
     }
     a.spendCents += orderSpend(o, settledTabs)
   }
+  for (const [guestId, rows] of contactRows) touch(guestId).contact = latestContact(rows)
   return agg
 }
 
@@ -163,40 +182,22 @@ export type GuestRow = {
 
 type GuestDbRow = {
   id: string
-  full_name: string | null
   email: string | null
-  phone: string | null
   marketing_consent: boolean
   marketing_consent_at: string | null
 }
 
-/** Characters with meaning in a PostgREST `or=(…)` filter or an ILIKE pattern. */
-function sanitiseSearch(q: string): string {
-  return q.replace(/[,()%_\\*"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
-}
-
-async function loadGuestsById(admin: Admin, restaurantId: string, ids: string[], search: string): Promise<GuestDbRow[]> {
-  const q = sanitiseSearch(search)
-  const digits = q.replace(/\D/g, '')
+async function loadGuestsById(admin: Admin, ids: string[]): Promise<GuestDbRow[]> {
   const out: GuestDbRow[] = []
   for (let i = 0; i < ids.length; i += 150) {
-    let query = admin
+    const { data, error } = await admin
       .from('guests')
-      .select('id, full_name, email, phone, marketing_consent, marketing_consent_at')
+      .select('id, email, marketing_consent, marketing_consent_at')
       .in('id', ids.slice(i, i + 150))
       .is('anonymised_at', null)
-    if (q) {
-      // Values are double-quoted so spaces survive the or=(…) syntax; the
-      // sanitiser already stripped quotes, commas, parentheses and wildcards.
-      const ors = [`full_name.ilike."*${q}*"`, `email_lower.ilike."*${q.toLowerCase()}*"`, `phone.ilike."*${q}*"`]
-      if (digits.length >= 3 && digits !== q) ors.push(`phone.ilike."*${digits}*"`)
-      query = query.or(ors.join(','))
-    }
-    const { data, error } = await query
     if (error) throw error
     out.push(...((data ?? []) as GuestDbRow[]))
   }
-  void restaurantId
   return out
 }
 
@@ -220,15 +221,15 @@ export async function listAllGuests(restaurantId: string, search = ''): Promise<
   const agg = await computeGuestAggregates(admin, restaurantId)
   const ids = [...agg.keys()]
   if (ids.length === 0) return []
-  const [guests, vip] = await Promise.all([loadGuestsById(admin, restaurantId, ids, search), loadVipSet(admin, restaurantId, ids)])
+  const [guests, vip] = await Promise.all([loadGuestsById(admin, ids), loadVipSet(admin, restaurantId, ids)])
 
-  const rows = guests.map((g): GuestRow => {
+  const all = guests.map((g): GuestRow => {
     const a = agg.get(g.id) as GuestAggregate
     return {
       id: g.id,
-      name: g.full_name ?? '',
+      name: a.contact.name,
       email: g.email,
-      phone: g.phone,
+      phone: a.contact.phone,
       marketingConsent: g.marketing_consent,
       marketingConsentAt: g.marketing_consent_at,
       visits: a.visits,
@@ -237,6 +238,7 @@ export async function listAllGuests(restaurantId: string, search = ''): Promise<
       vip: vip.has(g.id),
     }
   })
+  const rows = all.filter((g) => guestMatchesSearch(g, search))
   rows.sort((x, y) => {
     const ax = x.lastVisit ?? agg.get(x.id)?.lastInteraction ?? ''
     const ay = y.lastVisit ?? agg.get(y.id)?.lastInteraction ?? ''
@@ -284,12 +286,12 @@ export async function getGuestDetail(restaurantId: string, guestId: string): Pro
   const [{ data: bookings }, { data: orders }] = await Promise.all([
     admin
       .from('bookings')
-      .select('id, booking_ref, slot_time, party_size, status, deposit_intent_id, created_at')
+      .select('id, booking_ref, slot_time, party_size, status, deposit_intent_id, created_at, guest_name, guest_phone')
       .eq('restaurant_id', restaurantId)
       .eq('guest_id', guestId),
     admin
       .from('orders')
-      .select('id, order_ref, order_type, status, payment_status, total_cents, tab_id, created_at')
+      .select('id, order_ref, order_type, status, payment_status, total_cents, tab_id, created_at, guest_name, guest_phone')
       .eq('restaurant_id', restaurantId)
       .eq('guest_id', guestId),
   ])
@@ -299,7 +301,7 @@ export async function getGuestDetail(restaurantId: string, guestId: string): Pro
 
   const { data: guest } = await admin
     .from('guests')
-    .select('id, full_name, email, phone, marketing_consent, marketing_consent_at, anonymised_at')
+    .select('id, email, marketing_consent, marketing_consent_at, anonymised_at')
     .eq('id', guestId)
     .maybeSingle()
   if (!guest || guest.anonymised_at) return null
@@ -354,13 +356,14 @@ export async function getGuestDetail(restaurantId: string, guestId: string): Pro
   }
   history.sort((p, q) => q.date.localeCompare(p.date))
 
+  const contact = latestContact([...b, ...o])
   const firstSeen = [...b.map((x) => x.created_at), ...o.map((x) => x.created_at)].sort()[0]
 
   return {
     id: guest.id,
-    name: guest.full_name ?? '',
+    name: contact.name,
     email: guest.email,
-    phone: guest.phone,
+    phone: contact.phone,
     marketingConsent: guest.marketing_consent,
     marketingConsentAt: guest.marketing_consent_at,
     customerSince: firstSeen,

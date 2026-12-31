@@ -193,14 +193,8 @@ export async function createTakeawayOrder(
   let guestId: string
   if (guestExisting) {
     guestId = guestExisting.id
-    const { error: guestUpdErr } = await admin
-      .from('guests')
-      .update({ full_name: input.guestName.trim(), phone: input.guestPhoneE164 })
-      .eq('id', guestId)
-    if (guestUpdErr) {
-      // Soft-fail: order continues with the existing guest row as-is.
-      console.error('[createTakeawayOrder] guest update failed', guestUpdErr.message)
-    }
+    // Name and phone on this shared row are never overwritten; the order keeps
+    // its own copy below.
   } else {
     const { data: guestNew, error: guestErr } = await admin
       .from('guests')
@@ -236,6 +230,9 @@ export async function createTakeawayOrder(
       payment_status: 'pending' as const,
       order_ref: orderRef,
       guest_id: guestId,
+      guest_name: input.guestName.trim(),
+      guest_phone: input.guestPhoneE164,
+      guest_email: input.guestEmail.trim(),
       pickup_time: input.pickupInstant,
       subtotal_cents: subtotalCents,
       vat_cents: vatCents,

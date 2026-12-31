@@ -232,9 +232,6 @@ export async function POST(req: NextRequest) {
         guestId = match.guest.id;
         matchedExistingGuest = true;
         visitCountBefore = match.visitCount;
-        if (match.guest.full_name.trim().toLowerCase() !== body.fullName.toLowerCase()) {
-          await admin.from('guests').update({ full_name: body.fullName }).eq('id', guestId);
-        }
       } else {
         const { data: created, error: guestInsErr } = await admin
           .from('guests')
@@ -265,6 +262,8 @@ export async function POST(req: NextRequest) {
     const bookingPayload = {
       restaurant_id: restaurant.id,
       guest_id: guestId,
+      guest_name: body.fullName,
+      guest_phone: body.phone,
       booking_ref: bookingRef,
       party_size: body.partySize,
       zone_id: body.zoneId,

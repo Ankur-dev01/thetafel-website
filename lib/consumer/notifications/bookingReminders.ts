@@ -91,7 +91,6 @@ type RestaurantRow = {
 
 type GuestRow = {
   email: string | null
-  full_name: string | null
   anonymised_at: string | null
 }
 
@@ -105,6 +104,7 @@ type CandidateRow = {
   reminder_24h_sent_at: string | null
   reminder_2h_sent_at: string | null
   restaurant: RestaurantRow | RestaurantRow[] | null
+  guest_name: string | null
   guest: GuestRow | GuestRow[] | null
 }
 
@@ -149,7 +149,7 @@ export async function runBookingReminders(now: Date = new Date()): Promise<RunBo
       `id, restaurant_id, booking_ref, slot_time, party_size, created_at,
        reminder_24h_sent_at, reminder_2h_sent_at,
        restaurant:restaurants(status, deleted_at, noshow_reminders_email_enabled, display_name, legal_name, slug, contact_phone, contact_email, legal_address_street, legal_address_house_number, legal_address_house_letter, legal_address_house_number_addition, legal_address_postcode, legal_address_city),
-       guest:guests(email, full_name, anonymised_at)`,
+       guest_name, guest:guests(email, anonymised_at)`,
     )
     .eq('status', 'confirmed')
     .gt('slot_time', nowIso)
@@ -245,7 +245,7 @@ export async function runBookingReminders(now: Date = new Date()): Promise<RunBo
       const rendered = renderBookingReminder({
         locale: guestLocale,
         kind,
-        guestFullName: guest.full_name ?? '',
+        guestFullName: row.guest_name ?? '',
         restaurantName,
         slotTime: row.slot_time,
         partySize: row.party_size,

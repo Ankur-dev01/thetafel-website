@@ -56,7 +56,7 @@ export async function sendTakeawayOrderConfirmedEmail(
 
   const { data: order, error: orderErr } = await admin
     .from('orders')
-    .select('id, restaurant_id, order_ref, guest_id, pickup_time, total_cents, currency')
+    .select('id, restaurant_id, order_ref, guest_id, guest_name, pickup_time, total_cents, currency')
     .eq('id', orderId)
     .maybeSingle()
 
@@ -67,7 +67,7 @@ export async function sendTakeawayOrderConfirmedEmail(
   }
 
   const [{ data: guest }, { data: restaurant }, { data: items }] = await Promise.all([
-    admin.from('guests').select('full_name, email').eq('id', order.guest_id).maybeSingle(),
+    admin.from('guests').select('email').eq('id', order.guest_id).maybeSingle(),
     admin
       .from('restaurants')
       .select(
@@ -108,7 +108,7 @@ export async function sendTakeawayOrderConfirmedEmail(
   try {
     const rendered = renderTakeawayOrderConfirmed({
       locale,
-      guestFullName: guest.full_name,
+      guestFullName: order.guest_name ?? '',
       guestEmail: guest.email,
       restaurantName,
       restaurantPhone: restaurant.contact_phone,

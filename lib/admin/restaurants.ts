@@ -220,19 +220,10 @@ export async function getRestaurantDetail(admin: SupabaseClient, id: string): Pr
     admin.from('menu_categories').select('id', { count: 'exact', head: true }).eq('restaurant_id', id),
     admin.from('menu_items').select('id', { count: 'exact', head: true }).eq('restaurant_id', id),
     admin.from('availability').select('id', { count: 'exact', head: true }).eq('restaurant_id', id).eq('is_active', true),
-    admin.from('bookings').select('booking_ref, slot_time, party_size, status, source, guest_id').eq('restaurant_id', id).order('created_at', { ascending: false }).limit(50),
-    admin.from('orders').select('order_ref, order_type, status, payment_status, total_cents, created_at, guest_id').eq('restaurant_id', id).order('created_at', { ascending: false }).limit(50),
+    admin.from('bookings').select('booking_ref, slot_time, party_size, status, source, guest_name').eq('restaurant_id', id).order('created_at', { ascending: false }).limit(50),
+    admin.from('orders').select('order_ref, order_type, status, payment_status, total_cents, created_at, guest_name').eq('restaurant_id', id).order('created_at', { ascending: false }).limit(50),
     admin.from('dashboard_audit_logs').select('event_type, created_at, staff_id').eq('restaurant_id', id).order('created_at', { ascending: false }).limit(50),
   ])
-
-  const guestIds = [
-    ...new Set([
-      ...((bookings ?? []) as { guest_id: string | null }[]).map((b) => b.guest_id),
-      ...((orders ?? []) as { guest_id: string | null }[]).map((o) => o.guest_id),
-    ].filter((g): g is string => Boolean(g))),
-  ]
-  const { data: guests } = guestIds.length ? await admin.from('guests').select('id, full_name').in('id', guestIds) : { data: [] as { id: string; full_name: string }[] }
-  const nameByGuest = new Map(((guests ?? []) as { id: string; full_name: string }[]).map((g) => [g.id, firstName(g.full_name)]))
 
   const staffList = (staffRows ?? []) as { id: string; user_id: string | null; display_name: string; role: string; language: string | null; deactivated_at: string | null; last_active_at: string | null }[]
   const staffNameById = new Map(staffList.map((s) => [s.id, s.display_name]))
@@ -283,22 +274,22 @@ export async function getRestaurantDetail(admin: SupabaseClient, id: string): Pr
       paidAt: p.paid_at,
       createdAt: p.created_at,
     })),
-    bookings: ((bookings ?? []) as { booking_ref: string; slot_time: string; party_size: number; status: string; source: string | null; guest_id: string | null }[]).map((b) => ({
+    bookings: ((bookings ?? []) as { booking_ref: string; slot_time: string; party_size: number; status: string; source: string | null; guest_name: string | null }[]).map((b) => ({
       ref: b.booking_ref,
       slot: b.slot_time,
       partySize: b.party_size,
       status: b.status,
       source: b.source,
-      firstName: b.guest_id ? nameByGuest.get(b.guest_id) ?? '—' : '—',
+      firstName: b.guest_name ? firstName(b.guest_name) : '—',
     })),
-    orders: ((orders ?? []) as { order_ref: string; order_type: string; status: string; payment_status: string; total_cents: number; created_at: string; guest_id: string | null }[]).map((o) => ({
+    orders: ((orders ?? []) as { order_ref: string; order_type: string; status: string; payment_status: string; total_cents: number; created_at: string; guest_name: string | null }[]).map((o) => ({
       ref: o.order_ref,
       type: o.order_type,
       status: o.status,
       paymentStatus: o.payment_status,
       totalCents: o.total_cents,
       createdAt: o.created_at,
-      firstName: o.guest_id ? nameByGuest.get(o.guest_id) ?? '—' : '—',
+      firstName: o.guest_name ? firstName(o.guest_name) : '—',
     })),
     activity: ((activity ?? []) as { event_type: string; created_at: string; staff_id: string | null }[]).map((a) => ({
       event: a.event_type,

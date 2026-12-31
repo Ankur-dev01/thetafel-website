@@ -246,24 +246,21 @@ export async function createBooking(
     let guestId: string;
     if (existingGuest) {
       guestId = existingGuest.id;
-      const patch: Record<string, unknown> = {
-        full_name: input.guest.name.trim(),
-        phone: phoneNormalized,
-      };
+      // The guest row is shared by all restaurants and anyone can type a known
+      // e-mail address, so its name and phone are never overwritten here. The
+      // booking keeps its own copy (step 7).
       if (input.marketingConsent) {
-        patch.marketing_consent = true;
-        patch.marketing_consent_at = new Date().toISOString();
-      }
-      const { error: guestUpdErr } = await supabase
-        .from('guests')
-        .update(patch)
-        .eq('id', guestId);
-      if (guestUpdErr) {
-        // Soft-fail: booking continues with the existing guest row as-is.
-        console.error('[booking/create] guest update failed', {
-          code: guestUpdErr.code,
-          message: guestUpdErr.message,
-        });
+        const { error: guestUpdErr } = await supabase
+          .from('guests')
+          .update({ marketing_consent: true, marketing_consent_at: new Date().toISOString() })
+          .eq('id', guestId);
+        if (guestUpdErr) {
+          // Soft-fail: booking continues with the existing guest row as-is.
+          console.error('[booking/create] guest update failed', {
+            code: guestUpdErr.code,
+            message: guestUpdErr.message,
+          });
+        }
       }
     } else {
       const { data: created, error: guestInsErr } = await supabase
@@ -330,6 +327,9 @@ export async function createBooking(
       id: bookingId,
       restaurant_id: config.restaurantId,
       guest_id: guestId,
+      guest_name: input.guest.name.trim(),
+      guest_phone: phoneNormalized,
+      guest_email: input.guest.email.trim(),
       booking_ref: bookingRef,
       party_size: input.partySize,
       zone_id: pickedZoneId,

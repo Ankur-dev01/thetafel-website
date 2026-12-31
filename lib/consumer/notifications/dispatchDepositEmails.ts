@@ -35,13 +35,13 @@ async function loadContext(bookingId: string): Promise<Ctx | null> {
   const admin = await createSupabaseServerClientAdmin()
   const { data: b } = await admin
     .from('bookings')
-    .select('id, restaurant_id, booking_ref, slot_time, party_size, guest_id')
+    .select('id, restaurant_id, booking_ref, slot_time, party_size, guest_id, guest_name, guest_phone')
     .eq('id', bookingId)
     .maybeSingle()
   if (!b?.guest_id) return null
 
   const [{ data: guest }, { data: restaurant }, { data: link }] = await Promise.all([
-    admin.from('guests').select('full_name, email, phone').eq('id', b.guest_id).maybeSingle(),
+    admin.from('guests').select('email').eq('id', b.guest_id).maybeSingle(),
     admin
       .from('restaurants')
       .select('display_name, legal_name, slug, contact_email')
@@ -59,9 +59,9 @@ async function loadContext(bookingId: string): Promise<Ctx | null> {
   if (!guest?.email || !restaurant) return null
 
   return {
-    guestFullName: guest.full_name ?? '',
+    guestFullName: (b.guest_name as string | null) ?? '',
     guestEmail: guest.email,
-    guestPhone: guest.phone ?? null,
+    guestPhone: (b.guest_phone as string | null) ?? null,
     restaurantId: b.restaurant_id as string,
     restaurantName: restaurant.display_name ?? restaurant.legal_name ?? 'The Tafel',
     restaurantSlug: restaurant.slug,
