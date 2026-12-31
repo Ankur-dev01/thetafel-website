@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { isOffBill } from '@/lib/orders/billTotal'
 import type { OrderStatus } from '@/lib/orders/transitionOrderStatus'
 import { ORDER_LINE_NAME_EN_EMBED, nameEnFromEmbed } from '@/lib/orders/lineName'
 
@@ -87,7 +88,7 @@ type OpenTabRow = {
   total_cents: number
   table_id: string
   table: { label: string | null } | null
-  orders: { id: string; guest_id: string | null }[] | null
+  orders: { id: string; guest_id: string | null; status: string }[] | null
 }
 
 /** Every tab currently `status = 'open'`, oldest first (staff attention priority). */
@@ -98,7 +99,7 @@ export async function getOpenTabsWithOrders(restaurantId: string): Promise<OpenT
     .select(
       `id, opened_at, total_cents, table_id,
        table:restaurant_tables(label),
-       orders(id, guest_id)`,
+       orders(id, guest_id, status)`,
     )
     .eq('restaurant_id', restaurantId)
     .eq('status', 'open')
@@ -106,7 +107,8 @@ export async function getOpenTabsWithOrders(restaurantId: string): Promise<OpenT
   if (error) throw error
 
   return ((data ?? []) as unknown as OpenTabRow[]).map((row) => {
-    const orders = row.orders ?? []
+    // Cancelled and refunded orders are not on the bill, so they don't count.
+    const orders = (row.orders ?? []).filter((o) => !isOffBill(o.status))
     const guestIds = new Set(orders.map((o) => o.guest_id).filter((id): id is string => Boolean(id)))
     return {
       id: row.id,

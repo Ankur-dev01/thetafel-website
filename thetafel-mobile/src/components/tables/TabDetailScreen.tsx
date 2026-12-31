@@ -219,13 +219,13 @@ function TabDetailBody({ detail }: { detail: TabDetailPayload }) {
   const isOpen = tab.status === 'open';
   const stale = isOpen && isStale(tab, now);
   const table = tab.table_label ? t('tabs_ui.table', { label: tab.table_label }) : t('tabs_ui.unlabelled');
-  const itemCount = orders.reduce(
-    (sum, o) => sum + o.items.reduce((n, i) => n + i.quantity, 0),
-    0,
-  );
   // Cancelled orders are listed but are not on the bill.
   const billed = orders.filter((o) => o.status !== 'cancelled' && o.status !== 'refunded');
   const cancelled = orders.filter((o) => o.status === 'cancelled' || o.status === 'refunded');
+  const itemCount = billed.reduce(
+    (sum, o) => sum + o.items.reduce((n, i) => n + i.quantity, 0),
+    0,
+  );
 
   let closedLine: string | null = null;
   if (!isOpen) {

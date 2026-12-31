@@ -11,6 +11,7 @@ import { useTabActions } from '@/lib/dashboard/actions/tabActions';
 import CloseTabDialog from './CloseTabDialog';
 import WriteOffDialog from './WriteOffDialog';
 import type { TabDetailPayload } from '@/lib/dashboard/queries/tabs';
+import { isOffBill } from '@/lib/orders/billTotal';
 import { orderLineName } from '@/lib/orders/lineName';
 
 const ERROR_KEYS = new Set(['invalid_body', 'reason_required', 'not_found', 'already_closed', 'rate_limited', 'db_error']);
@@ -34,7 +35,8 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
   const isOpen = tab.status === 'open';
   const elapsed = formatElapsedHoursMinutes(tab.opened_at, now, locale);
 
-  const totals = orders.reduce(
+  // Cancelled and refunded orders stay visible but are not on the bill.
+  const totals = orders.filter((o) => !isOffBill(o.status)).reduce(
     (acc, o) => ({
       subtotal: acc.subtotal + o.subtotal_cents,
       vat: acc.vat + o.vat_cents,
@@ -93,7 +95,7 @@ export default function TabDetail({ payload, now, locale }: TabDetailProps) {
           {orders.map((order) => {
             const statusMapping = getOrderStatusMapping(order.status);
             return (
-              <div key={order.id} className="flex flex-col gap-1.5 pb-3 border-b border-hairline last:border-0 last:pb-0">
+              <div key={order.id} className={`flex flex-col gap-1.5 pb-3 border-b border-hairline last:border-0 last:pb-0 ${isOffBill(order.status) ? 'opacity-60' : ''}`}>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
                     className="tf-num rounded-full bg-paper px-3 py-1 text-[13px] font-semibold text-ink"

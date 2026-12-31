@@ -13,7 +13,7 @@
 
 import 'server-only'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
-import { acquireSlotLock, releaseSlotLock } from '@/lib/booking/slotLock'
+import { acquireSlotLock, releaseSlotLock, type AcquireResult } from '@/lib/booking/slotLock'
 
 export type OpenOrJoinTabResult =
   | { ok: true; tabId: string; created: boolean; lockToken: string }
@@ -84,6 +84,11 @@ export async function openOrJoinTab(
   }
 
   return { ok: true, tabId: created.id, created: true, lockToken: lock.token }
+}
+
+/** The per-table lock on its own, for work on a tab that already exists. */
+export async function acquireTabLock(restaurantId: string, tableId: string): Promise<AcquireResult> {
+  return acquireSlotLock(restaurantId, tabLockLabel(tableId))
 }
 
 export async function releaseTabLock(
