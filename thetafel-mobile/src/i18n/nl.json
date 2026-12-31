@@ -109,7 +109,6 @@
     "markNoShow": "Markeer no-show",
     "marking": "Bezig…",
     "seatWalkIn": "Walk-in plaatsen",
-    "assignTableNotYet": "Tafel toewijzen en Bewerken komen later.",
     "ownerOnlyDescription": "Betaalinstellingen zijn alleen zichtbaar voor de eigenaar — op zowel web als mobiel.",
     "loadingMollie": "Mollie-status laden…",
     "closeTab": "Rekening sluiten",
@@ -403,13 +402,8 @@
     "detailTitle": "Reservering",
     "errorTitle": "Reserveringen konden niet worden geladen",
     "addWalkIn": "Walk-in toevoegen",
-    "stub": {
-      "moreDetail": "MEER DETAIL",
-      "moreDetailBody": "Gastgeschiedenis, bezorg-tijdlijn en Tafel toewijzen zijn nog niet beschikbaar op mobiel — de server biedt hiervoor nog geen eindpunt."
-    },
     "bookingLink": {
-      "overline": "RESERVERINGSLINK",
-      "notAvailable": "Reserveringslink niet beschikbaar voor deze reservering."
+      "overline": "RESERVERINGSLINK"
     },
     "actions": {
       "cancel": "Annuleren",
@@ -809,7 +803,7 @@
     "deleteCategory": "Categorie verwijderen?",
     "deleteItem": "Item verwijderen?",
     "cancelOrderTitle": "Bestelling annuleren",
-    "cancelOrderSubtitle": "Dit kan niet ongedaan worden gemaakt. Er wordt geen Mollie-call gedaan — geldbewegingen worden apart afgehandeld.",
+    "cancelOrderSubtitle": "Dit kan niet ongedaan worden gemaakt. Heeft de gast al betaald, dan moet je het bedrag apart terugbetalen.",
     "actionsTitle": "Acties"
   },
   "push_permission": {
@@ -1059,7 +1053,7 @@
     "catQrHint": "Gasten die een tafel-QR scannen zien deze categorie.",
     "catTakeawayHint": "Gasten die online bestellen zien deze categorie.",
     "cannotUndo": "Dit kan niet ongedaan worden gemaakt.",
-    "deleteCatBody": "“{{name}}” wordt verwijderd. Dit kan niet ongedaan worden gemaakt. Als er nog items in deze categorie staan, blokkeert de server het verwijderen.",
+    "deleteCatBody": "“{{name}}” wordt verwijderd. Dit kan niet ongedaan worden gemaakt. Een categorie met gerechten kun je niet verwijderen: verplaats of verwijder die eerst.",
     "deleteItemBody": "“{{name}}” wordt definitief verwijderd, samen met de varianten. Eerdere bestellingen houden hun bongegevens.",
     "delete": "Verwijderen",
     "keep": "Behouden",

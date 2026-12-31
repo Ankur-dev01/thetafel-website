@@ -109,7 +109,6 @@
     "markNoShow": "Mark no-show",
     "marking": "Marking…",
     "seatWalkIn": "Seat walk-in",
-    "assignTableNotYet": "Assign Table and Edit arrive in a later release.",
     "ownerOnlyDescription": "Payments settings are only visible to the restaurant owner — on both web and mobile.",
     "loadingMollie": "Loading Mollie status…",
     "closeTab": "Close tab",
@@ -403,13 +402,8 @@
     "detailTitle": "Booking",
     "errorTitle": "Could not load bookings",
     "addWalkIn": "Add walk-in",
-    "stub": {
-      "moreDetail": "MORE DETAIL",
-      "moreDetailBody": "Guest history, delivery timeline and Assign Table are not yet available on mobile — the server does not currently expose a booking-detail endpoint for this app."
-    },
     "bookingLink": {
-      "overline": "BOOKING LINK",
-      "notAvailable": "Booking link not available for this booking."
+      "overline": "BOOKING LINK"
     },
     "actions": {
       "cancel": "Cancel",
@@ -809,7 +803,7 @@
     "deleteCategory": "Delete category?",
     "deleteItem": "Delete item?",
     "cancelOrderTitle": "Cancel order",
-    "cancelOrderSubtitle": "This can't be undone. No Mollie call is made here — money movement is reconciled separately.",
+    "cancelOrderSubtitle": "This can't be undone. If the guest has already paid, you need to refund the amount separately.",
     "actionsTitle": "Actions"
   },
   "push_permission": {
@@ -1059,7 +1053,7 @@
     "catQrHint": "Guests scanning table QR codes see this category.",
     "catTakeawayHint": "Online-ordering guests see this category.",
     "cannotUndo": "This cannot be undone.",
-    "deleteCatBody": "“{{name}}” will be removed. This cannot be undone. If items still belong to this category, the server will block the delete.",
+    "deleteCatBody": "“{{name}}” will be removed. This cannot be undone. You can't delete a category that still has dishes: move or delete them first.",
     "deleteItemBody": "“{{name}}” will be permanently deleted. Its variants are removed with it. Past orders keep their receipt data.",
     "delete": "Delete",
     "keep": "Keep",

@@ -1,10 +1,8 @@
-import { StyleSheet, View } from 'react-native';
-import { useMemo } from 'react';
+import { View } from 'react-native';
 
 import { Sheet } from '@/components/composite';
 import { Button, Text } from '@/components/primitives';
-import { spacing, type Semantic } from '@/design-system';
-import { useTheme } from '@/hooks/use-theme';
+import { spacing } from '@/design-system';
 import { useT } from '@/i18n';
 import {
   canCancel,
@@ -35,8 +33,6 @@ export function BookingActionsSheet({
   onNoShow,
   onCancel,
 }: Props) {
-  const { semantic } = useTheme();
-  const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const { t } = useT();
   if (!booking) return null;
   const canSeat = canMarkSeated(booking);
@@ -93,22 +89,8 @@ export function BookingActionsSheet({
           />
         ) : null}
 
-        <View style={styles.deferred}>
-          <Text tone="muted" variant="caption" style={{ textAlign: 'center' }}>
-            {t('sheets.assignTableNotYet')}
-          </Text>
-        </View>
-
         <Button label={t("common.close")} variant="ghost" onPress={onDismiss} fullWidth />
       </View>
     </Sheet>
   );
 }
-
-const makeStyles = (semantic: Semantic) => StyleSheet.create({
-  deferred: {
-    padding: spacing.md,
-    borderRadius: 18,
-    backgroundColor: semantic.bg.muted,
-  },
-});

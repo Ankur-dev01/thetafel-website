@@ -415,26 +415,7 @@ function BookingDetailBody({
           bookingRef={booking.booking_ref}
           guestName={booking.guest_anonymised ? null : booking.guest_name}
         />
-      ) : (
-        <Card>
-          <View style={styles.label}>
-            <Icon name="link" size={16} color={semantic.text.muted} />
-            <Text variant="overline" tone="muted">{t('bookings.bookingLink.overline')}</Text>
-          </View>
-          <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-            {t('bookings.bookingLink.notAvailable')}
-          </Text>
-        </Card>
-      )}
-
-      <Card variant="well">
-        <Text variant="overline" tone="muted">
-          {t('bookings.stub.moreDetail')}
-        </Text>
-        <Text tone="secondary" variant="caption" style={{ marginTop: spacing.xs }}>
-          {t('bookings.stub.moreDetailBody')}
-        </Text>
-      </Card>
+      ) : null}
     </>
   );
 }
