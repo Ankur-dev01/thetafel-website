@@ -35,7 +35,7 @@ export async function sendRestaurantNewOrderEmail(orderId: string): Promise<Disp
 
     const { data: order, error: orderErr } = await admin
       .from('orders')
-      .select('id, restaurant_id, order_ref, guest_id, pickup_time, total_cents, currency')
+      .select('id, restaurant_id, order_ref, guest_id, guest_name, guest_phone, pickup_time, total_cents, currency')
       .eq('id', orderId)
       .maybeSingle()
 
@@ -46,7 +46,7 @@ export async function sendRestaurantNewOrderEmail(orderId: string): Promise<Disp
     }
 
     const [{ data: guest }, { data: items }] = await Promise.all([
-      admin.from('guests').select('full_name, email, phone').eq('id', order.guest_id).maybeSingle(),
+      admin.from('guests').select('email').eq('id', order.guest_id).maybeSingle(),
       admin
         .from('order_items')
         .select(`name_snapshot, quantity, line_total_cents, ${ORDER_LINE_NAME_EN_EMBED}`)
@@ -103,8 +103,8 @@ export async function sendRestaurantNewOrderEmail(orderId: string): Promise<Disp
       })),
       totalCents: order.total_cents,
       currency: order.currency,
-      guestFullName: guest.full_name,
-      guestPhone: guest.phone,
+      guestFullName: order.guest_name ?? '',
+      guestPhone: order.guest_phone,
       orderUrl: dashboardUrl(`/dashboard/orders?order=${order.id}`, r.locale),
       settingsUrl: dashboardUrl('/dashboard/settings/notifications', r.locale),
     })

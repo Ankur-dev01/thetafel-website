@@ -139,7 +139,9 @@ type BookingJoinRow = {
   deposit_amount_cents: number | null
   deposit_currency: string | null
   deposit_intent_id: string | null
-  guest: { full_name: string | null; phone: string | null; anonymised_at?: string | null } | null
+  guest_name: string | null
+  guest_phone: string | null
+  guest: { anonymised_at?: string | null } | null
   zone: { name: string | null } | null
   booking_tables: { restaurant_tables: { label: string | null } | null }[] | null
 }
@@ -156,7 +158,8 @@ export async function getTodayBookings(
     .select(
       `id, booking_ref, slot_time, party_size, status, source, duration_minutes, guest_note, attended_at,
        deposit_amount_cents, deposit_currency, deposit_intent_id,
-       guest:guests(full_name, phone, anonymised_at),
+       guest_name, guest_phone,
+       guest:guests(anonymised_at),
        zone:zones(name),
        booking_tables(restaurant_tables(label))`
     )
@@ -190,8 +193,8 @@ export async function getTodayBookings(
     duration_minutes: row.duration_minutes,
     guest_note: row.guest_note,
     attended_at: row.attended_at,
-    guest_name: row.guest?.anonymised_at ? '' : row.guest?.full_name ?? '',
-    guest_phone: row.guest?.anonymised_at ? null : row.guest?.phone ?? null,
+    guest_name: row.guest?.anonymised_at ? '' : row.guest_name ?? '',
+    guest_phone: row.guest?.anonymised_at ? null : row.guest_phone ?? null,
     guest_anonymised: Boolean(row.guest?.anonymised_at),
     zone_name: row.zone?.name ?? null,
     table_labels: (row.booking_tables ?? [])
@@ -227,7 +230,8 @@ type OrderJoinRow = {
   table_id: string | null
   tab_id: string | null
   ready_notified_at: string | null
-  guest: { full_name: string | null; anonymised_at?: string | null } | null
+  guest_name: string | null
+  guest: { anonymised_at?: string | null } | null
   tab: { status: string | null } | null
 }
 
@@ -243,7 +247,8 @@ export async function getTodayOrders(
     .select(
       `id, order_ref, order_type, status, payment_status, total_cents, pickup_time, created_at,
        table_id, tab_id, ready_notified_at,
-       guest:guests(full_name, anonymised_at),
+       guest_name,
+       guest:guests(anonymised_at),
        tab:tabs(status)`
     )
     .eq('restaurant_id', restaurantId)
@@ -265,7 +270,7 @@ export async function getTodayOrders(
     created_at: row.created_at,
     table_id: row.table_id,
     tab_id: row.tab_id,
-    guest_name: row.guest?.anonymised_at ? null : row.guest?.full_name ?? null,
+    guest_name: row.guest?.anonymised_at ? null : row.guest_name ?? null,
     guest_anonymised: Boolean(row.guest?.anonymised_at),
     ready_notified_at: row.ready_notified_at,
     tab_status: row.tab?.status ?? null,

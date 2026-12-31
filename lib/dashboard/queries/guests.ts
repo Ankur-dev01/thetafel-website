@@ -3,7 +3,7 @@ import 'server-only'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 export type ExistingGuestMatch = {
-  guest: { id: string; full_name: string; phone: string | null; email: string | null }
+  guest: { id: string }
   visitCount: number
 }
 
@@ -17,6 +17,9 @@ export type ExistingGuestMatch = {
  * `bookings` enforces the same restaurant scope as a second layer, not the
  * only one.
  *
+ * Matches on the phone number given for a booking HERE, not on guests.phone:
+ * that row is shared by all restaurants.
+ *
  * If two guests somehow share a phone number at the same restaurant, the one
  * with more visits wins. Never throws — a lookup failure just means "no
  * match", so the walk-in falls through to creating a fresh guest.
@@ -29,9 +32,9 @@ export async function findExistingGuestByPhoneAtRestaurant(
 
   const { data, error } = await supabase
     .from('bookings')
-    .select('guest_id, guest:guests!inner(id, full_name, phone, email, anonymised_at)')
+    .select('guest_id, guest:guests!inner(id, anonymised_at)')
     .eq('restaurant_id', restaurantId)
-    .eq('guest.phone', phoneE164)
+    .eq('guest_phone', phoneE164)
     .is('guest.anonymised_at', null)
 
   if (error) {
@@ -41,7 +44,7 @@ export async function findExistingGuestByPhoneAtRestaurant(
 
   type Row = {
     guest_id: string
-    guest: { id: string; full_name: string; phone: string | null; email: string | null } | null
+    guest: { id: string } | null
   }
   const rows = (data ?? []) as unknown as Row[]
 

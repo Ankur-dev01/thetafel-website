@@ -48,6 +48,13 @@ async function loadFonts(): Promise<FontBundle> {
 
 type Locale = 'nl' | 'en'
 
+/** Contact details typed for a booking or order; they can differ from the guest's profile. */
+type GivenContact = { guest_name: string | null; guest_phone: string | null }
+
+function givenContacts(rows: GivenContact[]): string[] {
+  return [...new Set(rows.map((r) => [r.guest_name, r.guest_phone].filter(Boolean).join(' · ')).filter(Boolean))]
+}
+
 const COPY = {
   nl: {
     title: 'Jouw gegevensexport',
@@ -397,7 +404,7 @@ export async function renderDataExportPdf(payload: ExportPayload, locale: Locale
 
   // ── Bookings, grouped by restaurant ─────────────────────────────────────
   layout.heading(t.section_bookings)
-  type BookingRow = {
+  type BookingRow = GivenContact & {
     restaurant_name: string | null
     slot_time: string
     party_size: number
@@ -415,6 +422,7 @@ export async function renderDataExportPdf(payload: ExportPayload, locale: Locale
     const byRestaurant = groupBy(bookings, (b) => b.restaurant_name ?? '—')
     for (const [restaurantName, rows] of byRestaurant) {
       layout.heading(restaurantName, { size: 12, color: NIGHT })
+      for (const line of givenContacts(rows)) layout.paragraph(line, { size: 9, color: STONE })
       layout.table(
         [t.booking_date, t.booking_party, t.booking_zone, t.booking_status, t.booking_notes],
         rows.map((b) => [
@@ -443,7 +451,7 @@ export async function renderDataExportPdf(payload: ExportPayload, locale: Locale
 
   // ── Orders, grouped by restaurant ───────────────────────────────────────
   layout.heading(t.section_orders)
-  type OrderRow = {
+  type OrderRow = GivenContact & {
     restaurant_name: string | null
     created_at: string
     order_type: 'qr' | 'takeaway'
@@ -459,6 +467,7 @@ export async function renderDataExportPdf(payload: ExportPayload, locale: Locale
     const byRestaurant = groupBy(orders, (o) => o.restaurant_name ?? '—')
     for (const [restaurantName, rows] of byRestaurant) {
       layout.heading(restaurantName, { size: 12, color: NIGHT })
+      for (const line of givenContacts(rows)) layout.paragraph(line, { size: 9, color: STONE })
       layout.table(
         [t.order_date, t.order_type, t.order_items, t.order_total, t.order_status],
         rows.map((o) => [

@@ -96,7 +96,8 @@ type OrderListJoinRow = {
   tab_id: string | null
   guest_id: string | null
   table: { label: string | null } | null
-  guest: { full_name: string | null; anonymised_at?: string | null } | null
+  guest_name: string | null
+  guest: { anonymised_at?: string | null } | null
   order_items: { count: number }[] | null
   lines: (Omit<OrderLine, 'name_en'> & { created_at: string; menu_item: unknown })[] | null
   tab: { status: string | null } | null
@@ -108,7 +109,8 @@ const ORDER_LINES_SELECT = `lines:order_items(id, quantity, name_snapshot, item_
 const ORDER_LIST_SELECT = `id, order_ref, order_type, status, payment_status, total_cents, subtotal_cents, vat_cents,
        created_at, pickup_time, table_id, tab_id, guest_id, guest_note,
        table:restaurant_tables(label),
-       guest:guests(full_name, anonymised_at),
+       guest_name,
+       guest:guests(anonymised_at),
        order_items(count),
        ${ORDER_LINES_SELECT},
        tab:tabs(status)`
@@ -145,7 +147,7 @@ function toOrderListRow(row: OrderListJoinRow): OrderListRow {
     tab_id: row.tab_id,
     guest_id: row.guest_id,
     table_label: row.table?.label ?? null,
-    guest_name: row.guest?.anonymised_at ? null : row.guest?.full_name ?? null,
+    guest_name: row.guest?.anonymised_at ? null : row.guest_name ?? null,
     guest_anonymised: Boolean(row.guest?.anonymised_at),
     item_count: row.order_items?.[0]?.count ?? 0,
     next_status: nextOrderStatus(row.status, ctx),
@@ -239,7 +241,8 @@ export async function getOrderById(restaurantId: string, orderId: string): Promi
       `id, order_ref, order_type, status, payment_status, total_cents, subtotal_cents, vat_cents,
        created_at, pickup_time, table_id, tab_id, guest_id, guest_note,
        table:restaurant_tables(label),
-       guest:guests(full_name, phone, anonymised_at),
+       guest_name, guest_phone,
+       guest:guests(anonymised_at),
        order_items(count),
        ${ORDER_LINES_SELECT},
        tab:tabs(status)`,
@@ -251,7 +254,7 @@ export async function getOrderById(restaurantId: string, orderId: string): Promi
   if (orderError) throw orderError
   if (!orderRow) return null
 
-  type RawRow = OrderListJoinRow & { guest_note: string | null; guest: { full_name: string | null; phone: string | null; anonymised_at?: string | null } | null }
+  type RawRow = OrderListJoinRow & { guest_note: string | null; guest_phone: string | null }
   const row = orderRow as unknown as RawRow
 
   const { data: itemRows, error: itemsError } = await supabase
@@ -275,7 +278,7 @@ export async function getOrderById(restaurantId: string, orderId: string): Promi
   return {
     order: {
       ...toOrderListRow(row),
-      guest_phone: row.guest?.anonymised_at ? null : row.guest?.phone ?? null,
+      guest_phone: row.guest?.anonymised_at ? null : row.guest_phone ?? null,
       guest_note: row.guest_note,
     },
     items,

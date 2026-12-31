@@ -50,7 +50,7 @@ export async function sendTakeawayReadyEmail(
 
   const { data: order, error: orderErr } = await admin
     .from('orders')
-    .select('id, restaurant_id, order_ref, guest_id, ready_notified_at')
+    .select('id, restaurant_id, order_ref, guest_id, guest_name, ready_notified_at')
     .eq('id', orderId)
     .maybeSingle()
 
@@ -65,7 +65,7 @@ export async function sendTakeawayReadyEmail(
   }
 
   const [{ data: guest }, { data: restaurant }] = await Promise.all([
-    admin.from('guests').select('full_name, email').eq('id', order.guest_id).maybeSingle(),
+    admin.from('guests').select('email').eq('id', order.guest_id).maybeSingle(),
     admin
       .from('restaurants')
       .select(
@@ -129,7 +129,7 @@ export async function sendTakeawayReadyEmail(
   try {
     const rendered = renderTakeawayReadyForPickup({
       locale,
-      guestFullName: guest.full_name,
+      guestFullName: order.guest_name ?? '',
       restaurantName,
       restaurantPhone: restaurant.contact_phone,
       restaurantAddress: formatAddress(restaurant),

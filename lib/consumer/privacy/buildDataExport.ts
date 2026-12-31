@@ -86,14 +86,14 @@ export async function buildDataExport(
   const { data: bookingsRaw } = await admin
     .from('bookings')
     .select(
-      'id, restaurant_id, booking_ref, party_size, slot_time, duration_minutes, status, guest_note, deposit_intent_id, deposit_amount_cents, deposit_currency, cancelled_at, cancelled_by, cancellation_reason, refund_intent_id, created_at, updated_at, restaurants(display_name, legal_name, name, slug), zones(name)'
+      'id, restaurant_id, booking_ref, party_size, slot_time, duration_minutes, status, guest_name, guest_phone, guest_email, guest_note, deposit_intent_id, deposit_amount_cents, deposit_currency, cancelled_at, cancelled_by, cancellation_reason, refund_intent_id, created_at, updated_at, restaurants(display_name, legal_name, name, slug), zones(name)'
     )
     .eq('guest_id', guestId)
 
   const { data: ordersRaw } = await admin
     .from('orders')
     .select(
-      'id, restaurant_id, order_ref, order_type, status, pickup_time, payment_intent_id, payment_status, subtotal_cents, vat_cents, total_cents, currency, guest_note, guest_company_name, refund_intent_id, created_at, updated_at, restaurants(display_name, legal_name, name, slug), order_items(id, name_snapshot, unit_price_cents, quantity, line_total_cents, currency, item_notes, modifiers, created_at)'
+      'id, restaurant_id, order_ref, order_type, status, pickup_time, payment_intent_id, payment_status, subtotal_cents, vat_cents, total_cents, currency, guest_name, guest_phone, guest_email, guest_note, guest_company_name, refund_intent_id, created_at, updated_at, restaurants(display_name, legal_name, name, slug), order_items(id, name_snapshot, unit_price_cents, quantity, line_total_cents, currency, item_notes, modifiers, created_at)'
     )
     .eq('guest_id', guestId)
 

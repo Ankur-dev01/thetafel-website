@@ -28,14 +28,14 @@ export async function sendOrderRefundedEmail(input: {
 
   const { data: order } = await admin
     .from('orders')
-    .select('id, restaurant_id, order_ref, guest_id')
+    .select('id, restaurant_id, order_ref, guest_id, guest_name')
     .eq('id', input.orderId)
     .maybeSingle()
   if (!order) return { ok: false, error: 'order_not_found' }
   if (!order.guest_id) return { ok: true, skipped: true }
 
   const [{ data: guest }, { data: restaurant }] = await Promise.all([
-    admin.from('guests').select('full_name, email').eq('id', order.guest_id).maybeSingle(),
+    admin.from('guests').select('email').eq('id', order.guest_id).maybeSingle(),
     admin
       .from('restaurants')
       .select('display_name, legal_name, contact_email')
@@ -48,7 +48,7 @@ export async function sendOrderRefundedEmail(input: {
   try {
     const rendered = renderOrderRefunded({
       locale: 'nl', // orders carry no locale column — same default as the confirmation email
-      guestFullName: guest.full_name,
+      guestFullName: order.guest_name ?? '',
       restaurantName: restaurant.display_name ?? restaurant.legal_name ?? 'Restaurant',
       orderRef: order.order_ref,
       amountCents: input.amountCents,
