@@ -79,7 +79,7 @@
     "depositPending": "aanbetaling open",
     "filterAny": "Alles",
     "filterApply": "Toepassen",
-    "menuAvailable": "Beschikbaar (niet 86'd)",
+    "menuAvailable": "Beschikbaar",
     "addVariant": "Variant toevoegen",
     "guestEmail": "E-mail",
     "bookingNoCap": "Laat leeg voor geen maximum",
@@ -308,9 +308,11 @@
     "categoryUpdated": "Categorie bijgewerkt.",
     "categoryCreated": "Categorie aangemaakt.",
     "markedAvailable": "Weer beschikbaar.",
-    "marked86": "Op 86 gezet."
+    "marked86": "Gerecht uitgezet."
   },
   "orders_toasts": {
+    "newOrder": "Nieuwe bestelling · {{ref}}",
+    "newOrders": "{{count}} nieuwe bestellingen",
     "orderCancelled": "Bestelling geannuleerd."
   },
   "tabs_toasts": {
@@ -990,7 +992,7 @@
     "allergens": "{{count}} allergenen",
     "allergensOne": "1 allergeen",
     "available": "Beschikbaar",
-    "unavailable": "86 · niet beschikbaar",
+    "unavailable": "Niet beschikbaar",
     "emptyBody": "Voeg je eerste categorie toe, zoals Voorgerechten, Hoofdgerechten of Drinken.",
     "addCategory": "Categorie toevoegen",
     "deleteHint": "Houd een categorie op de website ingedrukt om te verwijderen (bevestigen op mobiel hieronder).",
@@ -1020,6 +1022,7 @@
     "staleNotice": "Vernieuwen lukte niet. Je ziet het laatst geladen menu."
   },
   "menu_form": {
+    "availabilityHeading": "BESCHIKBAARHEID EN ZICHTBAARHEID",
     "names": "Namen",
     "descriptions": "Omschrijvingen",
     "price": "Prijs",
@@ -1062,6 +1065,7 @@
     "vatHighHint": "Alcohol, overig"
   },
   "floor_ui": {
+    "markedForDeletion": "Deze tafels worden verwijderd als je opslaat. Je kunt ze hier nog terugzetten:",
     "unlabeled": "(tafel zonder naam)",
     "new": "nieuw",
     "deleteTable": "Tafel {{label}} verwijderen",
@@ -1192,6 +1196,8 @@
     "readOnly": "Onboarding, uitbetaalrekening en Mollie-aanmelding regel je in het webdashboard. Dit scherm is alleen-lezen."
   },
   "guest_detail": {
+    "privateNoteHelp": "Alleen zichtbaar voor medewerkers van je restaurant. Maximaal {{max}} tekens.",
+    "customerSince": "Gast sinds {{date}}",
     "notFound": "Gast niet gevonden",
     "loadError": "Gast kon niet worden geladen",
     "notFoundBody": "Deze gast heeft geen reserveringen of bestellingen bij je restaurant, of is geanonimiseerd.",

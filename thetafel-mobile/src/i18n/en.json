@@ -79,7 +79,7 @@
     "depositPending": "deposit pending",
     "filterAny": "Any",
     "filterApply": "Apply",
-    "menuAvailable": "Available (not 86'd)",
+    "menuAvailable": "Available",
     "addVariant": "Add variant",
     "guestEmail": "Email",
     "bookingNoCap": "Leave empty for no cap",
@@ -308,9 +308,11 @@
     "categoryUpdated": "Category updated.",
     "categoryCreated": "Category created.",
     "markedAvailable": "Marked available.",
-    "marked86": "Marked 86."
+    "marked86": "Dish switched off."
   },
   "orders_toasts": {
+    "newOrder": "New order · {{ref}}",
+    "newOrders": "{{count}} new orders",
     "orderCancelled": "Order cancelled."
   },
   "tabs_toasts": {
@@ -990,7 +992,7 @@
     "allergens": "{{count}} allergens",
     "allergensOne": "1 allergen",
     "available": "Available",
-    "unavailable": "86 · not available",
+    "unavailable": "Not available",
     "emptyBody": "Add your first category, like Starters, Mains or Drinks, to get going.",
     "addCategory": "Add category",
     "deleteHint": "Long-press a category on the website to delete (mobile delete confirms below).",
@@ -1020,6 +1022,7 @@
     "staleNotice": "Couldn't refresh. You're seeing the last loaded menu."
   },
   "menu_form": {
+    "availabilityHeading": "AVAILABILITY AND VISIBILITY",
     "names": "Names",
     "descriptions": "Descriptions",
     "price": "Price",
@@ -1062,6 +1065,7 @@
     "vatHighHint": "Alcohol, other"
   },
   "floor_ui": {
+    "markedForDeletion": "These tables will be deleted when you save. You can still restore them here:",
     "unlabeled": "(unlabelled table)",
     "new": "new",
     "deleteTable": "Delete table {{label}}",
@@ -1192,6 +1196,8 @@
     "readOnly": "Onboarding, payout account changes and Mollie enrolment stay on the web dashboard. This screen is read-only."
   },
   "guest_detail": {
+    "privateNoteHelp": "Only visible to your restaurant's staff. Up to {{max}} characters.",
+    "customerSince": "Guest since {{date}}",
     "notFound": "Guest not found",
     "loadError": "Could not load guest",
     "notFoundBody": "This guest has no bookings or orders at your restaurant, or they have been anonymised.",

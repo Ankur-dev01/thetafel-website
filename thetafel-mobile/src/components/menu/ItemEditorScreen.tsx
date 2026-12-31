@@ -432,7 +432,7 @@ export function ItemEditorScreen() {
 
         <Card>
           <Text variant="overline" tone="muted" style={{ marginBottom: spacing.md }}>
-            AVAILABILITY & VISIBILITY
+            {t('menu_form.availabilityHeading')}
           </Text>
           <View style={{ gap: spacing.sm }}>
             <ToggleRow

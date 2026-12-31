@@ -286,7 +286,7 @@ function TabDetailBody({ detail }: { detail: TabDetailPayload }) {
           </Text>
           {isOpen ? (
             <Text tone="muted" variant="caption">
-              {elapsedTabLabel(tab.opened_at, now)}
+              {elapsedTabLabel(tab.opened_at, now, i18n.language)}
             </Text>
           ) : null}
         </Card>

@@ -10,15 +10,16 @@ export function isStale(tab: Pick<OpenTab, 'opened_at'>, now: Date = new Date())
   return now.getTime() - new Date(tab.opened_at).getTime() > FOUR_HOURS_MS;
 }
 
-export function elapsedTabLabel(iso: string, now: Date = new Date()): string {
+export function elapsedTabLabel(iso: string, now: Date = new Date(), language?: string): string {
   const opened = new Date(iso).getTime();
   if (Number.isNaN(opened)) return '—';
   const mins = Math.max(0, Math.floor((now.getTime() - opened) / 60_000));
   if (mins < 60) return `${mins} min open`;
   const hours = Math.floor(mins / 60);
   const rem = mins - hours * 60;
-  if (rem === 0) return `${hours} h open`;
-  return `${hours} h ${rem} min open`;
+  const h = language?.startsWith('en') ? 'h' : 'u';
+  if (rem === 0) return `${hours} ${h} open`;
+  return `${hours} ${h} ${rem} min open`;
 }
 
 export function matchesTabFilter(

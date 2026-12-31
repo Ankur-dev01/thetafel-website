@@ -19,7 +19,7 @@ type Props = {
 // Redesign: a white row card — table in condensed caps with a mono short id,
 // opened-for time, status pill, then a quiet stats strip with the total in mono.
 export function TabCard({ tab, now, onPress }: Props) {
-  const { t } = useT();
+  const { t, i18n } = useT();
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
   const stale = isStale(tab, now);
@@ -46,7 +46,7 @@ export function TabCard({ tab, now, onPress }: Props) {
           <View style={styles.elapsed}>
             <Icon name="clock" size={13} color={semantic.text.muted} />
             <Text tone="muted" variant="caption">
-              {elapsedTabLabel(tab.opened_at, now)}
+              {elapsedTabLabel(tab.opened_at, now, i18n.language)}
             </Text>
           </View>
         </View>

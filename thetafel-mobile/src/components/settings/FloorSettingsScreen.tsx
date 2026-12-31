@@ -114,6 +114,15 @@ export function FloorSettingsScreen() {
     setBlockedTables([]);
   }, [state.data]);
 
+  // Removed rows are gone from the draft, so read their name from the saved floor plan.
+  const serverTableLabel = (id: string): string => {
+    for (const rows of Object.values(state.data?.tablesByZone ?? {})) {
+      const match = rows.find((row) => row.id === id);
+      if (match) return match.label;
+    }
+    return '—';
+  };
+
   const dirty = useMemo(() => {
     if (!state.data) return false;
     if (deletedIds.length > 0) return true;
@@ -425,13 +434,12 @@ export function FloorSettingsScreen() {
         {deletedIds.length > 0 ? (
           <Card padding="md" style={styles.infoCard}>
             <Text variant="caption" tone="secondary">
-              {deletedIds.length} table(s) marked for deletion. Save to
-              confirm, or restore individually:
+              {t('floor_ui.markedForDeletion')}
             </Text>
             {deletedIds.map((id) => (
               <View key={id} style={styles.blockedRow}>
                 <Text tone="secondary" variant="caption">
-                  · {id}
+                  · {serverTableLabel(id)}
                 </Text>
                 <Button
                   label={t("labels.restore")}
