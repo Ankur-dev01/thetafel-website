@@ -85,6 +85,8 @@ export function useToday(options: { withTomorrow?: boolean } = {}): TodayState {
         withTomorrow ? loadTomorrowCount() : Promise.resolve(null),
       ]);
       setData(payload);
+      // Also after a silent poll: back online, the error must go away by itself.
+      setError(null);
       setTomorrowBookingCount(tomorrow);
       setSource('live');
       setFetchedAt(new Date());

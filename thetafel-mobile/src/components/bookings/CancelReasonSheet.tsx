@@ -82,14 +82,14 @@ export function CancelReasonSheet({
             variant="ghost"
             onPress={onDismiss}
             disabled={submitting}
-            style={{ flex: 1 }}
+            fullWidth
           />
           <Button
             label={submitting ? t('bookings_dialog.cancelSubmitting') : t('bookings_dialog.cancelConfirm')}
             variant="destructive"
             onPress={handleConfirm}
             loading={submitting}
-            style={{ flex: 1 }}
+            fullWidth
           />
         </View>
       </View>
@@ -98,9 +98,11 @@ export function CancelReasonSheet({
 }
 
 const styles = StyleSheet.create({
+  // Stacked: these labels are too long to sit side by side. The action comes
+  // first, "keep" sits at the bottom.
   actions: {
-    flexDirection: 'row',
-    gap: spacing.md,
+    flexDirection: 'column-reverse',
+    gap: spacing.sm,
     marginTop: spacing.sm,
   },
 });

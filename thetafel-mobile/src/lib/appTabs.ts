@@ -42,6 +42,17 @@ export function homeAppTab(me: Pick<MeResponse, 'tabs'> | null | undefined): MeT
   return tabs.includes('today') ? 'today' : (tabs[0] ?? 'today');
 }
 
+/** The settings pages an alert can point at that also exist in the app. */
+const SETTINGS_SECTIONS = ['payments', 'notifications', 'booking', 'floor', 'hours', 'ordering', 'qr'];
+
+/** The app screen for an alert's website href: its settings page when the app
+ *  has one, otherwise the tab. */
+export function appPathForHref(href: string): string {
+  const section = /\/settings\/([a-z]+)/.exec(href)?.[1];
+  if (section && SETTINGS_SECTIONS.includes(section)) return `/settings/${section}`;
+  return `/${appTabForHref(href)}`;
+}
+
 /** Maps a website dashboard href (`/nl/dashboard/orders`, `/dashboard/tabs/…`)
  *  to the app tab that shows it. Unknown paths go to Today. */
 export function appTabForHref(href: string): MeTab {

@@ -107,10 +107,13 @@ export function Button({
         <View style={styles.row}>
           {icon ? <Icon name={icon} size={dims.icon} color={c.fg} strokeWidth={2} /> : null}
           {leadingIcon}
-          {/* One line: a wrapped last word would be clipped by the fixed height (APP-8). */}
+          {/* One line: a wrapped last word would be clipped by the fixed height
+              (APP-8). A label that doesn't fit gets a little smaller first. */}
           <Text
             numberOfLines={1}
-            style={{ fontFamily: fontFamily.bodySemibold, fontSize: dims.fontSize, lineHeight: dims.fontSize + 5, color: c.fg }}>
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={{ flexShrink: 1, fontFamily: fontFamily.bodySemibold, fontSize: dims.fontSize, lineHeight: dims.fontSize + 5, color: c.fg }}>
             {label}
           </Text>
           {trailingIcon}

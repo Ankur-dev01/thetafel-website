@@ -12,6 +12,9 @@
 // row carrying everything D6.4 needs to find and process the refund later.
 // `payment_status` is left untouched on purpose — D6.4 reconciles it once
 // the actual refund (if any) lands.
+//
+// A pay-at-table order also comes off the bill: the open tab's total is
+// calculated again from the orders that are left.
 
 import { selectActingRestaurant } from '@/lib/dashboard/staff/actingRestaurant'
 import { NextResponse, type NextRequest } from 'next/server';
@@ -20,6 +23,7 @@ import { assertDashboardWriteAllowed } from '@/lib/dashboard/guards/assertDashbo
 import { dashboardMutationRateLimit } from '@/lib/dashboard/rateLimit';
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit';
 import { invalidateConsumerPage } from '@/lib/consumer/cache';
+import { recalculateTabTotal } from '@/lib/orders/recalculateTabTotal';
 import { transitionOrderStatus, type OrderStatus } from '@/lib/orders/transitionOrderStatus';
 
 export const runtime = 'nodejs';
@@ -72,7 +76,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
   const { data: order } = await supabase
     .from('orders')
-    .select('id, status, order_type, payment_status, total_cents, restaurant_id')
+    .select('id, status, order_type, payment_status, total_cents, restaurant_id, tab_id, table_id')
     .eq('id', orderId)
     .eq('restaurant_id', restaurant.id)
     .maybeSingle();
@@ -106,6 +110,14 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     }
     console.error('[orders/cancel] transition failed', result);
     return NextResponse.json({ error: 'db_error' }, { status: 500, headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  if (order.tab_id && order.table_id) {
+    await recalculateTabTotal(admin, {
+      tabId: order.tab_id,
+      restaurantId: restaurant.id,
+      tableId: order.table_id,
+    });
   }
 
   await dashboardAudit({

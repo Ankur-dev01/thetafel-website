@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 
@@ -10,7 +10,7 @@ import { PressableScale } from '@/components/kit/PressableScale';
 import { fontFamily, spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useCanOpenAppTab } from '@/hooks/useMe';
-import { appTabForHref } from '@/lib/appTabs';
+import { appPathForHref, appTabForHref } from '@/lib/appTabs';
 import { useT } from '@/i18n';
 
 type Props = {
@@ -79,7 +79,7 @@ function AlertRow({ alert, locale }: { alert: DashboardAlert; locale: 'nl' | 'en
       accessibilityLabel={canOpen ? `${label}. ${actionLabel}` : label}
       disabled={!canOpen}
       scaleTo={0.98}
-      onPress={() => router.push(`/${tab}`)}
+      onPress={() => router.push(appPathForHref(alert.action_href) as Href, { withAnchor: true })}
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: pressed ? 'rgba(255,255,255,0.62)' : 'rgba(255,255,255,0.42)' },

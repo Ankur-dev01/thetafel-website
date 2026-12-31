@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  Keyboard,
   ScrollView,
   StyleSheet,
   View,
@@ -27,6 +28,7 @@ import {
 } from '@/lib/menu/validation';
 import { VAT_LOW_BP } from '@/lib/menu/types';
 import { useT } from '@/i18n';
+import { centsForInput } from '@/lib/format';
 import { errorMessage } from '@/lib/apiErrors';
 
 import { DietaryTagPicker } from './DietaryTagPicker';
@@ -36,6 +38,8 @@ import { PhotoActionSheet } from './PhotoActionSheet';
 import { VariantsEditor } from './VariantsEditor';
 import { VatPicker } from './VatPicker';
 
+const LEAVE_DELAY_MS = 120;
+
 export function ItemEditorScreen() {
   const safeBottom = useSafeAreaInsets();
   const { semantic } = useTheme();
@@ -44,7 +48,7 @@ export function ItemEditorScreen() {
   const navigation = useNavigation();
   const menu = useMenu();
   const toast = useToast();
-  const { t } = useT();
+  const { t, i18n } = useT();
 
   const isCreate = params.itemId === 'new';
   const item: MenuItem | null = useMemo(() => {
@@ -106,7 +110,7 @@ export function ItemEditorScreen() {
       nameEn: item.name_en ?? '',
       descriptionNl: item.description_nl ?? '',
       descriptionEn: item.description_en ?? '',
-      priceEuros: formatCentsForInput(item.price_cents),
+      priceEuros: centsForInput(item.price_cents, i18n.language),
     };
     setCategoryId(next.categoryId);
     setNameNl(next.nameNl);
@@ -126,10 +130,16 @@ export function ItemEditorScreen() {
         item.visible_takeaway, item.visible_qr,
       ]),
     );
-  }, [item, initialCategoryId]);
+  }, [item, initialCategoryId, i18n.language]);
 
+  // Leave a moment later, not in the same update: on Android, dropping the
+  // unsaved-changes guard and removing the screen at once makes the header
+  // redraw on a screen that is already gone, which crashes the whole app.
   useEffect(() => {
-    if (exitAfter) router.back();
+    if (!exitAfter) return;
+    Keyboard.dismiss();
+    const timer = setTimeout(() => router.back(), LEAVE_DELAY_MS);
+    return () => clearTimeout(timer);
   }, [exitAfter]);
 
   const dirty = baseline !== null && formKey !== baseline && !exitAfter;
@@ -153,7 +163,7 @@ export function ItemEditorScreen() {
   const invalidPrice = parsedPriceCents == null;
   const errorFor = (field: string) =>
     touched ? errors.find((e) => e.field === field)?.code : undefined;
-  const canSave = errors.length === 0 && !invalidPrice && !busy;
+  const canSave = errors.length === 0 && !invalidPrice && !busy && !exitAfter;
 
   function surface(err: TafelApiError, fallbackKey: string) {
     toast.show(errorMessage(err, t, fallbackKey), 'error');
@@ -231,8 +241,9 @@ export function ItemEditorScreen() {
   }
 
   // Leaving after a delete: the item is already gone from the refreshed
-  // menu, so render nothing instead of flashing "item not found".
-  if (exitAfter || (busy === 'delete' && !item)) {
+  // menu, so render nothing instead of flashing "item not found". After
+  // creating, the form simply stays until the screen is gone.
+  if (!isCreate && !item && (exitAfter || busy === 'delete')) {
     return <View style={styles.root} />;
   }
 
@@ -409,7 +420,7 @@ export function ItemEditorScreen() {
                 touched && invalidPrice
                   ? t('menu_form.priceFormat')
                   : errorFor('price_cents') === 'price_too_high'
-                    ? t('menu_form.priceMax', { max: (MAX_PRICE_CENTS / 100).toFixed(2) })
+                    ? t('menu_form.priceMax', { max: centsForInput(MAX_PRICE_CENTS, i18n.language) })
                     : errorFor('price_cents') === 'price_negative'
                       ? t('menu_form.priceNegative')
                       : undefined
@@ -432,7 +443,7 @@ export function ItemEditorScreen() {
 
         <Card>
           <Text variant="overline" tone="muted" style={{ marginBottom: spacing.md }}>
-            AVAILABILITY & VISIBILITY
+            {t('menu_form.availabilityHeading')}
           </Text>
           <View style={{ gap: spacing.sm }}>
             <ToggleRow
@@ -566,10 +577,6 @@ function ToggleRow({
       />
     </View>
   );
-}
-
-function formatCentsForInput(cents: number): string {
-  return (cents / 100).toFixed(2);
 }
 
 function parseCentsInput(v: string): number | null {

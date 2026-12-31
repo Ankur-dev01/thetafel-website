@@ -62,7 +62,8 @@ export function BookingCard({ booking, now, onPress }: Props) {
           <Text variant="bodyStrong" numberOfLines={1} style={dim ? { color: semantic.text.muted } : null}>
             {guestLabel}
           </Text>
-          <Text tone="muted" variant="caption" numberOfLines={1}>
+          {/* Two lines: with large text the table number was cut off. */}
+          <Text tone="muted" variant="caption" numberOfLines={2}>
             {t('today_upcoming.covers', { count: booking.party_size })} · {tables}
             {zone ? ` · ${zone}` : ''}
           </Text>

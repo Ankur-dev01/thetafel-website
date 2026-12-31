@@ -57,6 +57,7 @@ export function useGuests(initialQuery = ''): GuestsState {
       setTotal(res.total);
       setPage(res.page);
       setPageSize(res.pageSize);
+      setError(null);
     } catch (err) {
       if (reqId !== activeReq.current) return;
       const apiErr =

@@ -132,7 +132,7 @@ export function OrderCard({ order, now, onPress, large, onAdvance }: Props) {
 
           <View style={styles.metaRow}>
             <View style={styles.metaCell}>
-              <Text variant="overline" tone="muted">
+              <Text variant="overline" tone="muted" numberOfLines={1} adjustsFontSizeToFit>
                 {t('order_labels.elapsed')}
               </Text>
               <View style={styles.iconLine}>

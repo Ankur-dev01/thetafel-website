@@ -151,7 +151,7 @@ export function QrSettingsScreen() {
           <Text variant="h3">{t("inline_text.orderFlow")}</Text>
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>Auto-accept orders</Text>
+              <Text>{t('a11y_labels.autoAcceptQr')}</Text>
               <Text tone="secondary" variant="caption">
                 {t('qr_ui.autoHelp')}
               </Text>

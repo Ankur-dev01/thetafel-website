@@ -17,18 +17,10 @@ export function formatEuros(cents: number, locale: 'nl' | 'en' = 'nl'): string {
   }
 }
 
-export function formatEurosCompact(cents: number, locale: 'nl' | 'en' = 'nl'): string {
-  const euros = (cents ?? 0) / 100;
-  try {
-    return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'nl-NL', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(euros);
-  } catch {
-    return `€ ${Math.round(euros)}`;
-  }
+/** A price as it goes into an input field: "7,50" in Dutch, "7.50" in English. */
+export function centsForInput(cents: number, language: string | undefined): string {
+  const text = (cents / 100).toFixed(2);
+  return language?.startsWith('en') ? text : text.replace('.', ',');
 }
 
 export function formatTime(iso: string | null | undefined, locale: 'nl' | 'en' = 'nl'): string {

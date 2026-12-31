@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { appTabForHref, canOpenAppTab, homeAppTab } from './appTabs.ts';
+import { appPathForHref, appTabForHref, canOpenAppTab, homeAppTab } from './appTabs.ts';
 
 const kitchen = { tabs: ['orders', 'settings'] };
 const service = { tabs: ['today', 'bookings', 'orders', 'tables', 'settings'] };
@@ -21,6 +21,13 @@ test('alert hrefs map to app tabs', () => {
   assert.equal(appTabForHref('/nl/dashboard/settings/payments'), 'settings');
   assert.equal(appTabForHref('/nl/dashboard'), 'today');
   assert.equal(appTabForHref('/nlx/dashboard/orders'), 'today');
+});
+
+test('an alert about payments opens the payments page, not the settings list', () => {
+  assert.equal(appPathForHref('/dashboard/settings/payments'), '/settings/payments');
+  assert.equal(appPathForHref('/nl/dashboard/settings/notifications'), '/settings/notifications');
+  assert.equal(appPathForHref('/dashboard/settings/team'), '/settings');
+  assert.equal(appPathForHref('/dashboard/orders?filter=ready_stale'), '/orders');
 });
 
 test('service cannot open the menu tab (link must not render)', () => {

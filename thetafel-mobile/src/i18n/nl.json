@@ -79,7 +79,7 @@
     "depositPending": "aanbetaling open",
     "filterAny": "Alles",
     "filterApply": "Toepassen",
-    "menuAvailable": "Beschikbaar (niet 86'd)",
+    "menuAvailable": "Beschikbaar",
     "addVariant": "Variant toevoegen",
     "guestEmail": "E-mail",
     "bookingNoCap": "Laat leeg voor geen maximum",
@@ -109,7 +109,6 @@
     "markNoShow": "Markeer no-show",
     "marking": "Bezig…",
     "seatWalkIn": "Walk-in plaatsen",
-    "assignTableNotYet": "Tafel toewijzen en Bewerken komen later.",
     "ownerOnlyDescription": "Betaalinstellingen zijn alleen zichtbaar voor de eigenaar — op zowel web als mobiel.",
     "loadingMollie": "Mollie-status laden…",
     "closeTab": "Rekening sluiten",
@@ -309,9 +308,11 @@
     "categoryUpdated": "Categorie bijgewerkt.",
     "categoryCreated": "Categorie aangemaakt.",
     "markedAvailable": "Weer beschikbaar.",
-    "marked86": "Op 86 gezet."
+    "marked86": "Gerecht uitgezet."
   },
   "orders_toasts": {
+    "newOrder": "Nieuwe bestelling · {{ref}}",
+    "newOrders": "{{count}} nieuwe bestellingen",
     "orderCancelled": "Bestelling geannuleerd."
   },
   "tabs_toasts": {
@@ -326,11 +327,11 @@
     "deactivated": "Je toegang tot dit restaurant is uitgeschakeld. Neem contact op met de eigenaar.",
     "offline": "Geen internetverbinding.",
     "unexpected": "Er is een onverwachte fout opgetreden.",
-    "unreachable": "Kan de server niet bereiken. Probeer het zo opnieuw.",
+    "unreachable": "Geen verbinding met The Tafel. Probeer het zo opnieuw.",
     "session_expired": "Je sessie is verlopen. Log opnieuw in.",
     "rate_limited": "Te veel acties achter elkaar. Probeer het zo opnieuw.",
     "not_found": "Dit bestaat niet meer. Ververs de lijst.",
-    "server": "Er ging iets mis op de server. Probeer het opnieuw.",
+    "server": "Er ging iets mis aan onze kant. Probeer het opnieuw.",
     "upgrade_required": "Dit zit niet in het huidige abonnement van je restaurant.",
     "photo_too_large": "Deze foto is te groot (max. 5 MB).",
     "photo_bad_type": "Dit bestandstype wordt niet ondersteund. Gebruik een JPG-, PNG- of WebP-foto.",
@@ -403,13 +404,8 @@
     "detailTitle": "Reservering",
     "errorTitle": "Reserveringen konden niet worden geladen",
     "addWalkIn": "Walk-in toevoegen",
-    "stub": {
-      "moreDetail": "MEER DETAIL",
-      "moreDetailBody": "Gastgeschiedenis, bezorg-tijdlijn en Tafel toewijzen zijn nog niet beschikbaar op mobiel — de server biedt hiervoor nog geen eindpunt."
-    },
     "bookingLink": {
-      "overline": "RESERVERINGSLINK",
-      "notAvailable": "Reserveringslink niet beschikbaar voor deze reservering."
+      "overline": "RESERVERINGSLINK"
     },
     "actions": {
       "cancel": "Annuleren",
@@ -496,7 +492,7 @@
     }
   },
   "auth": {
-    "eyebrow": "THE TAFEL · MOBILE",
+    "eyebrow": "THE TAFEL · VOOR RESTAURANTS",
     "login": {
       "title": "Inloggen",
       "intro": "Tafel is het reserverings- en bestelsysteem voor restaurants. Log in met het account van je restaurant.",
@@ -666,7 +662,7 @@
       },
       "analytics": {
         "title": "Analytics",
-        "subtitle": "Omzet, dekkingen en topitems"
+        "subtitle": "Omzet, couverts en topitems"
       },
       "notifications": {
         "title": "Meldingen",
@@ -724,7 +720,7 @@
     },
     "account": {
       "overline": "ACCOUNT",
-      "sessionNote": "Sessie wordt opgeslagen in de systeemkluis. Log uit om de lokale gegevens van dit apparaat te wissen.",
+      "sessionNote": "Je blijft ingelogd op dit apparaat. Log uit als iemand anders het gaat gebruiken.",
       "signOut": "Uitloggen",
       "delete": "Account verwijderen"
     },
@@ -752,7 +748,7 @@
     "askSpecialRequests": "Vraag naar speciale wensen",
     "toggleChime": "Nieuwe-bestelling geluid aan/uit",
     "toggleHaptics": "Trillingen aan/uit",
-    "perServiceOverride": "Per-service override",
+    "perServiceOverride": "Afwijkende tijden per service",
     "autoAcceptQr": "QR-bestellingen automatisch accepteren",
     "qrItemNotes": "QR-items notities toegestaan",
     "payNow": "Direct betalen aan",
@@ -809,7 +805,7 @@
     "deleteCategory": "Categorie verwijderen?",
     "deleteItem": "Item verwijderen?",
     "cancelOrderTitle": "Bestelling annuleren",
-    "cancelOrderSubtitle": "Dit kan niet ongedaan worden gemaakt. Er wordt geen Mollie-call gedaan — geldbewegingen worden apart afgehandeld.",
+    "cancelOrderSubtitle": "Dit kan niet ongedaan worden gemaakt. Heeft de gast al betaald, dan moet je het bedrag apart terugbetalen.",
     "actionsTitle": "Acties"
   },
   "push_permission": {
@@ -923,6 +919,7 @@
     "totalLabel": "Totaal",
     "paymentStatus": "Betaalstatus: {{status}}",
     "payment": {
+      "open_tab": "op de rekening",
       "paid": "betaald",
       "pending": "in afwachting",
       "failed": "mislukt",
@@ -995,7 +992,7 @@
     "allergens": "{{count}} allergenen",
     "allergensOne": "1 allergeen",
     "available": "Beschikbaar",
-    "unavailable": "86 · niet beschikbaar",
+    "unavailable": "Niet beschikbaar",
     "emptyBody": "Voeg je eerste categorie toe, zoals Voorgerechten, Hoofdgerechten of Drinken.",
     "addCategory": "Categorie toevoegen",
     "deleteHint": "Houd een categorie op de website ingedrukt om te verwijderen (bevestigen op mobiel hieronder).",
@@ -1025,6 +1022,7 @@
     "staleNotice": "Vernieuwen lukte niet. Je ziet het laatst geladen menu."
   },
   "menu_form": {
+    "availabilityHeading": "BESCHIKBAARHEID EN ZICHTBAARHEID",
     "names": "Namen",
     "descriptions": "Omschrijvingen",
     "price": "Prijs",
@@ -1059,7 +1057,7 @@
     "catQrHint": "Gasten die een tafel-QR scannen zien deze categorie.",
     "catTakeawayHint": "Gasten die online bestellen zien deze categorie.",
     "cannotUndo": "Dit kan niet ongedaan worden gemaakt.",
-    "deleteCatBody": "“{{name}}” wordt verwijderd. Dit kan niet ongedaan worden gemaakt. Als er nog items in deze categorie staan, blokkeert de server het verwijderen.",
+    "deleteCatBody": "“{{name}}” wordt verwijderd. Dit kan niet ongedaan worden gemaakt. Een categorie met gerechten kun je niet verwijderen: verplaats of verwijder die eerst.",
     "deleteItemBody": "“{{name}}” wordt definitief verwijderd, samen met de varianten. Eerdere bestellingen houden hun bongegevens.",
     "delete": "Verwijderen",
     "keep": "Behouden",
@@ -1067,6 +1065,7 @@
     "vatHighHint": "Alcohol, overig"
   },
   "floor_ui": {
+    "markedForDeletion": "Deze tafels worden verwijderd als je opslaat. Je kunt ze hier nog terugzetten:",
     "unlabeled": "(tafel zonder naam)",
     "new": "nieuw",
     "deleteTable": "Tafel {{label}} verwijderen",
@@ -1146,6 +1145,7 @@
     "guestsPlus": "{{count}}+ gasten"
   },
   "booking_ui": {
+    "templateHelp": "Je kunt deze codes gebruiken: {{tokens}}. Vul je een sjabloon in, dan moet {{required}} erin staan.",
     "whatsapp": "WhatsApp-herinneringen",
     "enablePrepaid": "Vooruitbetaalde aanbetaling aanzetten",
     "needsMollie": "Mollie nodig",
@@ -1196,6 +1196,8 @@
     "readOnly": "Onboarding, uitbetaalrekening en Mollie-aanmelding regel je in het webdashboard. Dit scherm is alleen-lezen."
   },
   "guest_detail": {
+    "privateNoteHelp": "Alleen zichtbaar voor medewerkers van je restaurant. Maximaal {{max}} tekens.",
+    "customerSince": "Gast sinds {{date}}",
     "notFound": "Gast niet gevonden",
     "loadError": "Gast kon niet worden geladen",
     "notFoundBody": "Deze gast heeft geen reserveringen of bestellingen bij je restaurant, of is geanonimiseerd.",
@@ -1304,7 +1306,7 @@
     "notGenerated": "Nog niet aangemaakt",
     "a11yOpen": "Open QR voor tafel {{label}} in {{zone}}",
     "a11yNotGenerated": "Tafel {{label}}, QR nog niet aangemaakt",
-    "tokensNote": "Tafels met “Nog niet aangemaakt” moeten hun QR krijgen via de onboardingtool op het web. De app maakt geen QR-codes aan.",
+    "tokensNote": "Heeft een tafel nog geen QR-code? Maak hem aan in het dashboard op de website, bij Instellingen → QR.",
     "tableHelper": "Gasten aan deze tafel scannen om het live menu te openen.",
     "tableDialog": "QR voor tafel {{label}} delen",
     "a11yShare": "Menulink voor tafel {{label}} delen",

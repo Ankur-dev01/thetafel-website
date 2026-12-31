@@ -17,6 +17,7 @@ import { useEffect, useRef } from 'react';
 
 import { useToast } from '@/components/composite';
 import { useNotificationPrefs } from '@/hooks/useNotificationPrefs';
+import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import type { OrdersPayload } from '@/lib/orders/types';
 import { orderAlert } from '@/lib/orderAlert';
@@ -30,6 +31,7 @@ export function useOrderNotifier(
   { source }: Options,
 ): void {
   const toast = useToast();
+  const { t } = useT();
   const { hapticsEnabled } = useNotificationPrefs();
   const seen = useRef<Set<string>>(new Set());
   const primed = useRef(false);
@@ -60,8 +62,8 @@ export function useOrderNotifier(
     if (newActive.length > 0) {
       const label =
         newActive.length === 1
-          ? `New order · ${newActive[0].order_ref}`
-          : `${newActive.length} new orders`;
+          ? t('orders_toasts.newOrder', { ref: newActive[0].order_ref })
+          : t('orders_toasts.newOrders', { count: newActive.length });
       toast.show(label, 'info');
       if (orderAlert.enabled) {
         for (const o of newActive) orderAlert.newOrder(o.id, o.status);

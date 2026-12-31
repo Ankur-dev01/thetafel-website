@@ -133,7 +133,7 @@ function HeaderBlock({ data }: { data: GuestDetail }) {
         {data.vip ? <Badge label={t("guests_fields.vip")} tone="accent" /> : null}
       </View>
       <Text tone="muted" style={{ marginTop: spacing.xs }}>
-        Customer since {formatCivil(data.customerSince)}
+        {t('guest_detail.customerSince', { date: formatCivil(data.customerSince) })}
       </Text>
     </View>
   );
@@ -218,7 +218,7 @@ function NoteCard({
         {t('guest_detail.privateNote')}
       </Text>
       <Text tone="muted" style={styles.cardHint}>
-        Visible only to your restaurant staff. Max {GUEST_NOTE_MAX} characters.
+        {t('guest_detail.privateNoteHelp', { max: GUEST_NOTE_MAX })}
       </Text>
       <Input
         multiline
@@ -434,9 +434,13 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    // The date and two buttons don't fit on one line on a normal phone.
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   noteActions: {
     flexDirection: 'row',
+    marginLeft: 'auto',
     alignItems: 'center',
     gap: spacing.sm,
   },
