@@ -103,6 +103,14 @@ export function elapsedLabel(iso: string, now: Date = new Date(), locale: 'nl' |
   return nl ? `${hours} u geleden` : `${hours} h ago`;
 }
 
+/** The bare time ("5 min", "2 u"), for next to an "Elapsed" label where space is short. */
+export function elapsedShort(iso: string, now: Date = new Date(), locale: 'nl' | 'en' = 'en'): string {
+  const mins = elapsedMinutes(iso, now);
+  if (Number.isNaN(mins)) return '—';
+  if (mins < 60) return `${mins} min`;
+  return `${Math.floor(mins / 60)} ${locale === 'nl' ? 'u' : 'h'}`;
+}
+
 // Bucket for the New / In progress / Ready / Served sections on the list.
 export type OrderBucket = 'new' | 'inProgress' | 'ready' | 'served' | 'terminal';
 
