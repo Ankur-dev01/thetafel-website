@@ -8,6 +8,7 @@
 //   - On app cold-start once auth is `authenticated`.
 //   - When the app returns to the foreground (handled in _layout.tsx).
 //   - After the operator toggles Pause / Resume.
+//   - After a failed load, until one succeeds (hooks/useMeRetry.ts).
 //
 // A `not_staff` / `restaurant_not_found` response triggers an automatic
 // sign-out — the only client-side thing the deactivated branch can do.

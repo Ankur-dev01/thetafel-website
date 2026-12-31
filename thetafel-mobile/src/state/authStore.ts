@@ -148,7 +148,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // never block logout on this
     }
     try {
-      await supabase.auth.signOut();
+      // This device only, like the website. The default scope also ends the
+      // owner's sessions on every other phone, tablet and browser.
+      await supabase.auth.signOut({ scope: 'local' });
     } catch {
       // fall through — we still wipe local storage
     }

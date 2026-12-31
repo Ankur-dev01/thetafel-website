@@ -9,6 +9,7 @@ import {
   onAuthOrMeChanged,
   registerCurrentToken,
 } from '@/lib/push';
+import { useMeRetry } from '@/hooks/useMeRetry';
 import { useOrderAlertSetup } from '@/hooks/useOrderAlertSetup';
 import { attachAuthListener, useAuthStore } from '@/state/authStore';
 import { useMeStore } from '@/state/meStore';
@@ -88,6 +89,9 @@ export function AuthGate({ children }: Props) {
     }
     return;
   }, [status, loadMe, resetMe]);
+
+  // A failed /me load is tried again by itself (app opened without internet).
+  useMeRetry(status === 'authenticated');
 
   if (status === 'initializing') return <SessionRestoreSplash />;
   if (status === 'unauthenticated') return <AuthNavigator />;

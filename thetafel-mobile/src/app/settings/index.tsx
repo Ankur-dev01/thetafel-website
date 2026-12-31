@@ -2,10 +2,10 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { MeSettingsRow } from '@/api/me';
-import { Card, ListRow, useToast } from '@/components/composite';
+import { Card, ErrorState, ListRow, useToast } from '@/components/composite';
 import { Icon, type IconName } from '@/components/kit';
 import { Button, Text } from '@/components/primitives';
 import { LanguageSettingsRow } from '@/components/settings/LanguageSettingsRow';
@@ -15,6 +15,7 @@ import { spacing } from '@/design-system';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { errorMessage } from '@/lib/apiErrors';
 import { openWebsite, WEB_PATHS } from '@/lib/web';
 import { useAuthStore } from '@/state/authStore';
 import { useMeStore } from '@/state/meStore';
@@ -85,6 +86,8 @@ export default function SettingsHome() {
   const { t, i18n } = useT();
   const language = i18n.language;
   const me = useMeStore((s) => s.data);
+  const meError = useMeStore((s) => s.error);
+  const loadMe = useMeStore((s) => s.load);
   const isOwner = me?.role === 'owner';
   const rows = me?.settings_rows ?? [];
   const locked = useMemo(() => new Set(me?.locked_by_tier ?? []), [me]);
@@ -134,6 +137,11 @@ export default function SettingsHome() {
         contentContainerStyle={[styles.body, { paddingBottom: bottomInset }]}
         showsVerticalScrollIndicator={false}>
         <Card padding="sm">
+          {me ? null : meError ? (
+            <ErrorState message={errorMessage(meError, t)} onRetry={() => void loadMe()} />
+          ) : (
+            <ActivityIndicator color={semantic.accent.primary} style={styles.loading} />
+          )}
           {listRows.map((rowKey, i) => {
             const spec = REGISTRY[rowKey];
             const isLocked =
@@ -263,6 +271,9 @@ const styles = StyleSheet.create({
   body: {
     padding: spacing.lg,
     paddingBottom: spacing.xxxl,
+  },
+  loading: {
+    paddingVertical: spacing.xl,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
