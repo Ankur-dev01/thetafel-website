@@ -23,20 +23,6 @@ export function centsForInput(cents: number, language: string | undefined): stri
   return language?.startsWith('en') ? text : text.replace('.', ',');
 }
 
-export function formatEurosCompact(cents: number, locale: 'nl' | 'en' = 'nl'): string {
-  const euros = (cents ?? 0) / 100;
-  try {
-    return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'nl-NL', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(euros);
-  } catch {
-    return `€ ${Math.round(euros)}`;
-  }
-}
-
 export function formatTime(iso: string | null | undefined, locale: 'nl' | 'en' = 'nl'): string {
   if (!iso) return '—';
   const d = new Date(iso);

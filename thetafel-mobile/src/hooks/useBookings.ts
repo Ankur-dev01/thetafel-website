@@ -85,6 +85,8 @@ export function useBookings(initialDate: string = todayCivilDate()): BookingsSta
         const payload = await getBookings(target);
         if (reqId !== activeReq.current) return;
         setData(payload);
+        // Also after a silent poll: back online, the error must go away by itself.
+        setError(null);
         setSource('live');
         setFetchedAt(new Date());
       } catch (err) {

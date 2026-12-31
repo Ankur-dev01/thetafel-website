@@ -434,9 +434,13 @@ const makeStyles = (semantic: Semantic) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    // The date and two buttons don't fit on one line on a normal phone.
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   noteActions: {
     flexDirection: 'row',
+    marginLeft: 'auto',
     alignItems: 'center',
     gap: spacing.sm,
   },

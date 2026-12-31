@@ -80,6 +80,8 @@ export function useOrders(): OrdersState {
       const payload = await getOrders();
       if (reqId !== activeReq.current) return;
       setData(payload);
+      // Also after a silent poll: back online, the error must go away by itself.
+      setError(null);
       setSource('live');
       setFetchedAt(new Date());
     } catch (err) {

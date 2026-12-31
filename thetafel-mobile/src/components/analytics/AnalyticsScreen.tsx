@@ -13,6 +13,7 @@ import { ScreenHeader } from '@/components/shell';
 import { spacing, type Semantic } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { formatCivilDate } from '@/lib/time/restaurantTime';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { useBottomContentInset } from '@/hooks/useBottomContentInset';
 
@@ -26,7 +27,8 @@ import { TopDishesCard } from './TopDishesCard';
 export function AnalyticsScreen() {
   const { semantic } = useTheme();
   const styles = useMemo(() => makeStyles(semantic), [semantic]);
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const language = i18n.language === 'en' ? 'en' : 'nl';
   const a = useAnalytics('30');
   const bottomInset = useBottomContentInset();
 
@@ -39,8 +41,8 @@ export function AnalyticsScreen() {
           : t('analytics_cards.couldNotLoad')
         : a.data
           ? t('analytics_cards.rangeLine', {
-              from: a.data.range.from,
-              to: a.data.range.to,
+              from: formatCivilDate(a.data.range.from, language, 'short'),
+              to: formatCivilDate(a.data.range.to, language, 'short'),
               days: a.data.range.days,
             })
           : '';

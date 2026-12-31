@@ -153,6 +153,7 @@ export function useAllBookings(enabled: boolean): AllBookingsState {
       }
       if (gen !== generation.current) return;
       setBookings(rows);
+      setError(null);
       setNextOffset(offset);
       setFetchedAt(new Date());
     } catch {

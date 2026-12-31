@@ -4,7 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Text } from '@/components/primitives';
 import { fontFamily, radius, spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { formatEurosCompact } from '@/lib/format';
+import { formatEuros } from '@/lib/format';
 import type { TabsTotals } from '@/lib/tabs/types';
 import { useT } from '@/i18n';
 
@@ -30,7 +30,7 @@ export function TabsStatTiles({ totals }: Props) {
       <Tile
         index={1}
         label={t('today_labels.outstanding')}
-        value={formatEurosCompact(totals.outstanding_cents)}
+        value={formatEuros(totals.outstanding_cents)}
         mono
         bg={semantic.bg.elevated}
         fg={semantic.text.primary}
