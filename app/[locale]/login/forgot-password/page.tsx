@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useParams, usePathname, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { TafelLogo } from '@/components/home/svgs'
+import { rememberLanguage } from '@/lib/language/browserLanguage'
 
 export default function ForgotPasswordPage() {
   const t = useTranslations('forgotPassword')
@@ -31,7 +32,7 @@ export default function ForgotPasswordPage() {
       const res = await fetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), locale }),
       })
 
       // Per PRD: route returns 200 regardless of whether email exists
@@ -116,6 +117,7 @@ export default function ForgotPasswordPage() {
       >
         <Link
           href={otherHref}
+          onClick={() => rememberLanguage(otherLocale)}
           style={{
             fontFamily: 'var(--font-jost), sans-serif',
             fontSize: '11px',

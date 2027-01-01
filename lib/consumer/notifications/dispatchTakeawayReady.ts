@@ -16,7 +16,7 @@ import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { createMagicLink } from '../magicLinks'
 import { renderTakeawayReadyForPickup } from '../email/templates/takeawayReadyForPickup'
 import { sendConsumerEmail } from '../email/send'
-import type { EmailLocale } from '../email/layout'
+import { guestLanguage } from '../guestLanguage'
 
 export type DispatchResult =
   | { ok: true; emailId: string }
@@ -44,7 +44,6 @@ function formatAddress(r: {
 
 export async function sendTakeawayReadyEmail(
   orderId: string,
-  locale: EmailLocale = 'nl',
 ): Promise<DispatchResult> {
   const admin = await createSupabaseServerClientAdmin()
 
@@ -112,7 +111,10 @@ export async function sendTakeawayReadyEmail(
 
   const restaurantName = restaurant.display_name ?? restaurant.legal_name ?? 'Restaurant'
 
+  const locale = await guestLanguage(admin, { orderId: order.id })
+
   const link = await createMagicLink({
+    locale,
     purpose: 'view_order',
     orderId: order.id,
     restaurantId: order.restaurant_id,

@@ -11,6 +11,7 @@ import { auditLog } from '../audit'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { renderOrderRefunded } from '../email/templates/orderRefunded'
 import { sendConsumerEmail } from '../email/send'
+import { guestLanguage } from '../guestLanguage'
 
 export type OrderRefundedDispatchResult = {
   ok: boolean
@@ -47,7 +48,7 @@ export async function sendOrderRefundedEmail(input: {
   let result: OrderRefundedDispatchResult
   try {
     const rendered = renderOrderRefunded({
-      locale: 'nl', // orders carry no locale column — same default as the confirmation email
+      locale: await guestLanguage(admin, { orderId: order.id }),
       guestFullName: order.guest_name ?? '',
       restaurantName: restaurant.display_name ?? restaurant.legal_name ?? 'Restaurant',
       orderRef: order.order_ref,

@@ -3,6 +3,7 @@ import 'server-only'
 import type { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { createRecurringSubscription, fetchLatestValidMandate } from '@/lib/mollie/webhook'
 import { buildRecurringDescription, formatMollieAmount } from '@/lib/pricing/subscription'
+import { resolveRestaurantRecipient } from '@/lib/notifications/restaurant/resolveRecipient'
 import { publicOrigin } from '@/lib/url/publicOrigin'
 import { amsterdamCivilDate } from '@/lib/dashboard/date/amsterdamDay'
 import { addOneMonth, type UpgradeMetadata } from './upgrade'
@@ -64,11 +65,14 @@ export async function applyPaidUpgrade(
 
   await admin.from('restaurants').update({ subscription_tier: meta.tier }).eq('id', payment.restaurant_id)
 
+  // The owner sees this description on their bank statement.
+  const owner = await resolveRestaurantRecipient(payment.restaurant_id)
+
   const mollieSubscriptionId = await createRecurringSubscription({
     customerId: sub.mollie_customer_id as string,
     mandateId,
     amountValue: formatMollieAmount(meta.monthly_cents),
-    description: buildRecurringDescription({ locale: 'nl', tier: meta.tier }),
+    description: buildRecurringDescription({ locale: owner?.locale ?? 'nl', tier: meta.tier }),
     startDateIsoDate: firstCharge,
     webhookUrl: `${publicOrigin()}/api/mollie/webhook`,
   })

@@ -6,6 +6,7 @@ import { Link as LocaleLink } from '@/i18n/routing'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, usePathname } from 'next/navigation'
 import { useModal } from '@/components/ui/ModalContext'
+import { rememberLanguage } from '@/lib/language/browserLanguage'
 import { TafelLogo } from '@/components/home/svgs'
 import s from './Nav.module.css'
 
@@ -53,6 +54,7 @@ export default function Nav({ solid = false }: Props) {
 
   const switchLocale = () => {
     const nextLocale = locale === 'nl' ? 'en' : 'nl'
+    rememberLanguage(nextLocale)
     if (nextLocale === 'nl') {
       const newPath = pathname.replace(/^\/en/, '') || '/'
       router.push(newPath)

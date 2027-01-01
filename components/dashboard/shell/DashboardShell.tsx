@@ -51,7 +51,7 @@ export default function DashboardShell({
 
   // Kitchen: single-purpose, full-screen order queue — no sidebar, no tab bar,
   // no navigation; only language, account and log out in the header.
-  const languageSync = <StaffLanguageSync locale={locale} staffLanguage={staff.language} />;
+  const languageSync = <StaffLanguageSync locale={locale} staffLanguage={staff.language} languageSettled={staff.languageSettled} />;
 
   if (staff.role === 'kitchen') {
     return (

@@ -15,18 +15,17 @@ import { ChoicePills } from '@/components/kit';
 import { Text } from '@/components/primitives';
 import { spacing } from '@/design-system';
 import { useTheme } from '@/hooks/use-theme';
-import { getLocale, setLocale, useT, type AppLocale } from '@/i18n';
+import { setLocale, useLocale, useT, type AppLocale } from '@/i18n';
 
 
 
 export function LanguageSettingsRow() {
   const { semantic } = useTheme();
-  const { t, i18n } = useT();
-  const current: AppLocale = i18n.language === 'en' ? 'en' : 'nl';
+  const { t } = useT();
+  const current = useLocale();
 
   async function pick(next: AppLocale) {
     await setLocale(next);
-    void getLocale();
   }
 
   return (

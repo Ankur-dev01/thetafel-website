@@ -12,6 +12,7 @@ import type { Database } from '@/packages/db/types'
 import type { StaffRole } from '@/lib/dashboard/nav'
 import { APP_VIEW_HEADER, withAppView } from '@/lib/appView/appView'
 import { canViewPath, homePathFor } from '@/lib/dashboard/permissions'
+import { isLanguageSettled } from '@/lib/language/accountLanguage'
 import { isDraftSlug } from '@/lib/restaurants/slug'
 import { ensureReadableSlugServer } from '@/lib/restaurants/slugServer'
 
@@ -24,6 +25,8 @@ export type DashboardStaff = {
   role: StaffRole
   display_name: string
   language: 'nl' | 'en'
+  /** False while the language is still the untouched default: the browser language may replace it. */
+  languageSettled: boolean
 }
 
 export type DashboardContext = {
@@ -140,7 +143,7 @@ async function resolveDashboardContextUncached(
   let staff: DashboardStaff
 
   if (staffRow && staffRow.restaurant_id === restaurant.id) {
-    staff = toDashboardStaff(staffRow)
+    staff = toDashboardStaff(staffRow, claims?.app_metadata)
     stampLastActive(staffRow.id, staffRow.last_active_at)
   } else if (isOwner) {
     // Belt-and-braces for a race with the D0.1 backfill: the owner always
@@ -150,6 +153,7 @@ async function resolveDashboardContextUncached(
       role: 'owner',
       display_name: userEmail ?? 'Owner',
       language: locale,
+      languageSettled: true,
     }
     void logMissingOwnerRow(restaurant.id, userId)
   } else {
@@ -189,12 +193,14 @@ async function resolveDashboardContextUncached(
   }
 }
 
-function toDashboardStaff(row: RestaurantStaffRow): DashboardStaff {
+function toDashboardStaff(row: RestaurantStaffRow, appMetadata: unknown): DashboardStaff {
+  const language = row.language === 'en' ? 'en' : 'nl'
   return {
     id: row.id,
     role: row.role,
     display_name: row.display_name,
-    language: row.language === 'en' ? 'en' : 'nl',
+    language,
+    languageSettled: isLanguageSettled(language, appMetadata),
   }
 }
 

@@ -19,7 +19,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { Logo } from '@/components/brand';
 import { Text } from '@/components/primitives';
 import { fontFamily } from '@/design-system';
-import { formatDate, formatTime } from '@/i18n';
+import { formatDate, formatTime, useLocale } from '@/i18n';
 
 /** Orange glow + floating Tafel mark, absolutely filling the screen. */
 export function LoginBackdrop() {
@@ -70,6 +70,7 @@ export function LoginBackdrop() {
 /** "DI 8 DEC · 23:41" with a breathing orange dot. */
 export function LiveClock() {
   const [now, setNow] = useState(() => new Date());
+  const locale = useLocale();
   const reduced = useReducedMotion();
   const pulse = useSharedValue(1);
   useEffect(() => {
@@ -85,7 +86,7 @@ export function LiveClock() {
     <View style={styles.clock}>
       <Animated.View style={[styles.dot, dotStyle]} />
       <Text style={styles.clockText}>
-        {formatDate(now).replace('.', '')} · {formatTime(now)}
+        {formatDate(now, locale).replace('.', '')} · {formatTime(now, locale)}
       </Text>
     </View>
   );

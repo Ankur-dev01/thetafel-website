@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { useSearchParams, usePathname } from 'next/navigation'
 import Link from 'next/link'
+import { rememberLanguage } from '@/lib/language/browserLanguage'
 
 export default function VerifyEmailPage() {
   const t = useTranslations('verifyEmail')
@@ -78,6 +79,7 @@ export default function VerifyEmailPage() {
       >
         <Link
           href={otherHref}
+          onClick={() => rememberLanguage(otherLocale)}
           style={{
             fontFamily: 'var(--font-jost), sans-serif',
             fontSize: '11px',
