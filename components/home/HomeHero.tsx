@@ -1,164 +1,275 @@
 'use client'
 
-import { useRef } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useGSAP } from '@gsap/react'
+import { useLocale, useTranslations } from 'next-intl'
 import { useModal } from '@/components/ui/ModalContext'
-import { rv, useMounted, useScrollValue } from './motion'
-import s from './home.module.css'
-import { box, cx } from './layout'
+import pill from '@/components/ui/pill.module.css'
+import HeroGradient from './HeroGradient'
+import HeroPhone from './HeroPhone'
+import s from './hero.module.css'
+import { cx } from './layout'
 
-// GSAP + ScrollTrigger prototype layer for the Hero (Umano-style
-// background parallax). Registered once at module load; safe under SSR
-// because `'use client'` scopes evaluation to the browser bundle. This
-// layer ADDS a scrub-driven background drift on top of the existing
-// motion.ts / useScrollValue system — it does not replace it.
-gsap.registerPlugin(ScrollTrigger, useGSAP)
+/*
+ * Hero and commission section in one pinned scene. Everything follows `pos`, the number of screens
+ * scrolled: 0.1-0.8 the hand is raised, 0.8-2.4 it holds still while the app changes, 2.4-3.5 the
+ * phone opens into the commission section, 3.2-4.2 that section settles. With reduced motion nothing
+ * is pinned: the CSS stacks both sections as plain blocks and the scroll code below does not run.
+ */
+
+const REDUCED = '(prefers-reduced-motion: reduce)'
+const subscribeReduced = (notify: () => void) => {
+  const query = window.matchMedia(REDUCED)
+  query.addEventListener('change', notify)
+  return () => query.removeEventListener('change', notify)
+}
+
+/** Measurements of the cut-out photo hand.webp, as parts of its width or height. */
+const HAND = { ratio: 1414 / 2122, screenW: 0.2328, screenH: 0.7655, screenTop: 0.121, radius: 0.0385, palm: 0.8927, bezel: 0.0137 }
+
+const clamp = (x: number) => Math.min(1, Math.max(0, x))
+const between = (x: number, from: number, to: number) => clamp((x - from) / (to - from))
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2)
+const easeOut = (x: number) => 1 - (1 - x) ** 3
+const smooth = (x: number) => x * x * (3 - 2 * x)
 
 export default function HomeHero() {
   const t = useTranslations('home.hero')
+  const tc = useTranslations('home.commission')
+  const locale = useLocale() === 'en' ? 'en' : 'nl'
   const { openModal } = useModal()
-  // The hero is visible the instant the page loads, so its cinematic
-  // load-in (matches the reference recording's opening beat) triggers on
-  // mount rather than on scroll — see the reference reveal at 0–1s.
-  const mounted = useMounted()
-  const inCls = cx(s.rv, mounted && s.rvIn)
-  const d = (delay: number) => rv({ delay })
-  const spacerRef = useRef<HTMLDivElement>(null)
-  const heroRef = useRef<HTMLElement>(null)
-  const bgRef = useRef<HTMLImageElement>(null)
+  const still = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false)
 
-  // Desktop: the hero pins to the top of the viewport for the extra scroll
-  // room .heroSpacer adds, and that distance is normalized to progress 0→1
-  // and read by descendants via `--hero-progress` — driving phone/tile/
-  // headline parallax with different factors per layer, per handoff §01.
-  // Uses the standalone `translate`/`scale`/`rotate` CSS properties so the
-  // parallax composes with (rather than fights) the mount-in reveal's own
-  // `transform`. useScrollValue is desktop-only and reduced-motion-aware.
-  useScrollValue(
-    spacerRef,
-    () => {
-      const spacer = spacerRef.current
-      const hero = heroRef.current
-      if (!spacer || !hero) return 0
-      const spacerRect = spacer.getBoundingClientRect()
-      const heroHeight = hero.getBoundingClientRect().height
-      const total = Math.max(1, spacerRect.height - heroHeight)
-      return Math.min(1, Math.max(0, -spacerRect.top / total))
-    },
-    (progress) => {
-      heroRef.current?.style.setProperty('--hero-progress', progress.toFixed(4))
+  const [beat, setBeat] = useState(0)
+  const [screen, setScreen] = useState(0)
+
+  const posRef = useRef(0)
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const copyRef = useRef<HTMLDivElement>(null)
+  const probeRef = useRef<HTMLElement>(null)
+  const handRef = useRef<HTMLDivElement>(null)
+  const screenRef = useRef<HTMLDivElement>(null)
+  const isleRef = useRef<HTMLDivElement>(null)
+  const tileRefs = useRef<Array<HTMLDivElement | null>>([])
+  const openingRef = useRef<HTMLElement>(null)
+  const glowRef = useRef<HTMLDivElement>(null)
+  const lineRefs = useRef<Array<HTMLElement | null>>([])
+  const wordRefs = useRef<Array<HTMLSpanElement | null>>([])
+  const cardsRef = useRef<HTMLImageElement>(null)
+
+  const sub = tc('sub')
+  const words = useMemo(() => sub.split(/\s+/).filter(Boolean), [sub])
+  const beats = [
+    { title: t('beat1Title'), sub: t('beat1Sub') },
+    { title: t('beat2Title'), sub: t('beat2Sub') },
+  ]
+
+  useEffect(() => {
+    const scene = sceneRef.current
+    const copy = copyRef.current
+    const probe = probeRef.current
+    const hand = handRef.current
+    const glass = screenRef.current
+    const isle = isleRef.current
+    const opening = openingRef.current
+    const glow = glowRef.current
+    const cards = cardsRef.current
+    if (still || !scene || !copy || !probe || !hand || !glass || !isle || !opening || !glow || !cards) return
+
+    let vw = 0
+    let vh = 1
+    let current = -1
+    const box = { w: 0, h: 0, top: 0, r: 0, scale: 1, raised: 0 }
+
+    const measure = () => {
+      vw = scene.clientWidth
+      vh = scene.clientHeight
+      const w = hand.offsetWidth
+      const h = w * HAND.ratio
+      box.w = w * HAND.screenW
+      box.h = h * HAND.screenH
+      box.top = hand.offsetTop + h * HAND.screenTop
+      box.r = w * HAND.radius
+      // Raised: the phone's top edge at --R and the bottom of the palm at the bottom of the screen.
+      const rest = probe.offsetHeight
+      box.scale = Math.max(1, (vh + 3 - rest) / (h * HAND.palm))
+      box.raised = rest + h * HAND.bezel * box.scale
     }
-  )
 
-  // GSAP prototype: background image slow drift as a distinct depth
-  // layer under the hand/phone, headline and tiles — the "background
-  // moves at a slower rate" motion cue from the Umano reference. Scrub
-  // is 1:1 with scroll so reverse-scroll is naturally smooth and there
-  // are no autoplay loops. `gsap.matchMedia` gates on the same
-  // (≥1200px, no-preference) window the rest of the desktop-only motion
-  // uses, so mobile/tablet and reduced-motion users see the bg entirely
-  // static. useGSAP scopes the tween to this component and handles
-  // cleanup on unmount / HMR.
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia()
-      mm.add('(min-width: 1200px) and (prefers-reduced-motion: no-preference)', () => {
-        if (!bgRef.current || !spacerRef.current) return
-        gsap.fromTo(
-          bgRef.current,
-          { yPercent: 0 },
-          {
-            yPercent: -8,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: spacerRef.current,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          },
-        )
+    const draw = () => {
+      const pos = posRef.current
+      const next = pos < 0.42 ? 0 : pos < 1.5 ? 1 : pos < 2.42 ? 2 : 3
+      if (next !== current) {
+        current = next
+        setBeat(next)
+        setScreen(Math.min(next, 2))
+      }
+
+      const lift = smooth(between(pos, 0.08, 0.8))
+      const zoom = easeInOut(between(pos, 2.4, 3.5))
+      const full = Math.max(vw / box.w, vh / box.h) * 1.12
+      const from = 1 + (box.scale - 1) * lift
+      const fromTop = box.top + (box.raised - box.top) * lift
+      const scale = Math.exp(Math.log(from) + Math.log(full / from) * zoom)
+      const top = fromTop + (-box.r * full * 0.7 - fromTop) * zoom
+      hand.style.transform = lift ? `translate3d(0, ${top - box.top}px, 0) scale(${scale})` : 'none'
+
+      const gone = between(pos, 0.04, 0.34)
+      copy.style.opacity = `${1 - gone}`
+      copy.style.transform = `translateY(${-70 * gone}px)`
+      copy.style.visibility = gone === 1 ? 'hidden' : 'visible'
+
+      // Logo tiles: each at its own depth, pushed aside when the phone opens.
+      const drift = Math.min(pos, 2.4)
+      const tiles = [
+        [-26 * zoom, -5 * drift, -5 * drift],
+        [26 * zoom + 3 * lift, -62 * lift - 4 * drift, 9 * lift],
+        [28 * zoom, 46 * (1 - lift) - 4 * drift, 7 * (1 - lift) - 3 * drift],
+      ]
+      tiles.forEach(([x, y, turn], i) => {
+        const tile = tileRefs.current[i]
+        if (tile) tile.style.transform = `translate3d(${x}vw, ${y}vh, 0) rotate(${turn}deg)`
       })
-    },
-    { scope: heroRef },
-  )
+
+      // The commission section is clipped to the phone screen and grows with it.
+      const seen = between(pos, 2.5, 2.82)
+      const side = (vw - box.w * scale) / 2
+      opening.style.visibility = seen ? 'visible' : 'hidden'
+      opening.style.opacity = `${seen}`
+      opening.style.clipPath = zoom >= 1 ? 'none' : `inset(${top}px ${side}px ${vh - top - box.h * scale}px ${side}px round ${box.r * scale}px)`
+      isle.style.opacity = `${1 - seen}`
+      glass.classList.toggle(s.dark, seen === 1) // no edge of the app may peek out beside it
+      glow.style.transform = `translateY(${(1 - easeOut(between(pos, 2.65, 3.7))) * 100}%)`
+      const title = between(pos, 3.25, 3.9)
+      lineRefs.current.forEach((line, i) => {
+        if (line) line.style.transform = `translateY(${110 * (1 - easeOut(between(title, i * 0.18, 0.75 + i * 0.18)))}%)`
+      })
+      wordRefs.current.forEach((word, i) => {
+        if (word) word.style.opacity = `${between(pos, 3.5 + i * 0.04, 3.75 + i * 0.04)}`
+      })
+      const rise = easeOut(between(pos, 3.1, 4.25))
+      cards.style.transform = `translateY(${(1 - rise) * 80}vh) rotate(${16 - 18 * rise}deg) scale(${0.8 + 0.2 * rise})`
+    }
+
+    const goal = () => Math.max(0, window.scrollY) / vh
+    let frame = 0
+    const tick = () => {
+      const target = goal()
+      const distance = target - posRef.current
+      posRef.current = Math.abs(distance) < 0.0008 ? target : posRef.current + distance * 0.14
+      // Past the scene there is nothing left to draw.
+      if (Math.min(posRef.current, target) < 5.6) draw()
+      frame = posRef.current === target ? 0 : requestAnimationFrame(tick)
+    }
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+
+    // The scene resizes with the window, with device rotation and when fonts or images settle.
+    const observer = new ResizeObserver(() => {
+      measure()
+      draw()
+      wake()
+    })
+    measure()
+    posRef.current = goal()
+    draw()
+    observer.observe(scene)
+    window.addEventListener('scroll', wake, { passive: true })
+
+    const moved = [hand, copy, opening, isle, glow, cards, ...tileRefs.current, ...lineRefs.current, ...wordRefs.current]
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('scroll', wake)
+      moved.forEach((element) => element?.removeAttribute('style'))
+      glass.classList.remove(s.dark)
+      posRef.current = 0
+    }
+  }, [still, words])
 
   return (
-    <div ref={spacerRef} className={s.heroSpacer}>
-      <section id="hero" ref={heroRef} className={s.heroOuter}>
-        <div className={s.hero}>
-          <Image
-            ref={bgRef}
-            src="/images/home/hero-bg.jpg"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className={cx(s.cover, s.heroBgSlack)}
-            data-testid="hero-bg"
-          />
-          <div className={s.stage}>
-            <Image
-              src="/images/home/tile-left.png"
-              alt=""
-              width={618}
-              height={618}
-              className={cx(s.abs, s.tile, s.tileLeft, inCls)}
-              style={box({ x: -104.6, y: 543, w: 309, h: 309 }, d(600))}
-            />
-            <h1 className={cx(s.abs, s.t, s.heroTitle, inCls)} style={box({ x: 191, y: 176.2, w: 1000, fs: 56.13 }, d(0))}>
-              {t('title')}
-            </h1>
-            <p className={cx(s.abs, s.t, s.heroSub, inCls)} style={box({ x: 203, y: 255.5, w: 1000, fs: 24 }, d(150))}>
-              {t('sub')}
-            </p>
-            <div className={cx(s.abs, s.heroCtas, inCls)} style={box({ x: 578, y: 317 }, d(300))}>
-              <button type="button" onClick={openModal} className={cx(s.btn, s.btnWhite, s.heroBtn, s.heroBtnPrimary)}>
-                {t('ctaPrimary')}
+    <div id="hero" className={s.track}>
+      <div ref={sceneRef} className={s.scene}>
+        <section className={s.stage}>
+          <HeroGradient posRef={posRef} still={still} />
+
+          <div ref={copyRef} className={s.copy}>
+            <div>
+              <h1 className={s.title}>{t('title')}</h1>
+              <p className={s.sub}>{t('sub')}</p>
+            </div>
+            <div className={s.cta}>
+              <button type="button" onClick={openModal} className={cx(pill.btn, pill.white, pill.fill)}>
+                <span className={pill.roll} data-x={t('ctaPrimary')}>{t('ctaPrimary')}</span>
               </button>
-              <a href="#pricing" className={cx(s.btn, s.btnOrange, s.heroBtn, s.heroBtnSecondary)}>
-                {t('ctaSecondary')}
+              <a href="#pricing" className={cx(pill.btn, pill.glass, pill.fill)}>
+                <span className={pill.roll} data-x={t('ctaSecondary')}>{t('ctaSecondary')}</span>
               </a>
             </div>
-            <Image
-              src="/images/home/hero-phone.png"
-              alt={t('phoneAlt')}
-              width={2122}
-              height={1414}
-              priority
-              sizes="(max-width: 1199px) 100vw, 1061px"
-              className={cx(s.abs, s.heroPhone, inCls)}
-              style={box({ x: 161, y: 337, w: 1061, h: 707 }, rv({ ty: 32, sc: 0.97, delay: 450 }))}
-            />
           </div>
-        </div>
 
-        <div className={s.heroOverlay} aria-hidden="true">
-          <div className={s.stage}>
+          <i ref={probeRef} className={s.probe} aria-hidden="true" />
+          {beats.map((line, i) => (
+            <div key={line.title} className={cx(s.beat, i === beat - 1 && s.on, i < beat - 1 && s.past)}>
+              <h2>{line.title}</h2>
+              <p>{line.sub}</p>
+            </div>
+          ))}
+
+          {[
+            { src: 'tile-left', w: 519, h: 519, className: s.tileLeft },
+            { src: 'tile-right', w: 407, h: 412, className: s.tileRight },
+            { src: 'tile-low', w: 360, h: 360, className: s.tileLow },
+          ].map((tile, i) => (
+            <div key={tile.src} ref={(el) => { tileRefs.current[i] = el }} className={cx(s.tile, tile.className)}>
+              <Image src={`/images/home/hero/${tile.src}.webp`} alt="" width={tile.w} height={tile.h} unoptimized loading="eager" />
+            </div>
+          ))}
+
+          <div ref={handRef} className={s.hand}>
+            <div className={s.lift}>
+              <Image src="/images/home/hero/hand.webp" alt={t('phoneAlt')} width={2122} height={1414} unoptimized preload />
+              <HeroPhone locale={locale} screen={screen} onScreen={setScreen} screenRef={screenRef} posRef={posRef} still={still} />
+              <div ref={isleRef} className={s.isle} />
+            </div>
+          </div>
+        </section>
+
+        <section ref={openingRef} className={s.opening}>
+          <div ref={glowRef} className={s.glow} aria-hidden="true" />
+          <div className={s.openingIn}>
+            <div>
+              <h2>
+                <span><i ref={(el) => { lineRefs.current[0] = el }}>{tc('title1')}</i></span>
+                {' '}
+                <span><i ref={(el) => { lineRefs.current[1] = el }}>{tc('title2')}</i></span>
+              </h2>
+              <p data-testid="commission-sub">
+                {words.map((word, i) => (
+                  <Fragment key={i}>
+                    {i > 0 ? ' ' : null}
+                    <span ref={(el) => { wordRefs.current[i] = el }}>{word}</span>
+                  </Fragment>
+                ))}
+              </p>
+            </div>
             <Image
-              src="/images/home/tile-top-right.png"
-              alt=""
-              width={655}
-              height={660}
-              className={cx(s.abs, s.tile, s.tileTr, inCls)}
-              style={box({ x: 1236.3, y: 47.4, w: 327.4, h: 330 }, d(700))}
-            />
-            <Image
-              src="/images/home/tile-br.png"
-              alt=""
-              width={610}
-              height={610}
-              className={cx(s.abs, s.tile, s.tileBr, inCls)}
-              style={box({ x: 1251.6, y: 900.6, w: 305, h: 305 }, d(800))}
+              ref={cardsRef}
+              src="/images/home/hero/commission-cards.webp"
+              alt={tc('cardsAlt')}
+              width={1320}
+              height={1011}
+              unoptimized
+              loading="eager"
+              fetchPriority="low"
+              className={s.cards}
             />
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
+      {/* Where a link to #commission lands: the scroll position at which that section has settled. */}
+      <span id="commission" className={s.anchor} aria-hidden="true" />
     </div>
   )
 }

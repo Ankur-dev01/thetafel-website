@@ -14,4 +14,36 @@ test.describe('marketing home smoke', () => {
     await expect(page).toHaveURL(/\/en(\/|$)/)
     await expect(page.getByText('TAFEL', { exact: true }).first()).toBeVisible()
   })
+
+  test('hero: scrolling changes the app on the phone, then opens the commission section', async ({ page }) => {
+    await page.goto('/')
+    const scrollTo = (screens: number) =>
+      page.evaluate((n) => window.scrollTo({ top: n * window.innerHeight, behavior: 'instant' }), screens)
+    const commission = page.getByTestId('commission-sub')
+
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(commission).toBeHidden()
+
+    await scrollTo(1.2)
+    await expect(page.getByRole('heading', { name: 'Je ziet wie er komt, voor ze binnenlopen' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
+
+    await scrollTo(4.4)
+    await expect(commission).toBeVisible()
+    await expect(commission).toBeInViewport()
+  })
+
+  for (const [name, width, height] of [['phone', 390, 844], ['phone sideways', 844, 390], ['tablet', 768, 1024]] as const) {
+    test(`hero fits a ${name} and the menu opens`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await expect(page.getByRole('link', { name: 'Bekijk prijzen' })).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+
+      await page.getByRole('button', { name: 'Menu', exact: true }).click()
+      await expect(page.getByRole('navigation', { name: 'Menu' }).getByRole('button', { name: 'Plan een gesprek' })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('navigation', { name: 'Menu' })).toHaveCount(0)
+    })
+  }
 })
