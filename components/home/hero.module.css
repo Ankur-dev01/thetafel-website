@@ -84,6 +84,22 @@
 .sub { max-width: max(300px, 68vw); margin: 0 auto; font-size: clamp(17px, min(1.4vw, 2.6svh), 22px); }
 .cta { display: flex; gap: 12px; }
 
+/* Letters that answer the cursor (HoverText.tsx, useHeroHover.ts). --heat is how close it is. */
+.hoverText { position: relative; display: block; cursor: default; }
+.word { display: inline-block; white-space: nowrap; }
+.letter { --heat: 0%; display: inline-block; font-style: normal; color: color-mix(in srgb, var(--hot, #ffa23e) var(--heat), currentColor); }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  user-select: none;
+}
+
 /* While the hand is raised, each line sits on either side of it. */
 .beat { position: absolute; z-index: 2; inset: 0; visibility: hidden; transition: visibility 0s 0.4s; }
 
@@ -218,14 +234,27 @@
 /* ---------- Logo tiles: near ones sharp, far one out of focus ---------- */
 
 .tile { position: absolute; z-index: 1; pointer-events: none; will-change: transform; }
+.tileFloat { position: relative; }
 .tile img { display: block; width: 100%; height: auto; filter: drop-shadow(0 26px 34px rgba(20, 4, 0, 0.34)); }
 .tileLeft { left: -2.6vw; top: 56svh; width: clamp(150px, 15.5vw, 290px); }
 .tileRight { right: -2.4vw; top: 17svh; width: clamp(150px, 15vw, 280px); }
+/* A shine that follows the cursor, cut out to the shape of the tile. */
+.face { position: absolute; inset: 0; opacity: var(--near, 0); background: var(--face) center / 100% 100% no-repeat; }
+.sharp { inset: auto; left: 56.4%; top: 46.9%; width: 78.6%; aspect-ratio: 407 / 412; transform: translate(-50%, -50%) rotate(50deg); }
+
+.light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 244, 214, 0.75), rgba(255, 190, 90, 0.28) 28%, transparent 58%);
+  -webkit-mask: var(--face) center / 100% 100% no-repeat;
+  mask: var(--face) center / 100% 100% no-repeat;
+}
+
 .tileLow { right: 3.4vw; top: 66svh; width: clamp(120px, 11.5vw, 210px); }
 
 /* ---------- Commission section, opening out of the phone screen ---------- */
 
-.opening { position: absolute; z-index: 4; inset: 0; background: var(--cream); visibility: hidden; }
+.opening { --hot: #ffe3a8; position: absolute; z-index: 4; inset: 0; background: var(--cream); visibility: hidden; }
 
 .glow {
   position: absolute;
@@ -245,8 +274,9 @@
   letter-spacing: -0.02em;
 }
 
-.opening h2 span { display: block; overflow: hidden; margin-bottom: -0.14em; padding-bottom: 0.14em; }
-.opening h2 i { display: block; font-style: normal; }
+.opening h2 > span { display: block; overflow: hidden; margin-bottom: -0.14em; padding-bottom: 0.14em; }
+.opening h2 > .settled { overflow: visible; }
+.opening h2 > span > i { display: block; font-style: normal; }
 .opening p { max-width: 15em; margin: 22px 0 0; font-size: clamp(19px, 1.8vw, 26px); line-height: 1.25; }
 .cards { width: 112%; max-width: none; height: auto; margin-left: -4%; justify-self: center; }
 
@@ -256,9 +286,9 @@
   .copy { animation: heroIn 1s var(--ease) 0.1s both; }
   .lift { animation: heroLift 1.3s var(--ease) 0.15s both; }
   .live { animation: heroPing 2.2s ease-out infinite; }
-  .tile img { animation: heroFloat 9s ease-in-out infinite alternate; }
-  .tileRight img { animation-duration: 11s; animation-delay: -4s; }
-  .tileLow img { animation-duration: 8s; animation-delay: -6s; }
+  .tileFloat { animation: heroFloat 9s ease-in-out infinite alternate; }
+  .tileRight .tileFloat { animation-duration: 11s; animation-delay: -4s; }
+  .tileLow .tileFloat { animation-duration: 8s; animation-delay: -6s; }
 }
 
 @keyframes heroIn { from { opacity: 0; transform: translateY(14px); } }
