@@ -1,0 +1,344 @@
+/*
+ * Hero and commission section: one pinned scene driven by HomeHero.tsx.
+ * Sizes that must not jump when a phone hides its address bar use svh; the scene itself is lvh tall,
+ * so it still fills the screen once that bar is gone.
+ */
+
+.track {
+  --ink: #101010;
+  --cream: #fff6ec;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --screen: 100lvh;
+  --B: clamp(304px, 43svh, 490px);                 /* top of the phone on load */
+  --R: 106px;                                      /* top of the phone once it is raised */
+  --W: calc((var(--screen) - var(--B)) * 2.08);    /* phone sized so all four fingers show on load */
+  --H: calc((var(--screen) - var(--R)) * 1.6813);  /* hand width once raised: the whole palm fits */
+  --gut: max(20px, calc((100vw - 1180px) / 2));
+  position: relative;
+  height: calc(var(--screen) * 5.6);
+  color: #fff;
+  font-family: var(--font-jost), sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.scene {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: var(--screen);
+  overflow: hidden;
+  background: #0a0302;
+}
+
+.stage { position: absolute; inset: 0; }
+.probe { position: absolute; height: var(--R); visibility: hidden; }
+.anchor { position: absolute; top: calc(var(--screen) * 4.4); left: 0; width: 1px; height: 1px; }
+
+/* ---------- Background ---------- */
+
+.bg, .bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bg img { object-fit: cover; scale: 1.2; }
+.bg canvas { opacity: 0; transition: opacity 0.8s; }
+
+.bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(46% 40% at 50% 28%, rgba(18, 5, 0, 0.42), rgba(18, 5, 0, 0.24) 55%, transparent);
+}
+
+/* ---------- Text ---------- */
+
+.copy {
+  position: absolute;
+  z-index: 2;
+  left: 20px;
+  right: 20px;
+  top: 98px;
+  height: calc(var(--B) - 98px - 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.9svh, 30px);
+  text-align: center;
+}
+
+.title, .beat h2 {
+  margin: 0;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.title {
+  margin-bottom: clamp(8px, 1.5svh, 14px);
+  font-size: clamp(36px, min(3.9vw, 7.4svh), 66px);
+  line-height: 1.04;
+}
+
+.sub, .beat p { line-height: 1.4; color: rgba(255, 255, 255, 0.9); text-wrap: balance; }
+.sub { max-width: max(300px, 68vw); margin: 0 auto; font-size: clamp(17px, min(1.4vw, 2.6svh), 22px); }
+.cta { display: flex; gap: 12px; }
+
+/* While the hand is raised, each line sits on either side of it. */
+.beat { position: absolute; z-index: 2; inset: 0; visibility: hidden; transition: visibility 0s 0.4s; }
+
+.beat h2, .beat p {
+  position: absolute;
+  top: calc(var(--R) + 13svh);
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.35s, transform 0.7s var(--ease);
+}
+
+.beat h2 {
+  left: var(--gut);
+  right: calc(50% + var(--H) * 0.2);
+  max-width: 8.6em;
+  font-size: clamp(24px, min(3.3vw, 6.4svh), 56px);
+  line-height: 1.08;
+}
+
+.beat p {
+  left: calc(50% + var(--H) * 0.165);
+  right: var(--gut);
+  max-width: 13em;
+  margin: 0.35em 0 0;
+  font-size: clamp(17px, min(1.65vw, 3svh), 26px);
+}
+
+.past h2, .past p { transform: translateY(-26px); }
+.beat.on { visibility: visible; transition: visibility 0s; }
+.beat.on h2, .beat.on p { opacity: 1; transform: none; transition: opacity 0.6s 0.14s, transform 0.9s var(--ease) 0.14s; }
+.beat.on p { transition-delay: 0.24s; }
+
+/* ---------- Hand and phone: percentages come from the cut-out photo itself ---------- */
+
+.hand {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(var(--B) - var(--W) * 0.0715);
+  width: var(--W);
+  aspect-ratio: 2122 / 1414;
+  margin-left: calc(var(--W) / -2);
+  transform-origin: 50% 12.164%;
+  pointer-events: none;
+}
+
+.lift { position: absolute; inset: 0; }
+.lift > img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; }
+
+.screen {
+  position: absolute;
+  left: 38.36%;
+  top: 12.1%;
+  width: 23.28%;
+  height: 76.55%;
+  border-radius: calc(var(--W) * 0.0385);
+  overflow: hidden;
+  background: var(--ink);
+  pointer-events: auto;
+}
+
+.app {
+  position: absolute;
+  top: 0;
+  left: -0.65%;
+  width: 101.3%;
+  height: 100%;
+  transform: translateX(102%);
+  transition: transform 0.85s var(--ease);
+}
+
+.app.past { transform: translateX(-32%); }
+.app.on { transform: none; }
+.app > img { display: block; width: 100%; height: 100%; }
+.dark .app { visibility: hidden; }
+
+/* Live parts: each one is the same piece of the screenshot, able to lift off the glass. */
+.hot {
+  --x: 0;
+  --y: 0;
+  position: absolute;
+  background-image: var(--s);
+  background-repeat: no-repeat;
+  transition: transform 0.38s cubic-bezier(0.3, 1.5, 0.6, 1), box-shadow 0.3s, filter 0.25s;
+}
+
+.hot.up {
+  z-index: 2;
+  transform: perspective(420px) rotateX(calc(var(--y) * -9deg)) rotateY(calc(var(--x) * 9deg)) scale(1.07);
+  box-shadow: 0 10px 18px -5px rgba(70, 24, 0, 0.42);
+}
+
+.hot.bar { z-index: 3; }
+.hot.tab { z-index: 4; }
+.hot.plus { z-index: 5; }
+.hot.tab.up { transform: translateY(-9%) scale(1.3); box-shadow: none; filter: brightness(1.7); }
+.hot.tab.me.up { filter: none; }
+.hot.plus.up { transform: rotate(90deg) scale(1.14); }
+.hot.go { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hot:active { transition-duration: 0.12s; transform: scale(0.95); }
+
+.warm {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: 110%;
+  aspect-ratio: 1;
+  margin: -55% 0 0 -55%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 172, 96, 0.34), transparent);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.live {
+  position: absolute;
+  z-index: 3;
+  left: 82.6%;
+  top: 6.72%;
+  width: 1.9%;
+  aspect-ratio: 1;
+  margin: -0.95% 0 0 -0.95%;
+  border-radius: 50%;
+  background: #7bd66b;
+}
+
+.isle { position: absolute; left: 46.3%; top: 12.95%; width: 6.6%; height: 2.5%; border-radius: 99px; background: #050505; }
+
+/* ---------- Logo tiles: near ones sharp, far one out of focus ---------- */
+
+.tile { position: absolute; z-index: 1; pointer-events: none; will-change: transform; }
+.tile img { display: block; width: 100%; height: auto; filter: drop-shadow(0 26px 34px rgba(20, 4, 0, 0.34)); }
+.tileLeft { left: -2.6vw; top: 56svh; width: clamp(150px, 15.5vw, 290px); }
+.tileRight { right: -2.4vw; top: 17svh; width: clamp(150px, 15vw, 280px); }
+.tileLow { right: 3.4vw; top: 66svh; width: clamp(120px, 11.5vw, 210px); }
+
+/* ---------- Commission section, opening out of the phone screen ---------- */
+
+.opening { position: absolute; z-index: 4; inset: 0; background: var(--cream); visibility: hidden; }
+
+.glow {
+  position: absolute;
+  inset: -60% 0 0;
+  background: linear-gradient(180deg, rgba(255, 246, 236, 0) 0%, #ffd5a7 18%, #ff8d34 37.5%, #e84f03 64%, #5d1d02 86%, #111 100%);
+}
+
+.openingIn { position: absolute; inset: 0 var(--gut); display: grid; grid-template-columns: 5fr 7fr; align-items: center; }
+
+.opening h2 {
+  margin: 0;
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(50px, 6.4vw, 96px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.opening h2 span { display: block; overflow: hidden; margin-bottom: -0.14em; padding-bottom: 0.14em; }
+.opening h2 i { display: block; font-style: normal; }
+.opening p { max-width: 15em; margin: 22px 0 0; font-size: clamp(19px, 1.8vw, 26px); line-height: 1.25; }
+.cards { width: 112%; max-width: none; height: auto; margin-left: -4%; justify-self: center; }
+
+/* ---------- Motion that runs by itself ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy { animation: heroIn 1s var(--ease) 0.1s both; }
+  .lift { animation: heroLift 1.3s var(--ease) 0.15s both; }
+  .live { animation: heroPing 2.2s ease-out infinite; }
+  .tile img { animation: heroFloat 9s ease-in-out infinite alternate; }
+  .tileRight img { animation-duration: 11s; animation-delay: -4s; }
+  .tileLow img { animation-duration: 8s; animation-delay: -6s; }
+}
+
+@keyframes heroIn { from { opacity: 0; transform: translateY(14px); } }
+@keyframes heroLift { from { opacity: 0; transform: translateY(70px); } }
+@keyframes heroPing {
+  from { box-shadow: 0 0 0 0 rgba(123, 214, 107, 0.7); }
+  70%, to { box-shadow: 0 0 0 0.55em rgba(123, 214, 107, 0); }
+}
+@keyframes heroFloat {
+  from { transform: translateY(-7px) rotate(-1.4deg); }
+  to { transform: translateY(9px) rotate(1.6deg); }
+}
+
+/* ---------- Tablet and phone ---------- */
+
+@media (max-width: 860px) {
+  .track { --B: clamp(296px, 42svh, 480px); --R: 84px; }
+  .copy { top: 76px; height: calc(var(--B) - 76px - 18px); }
+  .cta { gap: 10px; }
+  .cta > * { padding: 0 22px; }
+}
+
+/* Upright screens have no room beside the hand, so the line goes above it. */
+@media (max-aspect-ratio: 11/10) {
+  .track { --B: clamp(330px, 43svh, 560px); --R: clamp(236px, 31svh, 400px); }
+
+  .title { font-size: clamp(27px, min(8.2vw, 5.2svh), 60px); }
+  .sub { font-size: clamp(16px, min(4.4vw, 2.6svh), 22px); }
+
+  .beat {
+    inset: 76px 0 auto;
+    height: calc(var(--R) - 76px - 14px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 20px;
+    text-align: center;
+  }
+
+  .beat h2, .beat p { position: static; max-width: none; margin: 0; }
+  .beat h2 { font-size: clamp(27px, min(8vw, 4.6svh), 56px); }
+  .beat p { font-size: clamp(17px, 2.4vw, 22px); }
+  .tileLeft { left: -80px; top: 12svh; width: 130px; }
+  .tileRight { right: -82px; top: 46svh; width: 136px; }
+  .tileLow { right: -40px; top: auto; bottom: 5svh; width: 104px; }
+
+  .openingIn { grid-template-columns: 1fr; align-content: center; gap: 10px; padding-top: 60px; }
+  .opening h2 { font-size: clamp(50px, 11vw, 96px); }
+  .opening p { font-size: clamp(19px, 2.8vw, 26px); }
+  .cards { width: min(118%, 62svh); margin-left: 0; }
+}
+
+/* A phone held sideways: everything a size smaller, and the hand full size from the start. */
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .track { --B: 228px; --R: 80px; --W: var(--H); }
+  .copy { top: 76px; height: calc(var(--B) - 76px - 12px); gap: 12px; }
+  .title { margin-bottom: 4px; font-size: 30px; }
+  .sub { max-width: none; font-size: 15px; }
+  .cta > * { height: 42px; padding: 0 20px; }
+  .beat h2, .beat p { top: calc(var(--R) + 9svh); }
+  .tileLeft { top: 58svh; width: 96px; }
+  .tileRight { right: -40px; top: 44svh; width: 96px; }
+  .tileLow { width: 88px; }
+  .openingIn { padding-top: 56px; }
+  .opening h2 { font-size: 46px; }
+  .opening p { margin-top: 14px; font-size: 18px; }
+  .cards { width: min(108%, 104svh); margin-left: 0; }
+}
+
+/* ---------- No motion requested: two plain sections, one after the other ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .track, .scene { height: auto; }
+  .scene { position: relative; }
+  .stage, .opening { position: relative; inset: auto; height: 100svh; overflow: hidden; }
+  .track { --screen: 100svh; }
+  .opening { visibility: visible; }
+  .beat { display: none; }
+  .app, .hot, .warm, .bg canvas { transition: none; }
+  .anchor { top: auto; bottom: 100svh; }
+}

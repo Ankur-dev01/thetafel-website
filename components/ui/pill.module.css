@@ -1,0 +1,81 @@
+/* Pill button whose label rolls up while brand orange fills it from below.
+ * Shared by the navbar and the hero. Markup:
+ * <button class="btn white fill"><span class="roll" data-x="Label">Label</span></button> */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 24px;
+  font-family: var(--font-jost), sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.white { background: #fff; color: #101010; }
+
+.glass {
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.fill {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-color 0s, transform 0.25s var(--ease);
+}
+
+.fill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -10%;
+  right: -10%;
+  top: 0;
+  height: 220%;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  background: #e84f03;
+  transform: translateY(101%);
+  transition: transform 0.55s var(--ease);
+}
+
+.roll {
+  display: block;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.roll::after {
+  content: attr(data-x);
+  position: absolute;
+  left: 0;
+  top: 44px;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .fill:hover { background-color: #e84f03; transition: background-color 0s 0.4s, transform 0.25s var(--ease); }
+  .fill:hover::before { transform: translateY(-8%); }
+  .fill:hover .roll { transform: translateY(-44px); }
+}
+
+.fill:focus-visible::before { transform: translateY(-8%); }
+.fill:focus-visible .roll { transform: translateY(-44px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fill, .fill::before, .roll { transition: none; }
+}

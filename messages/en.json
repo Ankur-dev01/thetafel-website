@@ -4,19 +4,23 @@
       "product": "Product",
       "pricing": "Pricing",
       "about": "About",
-      "login": "Login",
+      "login": "Log in",
       "getInTouch": "Get in touch",
-      "bookCall": "Book a Call",
+      "bookCall": "Book a call",
       "menu": "Menu",
       "close": "Close",
       "home": "The Tafel home"
     },
     "hero": {
-      "title": "Your guests. Your data. One flat fee",
-      "sub": "Reservations, QR ordering and takeaway. No commission on reservations, 5% on online orders.",
-      "ctaPrimary": "Stay free",
+      "title": "Your whole restaurant in one hand",
+      "sub": "Bookings, orders and takeaway in one app. That leaves your other hand free for your guests.",
+      "ctaPrimary": "Start for free",
       "ctaSecondary": "See pricing",
-      "phoneAlt": "Hand holding a phone showing today's reservations"
+      "beat1Title": "See who’s coming before they walk in",
+      "beat1Sub": "Name, table, time and that one nut allergy.",
+      "beat2Title": "Guests order from their table",
+      "beat2Sub": "They scan, and it lands right here.",
+      "phoneAlt": "Hand holding a phone with the Tafel app open"
     },
     "commission": {
       "title1": "Commission",

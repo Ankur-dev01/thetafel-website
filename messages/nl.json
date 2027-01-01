@@ -12,11 +12,15 @@
       "home": "The Tafel home"
     },
     "hero": {
-      "title": "Jouw gasten. Jouw data. Eén vast tarief",
-      "sub": "Reserveringen, QR-bestellen en afhalen. Geen commissie op reserveringen, 5% op online bestellingen.",
-      "ctaPrimary": "Blijf gratis",
+      "title": "Je hele zaak in één hand",
+      "sub": "Reserveringen, bestellingen en afhalen in één app. Zo houd je je andere hand vrij voor je gasten.",
+      "ctaPrimary": "Begin gratis",
       "ctaSecondary": "Bekijk prijzen",
-      "phoneAlt": "Hand met een telefoon met de reserveringen van vandaag"
+      "beat1Title": "Je ziet wie er komt, voor ze binnenlopen",
+      "beat1Sub": "Naam, tafel, tijd en die ene notenallergie.",
+      "beat2Title": "Gasten bestellen vanaf hun tafel",
+      "beat2Sub": "Ze scannen, jij ziet het hier binnenkomen.",
+      "phoneAlt": "Hand met een telefoon waarop de Tafel-app open staat"
     },
     "commission": {
       "title1": "Commissie",

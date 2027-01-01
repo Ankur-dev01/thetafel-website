@@ -1,6 +1,5 @@
 import Nav from '@/components/layout/Nav'
 import HomeHero from '@/components/home/HomeHero'
-import Commission from '@/components/home/Commission'
 import Products from '@/components/home/Products'
 import BrandOwnership from '@/components/home/BrandOwnership'
 import HowItStarts from '@/components/home/HowItStarts'
@@ -21,7 +20,6 @@ export default function Home() {
     <main className={styles.page}>
       <Nav />
       <HomeHero />
-      <Commission />
       <Products />
       <BrandOwnership />
       <HowItStarts />
