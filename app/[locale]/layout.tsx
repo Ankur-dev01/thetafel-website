@@ -4,6 +4,7 @@ import { getMessages, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { ModalProvider } from '@/components/ui/ModalContext'
 import CookieBanner from '@/components/consent/CookieBanner'
+import HtmlLang from '@/components/HtmlLang'
 
 const locales = ['nl', 'en']
 
@@ -52,6 +53,7 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
+      <HtmlLang />
       <ModalProvider>
         {children}
       </ModalProvider>

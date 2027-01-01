@@ -18,7 +18,8 @@
  *   data-button="false"        no corner button (own buttons only)
  *   data-position="left"       corner button bottom-left instead of bottom-right
  *
- * For developers: window.Tafel.open('book' | 'takeaway' | 'choose'), window.Tafel.close().
+ * For developers: window.Tafel.open('book' | 'takeaway' | 'choose'), window.Tafel.close(),
+ * window.Tafel.setLanguage('nl' | 'en').
  * Events: window 'tafel' CustomEvent and dataLayer push { event: 'tafel_booking_completed' }
  * when a booking is completed in the panel. No personal data is ever passed on.
  */
@@ -59,7 +60,7 @@
   var showButton = script.getAttribute('data-button') !== 'false'
   var onLeft = script.getAttribute('data-position') === 'left'
 
-  var TEXT = {
+  var TEXTS = {
     nl: {
       both: 'Reserveer of bestel',
       book: 'Reserveer een tafel',
@@ -76,7 +77,8 @@
       back: 'Back to choices',
       dialog: 'Booking and ordering by Tafel',
     },
-  }[lang]
+  }
+  var TEXT = TEXTS[lang]
 
   // Services the restaurant offers; refined by the config call below.
   var services = { reservations: true, takeaway: true }
@@ -169,7 +171,6 @@
   button.setAttribute('aria-haspopup', 'dialog')
   button.innerHTML = MARK + '<span class="label"></span>'
   var buttonLabel = button.querySelector('.label')
-  buttonLabel.textContent = TEXT.both
   if (!showButton) button.hidden = true
   root.appendChild(button)
 
@@ -186,11 +187,19 @@
   var panel = layer.querySelector('.panel')
   var closeBtn = layer.querySelector('.close')
   var backBtn = layer.querySelector('.back')
-  backBtn.querySelector('.back-label').textContent = TEXT.back
-  panel.setAttribute('aria-label', TEXT.dialog)
-  closeBtn.setAttribute('aria-label', TEXT.close)
 
   var frame = null
+
+  function applyText() {
+    var both = services.reservations === services.takeaway
+    buttonLabel.textContent = both ? TEXT.both : services.reservations ? TEXT.book : TEXT.takeaway
+    backBtn.querySelector('.back-label').textContent = TEXT.back
+    panel.setAttribute('aria-label', TEXT.dialog)
+    closeBtn.setAttribute('aria-label', TEXT.close)
+    if (frame) frame.title = TEXT.dialog
+  }
+  applyText()
+
   var currentTarget = null
   // Which step the panel shows, as reported by the Tafel page inside it.
   var frameStep = null
@@ -376,7 +385,7 @@
           button.hidden = true
           return
         }
-        buttonLabel.textContent = services.reservations && services.takeaway ? TEXT.both : services.reservations ? TEXT.book : TEXT.takeaway
+        applyText()
       })
       .catch(function () {})
   } catch {}
@@ -398,5 +407,15 @@
       open(target || 'choose')
     },
     close: close,
+    setLanguage: function (next) {
+      if ((next !== 'nl' && next !== 'en') || next === lang) return
+      lang = next
+      TEXT = TEXTS[lang]
+      applyText()
+      if (!frame) return
+      // The page in the panel is in the old language: load it again, now if it is on screen.
+      if (isOpen) load(currentTarget)
+      else currentTarget = null
+    },
   }
 })()

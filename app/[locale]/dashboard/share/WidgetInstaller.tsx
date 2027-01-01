@@ -6,7 +6,7 @@
 // hand-offs (web designer, Tafel).
 
 import { useId, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Button, Icon, buttonClasses } from '@/components/dashboard/kit'
 import CodeBox from './CodeBox'
 
@@ -29,17 +29,20 @@ type Guide = (typeof GUIDES)[number]
 
 export default function WidgetInstaller({ snippet, status, designerMailto, installMailto, buttonBuilder }: Props) {
   const t = useTranslations('dashboard.share.widget')
+  const language = useLocale() === 'en' ? 'en' : 'nl'
   const [previewError, setPreviewError] = useState(false)
   const [openGuide, setOpenGuide] = useState<Guide | null>(null)
   const [builderOpen, setBuilderOpen] = useState(false)
   const baseId = useId()
 
   // Loads the real widget script on this page (without its corner button) and
-  // opens it, so the restaurant sees exactly what guests will see.
+  // opens it, so the restaurant sees exactly what guests will see, in the dashboard's language.
   function handlePreview() {
     setPreviewError(false)
-    const w = window as unknown as { Tafel?: { open: (target?: string) => void } }
+    const w = window as unknown as { Tafel?: { open: (target?: string) => void; setLanguage?: (language: 'nl' | 'en') => void } }
     if (w.Tafel) {
+      // Loaded earlier, maybe before the dashboard was switched to another language.
+      w.Tafel.setLanguage?.(language)
       w.Tafel.open()
       return
     }
@@ -50,7 +53,7 @@ export default function WidgetInstaller({ snippet, status, designerMailto, insta
     el.async = true
     el.setAttribute('data-restaurant', match[1])
     el.setAttribute('data-button', 'false')
-    el.setAttribute('data-language', document.documentElement.lang === 'en' ? 'en' : 'nl')
+    el.setAttribute('data-language', language)
     el.onload = () => {
       // The script refuses to start (and sets no window.Tafel) on a bad setup:
       // say so instead of doing nothing.
