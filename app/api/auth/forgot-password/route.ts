@@ -1,21 +1,26 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
+import { Resend } from 'resend'
+import { accountLinkUrl, renderAccountLinkEmail } from '@/lib/email/accountLinkEmail'
+import { shouldSkipSuppressed } from '@/lib/email/suppressionStore'
+import { parseLanguage, type SiteLanguage } from '@/lib/language/browserLanguage'
 
 /**
  * POST /api/auth/forgot-password
  *
- * Sends a password-reset email via Supabase Auth.
+ * Sends our own password-reset email, in the language of the page (or of the account when the caller
+ * sends none, like app versions from before January 2027).
  *
  * Rate limit: 3 requests per email per hour (sliding window).
- * Body: { email: string }
+ * Body: { email: string, locale?: 'nl' | 'en' }
  * Returns: 200 ALWAYS (whether the email exists or not) — prevents email
  *          enumeration. The only non-200 response is 429 (rate limited).
  *
- * The reset email link redirects to /auth/confirm?type=recovery — the same
- * confirm route used for magic-link signup, but with the recovery flag so the
- * routing logic sends them to /onboarding/set-password instead of dashboard.
+ * The link goes to /auth/confirm?type=recovery — the same confirm route used for
+ * magic-link signup, but with the recovery flag so the routing logic sends them
+ * to /onboarding/set-password instead of dashboard.
  */
 const supabaseProd = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_PROD_URL!,
@@ -33,9 +38,43 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
+/** Never throws: the caller has already answered. */
+async function sendResetEmail(email: string, pageLanguage: SiteLanguage | null): Promise<void> {
+  try {
+    const { data, error } = await supabaseProd.auth.admin.generateLink({ type: 'recovery', email })
+    if (error || !data?.properties?.hashed_token) {
+      // Also the answer for an address without an account. Never log the link data: it holds the token.
+      if (error?.code !== 'user_not_found') console.error('[forgot-password] link failed', error?.code ?? error?.status)
+      return
+    }
+    if (await shouldSkipSuppressed(email, 'forgot-password')) {
+      console.warn('[forgot-password] skipped: address is on the suppression list')
+      return
+    }
+
+    let language = pageLanguage
+    if (!language) {
+      const { data: profile } = await supabaseProd.from('profiles').select('locale').eq('id', data.user.id).maybeSingle()
+      language = profile?.locale === 'en' ? 'en' : 'nl'
+    }
+    const mail = renderAccountLinkEmail('reset', language, accountLinkUrl('reset', data.properties.hashed_token, language))
+    const { error: sendError } = await new Resend(process.env.RESEND_API_KEY!).emails.send({
+      from: 'The Tafel <hallo@thetafel.nl>',
+      replyTo: 'hello@thetafel.nl',
+      to: email,
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
+    })
+    if (sendError) console.error('[forgot-password] send failed', sendError.name, sendError.message)
+  } catch (err) {
+    console.error('[forgot-password] unexpected error', err)
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
-    let body: { email?: unknown }
+    let body: { email?: unknown; locale?: unknown }
     try {
       body = await request.json()
     } catch {
@@ -68,17 +107,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Fire the reset email. Errors are swallowed — we always tell the client
-    // we sent the email, regardless of whether it actually exists.
-    const { error: resetError } = await supabaseProd.auth.resetPasswordForEmail(
-      email,
-      { redirectTo: 'https://thetafel.nl/auth/confirm?type=recovery' }
-    )
-
-    if (resetError) {
-      // Log only — never surface to the client.
-      console.error('resetPasswordForEmail error:', resetError)
-    }
+    // After the response, so the answer takes equally long whether the address has an account or not.
+    const pageLanguage = parseLanguage(body.locale)
+    after(() => sendResetEmail(email, pageLanguage))
 
     return NextResponse.json({ success: true }, { status: 200 })
   } catch (error) {

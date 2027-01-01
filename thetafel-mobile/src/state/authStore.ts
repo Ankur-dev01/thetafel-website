@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import NetInfo from '@react-native-community/netinfo';
 import { create } from 'zustand';
 
+import { getLocale } from '@/i18n';
 import { readStoredSession, supabase, wipeAuthStorage } from '@/lib/supabase';
 
 export type AuthStatus =
@@ -107,7 +108,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   requestPasswordReset: async (email) => {
-    // Contract §6: `POST /api/auth/forgot-password { email }`.
+    // Contract §6: `POST /api/auth/forgot-password { email, locale }`.
     //   - Always returns 200 (no email enumeration), 429 when rate limited.
     //   - The server owns the redirect URL — the apex `/auth/confirm` link
     //     that is on Supabase Auth's allow-list — so the app doesn't carry
@@ -121,7 +122,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await fetch(`${base}/api/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), locale: getLocale() }),
       });
     } catch {
       // Even on a network blip, surface the neutral success so no attacker

@@ -3,6 +3,7 @@
 import { useState, useEffect, useTransition } from 'react';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { updateLocalePreference } from '@/app/actions/setLocale';
+import { rememberLanguage } from '@/lib/language/browserLanguage';
 
 type LanguageToggleProps = {
   locale: 'nl' | 'en';
@@ -24,6 +25,7 @@ export default function LanguageToggle({ locale }: LanguageToggleProps) {
   const switchTo = (target: 'nl' | 'en') => {
     if (target === optimisticLocale) return;
     setOptimisticLocale(target);
+    rememberLanguage(target);
     void updateLocalePreference(target);
     startTransition(() => {
       router.replace(pathname, { locale: target });

@@ -24,6 +24,7 @@
 import 'server-only'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { createMagicLink } from '../magicLinks'
+import { guestLanguage } from '../guestLanguage'
 import { buildManageBookingUrl } from './format'
 import { sendConsumerEmail } from '../email/send'
 import { renderBookingReminder } from '../email/templates/bookingReminder'
@@ -113,28 +114,6 @@ function firstOf<T>(v: T | T[] | null): T | null {
   return Array.isArray(v) ? (v[0] ?? null) : v
 }
 
-type SupabaseAdminClient = Awaited<ReturnType<typeof createSupabaseServerClientAdmin>>
-
-/**
- * The booking's original manage_booking magic_links row, oldest first, is
- * the earliest real record of which language the guest booked in. Falls
- * back to 'nl' when there's no row or no locale on it (older bookings, or
- * the rare insert-failed case createBooking.ts already tolerates).
- */
-async function resolveGuestLocale(admin: SupabaseAdminClient, bookingId: string): Promise<'nl' | 'en'> {
-  const { data, error } = await admin
-    .from('magic_links')
-    .select('locale')
-    .eq('booking_id', bookingId)
-    .eq('purpose', 'manage_booking')
-    .order('created_at', { ascending: true })
-    .limit(1)
-    .maybeSingle<{ locale: string | null }>()
-
-  if (error || !data) return 'nl'
-  return data.locale === 'en' ? 'en' : 'nl'
-}
-
 export async function runBookingReminders(now: Date = new Date()): Promise<RunBookingRemindersResult> {
   const result: RunBookingRemindersResult = { scanned: 0, sent24h: 0, sent2h: 0, skipped: 0, failed: 0 }
 
@@ -221,7 +200,7 @@ export async function runBookingReminders(now: Date = new Date()): Promise<RunBo
 
       const restaurantName = restaurant.display_name ?? restaurant.legal_name ?? restaurant.slug
       const addressLine = formatRestaurantAddressLine(restaurant)
-      const guestLocale = await resolveGuestLocale(admin, row.id)
+      const guestLocale = await guestLanguage(admin, { bookingId: row.id })
 
       const link = await createMagicLink({
         purpose: 'manage_booking',

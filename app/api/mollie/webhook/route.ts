@@ -27,6 +27,7 @@ import {
   handleSubscriptionCancelledEvent,
   isRecurringPayment,
 } from '@/lib/billing/recurringPayment'
+import { resolveRestaurantRecipient } from '@/lib/notifications/restaurant/resolveRecipient'
 import { publicOrigin, redirectOrigin } from '@/lib/url/publicOrigin'
 
 // Force Node.js runtime — crypto.createHmac and Buffer aren't available on Edge.
@@ -205,8 +206,10 @@ async function processPaymentStatusChange(
     if (!mollieSubscriptionId) {
       const startDateIsoDate = (subscription.trial_ends_at as string).slice(0, 10)
       const grossAmountValue = formatMollieAmount(subscription.monthly_amount_cents as number)
+      // The owner sees this description on their bank statement.
+      const owner = await resolveRestaurantRecipient(subscription.restaurant_id as string)
       const description = buildRecurringDescription({
-        locale: 'nl',
+        locale: owner?.locale ?? 'nl',
         tier: subscription.tier as SubscriptionTier,
       })
       const webhookUrl = `${publicOrigin()}/api/mollie/webhook`

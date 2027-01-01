@@ -160,11 +160,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     // alive until the promise settles — a bare fire-and-forget lets cold-start
     // invocations tear down before the dispatcher runs, silently dropping the
     // email (same root cause as the Sep 1 2026 booking-confirmation drop fix
-    // in bookings/create). No `guests.locale` column exists yet — Dutch
-    // default (see D3.2 report).
+    // in bookings/create). It goes out in the language the guest ordered in.
     after(async () => {
       try {
-        await sendTakeawayReadyEmail(order.id, 'nl');
+        await sendTakeawayReadyEmail(order.id);
       } catch (err) {
         console.error('[orders/advance] ready email failed', err);
       }

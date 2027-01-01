@@ -39,6 +39,8 @@ export type CreateTakeawayOrderInput = {
   guestEmail: string
   guestNote?: string | null
   idempotencyKey: string
+  /** Language the guest orders in. */
+  locale: 'nl' | 'en'
 }
 
 export type ItemRejection = {
@@ -262,6 +264,7 @@ export async function createTakeawayOrder(
   const { error: mlErr } = await admin.from('magic_links').insert({
     token_hash: magicLinkHash,
     purpose: 'view_order' as const,
+    locale: input.locale, // later e-mails about this order follow it (lib/consumer/guestLanguage.ts)
     order_id: order.id,
     expires_at: expiresAt,
   })

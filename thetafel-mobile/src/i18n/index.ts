@@ -4,17 +4,20 @@
 // i18n runtime. Dutch is the default; English is the only other language.
 //
 // Language order:
-//   1. me.user.language (if set) — resolved asynchronously via setLanguageFromMe.
-//   2. the language the person picked earlier on this device (AsyncStorage).
-//   3. 'nl'.
+//   1. a language picked on this phone that the account doesn't have yet
+//      (on the sign-in screen, or while offline).
+//   2. me.user.language (if set) — resolved asynchronously via setLanguageFromMe.
+//   3. the language last used on this phone (AsyncStorage).
+//   4. 'nl'.
 //
 // The device language is NOT used: Dutch is the default everywhere and
-// English is always a choice the person makes (Settings → Language), never
-// the default. Before, a phone set to English started the app in English.
+// English is always a choice the person makes (sign-in screen or
+// Settings → Language), never the default. Before, a phone set to English started the app in English.
 // All times render in Europe/Amsterdam.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n, { type i18n as I18nType } from 'i18next';
+import { useSyncExternalStore } from 'react';
 import { initReactI18next, useTranslation } from 'react-i18next';
 
 import en from './en.json';
@@ -24,6 +27,7 @@ export type AppLocale = 'nl' | 'en';
 const SUPPORTED: readonly AppLocale[] = ['nl', 'en'] as const;
 const DEFAULT_LOCALE: AppLocale = 'nl';
 const STORAGE_KEY = 'tafel.locale.v1';
+const PENDING_KEY = 'tafel.locale.pending.v1';
 export const TIMEZONE = 'Europe/Amsterdam';
 
 export function pickInitialLocale(): AppLocale {
@@ -69,19 +73,32 @@ export function initI18n(): I18nType {
   return i18n;
 }
 
-/** Persist a user-chosen locale and switch i18n to it. Also calls
- *  `POST /api/dashboard/account/language` so the preference follows the
- *  user across devices. The server call is best-effort — a failure
- *  (offline, rate limit, 401) does NOT block the local switch. */
-export async function setLocale(next: AppLocale): Promise<void> {
+/** Show and remember `next` on this phone. */
+async function applyLocale(next: AppLocale): Promise<void> {
   if (i18n.language !== next) await i18n.changeLanguage(next);
   try {
     await AsyncStorage.setItem(STORAGE_KEY, next);
   } catch {
     // Non-fatal: next cold start re-derives.
   }
-  // Fire-and-forget server sync. Dynamic require so this module doesn't
-  // pull the authenticated api client into app boot (circular-import guard).
+}
+
+/** A choice the account doesn't have yet: made while signed out, or offline. */
+async function pendingLocale(): Promise<AppLocale | null> {
+  try {
+    const raw = await AsyncStorage.getItem(PENDING_KEY);
+    return raw === 'nl' || raw === 'en' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Save the choice to the account, so e-mails and push messages follow it and
+ *  other devices do too. Best effort: on failure it stays pending and the next
+ *  `setLanguageFromMe` tries again. */
+async function syncLocaleToAccount(next: AppLocale): Promise<void> {
+  // Dynamic require so this module doesn't pull the authenticated api client
+  // into app boot (circular-import guard).
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { apiRequest } = require('@/api/client') as typeof import('@/api/client');
@@ -89,22 +106,53 @@ export async function setLocale(next: AppLocale): Promise<void> {
       method: 'POST',
       body: { locale: next },
     });
+    // Unless another language was picked meanwhile.
+    if ((await pendingLocale()) === next) await AsyncStorage.removeItem(PENDING_KEY);
   } catch {
-    // Non-fatal; the device setting still applies.
+    // Non-fatal; the choice on this phone still applies.
   }
 }
 
-/** Apply the server-side preference `me.user.language` once /me resolves.
- *  TODO(P0-2): wire this to the useMe() store so it fires automatically. */
+/** The person picked a language. Applies at once on this phone. Signed in, it
+ *  is also saved to the account; on the sign-in screen that waits until they
+ *  have signed in (`signedIn: false`). */
+export async function setLocale(next: AppLocale, { signedIn = true } = {}): Promise<void> {
+  try {
+    await AsyncStorage.setItem(PENDING_KEY, next);
+  } catch {
+    // Non-fatal: the account then keeps its own language.
+  }
+  await applyLocale(next);
+  if (signedIn) await syncLocaleToAccount(next);
+}
+
+/** Called each time /me resolves. The account language applies, unless the
+ *  person picked one the account doesn't have yet: that pick wins. */
 export async function setLanguageFromMe(serverLocale: string | null | undefined): Promise<void> {
-  if (!serverLocale) return;
-  if (serverLocale !== 'nl' && serverLocale !== 'en') return;
-  await setLocale(serverLocale);
+  const pending = await pendingLocale();
+  if (pending) {
+    await applyLocale(pending);
+    if (pending === serverLocale) await AsyncStorage.removeItem(PENDING_KEY).catch(() => {});
+    else await syncLocaleToAccount(pending);
+    return;
+  }
+  if (serverLocale === 'nl' || serverLocale === 'en') await applyLocale(serverLocale);
 }
 
 export function getLocale(): AppLocale {
   const lng = (i18n.language ?? DEFAULT_LOCALE).slice(0, 2);
   return lng === 'en' ? 'en' : 'nl';
+}
+
+/** The current language, for components that show which one is selected. A
+ *  plain getLocale() during render is memoised by the React Compiler. */
+export function useLocale(): AppLocale {
+  return useSyncExternalStore(subscribeToLocale, getLocale, getLocale);
+}
+
+function subscribeToLocale(onChange: () => void): () => void {
+  i18n.on('languageChanged', onChange);
+  return () => i18n.off('languageChanged', onChange);
 }
 
 // ─── Formatting ─────────────────────────────────────────────────────────────

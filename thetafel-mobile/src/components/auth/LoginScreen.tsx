@@ -21,6 +21,7 @@ import { BLOCK_MAX_WIDTH } from '@/hooks/useWideLayout';
 import { useT } from '@/i18n';
 import { useAuthStore } from '@/state/authStore';
 
+import { LanguageSwitch } from './LanguageSwitch';
 import { LiveClock, LoginBackdrop, Ticker } from './LoginBackdrop';
 
 type Props = {
@@ -86,14 +87,17 @@ export function LoginScreen({ onForgotPassword }: Props) {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         bounces={false}>
-        {/* Top bar: wordmark + live service clock */}
+        {/* Top bar: wordmark + language */}
         <Animated.View entering={FadeIn.duration(400)} style={styles.topRow}>
           <Logo tone="cream" size={24} style={{ paddingHorizontal: 0, paddingVertical: 0 }} />
-          <LiveClock />
+          <LanguageSwitch />
         </Animated.View>
 
         {/* Hero */}
         <View style={styles.hero}>
+          <Animated.View entering={FadeIn.duration(400)} style={styles.clockRow}>
+            <LiveClock />
+          </Animated.View>
           <Animated.Text entering={FadeInDown.duration(500).delay(80)} style={styles.eyebrow}>
             {t('auth.hero.eyebrow')}
           </Animated.Text>
@@ -243,9 +247,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'flex-end',
     paddingHorizontal: spacing.sm,
-    paddingTop: 56,
+    paddingTop: 36,
     paddingBottom: spacing.xl,
   },
+  clockRow: { flexDirection: 'row', marginBottom: spacing.lg },
   eyebrow: {
     fontFamily: fontFamily.monoMedium,
     fontSize: 12,

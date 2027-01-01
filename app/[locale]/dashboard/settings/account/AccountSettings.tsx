@@ -11,6 +11,7 @@ import {
   validateDisplayName,
   validateNewPassword,
 } from '@/lib/dashboard/account/accountValidation'
+import { rememberLanguage } from '@/lib/language/browserLanguage'
 
 type Locale = 'nl' | 'en'
 
@@ -319,6 +320,7 @@ export default function AccountSettings({ locale, initialName, email, language, 
     setLangStatus({ kind: 'idle' })
     const res = await postJson('/api/dashboard/account/language', { locale: target })
     if (res.ok) {
+      rememberLanguage(target)
       // Same page, other locale (/dashboard/settings/account ↔ /en/…).
       router.replace(pathname, { locale: target })
       return

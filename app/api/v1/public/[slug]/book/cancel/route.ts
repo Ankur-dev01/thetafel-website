@@ -17,6 +17,7 @@ import { refundBookingDeposit } from '@/lib/payments/refundBookingDeposit';
 import { checkConsumerRateLimit, getCallerIp, redactIp } from '@/lib/consumer/rateLimit';
 import { verifyTurnstileToken } from '@/lib/consumer/turnstile';
 import { auditLog } from '@/lib/consumer/audit';
+import { guestLanguage } from '@/lib/consumer/guestLanguage';
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server';
 import { sendBookingCancellationNotification } from '@/lib/consumer/notifications/dispatchCancellation';
 import { sendRestaurantBookingCancelledEmail } from '@/lib/notifications/restaurant/dispatchBookingCancelled';
@@ -232,7 +233,7 @@ export async function POST(
           .maybeSingle<{ notify_booking_cancelled: boolean; contact_email: string | null }>();
 
         await sendBookingCancellationNotification({
-          locale: 'nl',
+          locale: await guestLanguage(admin, { bookingId: b.bookingId }),
           guestFullName: b.guestFullName,
           guestEmail: b.guestEmail,
           guestPhone: b.guestPhone,

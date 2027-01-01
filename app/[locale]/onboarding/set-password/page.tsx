@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter, useParams, usePathname, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { rememberLanguage } from '@/lib/language/browserLanguage'
+import { updateLocalePreference } from '@/app/actions/setLocale'
 
 export default function SetPasswordPage() {
   const t = useTranslations('setPassword')
@@ -137,6 +139,10 @@ export default function SetPasswordPage() {
       >
         <Link
           href={otherHref}
+          onClick={() => {
+            rememberLanguage(otherLocale)
+            void updateLocalePreference(otherLocale)
+          }}
           style={{
             fontFamily: 'var(--font-jost), sans-serif',
             fontSize: '11px',

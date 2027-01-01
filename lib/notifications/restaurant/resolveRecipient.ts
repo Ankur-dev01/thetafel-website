@@ -58,18 +58,20 @@ export async function resolveRestaurantRecipient(
       return null
     }
 
-    // Not every live restaurant has a restaurant_staff row (2 of 5 live
-    // restaurants don't, verified live 2026-09-29) — fall back to 'nl'
-    // without treating a missing row as an error.
-    const { data: staffRow } = await admin
-      .from('restaurant_staff')
-      .select('language')
-      .eq('restaurant_id', restaurantId)
-      .eq('user_id', restaurant.user_id)
-      .is('deactivated_at', null)
-      .maybeSingle<StaffLanguageRow>()
+    // Not every live restaurant has a restaurant_staff row: then the owner's
+    // profile language counts, and Dutch when that is missing too.
+    const [{ data: staffRow }, { data: profile }] = await Promise.all([
+      admin
+        .from('restaurant_staff')
+        .select('language')
+        .eq('restaurant_id', restaurantId)
+        .eq('user_id', restaurant.user_id)
+        .is('deactivated_at', null)
+        .maybeSingle<StaffLanguageRow>(),
+      admin.from('profiles').select('locale').eq('id', restaurant.user_id).maybeSingle<{ locale: string | null }>(),
+    ])
 
-    const locale: 'nl' | 'en' = staffRow?.language === 'en' ? 'en' : 'nl'
+    const locale: 'nl' | 'en' = (staffRow?.language ?? profile?.locale) === 'en' ? 'en' : 'nl'
 
     const restaurantName =
       restaurant.display_name ?? restaurant.legal_name ?? restaurant.slug

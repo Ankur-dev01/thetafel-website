@@ -185,6 +185,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
     guestEmail: input.guestEmail,
     guestNote: input.guestNote ?? null,
     idempotencyKey: input.idempotencyKey,
+    locale: input.locale,
   })
 
   if (!orderResult.ok) {

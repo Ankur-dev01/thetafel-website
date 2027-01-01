@@ -1,10 +1,11 @@
 // POST /api/dashboard/account/language   Body: { locale: 'nl' | 'en' }
-// Writes restaurant_staff.language (own row) and profiles.locale.
+// A choice made on the Account page or in the app; also decides the language of e-mails and push messages.
 
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServerClientAdmin } from '@/lib/supabase/server'
 import { dashboardAudit } from '@/lib/dashboard/audit/dashboardAudit'
 import { resolveAccountContext, NO_STORE } from '@/lib/dashboard/account/resolveAccountContext'
+import { saveAccountLanguage } from '@/lib/language/accountLanguage'
 import { parseLocale } from '@/lib/dashboard/account/accountValidation'
 
 export const runtime = 'nodejs'
@@ -28,16 +29,8 @@ export async function POST(req: NextRequest) {
   }
 
   const admin = await createSupabaseServerClientAdmin()
-  const [staffRes, profileRes] = await Promise.all([
-    admin
-      .from('restaurant_staff')
-      .update({ language: locale })
-      .eq('restaurant_id', restaurantId)
-      .eq('user_id', user.id),
-    admin.from('profiles').update({ locale }).eq('id', user.id),
-  ])
-  if (staffRes.error || profileRes.error) {
-    console.error('[account/language] update failed', staffRes.error?.message, profileRes.error?.message)
+  const saved = await saveAccountLanguage(admin, user.id, locale, { chosen: true })
+  if (!saved.ok) {
     return NextResponse.json({ ok: false, code: 'db_error' }, { status: 500, headers: NO_STORE })
   }
 
