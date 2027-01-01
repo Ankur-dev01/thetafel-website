@@ -33,6 +33,19 @@ test.describe('marketing home smoke', () => {
     await expect(commission).toBeInViewport()
   })
 
+  test('hero: letters rise under the mouse and settle again, and the headline stays readable', async ({ page }) => {
+    await page.goto('/')
+    const title = page.getByRole('heading', { level: 1, name: 'Je hele zaak in één hand' })
+    const risen = page.locator('h1 [data-letter][style*="translate"]')
+    await expect(page.locator('h1 [data-letter]')).toHaveCount(0)
+    await title.hover()
+    await page.mouse.move(640, 150, { steps: 5 })
+    await expect(risen).not.toHaveCount(0)
+    await expect(title).toBeVisible()
+    await page.mouse.move(640, 700, { steps: 5 })
+    await expect(risen).toHaveCount(0)
+  })
+
   for (const [name, width, height] of [['phone', 390, 844], ['phone sideways', 844, 390], ['tablet', 768, 1024]] as const) {
     test(`hero fits a ${name} and the menu opens`, async ({ page }) => {
       await page.setViewportSize({ width, height })

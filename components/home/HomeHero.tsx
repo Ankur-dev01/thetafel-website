@@ -1,12 +1,14 @@
 'use client'
 
-import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { useModal } from '@/components/ui/ModalContext'
 import pill from '@/components/ui/pill.module.css'
 import HeroGradient from './HeroGradient'
 import HeroPhone from './HeroPhone'
+import HoverText from './HoverText'
+import { useHeroHover } from './useHeroHover'
 import s from './hero.module.css'
 import { cx } from './layout'
 
@@ -26,6 +28,17 @@ const subscribeReduced = (notify: () => void) => {
 
 /** Measurements of the cut-out photo hand.webp, as parts of its width or height. */
 const HAND = { ratio: 1414 / 2122, screenW: 0.2328, screenH: 0.7655, screenTop: 0.121, radius: 0.0385, palm: 0.8927, bezel: 0.0137 }
+
+/**
+ * Logo tiles. `spot` is where the visible tile sits in its image: centre x and y and size as parts of
+ * the image, and how far it is turned compared with tile-right.webp. The left one is out of focus and
+ * gets the sharp version laid over it when the cursor comes near.
+ */
+const TILES = [
+  { src: 'tile-left', w: 519, h: 519, className: s.tileLeft, spot: '0.564 0.469 0.72 50', sharp: true },
+  { src: 'tile-right', w: 407, h: 412, className: s.tileRight, spot: '0.5 0.5 0.9 0', sharp: false },
+  { src: 'tile-low', w: 360, h: 360, className: s.tileLow, spot: '0.5 0.5 0.9 0', sharp: false },
+]
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const between = (x: number, from: number, to: number) => clamp((x - from) / (to - from))
@@ -57,8 +70,7 @@ export default function HomeHero() {
   const wordRefs = useRef<Array<HTMLSpanElement | null>>([])
   const cardsRef = useRef<HTMLImageElement>(null)
 
-  const sub = tc('sub')
-  const words = useMemo(() => sub.split(/\s+/).filter(Boolean), [sub])
+  const split = useHeroHover(sceneRef, still, locale)
   const beats = [
     { title: t('beat1Title'), sub: t('beat1Sub') },
     { title: t('beat2Title'), sub: t('beat2Sub') },
@@ -143,6 +155,7 @@ export default function HomeHero() {
       const title = between(pos, 3.25, 3.9)
       lineRefs.current.forEach((line, i) => {
         if (line) line.style.transform = `translateY(${110 * (1 - easeOut(between(title, i * 0.18, 0.75 + i * 0.18)))}%)`
+        line?.parentElement?.classList.toggle(s.settled, title === 1) // letters may leave the line once it is up
       })
       wordRefs.current.forEach((word, i) => {
         if (word) word.style.opacity = `${between(pos, 3.5 + i * 0.04, 3.75 + i * 0.04)}`
@@ -186,7 +199,7 @@ export default function HomeHero() {
       glass.classList.remove(s.dark)
       posRef.current = 0
     }
-  }, [still, words])
+  }, [still, locale])
 
   return (
     <div id="hero" className={s.track}>
@@ -196,8 +209,8 @@ export default function HomeHero() {
 
           <div ref={copyRef} className={s.copy}>
             <div>
-              <h1 className={s.title}>{t('title')}</h1>
-              <p className={s.sub}>{t('sub')}</p>
+              <h1 className={s.title}><HoverText split={split}>{t('title')}</HoverText></h1>
+              <p className={s.sub}><HoverText split={split}>{t('sub')}</HoverText></p>
             </div>
             <div className={s.cta}>
               <button type="button" onClick={openModal} className={cx(pill.btn, pill.white, pill.fill)}>
@@ -212,18 +225,21 @@ export default function HomeHero() {
           <i ref={probeRef} className={s.probe} aria-hidden="true" />
           {beats.map((line, i) => (
             <div key={line.title} className={cx(s.beat, i === beat - 1 && s.on, i < beat - 1 && s.past)}>
-              <h2>{line.title}</h2>
-              <p>{line.sub}</p>
+              <h2><HoverText split={split}>{line.title}</HoverText></h2>
+              <p><HoverText split={split}>{line.sub}</HoverText></p>
             </div>
           ))}
 
-          {[
-            { src: 'tile-left', w: 519, h: 519, className: s.tileLeft },
-            { src: 'tile-right', w: 407, h: 412, className: s.tileRight },
-            { src: 'tile-low', w: 360, h: 360, className: s.tileLow },
-          ].map((tile, i) => (
+          {TILES.map((tile, i) => (
             <div key={tile.src} ref={(el) => { tileRefs.current[i] = el }} className={cx(s.tile, tile.className)}>
-              <Image src={`/images/home/hero/${tile.src}.webp`} alt="" width={tile.w} height={tile.h} unoptimized loading="eager" />
+              <div data-tile={tile.spot}>
+                <div className={s.tileFloat}>
+                  <Image src={`/images/home/hero/${tile.src}.webp`} alt="" width={tile.w} height={tile.h} unoptimized loading="eager" />
+                  <div className={cx(s.face, tile.sharp && s.sharp)} style={{ '--face': `url(/images/home/hero/${tile.sharp ? 'tile-right' : tile.src}.webp)` } as CSSProperties}>
+                    <i className={s.light} />
+                  </div>
+                </div>
+              </div>
             </div>
           ))}
 
@@ -241,17 +257,12 @@ export default function HomeHero() {
           <div className={s.openingIn}>
             <div>
               <h2>
-                <span><i ref={(el) => { lineRefs.current[0] = el }}>{tc('title1')}</i></span>
+                <span><i ref={(el) => { lineRefs.current[0] = el }}><HoverText split={split}>{tc('title1')}</HoverText></i></span>
                 {' '}
-                <span><i ref={(el) => { lineRefs.current[1] = el }}>{tc('title2')}</i></span>
+                <span><i ref={(el) => { lineRefs.current[1] = el }}><HoverText split={split}>{tc('title2')}</HoverText></i></span>
               </h2>
               <p data-testid="commission-sub">
-                {words.map((word, i) => (
-                  <Fragment key={i}>
-                    {i > 0 ? ' ' : null}
-                    <span ref={(el) => { wordRefs.current[i] = el }}>{word}</span>
-                  </Fragment>
-                ))}
+                <HoverText split={split} wordRef={(el, i) => { wordRefs.current[i] = el }}>{tc('sub')}</HoverText>
               </p>
             </div>
             <Image
