@@ -147,7 +147,14 @@
 }
 
 .lift { position: absolute; inset: 0; }
-.lift > img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; }
+
+/* The photo is swapped for a hand that bends and a phone that does not (HeroHand.tsx). */
+.sway { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.sway > img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; }
+.skin { position: absolute; left: 30.16%; top: 31.117%; width: 49.953%; height: 73.126%; visibility: hidden; }
+.phone { visibility: hidden; }
+.alive .skin, .alive .phone { visibility: visible; }
+.alive .photo { opacity: 0; }
 
 .screen {
   position: absolute;

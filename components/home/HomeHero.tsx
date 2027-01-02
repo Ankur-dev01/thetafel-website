@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useModal } from '@/components/ui/ModalContext'
 import pill from '@/components/ui/pill.module.css'
 import HeroGradient from './HeroGradient'
+import HeroHand from './HeroHand'
 import HeroPhone from './HeroPhone'
 import HoverText from './HoverText'
 import { useHeroHover } from './useHeroHover'
@@ -245,9 +246,10 @@ export default function HomeHero() {
 
           <div ref={handRef} className={s.hand}>
             <div className={s.lift}>
-              <Image src="/images/home/hero/hand.webp" alt={t('phoneAlt')} width={2122} height={1414} unoptimized preload />
-              <HeroPhone locale={locale} screen={screen} onScreen={setScreen} screenRef={screenRef} posRef={posRef} still={still} />
-              <div ref={isleRef} className={s.isle} />
+              <HeroHand alt={t('phoneAlt')} screen={screen} posRef={posRef} still={still}>
+                <HeroPhone locale={locale} screen={screen} onScreen={setScreen} screenRef={screenRef} posRef={posRef} still={still} />
+                <div ref={isleRef} className={s.isle} />
+              </HeroHand>
             </div>
           </div>
         </section>
