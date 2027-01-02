@@ -42,7 +42,7 @@
 
 .stage { position: absolute; inset: 0; }
 .probe { position: absolute; height: var(--R); visibility: hidden; }
-.nextShown { position: absolute; top: calc(var(--screen) * 8.1); bottom: 0; left: 0; width: 1px; }
+.lightTop { position: absolute; top: calc(var(--screen) * 3.1); bottom: 0; left: 0; width: 1px; }
 .anchor { position: absolute; top: calc(var(--screen) * 4.4); left: 0; width: 1px; height: 1px; }
 
 /* ---------- Background ---------- */
@@ -356,7 +356,7 @@
   .stage, .opening { position: relative; inset: auto; height: 100svh; overflow: hidden; }
   .track { --screen: 100svh; }
   .opening { visibility: visible; height: auto; }
-  .nextShown { display: none; }
+  .lightTop { top: 100svh; }
   .beat { display: none; }
   .app, .hot, .warm, .bg canvas { transition: none; }
   .anchor { top: auto; bottom: 100svh; }

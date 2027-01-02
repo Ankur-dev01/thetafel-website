@@ -250,8 +250,8 @@ export default function HomeHero() {
           <Commission locale={locale} posRef={posRef} still={still} split={split} />
         </section>
       </div>
-      {/* Stretch of scrolling in which the next section is already showing; the navbar looks at it. */}
-      <span id="products-opening" className={s.nextShown} aria-hidden="true" />
+      {/* Stretch of scrolling in which the top of the screen is light; the navbar looks at it. */}
+      <span id="hero-light" className={s.lightTop} aria-hidden="true" />
       {/* Where a link to #commission lands: the scroll position at which that section has settled. */}
       <span id="commission" className={s.anchor} aria-hidden="true" />
     </div>
