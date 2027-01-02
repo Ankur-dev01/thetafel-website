@@ -17,8 +17,8 @@ const settle = (t: number) => 1 - (1 - t) ** 4
 const overshoot = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2
 
 const DROP = 15
-/** Part of the whole that the fall takes. */
-const FALL = 0.3
+/** Part of the whole that the fall takes; here the drop has reached the line of the bar. */
+export const FALL = 0.3
 
 /** Joins two distances; within `k` of each other the shapes pull a neck between them. */
 function join(a: number, b: number, k: number) {

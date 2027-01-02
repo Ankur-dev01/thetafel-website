@@ -4,8 +4,8 @@ import { expect, type Page } from '@playwright/test'
 // "EN"/"NL" that calls router.push — not a link — so it must be located
 // by role "button", not "link".
 //
-// On marketing pages the navbar only shows while the page is scrolled, or when
-// the mouse moves to the top of the screen, which is what callUpNav does. Pages
+// On marketing pages below the hero the navbar only shows while the page is
+// scrolled, or when the mouse moves to the top of the screen, which is what callUpNav does. Pages
 // without that navbar (the booking page) are left alone.
 
 export async function callUpNav(page: Page): Promise<void> {
@@ -15,6 +15,7 @@ export async function callUpNav(page: Page): Promise<void> {
   await expect(async () => {
     await page.mouse.move((x += 10), 30)
     await expect(page.locator('header[data-in]')).toHaveCount(1, { timeout: 1500 })
+    await expect(page.locator('[data-glass]')).toHaveCSS('visibility', 'visible', { timeout: 1500 })
   }).toPass()
 }
 

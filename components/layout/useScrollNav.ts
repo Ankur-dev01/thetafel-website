@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, type RefObject } from 'react'
-import { liquidGlow, liquidPath, type Pill } from './liquid'
+import { FALL, liquidGlow, liquidPath, type Pill } from './liquid'
 
 /** How long the bar stays, in ms, after the last scroll, mouse move near it, or tap. */
 const STAY = { scroll: 1100, mouse: 2400, tap: 3200 }
@@ -11,12 +11,20 @@ const TOP_STRIP = 76
 /** The contents come in once the glass is this far. */
 const CONTENTS_AT = 0.63
 
+/**
+ * The homepage hero keeps the bar in place for this many screens of scrolling, which is when the phone
+ * has opened into the next section (see `pos` in components/home/HomeHero.tsx).
+ */
+const HERO_SCREENS = { motion: 2.7, still: 0.9 }
+
 /** Sections with a light background behind the bar; `until` is the part of the section that is light. */
 const LIGHT: Record<string, number> = { products: 1, reservations: 1, 'how-it-works': 1, 'final-cta': 1, faq: 0.24 }
 
 /**
- * Shows the navbar only while the page is being scrolled. It also comes for the keyboard (focus), for
- * a mouse that moves to the top of the screen and for a tap there, so it can always be reached.
+ * In the homepage hero the navbar is always there; the first scroll melts it into a drop that runs out
+ * again. Everywhere else it only shows while the page is being scrolled, and also for the keyboard
+ * (focus), for a mouse that moves to the top of the screen and for a tap there, so it can always be
+ * reached.
  *
  * Sets data-in (contents shown, clickable) and data-tone ("light" or "dark", the page behind it) on the
  * header. `busy` keeps it in place, for the open menu.
@@ -32,6 +40,8 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
 
     let p = 0
     let wanted = false
+    let melting = false
+    let atTop = window.scrollY < 4
     let frame = 0
     let then = 0
     let leave = 0
@@ -53,31 +63,50 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
       glass.style.clipPath = `path("${d || 'M0 0'}")`
       glass.style.setProperty('--glow', liquidGlow(p).toFixed(3))
       rim.setAttribute('d', d)
-      root.toggleAttribute('data-in', wanted && p >= CONTENTS_AT)
+      root.toggleAttribute('data-in', wanted && !melting && p >= CONTENTS_AT)
     }
 
     const tick = (now: number) => {
       const step = Math.min(now - then, 40)
       then = now
-      p = calm.matches ? Number(wanted) : Math.min(1, Math.max(0, p + (wanted ? step / LASTS.in : -step / LASTS.out)))
+      const rising = wanted && !melting
+      p = calm.matches ? Number(wanted) : Math.min(1, Math.max(0, p + (rising ? step / LASTS.in : -step / LASTS.out)))
+      // Back to the single drop, where it waits on the bar's own line: run out again.
+      if (melting && p <= FALL) {
+        melting = false
+        p = FALL
+      }
       draw()
-      frame = p === Number(wanted) ? 0 : requestAnimationFrame(tick)
+      frame = p === Number(wanted) && !melting ? 0 : requestAnimationFrame(tick)
+    }
+
+    const run = () => {
+      if (frame) return
+      then = performance.now()
+      frame = requestAnimationFrame(tick)
     }
 
     const go = (show: boolean) => {
       if (wanted === show) return
       wanted = show
       if (show) measure()
-      if (frame) return
-      then = performance.now()
-      frame = requestAnimationFrame(tick)
+      else melting = false
+      run()
     }
+
+    const inHero = () => {
+      const hero = document.getElementById('hero')
+      return !!hero && window.scrollY < window.innerHeight * (calm.matches ? HERO_SCREENS.still : HERO_SCREENS.motion)
+    }
+
+    const held = () => busy.current || !!root.querySelector(':focus-visible')
 
     const stay = (ms: number) => {
       go(true)
       window.clearTimeout(leave)
       leave = window.setTimeout(() => {
-        if (busy.current || root.querySelector(':focus-visible')) stay(STAY.scroll)
+        if (inHero()) return
+        if (held()) stay(STAY.scroll)
         else go(false)
       }, ms)
     }
@@ -99,6 +128,11 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
       // A pixel or two comes from the browser itself, when a phone's address bar moves for instance.
       if (Math.abs(window.scrollY - lastY) < 6) return
       lastY = window.scrollY
+      if (atTop && inHero() && p === 1 && !calm.matches && !held()) {
+        melting = true
+        run()
+      }
+      atTop = window.scrollY < 4
       stay(STAY.scroll)
     }
     const onPointer = (e: PointerEvent) => {
@@ -107,15 +141,23 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
       stay(tap ? STAY.tap : STAY.mouse)
     }
     const onFocus = () => stay(STAY.scroll)
-    const onResize = () => {
-      tone()
+    const refit = () => {
       measure()
       draw()
     }
+    // The pills change width when the web font arrives and when the window does.
+    const fit = new ResizeObserver(refit)
+    bar.querySelectorAll('[data-island]').forEach((el) => fit.observe(el))
 
     tone()
+    if (inHero()) {
+      wanted = true
+      p = 1
+      measure()
+    }
+    draw()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onResize)
+    window.addEventListener('resize', tone)
     window.addEventListener('pointermove', onPointer, { passive: true })
     window.addEventListener('pointerdown', onPointer, { passive: true })
     root.addEventListener('focusin', onFocus)
@@ -123,7 +165,8 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
       cancelAnimationFrame(frame)
       window.clearTimeout(leave)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onResize)
+      window.removeEventListener('resize', tone)
+      fit.disconnect()
       window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('pointerdown', onPointer)
       root.removeEventListener('focusin', onFocus)
