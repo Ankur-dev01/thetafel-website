@@ -28,9 +28,9 @@ export default function HoverText({
     const block = ref.current
     const context = split ? document.createElement('canvas').getContext('2d') : null
     if (!block || !context) return
-    const { fontWeight, fontFamily } = getComputedStyle(block)
+    const { fontWeight, fontFamily, textTransform } = getComputedStyle(block)
     context.font = `${fontWeight} ${PROBE}px ${fontFamily}`
-    const width = (text: string) => context.measureText(text).width
+    const width = (text: string) => context.measureText(textTransform === 'uppercase' ? text.toUpperCase() : text).width
     block.querySelectorAll('[data-word]').forEach((word) => {
       const letters = [...word.querySelectorAll<HTMLElement>('[data-letter]')]
       letters.slice(1).forEach((letter, i) => {

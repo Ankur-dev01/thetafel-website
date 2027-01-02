@@ -176,7 +176,7 @@
 .side > .face { inset: 0 auto auto 0; width: var(--card); height: calc(var(--card) * 4 / 3); border-radius: 0; box-shadow: none; transform-origin: 0 0; }
 .back { background: #fff; transform: rotateY(180deg); }
 .next { position: absolute; left: 50%; top: 50%; overflow: hidden; background: #fff; }
-/* The real one starts behind the scene (see .productsSpacer); its copy does not. */
+/* The real one starts behind the scene (see .track in products.module.css); its copy does not. */
 .next > :first-child { margin-top: 0; }
 .veil { position: absolute; inset: 0; background: #3a1200; opacity: 0; }
 
