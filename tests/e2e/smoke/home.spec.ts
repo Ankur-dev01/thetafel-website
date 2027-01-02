@@ -77,6 +77,18 @@ test.describe('marketing home smoke', () => {
     const names = page.getByRole('navigation', { name: 'Wat je zaak nodig heeft' })
     await expect(cards).toHaveCount(6)
 
+    // First they lie together under the text, well clear of the sides and the bottom of the screen.
+    await scrollTo(0)
+    const sub = (await page.getByText('Reserveringen, bestellingen en tafels op één plek.').last().boundingBox())!
+    const { width, height } = page.viewportSize()!
+    for (const card of await cards.all()) {
+      const box = (await card.boundingBox())!
+      expect(box.x).toBeGreaterThan(width * 0.1)
+      expect(box.x + box.width).toBeLessThan(width * 0.9)
+      expect(box.y).toBeGreaterThan(sub.y + sub.height + 40)
+      expect(box.y + box.height).toBeLessThan(height - 40)
+    }
+
     await scrollTo(1)
     await expect(cards.first()).toHaveAttribute('data-on', '')
     await page.getByRole('button', { name: 'Za', exact: true }).click()

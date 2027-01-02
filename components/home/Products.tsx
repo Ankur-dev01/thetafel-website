@@ -38,6 +38,33 @@ const smooth = (x: number) => x * x * (3 - 2 * x)
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
+/**
+ * The first view: where each card lies below the text, which ends at `top`. All of them in one bow, or on
+ * an upright screen in two bows of three, so that every title can be read. The cards together are about as
+ * wide as the headline and keep well clear of the sides, and a little less of the room that is left goes
+ * above them than below, so that they belong to the text.
+ */
+function layFan(vw: number, vh: number, top: number, w: number, h: number, upright: boolean) {
+  const room = vh - top
+  const width = upright ? Math.min(vw * 0.86, room * 0.62) : Math.min(vw * 0.74, room * 1.9)
+  const size = ((upright ? 0.37 : 0.3) * width) / w
+  const inRow = upright ? 3 : LAST + 1
+  const turn = ((upright ? 5 : 6) * Math.PI) / 180
+  const end = (turn * (inRow - 1)) / 2
+  const halfW = (size * (w * Math.cos(end) + h * Math.sin(end))) / 2
+  const radius = (width / 2 - halfW) / Math.sin(end)
+  const spots = PRODUCTS.map((_, i) => {
+    const angle = ((i % inRow) - (inRow - 1) / 2) * turn
+    const y = radius * (1 - Math.cos(angle)) + Math.floor(i / inRow) * size * h * 1.07
+    const half = (size * (w * Math.abs(Math.sin(angle)) + h * Math.cos(angle))) / 2
+    return { x: radius * Math.sin(angle), y, angle: (angle * 180) / Math.PI, half }
+  })
+  const highest = Math.min(...spots.map((spot) => spot.y - spot.half))
+  const lowest = Math.max(...spots.map((spot) => spot.y + spot.half))
+  const down = top + (room - (lowest - highest)) * 0.43 - highest
+  return { size, spots: spots.map((spot) => ({ ...spot, y: spot.y + down })) }
+}
+
 export default function Products() {
   const t = useTranslations('home.products')
   const brandMark = useTranslations('home')('brandMark')
@@ -101,6 +128,7 @@ export default function Products() {
     let w = 1 // size of a card
     let h = 1
     let upright = false
+    let fan: ReturnType<typeof layFan> = { size: 1, spots: [] }
     let scrolled = 0
     let scrolledAt = -1e4
     let current = 0
@@ -154,11 +182,6 @@ export default function Products() {
         names.style.transform = `translateX(${-mix(middle(from), middle(Math.min(LAST, from + 1)), at - from).toFixed(1)}px)`
       } else names.style.transform = 'none'
 
-      // The fan: cards on a circle whose centre lies far below.
-      const small = upright ? 0.6 : 0.56
-      const turn = upright ? 9 : 8
-      const radius = (upright ? vw * 0.25 : Math.min(vw * 0.345, vh * 0.75)) / Math.sin((turn * 2.5 * Math.PI) / 180)
-      const fanY = vh * (upright ? 0.61 : 0.655)
       const rowY = vh * (upright ? 0.535 : low ? 0.44 : 0.55)
 
       cards.forEach((one, i) => {
@@ -174,15 +197,11 @@ export default function Products() {
         const late = (LAST - i) * 0.03 // the far cards leave first
         const out = smooth(between(unfolded, late, 0.85 + late))
         const place = i - front.at
-        const angle = (i - LAST / 2) * turn
-        const inFan = {
-          x: Math.sin((angle * Math.PI) / 180) * radius,
-          y: fanY + radius * (1 - Math.cos((angle * Math.PI) / 180)) - lift * h * 0.11,
-        }
+        const { x: fanX, y: fanY, angle } = fan.spots[i]
         const inRow = { x: place * (w + Math.max(22, vw * 0.025)) - (i < LAST ? opened * vw * 0.7 : 0), y: rowY }
-        const x = mix(inFan.x, inRow.x, out)
-        const y = mix(inFan.y, inRow.y, out) - Math.sin(Math.PI * out) * vh * 0.03
-        const scale = mix(small * (1 + lift * 0.07), 1 - clamp(Math.abs(place)) * 0.07 + (inFront ? 0 : lift * 0.015), out)
+        const x = mix(fanX, inRow.x, out)
+        const y = mix(fanY - lift * h * fan.size * 0.2, inRow.y, out) - Math.sin(Math.PI * out) * vh * 0.03
+        const scale = mix(fan.size * (1 + lift * 0.07), 1 - clamp(Math.abs(place)) * 0.07 + (inFront ? 0 : lift * 0.015), out)
         const roll = mix(angle * (1 - lift * 0.35), clamp(place, -1, 1) * 1.6, out)
 
         // Off the screen there is no need to paint it.
@@ -265,6 +284,7 @@ export default function Products() {
       w = cards[0].element.offsetWidth
       h = cards[0].element.offsetHeight
       upright = vw / vh < 1.1
+      fan = layFan(vw, vh, head.offsetTop + head.offsetHeight, w, h, upright)
       read()
       draw(0)
       wake()
