@@ -13,8 +13,8 @@ import { pull, spring, type Spring } from './spring'
  */
 
 type Letter = { element: HTMLElement; x: number; y: number; rise: Spring; side: Spring }
-/** `big` is for the large sum: its figures move half as far, or they would leave their line. */
-type Block = { element: HTMLElement; size: number; big: boolean; letters: Letter[] }
+/** `big` is for the large sum: its figures move half as far, or they would leave their line. `small` is for captions. */
+type Block = { element: HTMLElement; size: number; big: boolean; part: number; letters: Letter[] }
 type Tile = {
   element: HTMLElement
   /** Centre of the visible tile inside its image, its size as a part of it, and how far it is turned. */
@@ -80,6 +80,7 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
         element,
         size: parseFloat(getComputedStyle(element).fontSize),
         big: element.dataset.hoverText === 'big',
+        part: { big: 0.5, small: 1.9 }[element.dataset.hoverText ?? ''] ?? 1,
         letters: [...element.querySelectorAll<HTMLElement>('[data-letter]')].map((letter) => ({
           element: letter,
           x: letter.offsetLeft + letter.offsetWidth / 2,
@@ -106,7 +107,7 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
       for (const block of blocks) {
         const box = block.element.getBoundingClientRect()
         const reach = block.big ? Math.min(210, Math.max(58, block.size * 1.15)) : Math.max(58, block.size * 2.3)
-        const part = block.big ? 0.5 : 1
+        const part = block.part
         const scale = box.width / block.element.offsetWidth || 1 // of a headline that has shrunk, for instance
         let point = cursor && !cursor.onControl ? { x: cursor.x, y: cursor.y } : null
         if (wave?.element.contains(block.element)) {

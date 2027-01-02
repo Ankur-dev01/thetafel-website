@@ -5,7 +5,7 @@
   position: relative;
   z-index: 1;
   /* The section itself, plus the screens it stands still for. The next part of the page begins behind the last one. */
-  height: calc(var(--tall, 100lvh) + 150lvh);
+  height: calc(var(--tall, 100lvh) + 220lvh);
   background: #000;
   color: #fff;
 }
@@ -41,23 +41,51 @@
 
 .picture { transition: opacity 1.3s var(--ease); }
 .picture img, .lit img { display: block; width: 100%; height: 100%; }
+
+/* The picture behind the glass is a little larger and moves against the cursor. */
+.glass { overflow: hidden; border-radius: calc(var(--u) * var(--round)); }
+.inside { position: absolute; inset: 0; will-change: transform; }
 .lit {
   opacity: 0;
   -webkit-mask: radial-gradient(circle calc(var(--u) * 190) at var(--lx, 50%) var(--ly, 50%), #000, transparent);
   mask: radial-gradient(circle calc(var(--u) * 190) at var(--lx, 50%) var(--ly, 50%), #000, transparent);
   pointer-events: none;
 }
-.lit img { filter: brightness(2.1) saturate(1.15); }
+.lit img { filter: brightness(2.3) saturate(1.15); }
 .plus .lit img { filter: brightness(1.14) saturate(1.7) contrast(1.06); }
 
-.text { z-index: 1; opacity: var(--text, 1); transform: translateZ(calc(var(--u) * 22 * var(--deep, 1))); transition: opacity 0.7s 0.25s; }
-.price { transform: translateZ(calc(var(--u) * 38 * var(--deep, 1))); }
+/* The light on the edge of the glass, where the cursor is. */
+.edge {
+  z-index: 1;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 2);
+  border-radius: calc(var(--u) * var(--round));
+  background: radial-gradient(circle calc(var(--u) * 210) at var(--lx, 50%) var(--ly, 50%), #fff, #ffb76f 38%, #ff6e0d 66%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The two walls of the last card part a little under the cursor. */
+.slit, .leftAjar, .rightAjar { position: absolute; inset: 0; }
+.slit { background: linear-gradient(#fff3d8, #ffcf7a 52%, #ffb04a 58%); clip-path: polygon(calc(47.9% - var(--ajar, 0) * 100%) 56.1%, calc(56.3% + var(--ajar, 0) * 100%) 51.6%, calc(56.3% + var(--ajar, 0) * 100%) 59.75%, calc(47.9% - var(--ajar, 0) * 100%) 58.1%); opacity: calc(var(--ajar, 0) * 40); }
+.leftAjar, .rightAjar { background: url('/images/home/pricing/gate.webp') 0 0 / 100% 100%; }
+.leftAjar { clip-path: inset(0 52.108% 0 0); transform: translateX(calc(var(--ajar, 0) * -100%)); }
+.rightAjar { clip-path: inset(0 0 0 56.324%); transform: translateX(calc(var(--ajar, 0) * 100%)); }
+
+.text { z-index: 1; opacity: var(--text, 1); transform: translateZ(calc(var(--u) * (22 + 12 * var(--lift, 0)) * var(--deep, 1))); transition: opacity 0.7s 0.25s; }
+.price { transform: translateZ(calc(var(--u) * (38 + 30 * var(--lift, 0)) * var(--deep, 1))); }
 .enterprise:not([data-dark]) .text { transition: none; }
 
 /* Before its door opens. */
 .plan[data-dark] .picture { opacity: 0.1; transition: none; }
+.plan[data-dark] :is(.leftAjar, .rightAjar) { opacity: 0; }
 .plan[data-dark] .text { opacity: 0; transition: none; }
 
+.letters { position: relative; display: inline-block; }
+.letter { --heat: 0%; display: inline-block; color: color-mix(in srgb, var(--hot) var(--heat), currentColor); }
 .figure { position: relative; display: inline-block; height: 1em; overflow: clip; }
 .hold { visibility: hidden; }
 .reel { position: absolute; top: 0; left: 0; transform: translateY(calc(var(--end) * -1em)); transition: transform calc(1.5s + var(--n) * 0.25s) var(--ease) 0.2s; }
@@ -82,7 +110,7 @@
 .plan[data-dark] .ring { opacity: 0; transition: none; }
 @keyframes round { to { transform: rotate(1turn); } }
 
-.badge { z-index: 2; overflow: hidden; transform: translateZ(calc(var(--u) * 52 * var(--deep, 1))); transition: scale 0.9s cubic-bezier(0.3, 1.8, 0.5, 1) 0.75s; }
+.badge { z-index: 2; overflow: hidden; transform: translateZ(calc(var(--u) * (52 + 40 * var(--lift, 0)) * var(--deep, 1))); transition: scale 0.9s cubic-bezier(0.3, 1.8, 0.5, 1) 0.75s; }
 .badge::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%); transform: translateX(-110%); animation: shine 6s 2s infinite; }
 .plan[data-dark] .badge { scale: 0; transition: none; }
 @keyframes shine { 14%, 100% { transform: translateX(110%); } }
@@ -116,6 +144,6 @@
 @media (prefers-reduced-motion: reduce) {
   .track { height: auto; }
   .pin { position: relative; top: auto; }
-  .exit, .ring, .badge::after { display: none; }
+  .exit, .ring, .edge, .badge::after { display: none; }
   .reel, .badge, .picture, .text { transition: none; }
 }

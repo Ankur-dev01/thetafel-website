@@ -14,10 +14,13 @@ const PROBE = 100
 export default function HoverText({
   children,
   split,
+  small,
   wordRef,
 }: {
   children: string
   split: boolean
+  /** For captions: their letters move further for their size, or nobody would see it. */
+  small?: boolean
   wordRef?: (element: HTMLSpanElement | null, index: number) => void
 }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -42,7 +45,7 @@ export default function HoverText({
   }, [split, children])
 
   return (
-    <span ref={ref} className={s.hoverText} data-hover-text="">
+    <span ref={ref} className={s.hoverText} data-hover-text={small ? 'small' : ''}>
       {children.split(/\s+/).filter(Boolean).map((word, i) => (
         <Fragment key={i}>
           {i > 0 ? ' ' : null}
