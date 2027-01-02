@@ -241,6 +241,36 @@ test.describe('marketing home smoke', () => {
     await expect(risen).toHaveCount(0)
   })
 
+  test('last part: the cloche serves the button, and a chosen question unfolds its answer', async ({ page }) => {
+    await page.goto('/')
+    const scrollTo = (screens: number) =>
+      page.evaluate((n) => {
+        const scene = document.querySelector<HTMLElement>('[data-after-pricing]')!
+        window.scrollTo({ top: scene.offsetTop + n * window.innerHeight, behavior: 'instant' })
+      }, screens)
+    await page.evaluate(() => window.scrollTo({ top: document.getElementById('pricing')!.offsetTop, behavior: 'instant' }))
+    await scrollTo(0.1)
+    const start = page.locator('#final-cta').getByRole('button', { name: 'Start gratis' })
+    await expect(start).toBeInViewport({ ratio: 1 })
+    await start.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    // A link to the questions lands where they are all in view, with the first one open.
+    await page.evaluate(() => { location.hash = '#faq' })
+    await expect(page.getByRole('heading', { level: 2, name: 'Nog vragen?' })).toBeInViewport({ ratio: 1 })
+    const first = page.getByRole('button', { name: 'Is starten echt gratis?' })
+    const last = page.getByRole('button', { name: 'Hebben we technische kennis of een IT-partner nodig?' })
+    await expect(first).toHaveAttribute('aria-expanded', 'true')
+    await expect(last).toBeInViewport({ ratio: 1 })
+    await last.click()
+    await expect(last).toHaveAttribute('aria-expanded', 'true')
+    await expect(first).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByText('Plak één regel code op je website')).toBeVisible()
+    await expect(page.getByText('Starter kost €0 per maand en bevat')).toBeHidden()
+  })
+
   test('navbar: stays in the hero and melts into a drop on the first scroll', async ({ page }) => {
     await page.goto('/')
     const shown = page.locator('header[data-in]')
