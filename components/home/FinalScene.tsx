@@ -43,7 +43,8 @@ const FRAME = 1000 / 60
 /** Sharper than this is not worth the work, and a screen that cannot keep up gets a little less. */
 const DENSITY = 2
 const SHARPNESS = [1, 0.75, 0.6]
-const SLOW = { frame: 34, count: 40 } // ms, and how many of those in a row
+/** In ms: frames that take this long, for so long in a row. Browsers give a covered window one frame a second. */
+const SLOW = { frame: 34, covered: 900, total: 1300 }
 
 const clamp = (x: number, low = 0, high = 1) => Math.min(high, Math.max(low, x))
 const between = (x: number, from: number, to: number) => clamp((x - from) / (to - from))
@@ -307,9 +308,10 @@ export default function FinalScene() {
         frame = 0
         return
       }
-      slow = now - before > SLOW.frame ? slow + 1 : 0
+      const took = now - before
+      slow = took > SLOW.frame && took < SLOW.covered ? slow + took : 0
       before = now
-      if (slow > SLOW.count && sharpness < SHARPNESS.length - 1) {
+      if (slow > SLOW.total && sharpness < SHARPNESS.length - 1) {
         sharpness++
         slow = 0
         fit()
