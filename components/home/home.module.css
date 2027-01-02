@@ -15,10 +15,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.page section {
-  scroll-margin-top: calc(var(--k) * 110);
-}
-
 .stage {
   position: relative;
   width: calc(var(--k) * 1440);
@@ -792,8 +788,6 @@
 
 @media (max-width: 1199px) {
   .page { --k: 1px; }
-
-  .page section { scroll-margin-top: 96px; }
 
   /* Tablet: same fade/slide/scale reveal language, lighter distances. */
   .rv { --ms: 0.6; }

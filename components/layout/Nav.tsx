@@ -9,26 +9,15 @@ import { useModal } from '@/components/ui/ModalContext'
 import { rememberLanguage } from '@/lib/language/browserLanguage'
 import { TafelLogo } from '@/components/home/svgs'
 import pill from '@/components/ui/pill.module.css'
+import { useScrollNav } from './useScrollNav'
 import s from './Nav.module.css'
 
 type Props = {
-  /**
-   * Pages without a dark hero at scroll position 0 (e.g. plain-cream content
-   * pages like the privacy policy) must render the header solid from the
-   * start — otherwise the white logo and nav links render invisible against
-   * the cream page background until the user scrolls past the sticky-header
-   * threshold.
-   */
-  solid?: boolean
+  /** The page behind the bar is light from top to bottom (the legal pages), so the bar uses dark text. */
+  light?: boolean
 }
 
 const WHATSAPP_HREF = 'https://wa.me/31634339839'
-
-/**
- * How far into the homepage hero (components/home/HomeHero.tsx) the header turns solid, as a part of
- * the hero's height: when the section behind it has become light. Pages without a hero use 60px.
- */
-const SOLID_AT = { motion: 0.53, still: 0.46, noHero: 60 }
 
 /** Text whose letters roll over one after the other when its link is hovered. */
 function Letters({ children }: { children: string }) {
@@ -43,37 +32,24 @@ function Letters({ children }: { children: string }) {
   )
 }
 
-export default function Nav({ solid = false }: Props) {
-  const [scrolledState, setScrolled] = useState(false)
-  const scrolled = solid || scrolledState
+export default function Nav({ light = false }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const burgerRef = useRef<HTMLButtonElement>(null)
   const glideRef = useRef<HTMLElement>(null)
   const glideAtRef = useRef<Element | null>(null)
+  const busyRef = useRef(false)
   const t = useTranslations('home.nav')
   const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
   const { openModal } = useModal()
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const hero = document.getElementById('hero')
-      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      setScrolled(window.scrollY > (hero ? hero.offsetHeight * (still ? SOLID_AT.still : SOLID_AT.motion) : SOLID_AT.noHero))
-    }
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    window.addEventListener('resize', handleScroll)
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleScroll)
-    }
-  }, [])
+  useScrollNav(headerRef, busyRef, light)
 
   // The open menu closes on Escape and on a tap anywhere outside the header.
   useEffect(() => {
+    busyRef.current = menuOpen
     if (!menuOpen) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -103,14 +79,14 @@ export default function Nav({ solid = false }: Props) {
     const item = (e.target as HTMLElement).closest('[data-glide]')
     if (!glide || !item) return hideGlide()
     if (item === glideAtRef.current) return
-    const header = e.currentTarget.getBoundingClientRect()
+    const frame = glide.parentElement!.getBoundingClientRect()
     const box = item.getBoundingClientRect()
-    const x = box.left - header.left
+    const x = box.left - frame.left
     const from = glideAtRef.current?.isConnected ? parseFloat(glide.style.left) : null
     glide.classList.remove(s.up, s.east, s.west)
     if (from !== null) glide.classList.add(s.up, x > from ? s.east : s.west)
     glide.style.left = `${x}px`
-    glide.style.right = `${header.right - box.right}px`
+    glide.style.right = `${frame.right - box.right}px`
     if (from === null) void glide.offsetWidth // place it first, then let it rise
     glide.classList.add(s.up)
     glideAtRef.current = item
@@ -143,59 +119,73 @@ export default function Nav({ solid = false }: Props) {
     <header
       ref={headerRef}
       data-app-hide
-      className={`${s.nav} ${scrolled ? s.solid : ''} ${menuOpen ? s.open : ''}`}
+      data-tone={light ? 'light' : 'dark'}
+      className={`${s.nav} ${menuOpen ? s.open : ''}`}
       onPointerOver={moveGlide}
       onPointerLeave={hideGlide}
     >
-      <i ref={glideRef} className={s.glide} aria-hidden="true" />
+      <div className={s.bar} data-bar>
+        <div className={s.glass} data-glass aria-hidden="true">
+          <i ref={glideRef} className={s.glide} />
+        </div>
+        <svg className={s.rim} aria-hidden="true">
+          <path data-rim />
+        </svg>
 
-      <Link href={locale === 'nl' ? '/' : '/en'} className={s.logo} aria-label={t('home')}>
-        <TafelLogo className={s.logoSvg} />
-        <span className={s.srOnly}>TAFEL</span>
-      </Link>
+        <div className={`${s.island} ${s.brand}`} data-island>
+          <Link href={locale === 'nl' ? '/' : '/en'} className={s.logo} aria-label={t('home')}>
+            <TafelLogo className={s.logoSvg} />
+            <span className={s.srOnly}>TAFEL</span>
+          </Link>
+        </div>
 
-      <nav className={s.links} aria-label="Primary">
-        {navLinks.map((link) => (
-          <LocaleLink key={link.hash} href={{ pathname: '/', hash: link.hash }} className={s.link} aria-label={link.label} data-glide>
-            <Letters>{link.label}</Letters>
-          </LocaleLink>
-        ))}
-        <Link href={loginHref} className={s.link} aria-label={t('login')} data-glide>
-          <Letters>{t('login')}</Letters>
-        </Link>
-      </nav>
+        <nav className={`${s.island} ${s.links}`} aria-label="Primary" data-island>
+          {navLinks.map((link) => (
+            <LocaleLink key={link.hash} href={{ pathname: '/', hash: link.hash }} className={s.link} aria-label={link.label} data-glide>
+              <Letters>{link.label}</Letters>
+            </LocaleLink>
+          ))}
+          <Link href={loginHref} className={s.link} aria-label={t('login')} data-glide>
+            <Letters>{t('login')}</Letters>
+          </Link>
+        </nav>
 
-      <div className={s.actions}>
-        <button type="button" onClick={switchLocale} className={s.link} aria-label={otherLocale} data-glide>
-          <Letters>{otherLocale}</Letters>
-        </button>
-        <a
-          href={WHATSAPP_HREF}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${s.link} ${s.touch}`}
-          aria-label={t('getInTouch')}
-          data-glide
-        >
-          <Letters>{t('getInTouch')}</Letters>
-        </a>
-        <button type="button" onClick={openModal} className={`${pill.btn} ${pill.white} ${pill.fill} ${s.call}`}>
-          <span className={pill.roll} data-x={t('bookCall')}>{t('bookCall')}</span>
-        </button>
+        <div className={`${s.island} ${s.actions}`} data-island>
+          <button type="button" onClick={switchLocale} className={s.link} aria-label={otherLocale} data-glide>
+            <Letters>{otherLocale}</Letters>
+          </button>
+          <a
+            href={WHATSAPP_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${s.link} ${s.touch}`}
+            aria-label={t('getInTouch')}
+            data-glide
+          >
+            <Letters>{t('getInTouch')}</Letters>
+          </a>
+          <span className={s.pop}>
+            <button type="button" onClick={openModal} className={`${pill.btn} ${pill.white} ${pill.fill} ${s.call}`}>
+              <span className={pill.roll} data-x={t('bookCall')}>{t('bookCall')}</span>
+            </button>
+          </span>
+        </div>
+
+        <div className={`${s.island} ${s.toggle}`} data-island>
+          <button
+            ref={burgerRef}
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            className={`${s.burger} ${s.pop}`}
+            aria-label={menuOpen ? t('close') : t('menu')}
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+          >
+            <i />
+            <i />
+          </button>
+        </div>
       </div>
-
-      <button
-        ref={burgerRef}
-        type="button"
-        onClick={() => setMenuOpen(!menuOpen)}
-        className={s.burger}
-        aria-label={menuOpen ? t('close') : t('menu')}
-        aria-expanded={menuOpen}
-        aria-controls="site-menu"
-      >
-        <i />
-        <i />
-      </button>
 
       {menuOpen && (
         <nav id="site-menu" className={s.menu} aria-label={t('menu')}>

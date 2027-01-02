@@ -71,7 +71,7 @@ export default async function PrivacybeleidPage({ params }: Props) {
 
   return (
     <>
-      <Nav solid />
+      <Nav light />
       <main style={{ backgroundColor: 'var(--cream)', minHeight: '100vh' }}>
         <div
           style={{ maxWidth: '800px', margin: '0 auto', padding: 'clamp(80px, 10vw, 120px) clamp(24px, 5vw, 64px) 80px' }}
