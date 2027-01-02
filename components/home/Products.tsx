@@ -57,7 +57,7 @@ export default function Products() {
 
   return (
     <>
-      <div ref={spacerRef} className={s.productsSpacer}>
+      <div ref={spacerRef} className={s.productsSpacer} data-after-commission="">
         <section id="products" ref={productsRef} className={s.products}>
           <span id="solution" className={s.anchor} aria-hidden="true" />
           <div className={s.stage}>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, type RefObject } from 'react'
+import { pull, spring, type Spring } from './spring'
 
 /**
  * Lets the hero's texts and logo tiles react to the mouse. Letters near the cursor rise out of their
@@ -9,9 +10,9 @@ import { useEffect, useState, type RefObject } from 'react'
  * loop stops as soon as all of them are at rest.
  */
 
-type Spring = { at: number; speed: number }
 type Letter = { element: HTMLElement; x: number; y: number; rise: Spring; side: Spring }
-type Block = { element: HTMLElement; size: number; letters: Letter[] }
+/** `big` is for the large sum: its figures move half as far, or they would leave their line. */
+type Block = { element: HTMLElement; size: number; big: boolean; letters: Letter[] }
 type Tile = {
   element: HTMLElement
   /** Centre of the visible tile inside its image, its size as a part of it, and how far it is turned. */
@@ -29,19 +30,8 @@ type Tile = {
   near: Spring
 }
 
-const spring = (): Spring => ({ at: 0, speed: 0 })
 const clamp = (x: number, limit: number) => Math.min(limit, Math.max(-limit, x))
 const STEP = 1000 / 60
-
-/** One 60 Hz step towards `goal`; returns true while the spring is still moving. */
-function pull(s: Spring, goal: number, stiffness: number, damping: number, rest: number) {
-  s.speed = (s.speed + (goal - s.at) * stiffness) * damping
-  s.at += s.speed
-  if (Math.abs(s.speed) > rest || Math.abs(goal - s.at) > rest) return true
-  s.at = goal
-  s.speed = 0
-  return false
-}
 
 export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boolean, locale: string) {
   const [split, setSplit] = useState(false)
@@ -73,6 +63,7 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
       blocks = [...scene.querySelectorAll<HTMLElement>('[data-hover-text]')].map((element) => ({
         element,
         size: parseFloat(getComputedStyle(element).fontSize),
+        big: element.dataset.hoverText === 'big',
         letters: [...element.querySelectorAll<HTMLElement>('[data-letter]')].map((letter) => ({
           element: letter,
           x: letter.offsetLeft + letter.offsetWidth / 2,
@@ -95,7 +86,8 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
       let busy = false
       for (const block of blocks) {
         const box = block.element.getBoundingClientRect()
-        const reach = Math.max(58, block.size * 2.3)
+        const reach = block.big ? Math.min(210, Math.max(58, block.size * 1.15)) : Math.max(58, block.size * 2.3)
+        const part = block.big ? 0.5 : 1
         const x = cursor ? cursor.x - box.left : 0
         const y = cursor ? cursor.y - box.top : 0
         const near =
@@ -119,7 +111,7 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
             continue
           }
           letter.element.style.transform =
-            `translate(${(side.at * 0.1).toFixed(3)}em, ${(rise.at * -0.2).toFixed(3)}em) rotate(${(side.at * 15).toFixed(2)}deg) scale(${(1 + rise.at * 0.17).toFixed(3)})`
+            `translate(${(side.at * 0.1 * part).toFixed(3)}em, ${(rise.at * -0.2 * part).toFixed(3)}em) rotate(${(side.at * 15 * part).toFixed(2)}deg) scale(${(1 + rise.at * 0.17 * part).toFixed(3)})`
           letter.element.style.setProperty('--heat', `${Math.round(Math.min(1, Math.max(0, rise.at)) * 100)}%`)
         }
       }
@@ -193,7 +185,7 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
         moved.x = moved.x * 0.5 + (e.clientX - cursor.x) * 0.5
         moved.y = moved.y * 0.5 + (e.clientY - cursor.y) * 0.5
       }
-      cursor = { x: e.clientX, y: e.clientY, onControl: !!(e.target as Element).closest('a, button, [data-testid="hero-screen"]') }
+      cursor = { x: e.clientX, y: e.clientY, onControl: !!(e.target as Element).closest('a, button, [data-control], [data-testid="hero-screen"]') }
       wake()
     }
     const onLeave = () => {
@@ -214,6 +206,8 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(scene)
+    // The sum changes width while its figures roll.
+    scene.querySelectorAll('[data-hover-text="big"]').forEach((element) => observer.observe(element))
     scene.addEventListener('pointermove', onMove)
     scene.addEventListener('pointerleave', onLeave)
     scene.addEventListener('pointerdown', onDown)

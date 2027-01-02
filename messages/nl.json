@@ -23,10 +23,44 @@
       "phoneAlt": "Hand met een telefoon waarop de Tafel-app open staat"
     },
     "commission": {
-      "title1": "Commissie",
-      "title2": "tikt aan.",
-      "sub": "€2 per gast, elke gast, elke maand op je eigen naam.",
-      "cardsAlt": "Kaarten met €847 aan betaalde commissie deze maand"
+      "title1": "Betaal niet",
+      "title2": "per gast.",
+      "sub": "Sommige reserveringsplatforms rekenen een bedrag per gast. Dat lijkt weinig, tot je het optelt.",
+      "tabsLabel": "Tel de kosten op voor",
+      "note": "Voorbeeld: €2 per gast, 30 gasten per avond, 26 avonden per maand.",
+      "noteOurs": "Online bestellingen zijn 5%.",
+      "cards": {
+        "table": {
+          "tab": "Tafel",
+          "title": "Eén tafel",
+          "sum": "4 gasten × €2",
+          "caption": "aan kosten voor één tafel van vier."
+        },
+        "evening": {
+          "tab": "Avond",
+          "title": "Eén avond",
+          "sum": "30 gasten × €2",
+          "caption": "aan kosten na één avond."
+        },
+        "month": {
+          "tab": "Maand",
+          "title": "Eén maand",
+          "sum": "780 gasten × €2",
+          "caption": "aan kosten na één maand."
+        },
+        "year": {
+          "tab": "Jaar",
+          "title": "Eén jaar",
+          "sum": "9.360 gasten × €2",
+          "caption": "aan kosten na één jaar."
+        },
+        "ours": {
+          "tab": "Met ons",
+          "title": "Met The Tafel",
+          "sum": "€0 per reservering",
+          "caption": "commissie op reserveringen. Alleen een vaste prijs per maand."
+        }
+      }
     },
     "products": {
       "title": "Alles wat het huis nodig heeft.",

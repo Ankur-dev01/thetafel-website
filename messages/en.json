@@ -23,10 +23,44 @@
       "phoneAlt": "Hand holding a phone with the Tafel app open"
     },
     "commission": {
-      "title1": "Commission",
-      "title2": "adds up.",
-      "sub": "€2 per guest, every guest, every month on your own name.",
-      "cardsAlt": "Cards showing €847 commission paid this month"
+      "title1": "Stop paying",
+      "title2": "per guest.",
+      "sub": "Some booking platforms take a fee for every guest. It looks small, until you add it up.",
+      "tabsLabel": "Add up the fees for",
+      "note": "Example: €2 per guest, 30 guests an evening, 26 evenings a month.",
+      "noteOurs": "Online orders are 5%.",
+      "cards": {
+        "table": {
+          "tab": "Table",
+          "title": "One table",
+          "sum": "4 guests × €2",
+          "caption": "in fees for one table of four."
+        },
+        "evening": {
+          "tab": "Evening",
+          "title": "One evening",
+          "sum": "30 guests × €2",
+          "caption": "in fees after one evening."
+        },
+        "month": {
+          "tab": "Month",
+          "title": "One month",
+          "sum": "780 guests × €2",
+          "caption": "in fees after one month."
+        },
+        "year": {
+          "tab": "Year",
+          "title": "One year",
+          "sum": "9,360 guests × €2",
+          "caption": "in fees after one year."
+        },
+        "ours": {
+          "tab": "With us",
+          "title": "With The Tafel",
+          "sum": "€0 per reservation",
+          "caption": "commission on reservations. Just a fixed monthly price."
+        }
+      }
     },
     "products": {
       "title": "Everything the house needs.",

@@ -8,6 +8,7 @@ import pill from '@/components/ui/pill.module.css'
 import HeroGradient from './HeroGradient'
 import HeroHand from './HeroHand'
 import HeroPhone from './HeroPhone'
+import Commission from './Commission'
 import HoverText from './HoverText'
 import { useHeroHover } from './useHeroHover'
 import s from './hero.module.css'
@@ -16,7 +17,7 @@ import { cx } from './layout'
 /*
  * Hero and commission section in one pinned scene. Everything follows `pos`, the number of screens
  * scrolled: 0.1-0.8 the hand is raised, 0.8-2.4 it holds still while the app changes, 2.4-3.5 the
- * phone opens into the commission section, 3.2-4.2 that section settles. With reduced motion nothing
+ * phone opens into the commission section, which Commission.tsx draws from there on. With reduced motion nothing
  * is pinned: the CSS stacks both sections as plain blocks and the scroll code below does not run.
  */
 
@@ -44,12 +45,10 @@ const TILES = [
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const between = (x: number, from: number, to: number) => clamp((x - from) / (to - from))
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2)
-const easeOut = (x: number) => 1 - (1 - x) ** 3
 const smooth = (x: number) => x * x * (3 - 2 * x)
 
 export default function HomeHero() {
   const t = useTranslations('home.hero')
-  const tc = useTranslations('home.commission')
   const locale = useLocale() === 'en' ? 'en' : 'nl'
   const { openModal } = useModal()
   const still = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false)
@@ -66,10 +65,6 @@ export default function HomeHero() {
   const isleRef = useRef<HTMLDivElement>(null)
   const tileRefs = useRef<Array<HTMLDivElement | null>>([])
   const openingRef = useRef<HTMLElement>(null)
-  const glowRef = useRef<HTMLDivElement>(null)
-  const lineRefs = useRef<Array<HTMLElement | null>>([])
-  const wordRefs = useRef<Array<HTMLSpanElement | null>>([])
-  const cardsRef = useRef<HTMLImageElement>(null)
 
   const split = useHeroHover(sceneRef, still, locale)
   const beats = [
@@ -85,9 +80,7 @@ export default function HomeHero() {
     const glass = screenRef.current
     const isle = isleRef.current
     const opening = openingRef.current
-    const glow = glowRef.current
-    const cards = cardsRef.current
-    if (still || !scene || !copy || !probe || !hand || !glass || !isle || !opening || !glow || !cards) return
+    if (still || !scene || !copy || !probe || !hand || !glass || !isle || !opening) return
 
     let vw = 0
     let vh = 1
@@ -152,17 +145,13 @@ export default function HomeHero() {
       opening.style.clipPath = zoom >= 1 ? 'none' : `inset(${top}px ${side}px ${vh - top - box.h * scale}px ${side}px round ${box.r * scale}px)`
       isle.style.opacity = `${1 - seen}`
       glass.classList.toggle(s.dark, seen === 1) // no edge of the app may peek out beside it
-      glow.style.transform = `translateY(${(1 - easeOut(between(pos, 2.65, 3.7))) * 100}%)`
-      const title = between(pos, 3.25, 3.9)
-      lineRefs.current.forEach((line, i) => {
-        if (line) line.style.transform = `translateY(${110 * (1 - easeOut(between(title, i * 0.18, 0.75 + i * 0.18)))}%)`
-        line?.parentElement?.classList.toggle(s.settled, title === 1) // letters may leave the line once it is up
-      })
-      wordRefs.current.forEach((word, i) => {
-        if (word) word.style.opacity = `${between(pos, 3.5 + i * 0.04, 3.75 + i * 0.04)}`
-      })
-      const rise = easeOut(between(pos, 3.1, 4.25))
-      cards.style.transform = `translateY(${(1 - rise) * 80}vh) rotate(${16 - 18 * rise}deg) scale(${0.8 + 0.2 * rise})`
+    }
+
+    // The next section has slid up behind this scene. Once it is in place the scene, whose last picture is
+    // a copy of it, makes way.
+    const next = document.querySelector<HTMLElement>('[data-after-commission]')
+    const makeWay = () => {
+      if (next) scene.classList.toggle(s.done, next.getBoundingClientRect().top <= 2)
     }
 
     const goal = () => Math.max(0, window.scrollY) / vh
@@ -176,6 +165,7 @@ export default function HomeHero() {
       frame = posRef.current === target ? 0 : requestAnimationFrame(tick)
     }
     const wake = () => {
+      makeWay()
       if (!frame) frame = requestAnimationFrame(tick)
     }
 
@@ -188,16 +178,18 @@ export default function HomeHero() {
     measure()
     posRef.current = goal()
     draw()
+    makeWay()
     observer.observe(scene)
     window.addEventListener('scroll', wake, { passive: true })
 
-    const moved = [hand, copy, opening, isle, glow, cards, ...tileRefs.current, ...lineRefs.current, ...wordRefs.current]
+    const moved = [hand, copy, opening, isle, ...tileRefs.current]
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
       window.removeEventListener('scroll', wake)
       moved.forEach((element) => element?.removeAttribute('style'))
       glass.classList.remove(s.dark)
+      scene.classList.remove(s.done)
       posRef.current = 0
     }
   }, [still, locale])
@@ -255,32 +247,11 @@ export default function HomeHero() {
         </section>
 
         <section ref={openingRef} className={s.opening}>
-          <div ref={glowRef} className={s.glow} aria-hidden="true" />
-          <div className={s.openingIn}>
-            <div>
-              <h2>
-                <span><i ref={(el) => { lineRefs.current[0] = el }}><HoverText split={split}>{tc('title1')}</HoverText></i></span>
-                {' '}
-                <span><i ref={(el) => { lineRefs.current[1] = el }}><HoverText split={split}>{tc('title2')}</HoverText></i></span>
-              </h2>
-              <p data-testid="commission-sub">
-                <HoverText split={split} wordRef={(el, i) => { wordRefs.current[i] = el }}>{tc('sub')}</HoverText>
-              </p>
-            </div>
-            <Image
-              ref={cardsRef}
-              src="/images/home/hero/commission-cards.webp"
-              alt={tc('cardsAlt')}
-              width={1320}
-              height={1011}
-              unoptimized
-              loading="eager"
-              fetchPriority="low"
-              className={s.cards}
-            />
-          </div>
+          <Commission locale={locale} posRef={posRef} still={still} split={split} />
         </section>
       </div>
+      {/* Stretch of scrolling in which the next section is already showing; the navbar looks at it. */}
+      <span id="products-opening" className={s.nextShown} aria-hidden="true" />
       {/* Where a link to #commission lands: the scroll position at which that section has settled. */}
       <span id="commission" className={s.anchor} aria-hidden="true" />
     </div>
