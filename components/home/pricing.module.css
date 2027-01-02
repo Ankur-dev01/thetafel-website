@@ -68,10 +68,9 @@
   pointer-events: none;
 }
 
-/* The two walls of the last card part a little under the cursor. */
-.slit, .leftAjar, .rightAjar { position: absolute; inset: 0; }
-.slit { background: linear-gradient(#fff3d8, #ffcf7a 52%, #ffb04a 58%); clip-path: polygon(calc(47.9% - var(--ajar, 0) * 100%) 56.1%, calc(56.3% + var(--ajar, 0) * 100%) 51.6%, calc(56.3% + var(--ajar, 0) * 100%) 59.75%, calc(47.9% - var(--ajar, 0) * 100%) 58.1%); opacity: calc(var(--ajar, 0) * 40); }
-.leftAjar, .rightAjar { background: url('/images/home/pricing/gate.webp') 0 0 / 100% 100%; }
+/* The two walls of the last card part a little under the cursor, and the gap between them gets wider with them. */
+.gapAjar, .leftAjar, .rightAjar { position: absolute; inset: 0; background: url('/images/home/pricing/gate.webp') 0 0 / 100% 100%; }
+.gapAjar { clip-path: inset(0 43.84% 0 48.06%); transform-origin: 52.11% 0; transform: scaleX(calc(1.06 + var(--ajar, 0) * 24.5)); }
 .leftAjar { clip-path: inset(0 52.108% 0 0); transform: translateX(calc(var(--ajar, 0) * -100%)); }
 .rightAjar { clip-path: inset(0 0 0 56.324%); transform: translateX(calc(var(--ajar, 0) * 100%)); }
 
@@ -81,7 +80,7 @@
 
 /* Before its door opens. */
 .plan[data-dark] .picture { opacity: 0.1; transition: none; }
-.plan[data-dark] :is(.leftAjar, .rightAjar) { opacity: 0; }
+.plan[data-dark] :is(.gapAjar, .leftAjar, .rightAjar) { opacity: 0; }
 .plan[data-dark] .text { opacity: 0; transition: none; }
 
 .letters { position: relative; display: inline-block; }
@@ -124,11 +123,14 @@
 
 .exit { position: absolute; z-index: 5; right: 0; bottom: 0; left: 0; height: 100lvh; overflow: hidden; visibility: hidden; pointer-events: none; }
 .gate { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.gate, .leftWall, .rightWall { background: url('/images/home/pricing/gate.webp') 0 0 / 100% 100%; }
+/* The small one, already loaded for the card, until the wide one is there: it is only fetched near this section. */
+.gap, .leftWall, .rightWall { background: url('/images/home/pricing/gate.webp') 46.43% 0 / 67.927% 100% no-repeat; }
+.track[data-near] :is(.gap, .leftWall, .rightWall) { background-image: url('/images/home/pricing/gate-wide.webp'), url('/images/home/pricing/gate.webp'); background-position: 0 0, 46.43% 0; background-size: 100% 100%, 67.927% 100%; }
 /* The edges of the walls next to the gap. */
-.leftWall, .rightWall { position: absolute; inset: 0; }
-.leftWall { clip-path: inset(0 52.108% 0 0); }
-.rightWall { clip-path: inset(0 0 0 56.324%); }
+.gap, .leftWall, .rightWall { position: absolute; inset: 0; }
+.gap { clip-path: inset(0 46.91% 0 47.54%); transform-origin: 50.29% 0; }
+.leftWall { clip-path: inset(0 52.577% 0 0); }
+.rightWall { clip-path: inset(0 0 0 53.207%); }
 .glow { position: absolute; left: -60vmax; top: -60vmax; width: 120vmax; height: 120vmax; background: radial-gradient(closest-side, rgba(255, 190, 110, 0.85), rgba(255, 110, 13, 0.42) 32%, rgba(232, 79, 3, 0.14) 62%, transparent); mix-blend-mode: screen; }
 .light { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 46%, #fff 12%, #ffeccd 42%, #ffcf7a); }
 
