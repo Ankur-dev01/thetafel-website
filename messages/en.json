@@ -137,13 +137,25 @@
       "exported": "Guest list exported"
     },
     "howItStarts": {
-      "eyebrow": "How it starts",
-      "title1": "Live by",
-      "title2": "tonight.",
-      "sub": "Three micro-steps to start taking bookings.",
-      "step1Alt": "Step 1: create your account",
-      "step2Alt": "Step 2: put the widget on your site",
-      "step3Alt": "Step 3: receive your first booking"
+      "title": "Live by tonight.",
+      "sub": "Three small steps to your first booking.",
+      "accountTitle": "Create your account",
+      "accountText": "A few details, no credit card.",
+      "websiteTitle": "Add it to your website",
+      "websiteText": "A small piece of code, pasted once.",
+      "bookingTitle": "Your first booking",
+      "bookingText": "It comes in the moment a guest books.",
+      "name": "Your name",
+      "restaurant": "Restaurant name",
+      "city": "City",
+      "signUp": "Sign up",
+      "welcome": "Welcome, {name}",
+      "bookTable": "Book a table",
+      "noBookings": "No bookings yet",
+      "newBooking": "New booking",
+      "now": "now",
+      "party": "Tonight at 19:30, 2 guests",
+      "wishes": "Vegetarian, no nuts"
     },
     "pricing": {
       "eyebrow": "Pricing",

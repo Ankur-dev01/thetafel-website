@@ -146,6 +146,38 @@ test.describe('marketing home smoke', () => {
     await expect(cards.last()).toHaveAttribute('data-up', '')
   })
 
+  test('live by tonight: everything is in view on arrival, the steps play while the page stands still', async ({ page }) => {
+    await page.goto('/')
+    const scrollTo = (screens: number) =>
+      page.evaluate((n) => {
+        const element = document.getElementById('how-it-works')!
+        window.scrollTo({ top: element.offsetTop + n * window.innerHeight, behavior: 'instant' })
+      }, screens)
+    const title = page.getByRole('heading', { level: 2, name: 'Vanavond al live.' })
+    const steps = page.getByTestId('steps').getByRole('listitem')
+    await expect(steps).toHaveCount(3)
+
+    await scrollTo(0)
+    await expect(title).toBeInViewport({ ratio: 1 })
+    const { width, height } = page.viewportSize()!
+    for (const step of await steps.all()) {
+      const box = (await step.boundingBox())!
+      expect(box.x).toBeGreaterThan(0)
+      expect(box.x + box.width).toBeLessThan(width)
+      expect(box.y + box.height).toBeLessThan(height)
+    }
+    // Without any scrolling the light wakes one card after the other.
+    await expect(steps.first()).toHaveAttribute('data-sent', '')
+    await expect(steps.nth(1)).toHaveAttribute('data-has', '')
+    await expect(steps.last()).toHaveAttribute('data-in', '', { timeout: 10_000 })
+
+    await scrollTo(1.8)
+    await expect(title).toBeInViewport({ ratio: 1 })
+    // Scrolling back to the guest list starts it again.
+    await scrollTo(-0.7)
+    await expect(steps.first()).not.toHaveAttribute('data-on', '')
+  })
+
   test('hero: letters rise under the mouse and settle again, and the headline stays readable', async ({ page }) => {
     await page.goto('/')
     const title = page.getByRole('heading', { level: 1, name: 'Je hele zaak in één hand' })

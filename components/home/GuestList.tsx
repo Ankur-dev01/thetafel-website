@@ -274,7 +274,6 @@ export default function GuestList() {
         sheet.style.visibility = on ? 'hidden' : ''
         paper.style.visibility = on ? 'visible' : 'hidden'
       }
-      next.style.setProperty('--landed', part.toFixed(3)) // HowItStarts shows its first step as the page lands
       if (scrolled >= end) {
         next.style.opacity = next.style.transform = next.style.clipPath = next.style.pointerEvents = ''
         return
