@@ -250,7 +250,7 @@ export default function Pricing() {
       // The next part of the page stands behind the walls.
       tone?.toggleAttribute('hidden', scrolled < PINNED && part < 0.55)
       if (scrolled >= PINNED) {
-        next.style.opacity = next.style.transform = next.style.clipPath = next.style.pointerEvents = ''
+        next.style.opacity = next.style.transform = next.style.clipPath = next.style.pointerEvents = next.style.boxShadow = ''
         if (!landed) {
           landed = true
           const title = next.querySelector('h2')
@@ -260,6 +260,7 @@ export default function Pricing() {
       }
       if (scrolled < OPEN.from) landed = false
       next.style.pointerEvents = 'none'
+      next.style.boxShadow = `0 ${(screen * 0.2).toFixed(0)}px #000` // it ends in black, also where it is still too small for the screen
       if (part === 0) {
         next.style.opacity = '0'
         next.style.transform = next.style.clipPath = ''
