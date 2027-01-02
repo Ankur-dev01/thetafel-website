@@ -183,24 +183,28 @@
       "rules2": "Jouw regels"
     },
     "finalCta": {
-      "title1": "Probeer het bij je",
-      "title2": "volgende service.",
+      "title": "Probeer het bij je volgende service.",
       "sub": "Start gratis, geen creditcard nodig.",
       "cta": "Start gratis"
     },
     "faq": {
-      "chip": "Vragen?",
-      "title": "FAQ",
+      "title": "Nog vragen?",
+      "sub": "Kies er een, wij serveren het antwoord.",
       "q1": "Is starten echt gratis?",
-      "a1": "Ja. Starter kost €0 per maand en bevat tot {limit} reserveringen per maand. Betaalde plannen starten met een gratis proefperiode van {days} dagen. Geen creditcard, maandelijks opzegbaar.",
+      "s1": "Ja.",
+      "a1": "Starter kost €0 per maand en bevat tot {limit} reserveringen per maand. Betaalde plannen starten met een gratis proefperiode van {days} dagen. Geen creditcard, maandelijks opzegbaar.",
       "q2": "Nemen jullie commissie op reserveringen of bestellingen?",
-      "a2": "Niet op reserveringen: die zijn altijd commissievrij. Op online bestellingen (afhalen en QR-bestellingen die gasten direct online betalen) rekenen we 5% transactiekosten. Je ziet elke transactie terug in je dashboard.",
+      "s2": "Niet op reserveringen.",
+      "a2": "Reserveringen zijn altijd commissievrij. Op online bestellingen (afhalen en QR-bestellingen die gasten direct online betalen) rekenen we 5% transactiekosten. Je ziet elke transactie terug in je dashboard.",
       "q3": "Van wie zijn onze gastgegevens?",
-      "a3": "Van jou. Namen, voorkeuren en allergieën worden in de EU opgeslagen onder de AVG, en je kunt ze altijd exporteren.",
+      "s3": "Van jou.",
+      "a3": "Namen, voorkeuren en allergieën worden in de EU opgeslagen onder de AVG, en je kunt ze altijd exporteren.",
       "q4": "Hoe snel kunnen we reserveringen ontvangen?",
-      "a4": "De meeste restaurants zijn dezelfde dag live: maak je account aan, voeg de widget toe of deel je reserveringslink, en ontvang je eerste reservering.",
+      "s4": "Meestal dezelfde dag.",
+      "a4": "Maak je account aan, voeg de widget toe of deel je reserveringslink, en ontvang je eerste reservering.",
       "q5": "Hebben we technische kennis of een IT-partner nodig?",
-      "a5": "Nee. Plak één regel code op je website, of deel gewoon je reserveringslink en QR-codes. Geen installatie nodig."
+      "s5": "Nee.",
+      "a5": "Plak één regel code op je website, of deel gewoon je reserveringslink en QR-codes. Geen installatie nodig."
     },
     "footer": {
       "newsletterTitle": "Abonneer je op Tafel",

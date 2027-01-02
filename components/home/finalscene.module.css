@@ -1,0 +1,170 @@
+/* The last part of the homepage, one pinned scene driven by FinalScene.tsx. */
+
+.track {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  /* The screens scrolled through, plus the one it is pinned to. */
+  height: 412lvh;
+  background: linear-gradient(#fff 50%, #000 50%);
+  color: #160a04;
+  font-family: var(--font-jost), sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.track h2, .track h3, .track p { margin: 0; color: inherit; font-family: inherit; }
+/* Where a link to the questions lands: QUESTIONS_AT in FinalScene.tsx. */
+.anchor { position: absolute; top: 175lvh; left: 0; width: 1px; height: 1px; }
+.pin { position: sticky; top: 0; isolation: isolate; height: 100lvh; overflow: hidden; }
+.canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.in { position: relative; height: 100svh; }
+
+.head {
+  --hot: #e84f03;
+  position: absolute;
+  z-index: 3;
+  top: clamp(56px, 10svh, 96px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+}
+.head > * { width: fit-content; margin-inline: auto; pointer-events: auto; }
+.head h2 { margin-inline: auto; font-size: clamp(44px, min(6.5vw, 11.6svh), 104px); font-weight: 400; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+.sub { margin-top: clamp(8px, 1.8svh, 18px); font-size: clamp(17px, 1.65vw, 24px); line-height: 1.28; }
+
+/* ---------- What is served ---------- */
+
+.dish { --h: calc(var(--r, 300px) * 0.205); position: absolute; z-index: 2; left: 0; top: 0; width: max-content; opacity: 0; will-change: transform; }
+.dish .go {
+  --fill: #1b0c04;
+  --roll: var(--h);
+  display: block;
+  height: var(--h);
+  padding: 0 calc(var(--h) * 0.58);
+  border-radius: 999px;
+  background: linear-gradient(#ffa35a, #ff7a1f 42%, #ff6e0d 70%, #f25a04);
+  box-shadow: inset 0 1.5px 1px rgba(255, 236, 214, 0.9), inset 0 -3px 5px rgba(160, 40, 0, 0.35), 0 calc(var(--h) * 0.16) calc(var(--h) * 0.2) calc(var(--h) * -0.06) rgba(96, 30, 0, 0.55);
+  color: #1b0c04;
+  font-size: calc(var(--h) * 0.36);
+  line-height: var(--h);
+}
+.dish .go:focus-visible { outline-color: #1b0c04; }
+
+/* ---------- The questions ---------- */
+
+.ask { --hot: #ffb76f; position: absolute; z-index: 3; left: max(6.5vw, 50vw - 840px); top: var(--top, 12%); width: min(37vw, 680px); color: #fff; }
+.ask:not([data-shown]) { pointer-events: none; }
+.ask h2 { margin-left: -0.05em; font-size: clamp(42px, min(5.9vw, 10.4svh), 96px); font-weight: 500; line-height: 0.96; letter-spacing: -0.035em; }
+.ask .sub { margin-top: clamp(8px, 1.9svh, 18px); color: #ffcf9f; font-size: clamp(16px, min(1.45vw, 2.6svh), 23px); letter-spacing: -0.005em; }
+.list { position: relative; margin-top: clamp(16px, 3.9svh, 40px); }
+/* The lines between the questions catch the light of the lamp. */
+.item { position: relative; }
+.item + .item::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, rgba(255, 183, 111, 0.07), rgba(255, 140, 50, 0.55)); }
+.item h3 { font-size: clamp(17px, min(1.66vw, 3.3svh), 28px); font-weight: 500; line-height: 1.18; letter-spacing: -0.012em; }
+.item button {
+  display: block;
+  width: 100%;
+  padding: clamp(8px, 1.72svh, 17px) 0;
+  border: 0;
+  background: none;
+  color: #dcc1ae;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-wrap: balance;
+  cursor: pointer;
+  transition: color 0.4s;
+  -webkit-tap-highlight-color: transparent;
+}
+.item button > span { display: block; transform-origin: 0 50%; transition: transform 0.7s var(--ease); }
+.item[data-open] button { color: #fff; cursor: default; }
+.item[data-open] button > span { transform: translateX(34px); }
+@media (hover: hover) {
+  .item button:hover { color: #fff; }
+  .item:not([data-open]) button:hover > span { transform: translateX(8px); }
+}
+.item button:focus-visible { outline: 2px solid #ffb76f; outline-offset: 2px; border-radius: 10px; }
+.more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.7s var(--ease), visibility 0s 0.7s; }
+.more > div { min-height: 0; overflow: hidden; }
+.more p {
+  padding: 0 0 clamp(12px, 2.5svh, 24px) 34px;
+  color: #f6e3d4;
+  font-size: clamp(15px, min(1.26vw, 2.5svh), 21px);
+  line-height: 1.5;
+  text-wrap: pretty;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s, transform 0.7s var(--ease);
+}
+.item[data-open] .more { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.item[data-open] .more p { opacity: 1; transform: none; transition: opacity 0.6s 0.22s, transform 0.9s var(--ease) 0.16s; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A small plate that goes along to the chosen one. */
+.mark {
+  position: absolute;
+  left: 0;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 2.5px #fff, inset 0 0 0 4px #ff6e0d, 0 0 18px rgba(255, 120, 20, 0.7);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.ask[data-shown] .mark { opacity: 1; transition: opacity 0.6s 0.3s; }
+.rise { opacity: 0; transform: translateY(26px); transition: opacity 0.35s, transform 0.35s; }
+.ask[data-shown] .rise { opacity: 1; transform: none; transition: opacity 0.7s calc(var(--n, 0) * 65ms), transform 1s var(--ease) calc(var(--n, 0) * 65ms); }
+
+/* ---------- Upright: a phone or tablet ---------- */
+
+@media (max-aspect-ratio: 11/10) {
+  .head { top: clamp(66px, 10.5svh, 130px); }
+  .head h2 { padding: 0 12px; font-size: min(12.4vw, 104px); }
+  .head .sub { padding: 0 24px; font-size: clamp(17px, 2.9vw, 25px); }
+  .ask { left: max(20px, 6vw); right: max(20px, 6vw); top: 0; width: auto; height: 100%; }
+  .ask h2 { position: absolute; left: 0; right: 0; top: clamp(60px, 9.2svh, 118px); margin: 0; font-size: clamp(34px, min(10vw, 6svh), 84px); text-align: center; }
+  .ask .sub { display: none; }
+  .list { position: absolute; left: 0; right: 0; top: var(--list, 60%); max-width: 620px; margin: 0 auto; }
+  .item h3 { font-size: clamp(15px, min(3.95vw, 2.5svh), 26px); }
+  .item button { display: flex; align-items: center; min-height: var(--row, 40px); padding: 6px 0; }
+  .item[data-open] button > span { transform: none; }
+  .more p { padding: 0 0 clamp(6px, 1.3svh, 16px); font-size: clamp(14px, min(3.7vw, 2.1svh), 21px); line-height: 1.42; }
+  .mark { display: none; }
+}
+
+/* ---------- A phone held sideways ---------- */
+
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .head { left: 6vw; right: auto; top: 50%; max-width: 38vw; translate: 0 -50%; text-align: left; }
+  .head > *, .head h2 { margin-inline: 0; }
+  .head h2 { font-size: min(6vw, 16svh); }
+  .sub { font-size: 16px; }
+  .ask .sub { display: none; }
+  .ask { width: 47vw; }
+  .ask h2 { font-size: 32px; }
+  .list { margin-top: 8px; }
+  .item h3 { font-size: 16px; }
+  .item button { padding: 5px 0; }
+  .item[data-open] button > span { transform: translateX(24px); }
+  .more p { padding: 0 0 7px 24px; font-size: 14px; line-height: 1.35; }
+  .mark { top: -7px; width: 14px; height: 14px; }
+}
+
+/* ---------- Standing still: two ordinary sections, every answer written out ---------- */
+
+.track[data-still] { height: auto; background: #000; }
+.track[data-still] .anchor { top: 100svh; }
+.track[data-still] .pin { position: relative; height: auto; overflow: visible; }
+.track[data-still] .canvas { inset: 0 0 auto; height: 100svh; background: #fff; }
+.track[data-still] .in { height: auto; }
+.track[data-still] .in > section:first-child { position: relative; height: 100svh; }
+.track[data-still] .ask { position: relative; left: auto; right: auto; top: auto; box-sizing: border-box; width: auto; max-width: 800px; height: auto; margin: 0 auto; padding: 90px 20px 110px; transform: none; }
+.track[data-still] .ask h2 { position: static; margin-bottom: 20px; text-align: left; }
+.track[data-still] .rise { opacity: 1; transform: none; transition: none; }
+.written { padding: 20px 0; color: #f3dccb; font-size: 18px; line-height: 1.5; }
+.written h3 { margin-bottom: 6px; color: #fff; font-size: 23px; font-weight: 400; line-height: 1.25; }
+.written strong { color: #ffb76f; font-weight: 500; }
+.track[data-failed] .canvas { display: none; }
+.track[data-failed] .in > section:first-child { background: #fff; }
+.track[data-failed] .dish { --r: 320px; left: 50%; top: 55%; opacity: 1; translate: -50% 0; }

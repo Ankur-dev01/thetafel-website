@@ -17,8 +17,8 @@ const CONTENTS_AT = 0.63
  */
 const HERO_SCREENS = { motion: 2.7, still: 0.9 }
 
-/** Sections with a light background behind the bar; `until` is the part of the section that is light. */
-const LIGHT: Record<string, number> = { 'hero-light': 1, 'products-light': 1, 'how-light': 1, 'cta-light': 1, faq: 0.24 }
+/** These are behind the bar for as long as the page there is light. */
+const LIGHT = ['hero-light', 'products-light', 'how-light', 'cta-light']
 
 /**
  * In the homepage hero the navbar is always there; the first scroll melts it into a drop that runs out
@@ -114,13 +114,13 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
 
     const tone = () => {
       const y = 44
-      const over = (el: Element | null, share = 1) => {
+      const over = (el: Element | null) => {
         const box = el?.getBoundingClientRect()
-        return !!box && box.top <= y && box.top + box.height * share > y
+        return !!box && box.top <= y && box.bottom > y
       }
       const light = lightPage
         ? !over(document.querySelector('footer'))
-        : Object.entries(LIGHT).some(([id, share]) => over(document.getElementById(id), share))
+        : LIGHT.some((id) => over(document.getElementById(id)))
       root.setAttribute('data-tone', light ? 'light' : 'dark')
     }
 
