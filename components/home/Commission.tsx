@@ -308,8 +308,9 @@ export default function Commission({ locale, posRef, still, split }: Props) {
       copied = null
       const quiet = [...root.querySelectorAll<HTMLElement>('[data-quiet]')].map((element) => {
         const box = boxIn(root, element)
-        // The sum gets wider as it grows: keep room for the longest one.
-        return element.dataset.quiet === 'sum' ? { ...box, right: box.left + element.offsetHeight * 3.7 } : box
+        // The sum gets wider as it grows: keep room for the longest one, and some air above it.
+        const figure = element.offsetHeight
+        return element.dataset.quiet === 'sum' ? { ...box, top: box.top - figure * 0.5, right: box.left + figure * 4.2 } : box
       })
       quiet.push({ ...first, right: first.right + size * 0.9 })
       floor.layout(vw, vh, quiet)

@@ -55,7 +55,7 @@
   height: 1em;
   margin-left: -0.04em;
   color: var(--cream);
-  font-size: clamp(76px, min(10.7vw, 21svh), 184px);
+  font-size: clamp(56px, min(7.9vw, 15.5svh), 136px);
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -187,7 +187,7 @@
   .head p { max-width: 24em; margin-top: 1.8svh; font-size: clamp(16px, min(4.3vw, 2.3svh), 27px); }
   .deck { --size: min(50vw, 29svh); }
   .card { left: 2%; }
-  .total { font-size: clamp(66px, min(21vw, 11.5svh), 160px); }
+  .total { font-size: clamp(50px, min(16vw, 8.8svh), 122px); }
   .captions { font-size: clamp(16px, 2.6vw, 24px); }
   .captions p { min-height: 0; }
   .sum { padding-bottom: 12px; }
@@ -200,7 +200,7 @@
   .head h2 { font-size: min(11vw, 6.4svh); }
   .head p { margin-top: 10px; }
   .deck { --size: min(50vw, 25svh); }
-  .total { font-size: 9.5svh; }
+  .total { font-size: 7.6svh; }
   .sum { padding-bottom: 6px; }
   .tabs p { margin-top: 2px; }
 }
@@ -211,7 +211,7 @@
   .head p, .tabs p { display: none; }
   .head h2 { font-size: 12svh; }
   .deck { --size: min(27vw, 50svh); }
-  .total { font-size: 22svh; }
+  .total { font-size: 17svh; }
   .captions { font-size: 15px; }
   .captions p { min-height: 0; }
 }
