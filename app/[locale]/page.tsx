@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default function Home() {
   return (
     <main className={styles.page}>
-      <Nav />
+      <Nav hero />
       <HomeHero />
       <Products />
       <BrandOwnership />

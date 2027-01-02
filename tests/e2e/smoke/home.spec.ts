@@ -46,17 +46,31 @@ test.describe('marketing home smoke', () => {
     await expect(risen).toHaveCount(0)
   })
 
-  test('navbar: comes while scrolling, leaves when the page rests, and comes for the mouse and the keyboard', async ({ page }) => {
+  test('navbar: stays in the hero and melts into a drop on the first scroll', async ({ page }) => {
     await page.goto('/')
     const shown = page.locator('header[data-in]')
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator('[data-glass]')).toHaveCSS('visibility', 'visible')
     await page.mouse.move(640, 500)
+    await expect(shown).toHaveCount(1)
+
+    await page.mouse.wheel(0, 600)
+    await expect(shown).toHaveCount(0)
+    await expect(shown).toHaveCount(1)
+    // Long enough for it to leave anywhere else on the page.
+    await page.waitForTimeout(2500)
+    await expect(shown).toHaveCount(1)
+  })
+
+  test('navbar: below the hero it comes while scrolling, for the mouse and for the keyboard', async ({ page }) => {
+    await page.goto('/')
+    const shown = page.locator('header[data-in]')
+    await expect(page.locator('[data-glass]')).toHaveCSS('visibility', 'visible')
+    await page.mouse.move(640, 500)
+    await page.evaluate(() => window.scrollTo({ top: 5 * window.innerHeight, behavior: 'instant' }))
     await expect(shown).toHaveCount(0)
 
-    await expect(async () => {
-      await page.mouse.wheel(0, 100)
-      await expect(shown).toHaveCount(1, { timeout: 1000 })
-    }).toPass()
+    await page.mouse.wheel(0, 300)
+    await expect(shown).toHaveCount(1)
     await expect(shown).toHaveCount(0)
 
     await page.mouse.move(640, 30, { steps: 3 })
@@ -64,6 +78,7 @@ test.describe('marketing home smoke', () => {
     await page.mouse.move(640, 500)
     await expect(shown).toHaveCount(0)
 
+    await page.getByRole('link', { name: 'Prijzen', exact: true }).first().focus()
     await page.keyboard.press('Tab')
     await expect(shown).toHaveCount(1)
     // It stays for as long as the focus is in it.

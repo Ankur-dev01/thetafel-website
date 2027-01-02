@@ -15,6 +15,8 @@ import s from './Nav.module.css'
 type Props = {
   /** The page behind the bar is light from top to bottom (the legal pages), so the bar uses dark text. */
   light?: boolean
+  /** The page opens with the homepage hero, where the bar is there from the start. */
+  hero?: boolean
 }
 
 const WHATSAPP_HREF = 'https://wa.me/31634339839'
@@ -32,7 +34,7 @@ function Letters({ children }: { children: string }) {
   )
 }
 
-export default function Nav({ light = false }: Props) {
+export default function Nav({ light = false, hero = false }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const burgerRef = useRef<HTMLButtonElement>(null)
@@ -119,6 +121,7 @@ export default function Nav({ light = false }: Props) {
     <header
       ref={headerRef}
       data-app-hide
+      data-in={hero ? '' : undefined}
       data-tone={light ? 'light' : 'dark'}
       className={`${s.nav} ${menuOpen ? s.open : ''}`}
       onPointerOver={moveGlide}
