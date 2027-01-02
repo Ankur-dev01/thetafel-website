@@ -48,10 +48,13 @@
   top: 0;
   height: 220%;
   border-radius: 50% 50% 0 0 / 30% 30% 0 0;
-  background: #e84f03;
+  background: var(--fill, #e84f03);
   transform: translateY(101%);
   transition: transform 0.55s var(--ease);
 }
+
+/* For a button that is orange itself. */
+.toWhite { --fill: #fff; --fill-text: #1b0c04; }
 
 .roll {
   display: block;
@@ -63,18 +66,18 @@
   content: attr(data-x);
   position: absolute;
   left: 0;
-  top: 44px;
-  color: #fff;
+  top: var(--roll, 44px);
+  color: var(--fill-text, #fff);
 }
 
 @media (hover: hover) {
-  .fill:hover { background-color: #e84f03; transition: background-color 0s 0.4s, transform 0.25s var(--ease); }
+  .fill:hover { background-color: var(--fill, #e84f03); transition: background-color 0s 0.4s, transform 0.25s var(--ease); }
   .fill:hover::before { transform: translateY(-8%); }
-  .fill:hover .roll { transform: translateY(-44px); }
+  .fill:hover .roll { transform: translateY(calc(-1 * var(--roll, 44px))); }
 }
 
 .fill:focus-visible::before { transform: translateY(-8%); }
-.fill:focus-visible .roll { transform: translateY(-44px); }
+.fill:focus-visible .roll { transform: translateY(calc(-1 * var(--roll, 44px))); }
 
 @media (prefers-reduced-motion: reduce) {
   .fill, .fill::before, .roll { transition: none; }

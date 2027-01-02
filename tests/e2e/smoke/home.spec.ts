@@ -49,6 +49,9 @@ test.describe('marketing home smoke', () => {
     await expect(total).toHaveAttribute('data-total', '1560')
     // The visible edge of the card behind it.
     await expect(async () => {
+      // Every try starts from the same card: a click that lands late would otherwise go one card too far.
+      await page.getByRole('button', { name: 'Maand' }).click()
+      await expect(total).toHaveAttribute('data-total', '1560', { timeout: 1500 })
       const box = (await cards.nth(3).boundingBox())!
       await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2)
       await expect(total).toHaveAttribute('data-total', '18720', { timeout: 1500 })
@@ -176,6 +179,43 @@ test.describe('marketing home smoke', () => {
     // Scrolling back to the guest list starts it again.
     await scrollTo(-0.7)
     await expect(steps.first()).not.toHaveAttribute('data-on', '')
+  })
+
+  test('pricing: the cards open and light up, and the walls in the last one open into the next section', async ({ page }) => {
+    await page.goto('/')
+    const scrollTo = (screens: number) =>
+      page.evaluate((n) => {
+        window.scrollTo({ top: document.getElementById('pricing')!.offsetTop + n * window.innerHeight, behavior: 'instant' })
+      }, screens)
+    const plans = page.locator('[data-plan]')
+    const next = page.locator('[data-after-pricing]')
+    const plansButton = page.getByRole('button', { name: 'Bekijk alle plannen' })
+    await expect(plans).toHaveCount(4)
+    await expect(plans.first()).toHaveAttribute('data-dark', '')
+
+    // Heading, cards and button are all in view while the page stands still.
+    await scrollTo(0)
+    for (const plan of await plans.all()) {
+      await expect(plan).not.toHaveAttribute('data-dark', '')
+      await expect(plan).toBeInViewport({ ratio: 1 })
+    }
+    await expect(page.getByRole('heading', { level: 2, name: 'Vanaf €0.' })).toBeInViewport({ ratio: 1 })
+    await expect(plansButton).toBeInViewport({ ratio: 1 })
+    await plansButton.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    // On its way the next section is seen between the walls; once there it is an ordinary section again.
+    await scrollTo(1.2)
+    await expect(next).toHaveAttribute('style', /polygon/)
+    await expect(plansButton).toBeHidden()
+    await scrollTo(1.5)
+    await expect(next).not.toHaveAttribute('style', /polygon|opacity/)
+    await expect(page.getByRole('button', { name: 'Start gratis' }).last()).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('header')).toHaveAttribute('data-tone', 'light')
+    await scrollTo(0)
+    await expect(plansButton).toBeVisible()
   })
 
   test('hero: letters rise under the mouse and settle again, and the headline stays readable', async ({ page }) => {

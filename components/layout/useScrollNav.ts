@@ -18,7 +18,7 @@ const CONTENTS_AT = 0.63
 const HERO_SCREENS = { motion: 2.7, still: 0.9 }
 
 /** Sections with a light background behind the bar; `until` is the part of the section that is light. */
-const LIGHT: Record<string, number> = { 'hero-light': 1, 'products-light': 1, 'how-light': 1, 'final-cta': 1, faq: 0.24 }
+const LIGHT: Record<string, number> = { 'hero-light': 1, 'products-light': 1, 'how-light': 1, 'cta-light': 1, faq: 0.24 }
 
 /**
  * In the homepage hero the navbar is always there; the first scroll melts it into a drop that runs out
@@ -45,6 +45,7 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
     let frame = 0
     let then = 0
     let leave = 0
+    let toning = 0
     let lastY = window.scrollY
     let pills: Pill[] = []
     let line = 0
@@ -124,7 +125,9 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
     }
 
     const onScroll = () => {
-      tone()
+      // After the scenes on the page have moved for this scroll, whichever listens first.
+      cancelAnimationFrame(toning)
+      toning = requestAnimationFrame(tone)
       // A pixel or two comes from the browser itself, when a phone's address bar moves for instance.
       if (Math.abs(window.scrollY - lastY) < 6) return
       lastY = window.scrollY
@@ -163,6 +166,7 @@ export function useScrollNav(header: RefObject<HTMLElement | null>, busy: RefObj
     root.addEventListener('focusin', onFocus)
     return () => {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(toning)
       window.clearTimeout(leave)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', tone)
