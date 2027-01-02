@@ -152,50 +152,16 @@
   line-height: calc(var(--u) * var(--clh));
 }
 
-/* ---------- 5+6. Ownership ---------- */
-
-.brand {
-  position: relative;
-  z-index: 1;
-  height: calc(var(--k) * 1080);
-  background: #171717;
-  color: #fff;
-}
-
-.ownEyebrow {
-  font-family: var(--font-jost), sans-serif;
-  font-weight: 400;
-  text-transform: uppercase;
-  text-align: center;
-  color: #fff;
-}
-
-.ownTitle {
-  font-family: var(--font-jost), sans-serif;
-  font-weight: 600;
-  text-align: center;
-  color: #fff;
-  letter-spacing: -0.003em;
-  white-space: nowrap;
-}
-
-.accentOwn { color: var(--tafel-primary-700); }
-
-.ownSub {
-  font-family: var(--font-jost), sans-serif;
-  font-weight: 300;
-  text-align: center;
-  color: #fff;
-}
-
-.ownCards { pointer-events: none; }
-
 /* ---------- 7. How it starts ---------- */
 
+/* It begins behind the last screen of the guest list, whose sheet of paper grows into it (see GuestList.tsx). */
 .how {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   height: calc(var(--k) * 1096);
+  min-height: 100lvh;
+  margin-top: -100lvh;
+  transform-origin: 0 0;
   background: #fff;
 }
 
@@ -576,17 +542,9 @@
   }
 
   /* Ownership */
-  .brand { height: auto; padding: 80px 0 72px; }
-  .ownEyebrow { font-size: 20px; line-height: 1; }
-  .ownTitle { font-size: clamp(40px, 8.4vw, 76px); line-height: 1.02; margin-top: 16px; white-space: normal; }
-  .ownSub { font-size: clamp(18px, 3vw, 24px); line-height: 1.3; max-width: 460px; margin: 16px auto 0; }
-  .ownCards { display: flex; justify-content: center; align-items: flex-start; margin-top: 40px; }
-  .ownCard1 { width: 37%; height: auto; }
-  .ownCard2 { width: 28%; height: auto; margin-top: 18%; }
-  .ownCard3 { width: 36%; height: auto; }
 
   /* How it starts */
-  .how { height: auto; padding: 80px 0; }
+  .how { display: flex; flex-direction: column; justify-content: center; height: auto; padding: 80px 0; box-sizing: border-box; }
   .howEyebrow { font-size: 18px; line-height: 1; }
   .howTitle { font-size: clamp(44px, 9vw, 80px); line-height: 1.05; margin-top: 12px; white-space: normal; }
   .howSub { font-size: clamp(17px, 3vw, 24px); line-height: 1.3; margin-top: 12px; }
@@ -632,4 +590,8 @@
   .pricingNoteRight { text-align: center; }
   .faqBtn { font-size: 16px; }
   .faqA { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how { margin-top: 0; }
 }

@@ -1,7 +1,7 @@
 import Nav from '@/components/layout/Nav'
 import HomeHero from '@/components/home/HomeHero'
 import Products from '@/components/home/Products'
-import BrandOwnership from '@/components/home/BrandOwnership'
+import GuestList from '@/components/home/GuestList'
 import HowItStarts from '@/components/home/HowItStarts'
 import Pricing from '@/components/home/Pricing'
 import FinalCta from '@/components/home/FinalCta'
@@ -21,7 +21,7 @@ export default function Home() {
       <Nav hero />
       <HomeHero />
       <Products />
-      <BrandOwnership />
+      <GuestList />
       <HowItStarts />
       <Pricing />
       <FinalCta />

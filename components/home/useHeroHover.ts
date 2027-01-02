@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { pull, spring, type Spring } from './spring'
 
 /**
@@ -8,6 +8,8 @@ import { pull, spring, type Spring } from './spring'
  * line, lean away from it and warm up, as if a finger runs along underneath. Tiles turn towards the
  * cursor, get knocked when it hits them, and spin when clicked. Everything moves on springs, and the
  * loop stops as soon as all of them are at rest. Texts inside [data-asleep] do not react.
+ *
+ * sweep(element) runs one wave through the texts in `element`, as if the cursor passed along them once.
  */
 
 type Letter = { element: HTMLElement; x: number; y: number; rise: Spring; side: Spring }
@@ -32,9 +34,14 @@ type Tile = {
 
 const clamp = (x: number, limit: number) => Math.min(limit, Math.max(-limit, x))
 const STEP = 1000 / 60
+/** How long a wave takes, in steps. */
+const SWEEP = 75
+
+export const sweep = (element: HTMLElement) => element.dispatchEvent(new CustomEvent('sweep', { bubbles: true }))
 
 export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boolean, locale: string) {
   const [split, setSplit] = useState(false)
+  const sweeping = useRef<{ element: HTMLElement; at: number } | null>(null)
 
   // Split the texts on the first sign of a mouse. Kerning can only be measured once the font is there.
   useEffect(() => {
@@ -43,13 +50,22 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
     let cancelled = false
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
+      start()
+    }
+    const onSweep = (e: Event) => {
+      sweeping.current = { element: e.target as HTMLElement, at: 0 }
+      start()
+    }
+    const start = () => {
       scene.removeEventListener('pointermove', onMove)
       document.fonts.ready.then(() => !cancelled && setSplit(true))
     }
     scene.addEventListener('pointermove', onMove)
+    scene.addEventListener('sweep', onSweep)
     return () => {
       cancelled = true
       scene.removeEventListener('pointermove', onMove)
+      scene.removeEventListener('sweep', onSweep)
     }
   }, [sceneRef, split, still])
 
@@ -83,16 +99,24 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
     const moved = { x: 0, y: 0 } // the last stretch the cursor travelled, which is what knocks a tile
 
     const drawLetters = (steps: number) => {
-      let busy = false
+      const wave = sweeping.current
+      if (wave) wave.at += steps / SWEEP
+      if (wave && wave.at >= 1) sweeping.current = null
+      let busy = !!wave
       for (const block of blocks) {
         const box = block.element.getBoundingClientRect()
         const reach = block.big ? Math.min(210, Math.max(58, block.size * 1.15)) : Math.max(58, block.size * 2.3)
         const part = block.big ? 0.5 : 1
         const scale = box.width / block.element.offsetWidth || 1 // of a headline that has shrunk, for instance
-        const x = cursor ? (cursor.x - box.left) / scale : 0
-        const y = cursor ? (cursor.y - box.top) / scale : 0
+        let point = cursor && !cursor.onControl ? { x: cursor.x, y: cursor.y } : null
+        if (wave?.element.contains(block.element)) {
+          const whole = wave.element.getBoundingClientRect()
+          point = { x: whole.left - reach + (whole.width + 2 * reach) * wave.at, y: box.bottom }
+        }
+        const x = point ? (point.x - box.left) / scale : 0
+        const y = point ? (point.y - box.top) / scale : 0
         const near =
-          !!cursor && !cursor.onControl &&
+          !!point &&
           x > -reach && y > -reach && x < box.width / scale + reach && y < box.height / scale + reach &&
           !block.element.closest('[data-asleep]') &&
           getComputedStyle(block.element).visibility === 'visible'
@@ -204,14 +228,20 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
     const onScroll = () => {
       if (cursor) wake()
     }
+    const onSweep = (e: Event) => {
+      sweeping.current = { element: e.target as HTMLElement, at: 0 }
+      wake()
+    }
 
     measure()
+    if (sweeping.current) wake()
     const observer = new ResizeObserver(measure)
     observer.observe(scene)
     // The sum changes width while its figures roll.
     scene.querySelectorAll('[data-hover-text="big"]').forEach((element) => observer.observe(element))
     scene.addEventListener('pointermove', onMove)
     scene.addEventListener('pointerleave', onLeave)
+    scene.addEventListener('sweep', onSweep)
     scene.addEventListener('pointerdown', onDown)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
@@ -219,6 +249,7 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
       observer.disconnect()
       scene.removeEventListener('pointermove', onMove)
       scene.removeEventListener('pointerleave', onLeave)
+      scene.removeEventListener('sweep', onSweep)
       scene.removeEventListener('pointerdown', onDown)
       window.removeEventListener('scroll', onScroll)
       tiles.forEach((tile) => tile.element.removeAttribute('style'))

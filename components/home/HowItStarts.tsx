@@ -27,6 +27,10 @@ const CONNECTOR_WINDOWS: ReadonlyArray<readonly [number, number]> = [
   [0.55, 0.75],
 ] as const
 
+/** How far the steps are when the section has just arrived: the first one is there. Until then the section
+ * is on its way as a sheet of paper (GuestList.tsx), and --landed says how far. */
+const LANDED = 0.2
+
 const localProgress = (p: number, start: number, end: number) =>
   Math.min(1, Math.max(0, (p - start) / (end - start)))
 
@@ -43,13 +47,17 @@ export default function HowItStarts() {
   // IntersectionObserver events. Handoff explicitly asks for "one
   // scroll-progress timeline… produces a more continuous, intentional
   // sequence." Progress is computed as the section top scrolls up past
-  // 60% of the section's own height; each step / connector reads its
+  // 60% of the section's own height, starting with the first step in place; each step / connector reads its
   // local progress into a CSS custom property. useScrollValue is desktop-
   // only and reduced-motion-aware, so below 1200px or under reduced
   // motion the fallback .rv/.rvIn reveal on cardsIn still runs.
   useScrollValue(
     sectionRef,
-    (rect) => Math.min(1, Math.max(0, -rect.top / (rect.height * 0.6))),
+    (rect) => {
+      const landed = Number(sectionRef.current?.style.getPropertyValue('--landed') || 1)
+      if (landed < 1) return Math.max(0, landed - 0.5) * 2 * LANDED
+      return Math.min(1, Math.max(0, LANDED - rect.top / (rect.height * 0.72)))
+    },
     (progress) => {
       cardRefs.current.forEach((card, i) => {
         const window = WINDOWS[i]
@@ -65,7 +73,7 @@ export default function HowItStarts() {
   )
 
   return (
-    <section id="how-it-works" ref={sectionRef} className={s.how}>
+    <section id="how-it-works" ref={sectionRef} className={s.how} data-after-guests="">
       <div className={s.stage}>
         <div ref={textRef}>
           <p
