@@ -1,0 +1,121 @@
+/* The movement of the pricing section (Pricing.tsx). The look of the cards and texts is in home.module.css. */
+
+.track {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  z-index: 1;
+  /* The section itself, plus the screens it stands still for. The next part of the page begins behind the last one. */
+  height: calc(var(--tall, 100lvh) + 150lvh);
+  background: #000;
+  color: #fff;
+}
+
+/* It stops when its end reaches the bottom of the screen. */
+.pin {
+  position: sticky;
+  top: calc(100lvh - var(--tall, 100lvh));
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 100lvh;
+  overflow: hidden;
+  background: #000;
+}
+
+/* On a wide screen all of it fits: heading, cards and button. */
+@media (min-width: 1200px) {
+  .pin { --k: min(1px, 100vw / 1440, 100svh / 900); }
+  .stage { flex: none; top: calc(var(--k) * -14); height: calc(var(--k) * 900); }
+}
+
+.title > span { display: inline-block; }
+
+/* ---------- The cards ---------- */
+
+.plan { --hot: #ffa23e; pointer-events: auto; }
+.plus { --hot: #e84f03; }
+.premium { z-index: 1; }
+.card { transform-style: preserve-3d; }
+
+.picture { transition: opacity 1.3s var(--ease); }
+.picture img, .lit img { display: block; width: 100%; height: 100%; }
+.lit {
+  opacity: 0;
+  -webkit-mask: radial-gradient(circle calc(var(--u) * 190) at var(--lx, 50%) var(--ly, 50%), #000, transparent);
+  mask: radial-gradient(circle calc(var(--u) * 190) at var(--lx, 50%) var(--ly, 50%), #000, transparent);
+  pointer-events: none;
+}
+.lit img { filter: brightness(2.1) saturate(1.15); }
+.plus .lit img { filter: brightness(1.14) saturate(1.7) contrast(1.06); }
+
+.text { z-index: 1; opacity: var(--text, 1); transform: translateZ(calc(var(--u) * 22 * var(--deep, 1))); transition: opacity 0.7s 0.25s; }
+.price { transform: translateZ(calc(var(--u) * 38 * var(--deep, 1))); }
+.enterprise:not([data-dark]) .text { transition: none; }
+
+/* Before its door opens. */
+.plan[data-dark] .picture { opacity: 0.1; transition: none; }
+.plan[data-dark] .text { opacity: 0; transition: none; }
+
+.figure { position: relative; display: inline-block; height: 1em; overflow: clip; }
+.hold { visibility: hidden; }
+.reel { position: absolute; top: 0; left: 0; transform: translateY(calc(var(--end) * -1em)); transition: transform calc(1.5s + var(--n) * 0.25s) var(--ease) 0.2s; }
+.reel > span { display: block; height: 1em; }
+.plan[data-dark] .reel { transform: none; transition: none; }
+
+/* A light that goes round the edge of the most chosen plan. */
+.ring {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  padding: calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 29);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: opacity 1s 0.6s;
+}
+.ring div { position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; margin: -85%; background: conic-gradient(transparent 62%, #ff6e0d 84%, #ffb76f 94%, #fff 99%, transparent); animation: round 5s linear infinite; }
+.plan[data-dark] .ring { opacity: 0; transition: none; }
+@keyframes round { to { transform: rotate(1turn); } }
+
+.badge { z-index: 2; overflow: hidden; transform: translateZ(calc(var(--u) * 52 * var(--deep, 1))); transition: scale 0.9s cubic-bezier(0.3, 1.8, 0.5, 1) 0.75s; }
+.badge::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%); transform: translateX(-110%); animation: shine 6s 2s infinite; }
+.plan[data-dark] .badge { scale: 0; transition: none; }
+@keyframes shine { 14%, 100% { transform: translateX(110%); } }
+
+/* ---------- The button ---------- */
+
+.button { pointer-events: auto; }
+.seeAll { --roll: calc(var(--k) * 72); width: 100%; height: 100%; padding: 0; border-radius: 999px; line-height: 1.2; }
+
+/* ---------- The way out ---------- */
+
+.exit { position: absolute; z-index: 5; right: 0; bottom: 0; left: 0; height: 100lvh; overflow: hidden; visibility: hidden; pointer-events: none; }
+.gate { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.gate, .leftWall, .rightWall { background: url('/images/home/pricing/gate.webp') 0 0 / 100% 100%; }
+/* The edges of the walls next to the gap. */
+.leftWall, .rightWall { position: absolute; inset: 0; }
+.leftWall { clip-path: inset(0 52.108% 0 0); }
+.rightWall { clip-path: inset(0 0 0 56.324%); }
+.glow { position: absolute; left: -60vmax; top: -60vmax; width: 120vmax; height: 120vmax; background: radial-gradient(closest-side, rgba(255, 190, 110, 0.85), rgba(255, 110, 13, 0.42) 32%, rgba(232, 79, 3, 0.14) 62%, transparent); mix-blend-mode: screen; }
+.light { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 46%, #fff 12%, #ffeccd 42%, #ffcf7a); }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 1199px) {
+  .pin { padding: 80px 0; }
+  .track .stage { flex: none; height: auto; }
+  .button { order: 0; height: 56px; }
+  .seeAll { --roll: 56px; padding: 0 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track { height: auto; }
+  .pin { position: relative; top: auto; }
+  .exit, .ring, .badge::after { display: none; }
+  .reel, .badge, .picture, .text { transition: none; }
+}

@@ -24,8 +24,12 @@ export default function Home() {
       <GuestList />
       <HowItStarts />
       <Pricing />
-      <FinalCta />
-      <Faq />
+      <div className={styles.afterPricing} data-after-pricing="">
+        {/* As long as this is behind the navbar, the page there is light. */}
+        <span id="cta-light" data-tone="" aria-hidden="true" />
+        <FinalCta />
+        <Faq />
+      </div>
       <Footer />
     </main>
   )

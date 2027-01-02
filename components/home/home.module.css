@@ -156,13 +156,7 @@
 
 /* ---------- 8. Pricing ---------- */
 
-.pricing {
-  position: relative;
-  z-index: 1;
-  height: calc(var(--k) * 974);
-  background: #000;
-  color: #fff;
-}
+/* How it moves is in pricing.module.css. */
 
 .pricingEyebrow {
   font-family: var(--font-jost), sans-serif;
@@ -252,6 +246,21 @@
   font-size: calc(var(--k) * 23);
 }
 
+/* ---------- After pricing ---------- */
+
+/* It begins behind the last screen of the pricing section, and is seen between the walls that open there. */
+.afterPricing {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 100lvh;
+  margin-top: -100lvh;
+  transform-origin: 0 0;
+}
+.afterPricing > :last-child { flex: 1 0 auto; }
+.afterPricing > span { position: absolute; top: 0; left: 0; width: 1px; height: calc(var(--k) * 477); pointer-events: none; }
+
 /* ---------- 9. Final CTA ---------- */
 
 .finalCta {
@@ -279,10 +288,9 @@
   color: #000;
 }
 
-.ctaBtn {
-  font-size: calc(var(--k) * 14);
-  font-weight: 500;
-}
+.ctaTitle > span { display: inline-block; }
+
+.ctaBtn { --fill: #1b0c04; width: 100%; height: 100%; padding: 0; border-radius: 999px; font-size: calc(var(--k) * 14); }
 
 /* ---------- 10. FAQ ---------- */
 
@@ -463,7 +471,6 @@
   }
 
   /* Pricing */
-  .pricing { height: auto; padding: 80px 0; }
   .pricingEyebrow { font-size: 16px; line-height: 1; }
   .pricingTitle { font-size: clamp(48px, 9vw, 76px); line-height: 1.05; margin-top: 12px; }
   .pricingSub { font-size: 18px; line-height: 1.3; margin-top: 10px; }
@@ -471,14 +478,15 @@
   .priceWrap { width: 100%; }
   .pricingFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 36px; }
   .pricingNote { font-size: 16px; line-height: 1.3; }
-  .seeAll { order: 0; height: 56px; padding: 0 32px; font-size: 18px; }
+  .seeAll { font-size: 18px; }
   .pricingNoteRight { order: 1; }
 
   /* Final CTA */
   .finalCta { height: auto; padding: 80px 0; }
   .ctaTitle { font-size: clamp(30px, 6vw, 56px); line-height: 1.1; white-space: normal; }
   .ctaSub { font-size: clamp(18px, 3vw, 26px); line-height: 1.3; margin-top: 10px; }
-  .ctaBtn { display: flex; width: max-content; height: 44px; padding: 0 24px; margin: 24px auto 0; font-size: 15px; }
+  .ctaPlace { width: max-content; height: 44px; margin: 24px auto 0; }
+  .ctaBtn { padding: 0 24px; font-size: 15px; }
 
   /* FAQ */
   .faq { min-height: 0; padding: 64px 16px 120px; }
@@ -495,4 +503,8 @@
   .pricingNoteRight { text-align: center; }
   .faqBtn { font-size: 16px; }
   .faqA { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .afterPricing { margin-top: 0; }
 }
