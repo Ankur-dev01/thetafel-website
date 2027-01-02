@@ -18,7 +18,7 @@ const CONTENTS_AT = 0.63
 const HERO_SCREENS = { motion: 2.7, still: 0.9 }
 
 /** Sections with a light background behind the bar; `until` is the part of the section that is light. */
-const LIGHT: Record<string, number> = { 'hero-light': 1, 'products-light': 1, 'how-it-works': 1, 'final-cta': 1, faq: 0.24 }
+const LIGHT: Record<string, number> = { 'hero-light': 1, 'products-light': 1, 'how-light': 1, 'final-cta': 1, faq: 0.24 }
 
 /**
  * In the homepage hero the navbar is always there; the first scroll melts it into a drop that runs out

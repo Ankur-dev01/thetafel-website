@@ -137,13 +137,25 @@
       "exported": "Gastenlijst geëxporteerd"
     },
     "howItStarts": {
-      "eyebrow": "Zo begin je",
-      "title1": "Live vóór",
-      "title2": "vanavond.",
-      "sub": "Drie kleine stappen om reserveringen te ontvangen.",
-      "step1Alt": "Stap 1: maak je account aan",
-      "step2Alt": "Stap 2: zet de widget op je website",
-      "step3Alt": "Stap 3: ontvang je eerste reservering"
+      "title": "Vanavond al live.",
+      "sub": "Drie kleine stappen naar je eerste reservering.",
+      "accountTitle": "Maak je account",
+      "accountText": "Een paar gegevens, geen creditcard.",
+      "websiteTitle": "Zet het op je website",
+      "websiteText": "Een klein stukje code, één keer plakken.",
+      "bookingTitle": "Je eerste reservering",
+      "bookingText": "Meteen binnen als een gast reserveert.",
+      "name": "Je naam",
+      "restaurant": "Restaurantnaam",
+      "city": "Stad",
+      "signUp": "Aanmelden",
+      "welcome": "Welkom, {name}",
+      "bookTable": "Reserveer",
+      "noBookings": "Nog geen reserveringen",
+      "newBooking": "Nieuwe reservering",
+      "now": "nu",
+      "party": "Vanavond 19:30, 2 gasten",
+      "wishes": "Vegetarisch, geen noten"
     },
     "pricing": {
       "eyebrow": "Prijzen",
