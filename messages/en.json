@@ -214,10 +214,7 @@
       "privacyPolicy": "Privacy Policy",
       "getUpdates": "Get updates",
       "newsletterSubject": "Newsletter sign-up",
-      "colTafel": "Tafel",
       "contact": "Contact",
-      "gdpr": "GDPR",
-      "terms": "Terms",
       "colProduct": "Product",
       "reservations": "Reservations",
       "qrOrdering": "QR ordering",
@@ -232,7 +229,7 @@
       "tcs": "T&Cs",
       "privacy": "Privacy",
       "cookies": "Cookies",
-      "copyright": "© 2026 TAFEL.NL",
+      "copyright": "© {year} The Tafel",
       "whatsapp": "WhatsApp"
     }
   },

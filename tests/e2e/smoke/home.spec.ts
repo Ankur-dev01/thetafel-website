@@ -271,6 +271,26 @@ test.describe('marketing home smoke', () => {
     await expect(page.getByText('Starter kost €0 per maand en bevat')).toBeHidden()
   })
 
+  test('footer: fits one view, its links work, and the newsletter asks for consent first', async ({ page }) => {
+    await page.goto('/')
+    const footer = page.locator('footer')
+    await footer.evaluate((element: HTMLElement) => window.scrollTo({ top: element.offsetTop, behavior: 'instant' }))
+    await expect(footer.getByRole('heading', { name: 'Abonneer je op Tafel' })).toBeInViewport({ ratio: 1 })
+    await expect(footer.getByText('KVK: 42027611')).toBeInViewport({ ratio: 1 })
+    await expect(footer.getByText('BTW: NL005440779B20')).toBeInViewport({ ratio: 1 })
+
+    const links = { 'Inloggen': '/login', 'Privacy': '/privacybeleid', 'Voorwaarden': '/algemene-voorwaarden', 'Verwerkers': '/verwerkersovereenkomst', 'Prijzen': '/#pricing', 'hello@thetafel.nl': 'mailto:hello@thetafel.nl' }
+    for (const [name, href] of Object.entries(links))
+      await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
+
+    await footer.getByLabel('E-mail').fill('gast@example.com')
+    await footer.getByRole('button', { name: 'Ontvang updates' }).click()
+    expect(await footer.getByRole('checkbox').evaluate((box: HTMLInputElement) => box.validity.valueMissing)).toBe(true)
+
+    await footer.getByRole('button', { name: 'Plan een gesprek' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+  })
+
   test('navbar: stays in the hero and melts into a drop on the first scroll', async ({ page }) => {
     await page.goto('/')
     const shown = page.locator('header[data-in]')
