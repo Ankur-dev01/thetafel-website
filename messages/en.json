@@ -64,35 +64,55 @@
     },
     "products": {
       "title": "Everything the house needs.",
-      "sub": "Reservations · QR ordering · Takeaway",
+      "sub": "Bookings, orders and tables, all in one place.",
       "reservations": {
         "label": "Reservations",
-        "title1": "Book a",
-        "title2": "table",
+        "title": "Book a\ntable",
+        "confirm": "Confirm, 2 guests",
+        "booked": "Booked: {day} {time}",
         "body": "Good food tastes better with good company. Choose your day, time and we’ll save you a spot.",
         "selectDay": "Select a day",
         "selectTime": "Select a time",
         "day1": "Thu",
         "day2": "Fri",
         "day3": "Sat",
-        "day4": "Sun",
-        "confirm": "Confirm · 2 guests"
+        "day4": "Sun"
       },
       "qr": {
         "label": "QR ordering",
-        "title1": "Scan.",
-        "title2": "Order.",
-        "title3": "Enjoy.",
-        "body": "Skip the queue and order",
+        "title": "Scan.\nOrder.\nEnjoy.",
+        "body": "Skip the queue and order.",
         "phoneAlt": "Phone showing a QR menu for table 4"
       },
       "takeaway": {
         "label": "Takeaway",
-        "title1": "Order",
-        "title2": "Pick up",
-        "title3": "Go",
+        "title": "Order\nPick up\nGo",
         "body": "Your favourites, ready when you are.",
         "phoneAlt": "Phone showing a takeaway order ready for pick up"
+      },
+      "namesLabel": "What the house needs",
+      "floor": {
+        "label": "Floor plan",
+        "title": "Every\ntable\ncounts",
+        "body": "Set up your zones, tables and seats. Close a table with one tap.",
+        "inside": "Inside",
+        "terrace": "Terrace",
+        "seats": "{n} seats",
+        "open": "{n, plural, one {# table} other {# tables}} open for booking"
+      },
+      "insights": {
+        "label": "Insights",
+        "title": "Know\nyour\nnumbers",
+        "body": "Your busiest days and best-selling dishes, in plain figures.",
+        "busiest": "Friday is your busiest day",
+        "days": "Mon Tue Wed Thu Fri Sat Sun",
+        "guests": "Guests per day, example week"
+      },
+      "delivery": {
+        "label": "Delivery",
+        "title": "Your\nown\ndelivery",
+        "body": "With your own rider, or through a courier partner.",
+        "soon": "Coming soon"
       }
     },
     "brandMark": "The Tafel logo",

@@ -15,11 +15,11 @@
   --H: calc((var(--screen) - var(--R)) * 1.6813);  /* hand width once raised: the whole palm fits */
   --gut: max(20px, calc((100vw - 1180px) / 2));
   position: relative;
-  /* 8.5 screens until the next section is in place, then the screen it lies on. That section starts this
-     far up in home.module.css (.productsSpacer), behind the scene. */
-  --over: 0;
+  /* 8.5 screens until the next section is in place, then the screen it lies on and a little to spare. That
+     section starts behind the scene, 110lvh up (see .track in products.module.css); both are pinned, so
+     they can overlap for a moment while one replaces the other. */
   z-index: 20;
-  height: calc(var(--screen) * (9.5 + var(--over)));
+  height: calc(var(--screen) * 9.6);
   pointer-events: none;
   color: #fff;
   font-family: var(--font-jost), sans-serif;
@@ -294,9 +294,6 @@
   from { transform: translateY(-7px) rotate(-1.4deg); }
   to { transform: translateY(9px) rotate(1.6deg); }
 }
-
-/* Here the next section is pinned too, so the two can overlap for a moment while one replaces the other. */
-@media (min-width: 1200px) { .track { --over: 0.1; } }
 
 /* ---------- Tablet and phone ---------- */
 

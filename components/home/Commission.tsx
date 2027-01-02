@@ -66,6 +66,7 @@ function copyNext(target: HTMLElement, height: number) {
   const pairs: Array<[Element, Element]> = []
   const copies = sources.map((element) => {
     const copy = element.cloneNode(true) as HTMLElement
+    copy.removeAttribute('data-after-commission') // or the next copy would be one of this copy
     const from = [element, ...element.querySelectorAll('*')]
     const to = [copy, ...copy.querySelectorAll('*')]
     to.forEach((one, i) => {
@@ -345,6 +346,7 @@ export default function Commission({ locale, posRef, still, split }: Props) {
       const pos = posRef.current
       if (Math.max(pos, to) < AWAKE.from || Math.min(pos, to) > AWAKE.to) {
         draw(0, 0)
+        copied = null // whatever the visitor does in the next section, the next turn shows it as it is then
         frame = 0
         return
       }

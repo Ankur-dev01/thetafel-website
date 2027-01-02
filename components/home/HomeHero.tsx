@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { useModal } from '@/components/ui/ModalContext'
@@ -11,6 +11,7 @@ import HeroPhone from './HeroPhone'
 import Commission from './Commission'
 import HoverText from './HoverText'
 import { useHeroHover } from './useHeroHover'
+import { useStill } from './useStill'
 import s from './hero.module.css'
 import { cx } from './layout'
 
@@ -20,13 +21,6 @@ import { cx } from './layout'
  * phone opens into the commission section, which Commission.tsx draws from there on. With reduced motion nothing
  * is pinned: the CSS stacks both sections as plain blocks and the scroll code below does not run.
  */
-
-const REDUCED = '(prefers-reduced-motion: reduce)'
-const subscribeReduced = (notify: () => void) => {
-  const query = window.matchMedia(REDUCED)
-  query.addEventListener('change', notify)
-  return () => query.removeEventListener('change', notify)
-}
 
 /** Measurements of the cut-out photo hand.webp, as parts of its width or height. */
 const HAND = { ratio: 1414 / 2122, screenW: 0.2328, screenH: 0.7655, screenTop: 0.121, radius: 0.0385, palm: 0.8927, bezel: 0.0137 }
@@ -51,7 +45,7 @@ export default function HomeHero() {
   const t = useTranslations('home.hero')
   const locale = useLocale() === 'en' ? 'en' : 'nl'
   const { openModal } = useModal()
-  const still = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false)
+  const still = useStill()
 
   const [beat, setBeat] = useState(0)
   const [screen, setScreen] = useState(0)

@@ -4,10 +4,10 @@ import { useEffect, useState, type RefObject } from 'react'
 import { pull, spring, type Spring } from './spring'
 
 /**
- * Lets the hero's texts and logo tiles react to the mouse. Letters near the cursor rise out of their
+ * Lets the texts and logo tiles of a pinned scene react to the mouse. Letters near the cursor rise out of their
  * line, lean away from it and warm up, as if a finger runs along underneath. Tiles turn towards the
  * cursor, get knocked when it hits them, and spin when clicked. Everything moves on springs, and the
- * loop stops as soon as all of them are at rest.
+ * loop stops as soon as all of them are at rest. Texts inside [data-asleep] do not react.
  */
 
 type Letter = { element: HTMLElement; x: number; y: number; rise: Spring; side: Spring }
@@ -88,11 +88,13 @@ export function useHeroHover(sceneRef: RefObject<HTMLElement | null>, still: boo
         const box = block.element.getBoundingClientRect()
         const reach = block.big ? Math.min(210, Math.max(58, block.size * 1.15)) : Math.max(58, block.size * 2.3)
         const part = block.big ? 0.5 : 1
-        const x = cursor ? cursor.x - box.left : 0
-        const y = cursor ? cursor.y - box.top : 0
+        const scale = box.width / block.element.offsetWidth || 1 // of a headline that has shrunk, for instance
+        const x = cursor ? (cursor.x - box.left) / scale : 0
+        const y = cursor ? (cursor.y - box.top) / scale : 0
         const near =
           !!cursor && !cursor.onControl &&
-          x > -reach && y > -reach && x < box.width + reach && y < box.height + reach &&
+          x > -reach && y > -reach && x < box.width / scale + reach && y < box.height / scale + reach &&
+          !block.element.closest('[data-asleep]') &&
           getComputedStyle(block.element).visibility === 'visible'
         for (const letter of block.letters) {
           const { rise, side } = letter

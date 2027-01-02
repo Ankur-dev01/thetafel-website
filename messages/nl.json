@@ -63,36 +63,56 @@
       }
     },
     "products": {
-      "title": "Alles wat het huis nodig heeft.",
-      "sub": "Reserveren · QR-bestellen · Afhalen",
+      "title": "Alles wat je zaak nodig heeft.",
+      "sub": "Reserveringen, bestellingen en tafels op één plek.",
       "reservations": {
         "label": "Reserveringen",
-        "title1": "Reserveer",
-        "title2": "een tafel",
+        "title": "Reserveer\neen tafel",
+        "confirm": "Bevestig, 2 gasten",
+        "booked": "Geboekt: {day} {time}",
         "body": "Goed eten smaakt beter in goed gezelschap. Kies je dag en tijd, dan houden we een plek voor je vrij.",
         "selectDay": "Kies een dag",
         "selectTime": "Kies een tijd",
         "day1": "Do",
         "day2": "Vr",
         "day3": "Za",
-        "day4": "Zo",
-        "confirm": "Bevestig · 2 gasten"
+        "day4": "Zo"
       },
       "qr": {
         "label": "QR-bestellen",
-        "title1": "Scan.",
-        "title2": "Bestel.",
-        "title3": "Geniet.",
-        "body": "Sla de rij over en bestel",
+        "title": "Scan.\nBestel.\nGeniet.",
+        "body": "Sla de rij over en bestel.",
         "phoneAlt": "Telefoon met een QR-menu voor tafel 4"
       },
       "takeaway": {
         "label": "Afhalen",
-        "title1": "Bestel",
-        "title2": "Haal op",
-        "title3": "Klaar",
+        "title": "Bestel\nHaal op\nKlaar",
         "body": "Je favorieten, klaar wanneer jij dat bent.",
         "phoneAlt": "Telefoon met een afhaalbestelling die klaarstaat"
+      },
+      "namesLabel": "Wat je zaak nodig heeft",
+      "floor": {
+        "label": "Plattegrond",
+        "title": "Elke\ntafel\ntelt",
+        "body": "Stel je zones, tafels en stoelen in. Sluit een tafel met één tik.",
+        "inside": "Binnen",
+        "terrace": "Terras",
+        "seats": "{n} stoelen",
+        "open": "{n, plural, one {# tafel} other {# tafels}} open voor reserveringen"
+      },
+      "insights": {
+        "label": "Inzichten",
+        "title": "Ken\nje\ncijfers",
+        "body": "Je drukste dagen en best verkochte gerechten, in heldere cijfers.",
+        "busiest": "Vrijdag is je drukste dag",
+        "days": "Ma Di Wo Do Vr Za Zo",
+        "guests": "Gasten per dag, voorbeeldweek"
+      },
+      "delivery": {
+        "label": "Bezorging",
+        "title": "Straks\nzelf\nbezorgen",
+        "body": "Met je eigen bezorger of via een bezorgpartner.",
+        "soon": "Binnenkort"
       }
     },
     "brandMark": "The Tafel logo",

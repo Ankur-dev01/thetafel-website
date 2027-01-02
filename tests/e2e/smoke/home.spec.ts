@@ -39,7 +39,7 @@ test.describe('marketing home smoke', () => {
       page.evaluate((n) => window.scrollTo({ top: n * window.innerHeight, behavior: 'instant' }), screens)
     const total = page.getByTestId('commission-total')
     const cards = page.locator('[data-card]')
-    const next = page.getByRole('heading', { name: 'Alles wat het huis nodig heeft.' })
+    const next = page.getByRole('heading', { name: 'Alles wat je zaak nodig heeft.' })
 
     await scrollTo(4.4)
     await expect(total).toHaveAttribute('data-total', '8')
@@ -57,10 +57,42 @@ test.describe('marketing home smoke', () => {
     await expect(total).toHaveAttribute('data-total', '0')
 
     // Where the scene makes way, the real section lies exactly where its picture was, and can be used.
-    await page.evaluate(() => document.getElementById('products')!.scrollIntoView({ behavior: 'instant' }))
+    // The arrow key has started a smooth scroll; a jump in the middle of it can end a little further on.
+    await expect(async () => {
+      await page.evaluate(() => document.getElementById('products')!.scrollIntoView({ behavior: 'instant' }))
+      expect(await page.evaluate(() => Math.abs(document.getElementById('products')!.getBoundingClientRect().top))).toBeLessThanOrEqual(2)
+    }).toPass()
     await expect(next).toBeInViewport()
-    expect(await page.evaluate(() => Math.abs(document.getElementById('products')!.getBoundingClientRect().top))).toBeLessThanOrEqual(2)
     expect(await page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, 130)?.closest('#products'))).toBe(true)
+  })
+
+  test('products: six cards unfold, can be picked and used, and the last one opens into the dark section', async ({ page }) => {
+    await page.goto('/')
+    const scrollTo = (screens: number) =>
+      page.evaluate((n) => {
+        const top = document.getElementById('products')!.getBoundingClientRect().top + window.scrollY
+        window.scrollTo({ top: top + n * window.innerHeight, behavior: 'instant' })
+      }, screens)
+    const cards = page.getByTestId('products-deck').locator('article')
+    const names = page.getByRole('navigation', { name: 'Wat je zaak nodig heeft' })
+    await expect(cards).toHaveCount(6)
+
+    await scrollTo(1)
+    await expect(cards.first()).toHaveAttribute('data-on', '')
+    await page.getByRole('button', { name: 'Za', exact: true }).click()
+    await page.getByRole('button', { name: 'Bevestig, 2 gasten' }).click()
+    await expect(page.getByRole('button', { name: 'Geboekt: Za 19:00' })).toBeVisible()
+
+    await names.getByRole('button', { name: 'Plattegrond' }).click()
+    await expect(cards.nth(3)).toHaveAttribute('data-on', '')
+    await page.getByRole('button', { name: 'T1, 2 stoelen' }).click()
+    await expect(page.getByText('6 tafels open voor reserveringen')).toBeVisible()
+
+    await names.getByRole('button', { name: 'Bezorging' }).click()
+    await expect(cards.last().getByText('Binnenkort', { exact: true })).toBeInViewport()
+
+    await scrollTo(5.35)
+    await expect(page.getByRole('img', { name: /Tafel/ }).last()).toBeInViewport()
   })
 
   test('hero: letters rise under the mouse and settle again, and the headline stays readable', async ({ page }) => {

@@ -134,117 +134,9 @@
 
 /* Sections 1 and 2 (hero and commission) live in hero.module.css. */
 
-/* ---------- 3. Products ---------- */
+/* Section 3 (products) lives in products.module.css. */
 
-/* The reference recording holds Products in place while the mouse-wheel
- * scrolls the mini-card rail sideways, then releases into Reservations —
- * a classic scroll-pinned horizontal rail. `.productsSpacer` supplies the
- * extra scroll distance the pin consumes; `.products` sticks to the top of
- * the viewport for that distance (desktop only — see the 1199px query,
- * which instead falls back to the plain swipeable rail already in place). */
-.productsSpacer {
-  position: relative;
-  /* Starts a screen early, behind the hero scene: that scene ends on a copy of this section and then
-   * makes way for it (see .track in hero.module.css). */
-  margin-top: -100lvh;
-}
-
-.products {
-  position: relative;
-  z-index: 1;
-  height: calc(var(--k) * 840);
-  background: #fff;
-}
-
-@media (min-width: 1200px) {
-  /* An explicit height on the spacer (840 products + 460 extra scroll room)
-   * — not padding-bottom — is what actually extends the sticky containing
-   * block here; padding-bottom on this box is not counted toward the
-   * scrollable range the browser gives position:sticky to work within. */
-  .productsSpacer { height: calc(var(--k) * 1300 + 10lvh); margin-top: -110lvh; }
-  /* `overflow` on the sticky element itself (rather than an ancestor)
-   * also silently defeats position:sticky — the rail's own horizontal
-   * clipping is already handled by .railViewport below, so this element
-   * needs no overflow of its own. */
-  .products { position: sticky; top: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .productsSpacer { margin-top: 0; }
-}
-
-@media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
-  .productsSpacer { height: auto; }
-  .products { position: relative; }
-}
-
-.productsTitle {
-  font-family: var(--font-jost), sans-serif;
-  font-weight: 700;
-  text-transform: uppercase;
-  text-align: center;
-  color: #000;
-  white-space: nowrap;
-  letter-spacing: -0.02em;
-}
-
-.productsSub {
-  font-family: var(--font-raleway), sans-serif;
-  font-weight: 700;
-  color: #c5c5c5;
-  text-align: center;
-  white-space: nowrap;
-  letter-spacing: -0.025em;
-}
-
-.railViewport {
-  overflow: hidden;
-}
-
-.rail {
-  display: flex;
-  gap: calc(var(--k) * 24);
-  width: max-content;
-  padding-left: calc(var(--k) * 724);
-  padding-right: calc(var(--k) * 64);
-  transform: translate3d(var(--shift, 0px), 0, 0);
-  will-change: transform;
-}
-
-.railCard {
-  flex: 0 0 auto;
-  width: calc(var(--k) * 607);
-  transform: scale(var(--fscale, 1));
-  transform-origin: center center;
-  /* Short — --fscale is now driven continuously every frame (see
-   * Products.tsx), so this only smooths the ~16ms steps between rAF
-   * ticks rather than covering a discrete jump. */
-  transition: transform 0.12s linear;
-}
-
-/* ---------- Product card (shared by rail + Reservations) ---------- */
-
-.pcWrap {
-  container: productcard / inline-size;
-  width: 100%;
-}
-
-.pc {
-  --u: calc(100cqw / 1421);
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1421 / 908;
-  color: #000;
-}
-
-.pcRes {
-  --u: calc(100cqw / 1447);
-  aspect-ratio: 1447 / 924.6;
-}
-
-.pcBg {
-  object-fit: cover;
-}
+/* ---------- Coordinates on a card (--u is set by the card) ---------- */
 
 .ca {
   position: absolute;
@@ -260,142 +152,14 @@
   line-height: calc(var(--u) * var(--clh));
 }
 
-.pcLabel {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 13.3);
-  font-family: var(--font-jost), sans-serif;
-  font-weight: 500;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #000;
-}
-
-.pcMark {
-  flex: 0 0 auto;
-  width: calc(var(--u) * 35);
-  height: calc(var(--u) * 31);
-  color: #1a1a1a;
-}
-
-.pcTitle {
-  font-family: var(--font-jost), sans-serif;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: #171717;
-}
-
-.pcBody {
-  font-family: var(--font-jost), sans-serif;
-  font-weight: 400;
-  color: #111;
-}
-
-.pcPhone {
-  object-fit: contain;
-}
-
-/* Booking widget inside the Reservations card */
-
-.wg {
-  container-type: inline-size;
-}
-
-.wgInner {
-  --v: calc(100cqw / 722);
-  position: relative;
-  width: 100%;
-  aspect-ratio: 722 / 657.7;
-  background: #fff;
-  border-radius: calc(var(--v) * 28);
-  box-shadow: 0 calc(var(--v) * 10) calc(var(--v) * 40) rgba(0, 0, 0, 0.06);
-  font-family: var(--font-jost), sans-serif;
-}
-
-.wa {
-  position: absolute;
-  left: calc(var(--v) * var(--cx));
-  top: calc(var(--v) * var(--cy));
-  width: calc(var(--v) * var(--cw));
-  height: calc(var(--v) * var(--ch));
-}
-
-.wt {
-  margin: 0;
-  font-size: calc(var(--v) * var(--cfs));
-  line-height: calc(var(--v) * var(--clh));
-  white-space: nowrap;
-}
-
-.wgIcon { color: var(--tafel-primary-700); }
-.wgLabel { color: #222; }
-
-.wgChip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f1f0ee;
-  color: #555;
-  border-radius: calc(var(--v) * 10);
-  font-size: calc(var(--v) * 22.7);
-  line-height: 1;
-}
-
-.wgChipActive { background: #11100d; color: #fff; }
-.wgChipOutline { background: #fff; color: var(--tafel-primary-700); box-shadow: inset 0 0 0 calc(var(--v) * 2.5) var(--tafel-primary-700); }
-
-.wgConfirm {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  color: #fff;
-  border-radius: 999px;
-  font-size: calc(var(--v) * 25.2);
-  line-height: 1;
-}
-
-.wgArrow { color: #fff; }
-
-/* ---------- 4. Reservations ---------- */
-
-.reservations {
-  position: relative;
-  z-index: 2;
-  height: calc(var(--k) * 904);
-  overflow: hidden;
-}
-
-/* ---------- 5+6. Brand mark + Ownership ---------- */
+/* ---------- 5+6. Ownership ---------- */
 
 .brand {
   position: relative;
   z-index: 1;
-  height: calc(var(--k) * 2123);
+  height: calc(var(--k) * 1080);
   background: #171717;
   color: #fff;
-}
-
-/* The video reference cuts directly from the white Reservations section
- * into #171717 — no warm ramp. The previous `.brand::before` orange
- * gradient read as a hard orange band on top of the white preceding
- * section instead of the intended orange→dark fade. */
-
-/* Two-layer treatment: the outer element takes the JS scroll-parallax
- * translateY (plain inline style, no transition — tracks scroll directly,
- * matching the recording's 23.6–25.0s "held" drift as Ownership's content
- * scrolls up around it); the mark itself carries the one-shot reveal
- * (scale + blur + opacity) so the two transforms never fight over the
- * `transform` property. */
-.brandMarkParallax { will-change: transform; }
-.brandMark {
-  color: #fff;
-  filter: blur(var(--bblur, 0px));
-  transition: filter var(--rdur, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brandMark { filter: none; transition: none; }
 }
 
 .ownEyebrow {
@@ -787,10 +551,6 @@
   .faqPlus, .faqAWrap, .faqA { transition: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rail { transform: none; }
-}
-
 /* ================= Tablet & mobile ================= */
 
 @media (max-width: 1199px) {
@@ -815,28 +575,9 @@
     height: auto;
   }
 
-  /* Products */
-  .products { height: auto; padding: 72px 0 40px; }
-  .productsTitle { font-size: clamp(24px, 5.4vw, 48px); line-height: 1.1; white-space: normal; }
-  .productsSub { font-size: clamp(17px, 3.8vw, 32px); line-height: 1.25; white-space: normal; margin-top: 10px; }
-  .railViewport {
-    width: 100vw;
-    margin: 32px 0 0 calc(50% - 50vw);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-  }
-  .rail { gap: 16px; padding: 0 20px; transform: none; }
-  .railCard { width: min(86vw, 607px); scroll-snap-align: center; }
-
-  /* Reservations */
-  .reservations { height: auto; padding-bottom: 48px; }
-  .reservationsCard { width: 100%; }
-
-  /* Brand + ownership */
+  /* Ownership */
   .brand { height: auto; padding: 80px 0 72px; }
-  .brandMarkBox { display: block; width: min(56%, 420px); height: auto; margin: 0 auto; aspect-ratio: 648.2 / 583.1; }
-  .ownEyebrow { font-size: 20px; line-height: 1; margin-top: 80px; }
+  .ownEyebrow { font-size: 20px; line-height: 1; }
   .ownTitle { font-size: clamp(40px, 8.4vw, 76px); line-height: 1.02; margin-top: 16px; white-space: normal; }
   .ownSub { font-size: clamp(18px, 3vw, 24px); line-height: 1.3; max-width: 460px; margin: 16px auto 0; }
   .ownCards { display: flex; justify-content: center; align-items: flex-start; margin-top: 40px; }
@@ -891,44 +632,4 @@
   .pricingNoteRight { text-align: center; }
   .faqBtn { font-size: 16px; }
   .faqA { font-size: 15px; }
-}
-
-/* Product card: stacked layout when the card itself is narrow */
-@container productcard (max-width: 439px) {
-  .pc,
-  .pcRes {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    aspect-ratio: auto;
-    padding: 22px 18px 18px;
-    border-radius: 18px;
-    overflow: hidden;
-  }
-
-  .ca {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: auto;
-    height: auto;
-  }
-
-  .pcLabel { gap: 8px; font-size: 13px; line-height: 1; }
-  .pcMark { width: 18px; height: 16px; }
-  .pcTitle { font-size: 34px; line-height: 0.98; }
-  .pcBody { font-size: 14px; line-height: 1.4; max-width: 280px; }
-  .wg { width: 100%; margin-top: 6px; }
-  .pcPhone {
-    width: 78%;
-    height: auto;
-    aspect-ratio: 821 / 908;
-    margin: 0 auto -18px;
-    object-fit: cover;
-    object-position: 100% 0;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%), linear-gradient(to top, transparent 0, #000 9%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, transparent 0, #000 12%), linear-gradient(to top, transparent 0, #000 9%);
-    mask-composite: intersect;
-  }
 }
