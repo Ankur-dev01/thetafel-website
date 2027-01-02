@@ -15,7 +15,12 @@
   --H: calc((var(--screen) - var(--R)) * 1.6813);  /* hand width once raised: the whole palm fits */
   --gut: max(20px, calc((100vw - 1180px) / 2));
   position: relative;
-  height: calc(var(--screen) * 5.6);
+  /* 8.5 screens until the next section is in place, then the screen it lies on. That section starts this
+     far up in home.module.css (.productsSpacer), behind the scene. */
+  --over: 0;
+  z-index: 20;
+  height: calc(var(--screen) * (9.5 + var(--over)));
+  pointer-events: none;
   color: #fff;
   font-family: var(--font-jost), sans-serif;
   font-size: 16px;
@@ -29,10 +34,15 @@
   height: var(--screen);
   overflow: hidden;
   background: #0a0302;
+  pointer-events: auto;
 }
+
+.done { opacity: 0; }
+.done, .done * { pointer-events: none !important; }
 
 .stage { position: absolute; inset: 0; }
 .probe { position: absolute; height: var(--R); visibility: hidden; }
+.nextShown { position: absolute; top: calc(var(--screen) * 8.1); bottom: 0; left: 0; width: 1px; }
 .anchor { position: absolute; top: calc(var(--screen) * 4.4); left: 0; width: 1px; height: 1px; }
 
 /* ---------- Background ---------- */
@@ -263,30 +273,6 @@
 
 .opening { --hot: #ffe3a8; position: absolute; z-index: 4; inset: 0; background: var(--cream); visibility: hidden; }
 
-.glow {
-  position: absolute;
-  inset: -60% 0 0;
-  background: linear-gradient(180deg, rgba(255, 246, 236, 0) 0%, #ffd5a7 18%, #ff8d34 37.5%, #e84f03 64%, #5d1d02 86%, #111 100%);
-}
-
-.openingIn { position: absolute; inset: 0 var(--gut); display: grid; grid-template-columns: 5fr 7fr; align-items: center; }
-
-.opening h2 {
-  margin: 0;
-  color: #fff;
-  font-family: inherit;
-  font-size: clamp(50px, 6.4vw, 96px);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-}
-
-.opening h2 > span { display: block; overflow: hidden; margin-bottom: -0.14em; padding-bottom: 0.14em; }
-.opening h2 > .settled { overflow: visible; }
-.opening h2 > span > i { display: block; font-style: normal; }
-.opening p { max-width: 15em; margin: 22px 0 0; font-size: clamp(19px, 1.8vw, 26px); line-height: 1.25; }
-.cards { width: 112%; max-width: none; height: auto; margin-left: -4%; justify-self: center; }
-
 /* ---------- Motion that runs by itself ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -308,6 +294,9 @@
   from { transform: translateY(-7px) rotate(-1.4deg); }
   to { transform: translateY(9px) rotate(1.6deg); }
 }
+
+/* Here the next section is pinned too, so the two can overlap for a moment while one replaces the other. */
+@media (min-width: 1200px) { .track { --over: 0.1; } }
 
 /* ---------- Tablet and phone ---------- */
 
@@ -344,10 +333,6 @@
   .tileRight { right: -82px; top: 46svh; width: 136px; }
   .tileLow { right: -40px; top: auto; bottom: 5svh; width: 104px; }
 
-  .openingIn { grid-template-columns: 1fr; align-content: center; gap: 10px; padding-top: 60px; }
-  .opening h2 { font-size: clamp(50px, 11vw, 96px); }
-  .opening p { font-size: clamp(19px, 2.8vw, 26px); }
-  .cards { width: min(118%, 62svh); margin-left: 0; }
 }
 
 /* A phone held sideways: everything a size smaller, and the hand full size from the start. */
@@ -361,10 +346,6 @@
   .tileLeft { top: 58svh; width: 96px; }
   .tileRight { right: -40px; top: 44svh; width: 96px; }
   .tileLow { width: 88px; }
-  .openingIn { padding-top: 56px; }
-  .opening h2 { font-size: 46px; }
-  .opening p { margin-top: 14px; font-size: 18px; }
-  .cards { width: min(108%, 104svh); margin-left: 0; }
 }
 
 /* ---------- No motion requested: two plain sections, one after the other ---------- */
@@ -374,7 +355,8 @@
   .scene { position: relative; }
   .stage, .opening { position: relative; inset: auto; height: 100svh; overflow: hidden; }
   .track { --screen: 100svh; }
-  .opening { visibility: visible; }
+  .opening { visibility: visible; height: auto; }
+  .nextShown { display: none; }
   .beat { display: none; }
   .app, .hot, .warm, .bg canvas { transition: none; }
   .anchor { top: auto; bottom: 100svh; }

@@ -33,6 +33,36 @@ test.describe('marketing home smoke', () => {
     await expect(commission).toBeInViewport()
   })
 
+  test('commission: a click on a card or button adds up the fees, and scrolling on turns into the next section', async ({ page }) => {
+    await page.goto('/')
+    const scrollTo = (screens: number) =>
+      page.evaluate((n) => window.scrollTo({ top: n * window.innerHeight, behavior: 'instant' }), screens)
+    const total = page.getByTestId('commission-total')
+    const cards = page.locator('[data-card]')
+    const next = page.getByRole('heading', { name: 'Alles wat het huis nodig heeft.' })
+
+    await scrollTo(4.4)
+    await expect(total).toHaveAttribute('data-total', '8')
+    await expect(cards.first().locator('img')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Maand' }).click()
+    await expect(total).toHaveAttribute('data-total', '1560')
+    // The visible edge of the card behind it.
+    await expect(async () => {
+      const box = (await cards.nth(3).boundingBox())!
+      await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2)
+      await expect(total).toHaveAttribute('data-total', '18720', { timeout: 1500 })
+    }).toPass()
+    await page.getByRole('button', { name: 'Jaar' }).press('ArrowRight')
+    await expect(total).toHaveAttribute('data-total', '0')
+
+    // Where the scene makes way, the real section lies exactly where its picture was, and can be used.
+    await page.evaluate(() => document.getElementById('products')!.scrollIntoView({ behavior: 'instant' }))
+    await expect(next).toBeInViewport()
+    expect(await page.evaluate(() => Math.abs(document.getElementById('products')!.getBoundingClientRect().top))).toBeLessThanOrEqual(2)
+    expect(await page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, 130)?.closest('#products'))).toBe(true)
+  })
+
   test('hero: letters rise under the mouse and settle again, and the headline stays readable', async ({ page }) => {
     await page.goto('/')
     const title = page.getByRole('heading', { level: 1, name: 'Je hele zaak in één hand' })

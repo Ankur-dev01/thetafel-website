@@ -1,0 +1,222 @@
+/* The commission section inside the hero scene (Commission.tsx, which moves everything here). */
+
+.root { --card: 300px; position: absolute; inset: 0; overflow: hidden; }
+
+.glow { position: absolute; inset: -60% 0 0; }
+.glow > div {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 246, 236, 0) 0%, #ffd5a7 18%, #ff8d34 37.5%, #e84f03 64%, #5d1d02 86%, #111 100%);
+  transition: transform 1.3s var(--ease);
+}
+/* More black below, for when the gradient moves up. */
+.glow > div::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 -20%; background: #111; }
+
+.floor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.in {
+  position: absolute;
+  z-index: 1;
+  inset: 0 var(--side) auto;
+  --side: clamp(20px, 4.6vw, 84px);
+  height: 100svh;
+  display: grid;
+  grid-template: 'head deck' auto 'sum deck' 1fr 'tabs tabs' auto / minmax(0, 5fr) minmax(0, 7fr);
+  padding: clamp(76px, 13svh, 120px) 0 clamp(16px, 3.4svh, 34px);
+}
+
+/* ---------- Text ---------- */
+
+.head { grid-area: head; position: relative; z-index: 2; }
+
+.head h2 {
+  margin: 0;
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(46px, min(6.3vw, 12svh), 100px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.head h2 > span { display: block; width: fit-content; overflow: hidden; margin-bottom: -0.2em; padding-bottom: 0.2em; }
+.head h2 > .settled { overflow: visible; }
+.head h2 > span > i { display: block; font-style: normal; }
+.head p { width: fit-content; max-width: 19em; margin: clamp(16px, 3.4svh, 30px) 0 0; font-size: clamp(17px, 1.7vw, 24px); line-height: 1.28; }
+
+/* ---------- The sum ---------- */
+
+.sum { grid-area: sum; align-self: end; position: relative; z-index: 2; padding-bottom: clamp(10px, 3svh, 30px); }
+
+.total {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  height: 1em;
+  margin-left: -0.04em;
+  color: var(--cream);
+  font-size: clamp(76px, min(10.7vw, 21svh), 184px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.total i { --heat: 0%; display: block; font-style: normal; color: color-mix(in srgb, var(--hot) var(--heat), currentColor); }
+
+/* A strip with 0 to 9 behind a window one figure high. */
+.figure { width: 0.57em; height: 1em; clip-path: inset(0 -0.06em); transition: width 0.6s var(--ease), opacity 0.4s; }
+.figure b { display: block; font-weight: inherit; text-align: center; transition: transform 1s var(--ease); }
+.figure span { display: block; height: 1em; }
+.comma { width: 0.25em; transition: width 0.6s var(--ease), opacity 0.4s; }
+.total .away { width: 0; opacity: 0; clip-path: inset(0); }
+
+.captions { display: grid; margin-top: 8px; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.3; }
+.captions p { grid-area: 1 / 1; width: fit-content; max-width: 22em; min-height: 2.6em; margin: 0; visibility: hidden; opacity: 0; transition: opacity 0.35s, visibility 0s 0.35s; }
+.captions .on { visibility: visible; opacity: 1; transition: opacity 0.45s 0.15s, visibility 0s 0.15s; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+/* ---------- The cards ---------- */
+
+.deck {
+  --size: min(27vw, 45svh);
+  grid-area: deck;
+  position: relative;
+  align-self: center;
+  height: calc(var(--size) * 4 / 3);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.deck:active { cursor: grabbing; }
+.card { position: absolute; left: 3%; top: 0; width: var(--size); height: 100%; will-change: transform; }
+/* Keeps the cursor on a card that has risen away from it. */
+.card::after { content: ''; position: absolute; z-index: -1; inset: 0 0 -14%; }
+
+.face {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: calc(var(--card) * 0.075);
+  background: #1a0b04;
+  box-shadow: 0 calc(var(--card) * 0.07) calc(var(--card) * 0.16) rgba(40, 10, 0, 0.42);
+}
+
+.face::before { content: ''; position: absolute; z-index: 1; inset: 45% 0 0; background: linear-gradient(rgba(18, 6, 0, 0), rgba(18, 6, 0, 0.82)); }
+.photo { position: absolute; inset: -5%; pointer-events: none; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.shade { position: absolute; z-index: 3; inset: 0; background: #1c0800; opacity: 0; }
+
+.shine {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 233, 200, 0.5), rgba(255, 233, 200, 0) 55%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+}
+
+.text { position: absolute; z-index: 2; left: 8%; right: 8%; bottom: 6.5%; line-height: 1.12; }
+.text strong { display: block; font-size: calc(var(--card) * 0.098); font-weight: 500; }
+.text span { display: block; margin-top: 0.3em; font-size: max(14px, calc(var(--card) * 0.055)); }
+
+.ours .face { background: linear-gradient(165deg, #ffb066 0%, #ff6e0d 42%, #b93a00 100%); }
+.ours .face::before { inset: 58% 0 0; background: linear-gradient(rgba(130, 38, 0, 0), rgba(110, 30, 0, 0.94) 62%); }
+
+.app {
+  position: absolute;
+  left: 17%;
+  top: 9%;
+  width: 66%;
+  aspect-ratio: 667 / 1443;
+  overflow: hidden;
+  border: calc(var(--card) * 0.016) solid #120a06;
+  border-radius: calc(var(--card) * 0.085);
+  box-shadow: 0 20px 44px rgba(70, 18, 0, 0.5);
+}
+
+.app img { display: block; width: 100%; height: auto; }
+
+/* ---------- The buttons ---------- */
+
+.tabs { grid-area: tabs; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.tabs button {
+  position: relative;
+  z-index: 1;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 23px;
+  background: none;
+  color: #ffe9d6;
+  font: inherit;
+  font-size: clamp(14px, 1.25vw, 18px);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.tabs button:hover, .tabs button[aria-pressed='true'] { color: #fff; }
+.tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pill { position: absolute; left: 0; top: 0; width: 20%; height: 46px; border-radius: 23px; background: #e84f03; }
+.tabs p { grid-column: 1 / -1; margin: 10px 0 0; color: #dcbfa9; font-size: 14px; line-height: 1.4; text-align: center; }
+
+/* ---------- The last card, turning over into the next section ---------- */
+
+.gate { position: absolute; z-index: 6; left: 0; top: 0; visibility: hidden; transform-style: preserve-3d; will-change: transform; }
+.side { position: absolute; inset: 0; overflow: hidden; border-radius: var(--round, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.side > .face { inset: 0 auto auto 0; width: var(--card); height: calc(var(--card) * 4 / 3); border-radius: 0; box-shadow: none; transform-origin: 0 0; }
+.back { background: #fff; transform: rotateY(180deg); }
+.next { position: absolute; left: 50%; top: 50%; overflow: hidden; background: #fff; }
+/* The real one starts behind the scene (see .productsSpacer); its copy does not. */
+.next > :first-child { margin-top: 0; }
+.veil { position: absolute; inset: 0; background: #3a1200; opacity: 0; }
+
+/* Turned over and full screen: from here on it has to match the real section to the pixel. */
+.open .back { transform: none; }
+.open .side:first-child, .open .veil { display: none; }
+.open .next { left: 0; top: 0; }
+
+/* ---------- Tablet and phone ---------- */
+
+@media (max-aspect-ratio: 11/10) {
+  .in { grid-template: 'head' auto 'deck' minmax(0, 1fr) 'sum' auto 'tabs' auto / minmax(0, 1fr); padding-top: 72px; }
+  .head h2 { font-size: clamp(42px, min(12.6vw, 7.4svh), 104px); }
+  .head p { max-width: 24em; margin-top: 1.8svh; font-size: clamp(16px, min(4.3vw, 2.3svh), 27px); }
+  .deck { --size: min(50vw, 29svh); }
+  .card { left: 2%; }
+  .total { font-size: clamp(66px, min(21vw, 11.5svh), 160px); }
+  .captions { font-size: clamp(16px, 2.6vw, 24px); }
+  .captions p { min-height: 0; }
+  .sum { padding-bottom: 12px; }
+  .tabs button { font-size: clamp(14px, 2.4vw, 20px); }
+  .tabs p { margin-top: 6px; font-size: 13px; }
+}
+
+@media (max-aspect-ratio: 11/10) and (max-height: 720px) {
+  .in { padding: 46px 0 8px; }
+  .head h2 { font-size: min(11vw, 6.4svh); }
+  .head p { margin-top: 10px; }
+  .deck { --size: min(50vw, 25svh); }
+  .total { font-size: 9.5svh; }
+  .sum { padding-bottom: 6px; }
+  .tabs p { margin-top: 2px; }
+}
+
+/* A phone held sideways. */
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .in { padding: 24px 0 8px; }
+  .head p, .tabs p { display: none; }
+  .head h2 { font-size: 12svh; }
+  .deck { --size: min(27vw, 50svh); }
+  .total { font-size: 22svh; }
+  .captions { font-size: 15px; }
+  .captions p { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root { position: relative; height: 100svh; }
+  .glow > div, .figure, .figure b, .comma, .captions p, .captions .on { transition: none; }
+}

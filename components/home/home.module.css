@@ -144,6 +144,9 @@
  * which instead falls back to the plain swipeable rail already in place). */
 .productsSpacer {
   position: relative;
+  /* Starts a screen early, behind the hero scene: that scene ends on a copy of this section and then
+   * makes way for it (see .track in hero.module.css). */
+  margin-top: -100lvh;
 }
 
 .products {
@@ -158,12 +161,16 @@
    * — not padding-bottom — is what actually extends the sticky containing
    * block here; padding-bottom on this box is not counted toward the
    * scrollable range the browser gives position:sticky to work within. */
-  .productsSpacer { height: calc(var(--k) * 1300); }
+  .productsSpacer { height: calc(var(--k) * 1300 + 10lvh); margin-top: -110lvh; }
   /* `overflow` on the sticky element itself (rather than an ancestor)
    * also silently defeats position:sticky — the rail's own horizontal
    * clipping is already handled by .railViewport below, so this element
    * needs no overflow of its own. */
   .products { position: sticky; top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productsSpacer { margin-top: 0; }
 }
 
 @media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
