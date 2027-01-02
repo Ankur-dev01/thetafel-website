@@ -206,11 +206,21 @@ test.describe('marketing home smoke', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
+    // A card comes forward under the mouse and its letters rise, also after a bit of scrolling.
+    await scrollTo(0.5)
+    // Not hover(): that waits until the card stands still, and it always floats a little.
+    const plus = (await page.getByRole('heading', { level: 3, name: 'Plus' }).boundingBox())!
+    await page.mouse.move(plus.x + 20, plus.y + plus.height / 2, { steps: 5 })
+    await expect(plans.nth(1)).toHaveAttribute('style', /z-index: 2/)
+    await expect(plans.nth(1).locator('[data-letter][style*="translate"]')).not.toHaveCount(0)
+    await page.mouse.move(5, 5)
+    await expect(plans.nth(1)).not.toHaveAttribute('style', /z-index: 2/)
+
     // On its way the next section is seen between the walls; once there it is an ordinary section again.
-    await scrollTo(1.2)
+    await scrollTo(1.9)
     await expect(next).toHaveAttribute('style', /polygon/)
     await expect(plansButton).toBeHidden()
-    await scrollTo(1.5)
+    await scrollTo(2.2)
     await expect(next).not.toHaveAttribute('style', /polygon|opacity/)
     await expect(page.getByRole('button', { name: 'Start gratis' }).last()).toBeInViewport({ ratio: 1 })
     await expect(page.locator('header')).toHaveAttribute('data-tone', 'light')

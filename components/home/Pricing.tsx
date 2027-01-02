@@ -18,7 +18,9 @@ import { box, cbox, cx, type Box } from './layout'
 
 /**
  * Pricing. The cards swing open like doors, one after the other, and the light inside their pictures comes on.
- * Every few seconds a light passes through all of them; under the cursor a card tilts and lights up there.
+ * They never lie quite still: they float a little and a light wanders through their pictures. The card under
+ * the cursor comes forward, tilts, lights up there and runs a wave through its letters, its picture moves
+ * behind the glass, and the other cards make room. A tap does the same on a touch screen.
  *
  * The way out goes through the last card. Its picture is a gap of light between two walls: the other cards
  * close, that one grows until it fills the screen, and the walls slide apart. What is behind them is the real
@@ -28,18 +30,21 @@ import { box, cbox, cx, type Box } from './layout'
  * bottom of the screen, so a section that is taller than the screen (on a phone) is first read as usual.
  */
 
-const PINNED = 1.5
-const CLOSE = { from: 0.06, to: 0.34, step: 0.05 } // the other cards, one after the other
-const TEXT = { from: 0.05, to: 0.22 } // the text on the last card goes
-const GROW = { from: 0.2, to: 0.86 }
-const OPEN = { from: 0.78, to: 1.46 }
+const HOLD = 0.7 // all of it just stands there, to read and to play with
+const PINNED = HOLD + 1.5
+const CLOSE = { from: HOLD + 0.06, to: HOLD + 0.34, step: 0.05 } // the other cards, one after the other
+const TEXT = { from: HOLD + 0.05, to: HOLD + 0.22 } // the text on the last card goes
+const GROW = { from: HOLD + 0.2, to: HOLD + 0.86 }
+const OPEN = { from: HOLD + 0.78, to: HOLD + 1.46 }
 
 /** The picture of the last card without its rim, as a part of that card, and its shape (pricing/gate.webp). */
 const GATE = { x: 0, y: 6 / 806, w: 593 / 617, h: 800 / 806, ratio: 800 / 593 }
 /** The gap between the walls as parts of that picture: left and right, and the corners of the light in it. */
 const GAP = { left: 284 / 593, right: 334 / 593, topLeft: 449 / 800, topRight: 413 / 800, bottomRight: 478 / 800, bottomLeft: 465 / 800 }
 
-const WAVE = { every: 6500, lasts: 1500, step: 260 } // ms
+/** How far the walls of the last card part under the cursor, as a part of the picture. */
+const AJAR = 0.05
+const TAP = 1600 // ms a card stays picked up after a tap
 const DOOR_STEP = 150 // ms between two cards that open
 const FRAME = 1000 / 60
 
@@ -47,6 +52,8 @@ const clamp = (x: number, low = 0, high = 1) => Math.min(high, Math.max(low, x))
 const between = (x: number, from: number, to: number) => clamp((x - from) / (to - from))
 const smooth = (x: number) => x * x * (3 - 2 * x)
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2)
+/** From 0 to 1 and back, without ever standing still. */
+const drift = (now: number, seconds: number, phase: number) => Math.sin((now / 1000 / seconds) * 2 * Math.PI + phase)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 const euro = (cents: number) => `€${Math.round(cents / 100)}`
@@ -58,6 +65,8 @@ type CardSpec = {
   wrap: Box
   base: [number, number]
   bg: { src: string; w: number; h: number; box: Box }
+  /** The glass: the part of the picture inside the rim, and how round its corners are. */
+  glass: { box: Box; round: number }
   num: Text & { value: string }
   name: Text
   price: Text
@@ -73,6 +82,7 @@ const CARDS: CardSpec[] = [
     wrap: { x: 54, y: 323.7, w: 312.8 },
     base: [312.8, 397.3],
     bg: { src: '/images/home/pricing-1.png', w: 626, h: 795, box: { x: 0, y: 0, w: 312.8, h: 397.3 } },
+    glass: { box: { x: 0, y: 0, w: 312.8, h: 397.3 }, round: 24 },
     num: { value: '01', box: { x: 29, y: 31, fs: 17 }, color: '#aaaaaa' },
     name: { box: { x: 30, y: 65, fs: 31 }, color: '#ffffff' },
     price: { box: { x: 28, y: 104.8, fs: 62 }, color: '#ffffff' },
@@ -84,6 +94,7 @@ const CARDS: CardSpec[] = [
     wrap: { x: 389.8, y: 323.7, w: 312.8 },
     base: [312.8, 397.4],
     bg: { src: '/images/home/pricing-2.png', w: 626, h: 795, box: { x: 0, y: 0, w: 312.8, h: 397.4 } },
+    glass: { box: { x: 0, y: 0, w: 312.8, h: 397.4 }, round: 24 },
     num: { value: '02', box: { x: 28.2, y: 23, fs: 17 }, color: '#777777' },
     name: { box: { x: 30.2, y: 58.1, fs: 31 }, color: '#111111' },
     price: { box: { x: 27.2, y: 97.8, fs: 62 }, color: '#111111' },
@@ -95,6 +106,7 @@ const CARDS: CardSpec[] = [
     wrap: { x: 725.6, y: 318, w: 321.6 },
     base: [321.6, 408.7],
     bg: { src: '/images/home/pricing-3.png', w: 714, h: 888, box: { x: -17.6, y: -18.6, w: 356.8, h: 443.9 } },
+    glass: { box: { x: 0, y: 0, w: 321.6, h: 408.7 }, round: 29 },
     // #ff9a68/#c9a996 below are picked for contrast against this card's
     // background photo (pricing-3.png), not brand accents — intentionally
     // left off the --tafel-primary-* token ramp.
@@ -110,6 +122,7 @@ const CARDS: CardSpec[] = [
     wrap: { x: 1070.2, y: 320.8, w: 308.7 },
     base: [308.7, 403.1],
     bg: { src: '/images/home/pricing-4.png', w: 617, h: 806, box: { x: 0, y: 0, w: 308.7, h: 403.1 } },
+    glass: { box: { x: 0, y: 3, w: 296.7, h: 400.1 }, round: 24 },
     num: { value: '04', box: { x: 15.8, y: 25.9, fs: 17 }, color: '#aaaaaa' },
     name: { box: { x: 17.8, y: 53, fs: 31 }, color: '#ffffff' },
     price: { box: { x: 16.8, y: 92.7, fs: 58.47 }, color: '#ffffff' },
@@ -124,12 +137,12 @@ function Price({ cents }: { cents: number }) {
   return (
     <>
       <span className={s.srOnly}>{price}</span>
-      <span aria-hidden="true">
-        €
+      <span className={s.letters} data-hover-text="" aria-hidden="true">
+        <span className={s.letter} data-letter="">€</span>
         {[...price.slice(1)].map((figure, i) => {
           const end = 10 + Number(figure) // always a whole turn, also for a 0
           return (
-            <span key={i} className={s.figure} style={{ '--end': end, '--n': i } as CSSProperties}>
+            <span key={i} className={cx(s.letter, s.figure)} data-letter="" style={{ '--end': end, '--n': i } as CSSProperties}>
               <span className={s.hold}>{figure}</span>
               <span className={s.reel} data-reel={end}>{Array.from({ length: end + 1 }, (_, n) => <span key={n}>{n % 10}</span>)}</span>
             </span>
@@ -179,6 +192,8 @@ export default function Pricing() {
       element: element as HTMLElement,
       card: element.firstElementChild as HTMLElement,
       lit: element.querySelector<HTMLElement>('[data-lit]')!,
+      inside: element.querySelector<HTMLElement>('[data-inside]')!,
+      edge: element.querySelector<HTMLElement>('[data-edge]')!,
       reels: [...element.querySelectorAll<HTMLElement>('[data-reel]')],
       rolledAt: 0,
       open: false,
@@ -186,7 +201,8 @@ export default function Pricing() {
       tiltX: spring(),
       tiltY: spring(),
       lift: spring(),
-      away: spring(), // turns a little towards the card that is picked up
+      away: spring(), // makes room for the card that is picked up
+      back: spring(), // and steps back into the dark
       lightX: spring(0.5),
       lightY: spring(0.5),
       near: spring(),
@@ -201,8 +217,8 @@ export default function Pricing() {
     let scrolled = -9
     let scrolledAt = -1e4
     let openedAt = 0
-    let waveAt = 0
     let landed = false
+    let tapped = 0 // the timer that puts a tapped card down again
     let mouse: { x: number; y: number; on: Element | null } | null = null
 
     /* ---------- The way out ---------- */
@@ -228,6 +244,10 @@ export default function Pricing() {
       const left = mix(gapLeft, -4, open)
       const right = mix(gapRight, vw + 4, open)
       gate.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(width / full.w).toFixed(5)})`
+      // It starts with the round corners of the card.
+      const round = 1 - between(grow, 0, 0.35)
+      gate.style.borderRadius = round ? `${(round * full.w * 0.081).toFixed(1)}px` : ''
+      gate.style.overflow = round ? 'hidden' : ''
       leftWall.style.transform = `translateX(${(((left - gapLeft) * full.w) / width).toFixed(2)}px)`
       rightWall.style.transform = `translateX(${(((right - gapRight) * full.w) / width).toFixed(2)}px)`
 
@@ -276,6 +296,12 @@ export default function Pricing() {
 
     /* ---------- The cards ---------- */
 
+    /** Only while the section is on the screen do the cards float. */
+    const onScreen = () => {
+      const bounds = track.getBoundingClientRect()
+      return bounds.top < screen * 1.1 && bounds.bottom > 0
+    }
+
     const roll = (one: (typeof cards)[number], now: number) => {
       if (now - one.rolledAt < 1700) return
       one.rolledAt = now
@@ -298,6 +324,7 @@ export default function Pricing() {
       // Far away keyboards and cursors should not find what cannot be seen.
       foot.style.visibility = away === 1 ? 'hidden' : ''
       pin.toggleAttribute('data-asleep', away > 0)
+      const calm = 1 - between(scrolled, HOLD - 0.15, CLOSE.from) // they stop floating before they close
 
       cards.forEach((one, i) => {
         // A card opens as soon as it is well on the screen, and never two at the same time.
@@ -307,7 +334,6 @@ export default function Pricing() {
           one.rolledAt = now
           openedAt = now
           one.element.removeAttribute('data-dark')
-          if (i === LAST) waveAt = now + 2600
         } else if (one.open && top > screen * 1.05) {
           one.open = false
           one.element.setAttribute('data-dark', '')
@@ -319,10 +345,11 @@ export default function Pricing() {
         const mx = bounds && mouse ? clamp((mouse.x - bounds.left) / bounds.width) : 0.5
         const my = bounds && mouse ? clamp((mouse.y - bounds.top) / bounds.height) : 0.5
         move(one.door, one.open ? 1 : 0, 0.022, 0.87, 0.0005)
-        move(one.tiltX, (0.5 - my) * 15, 0.09, 0.78, 0.01)
-        move(one.tiltY, (mx - 0.5) * 19, 0.09, 0.78, 0.01)
+        move(one.tiltX, (0.5 - my) * 24, 0.09, 0.78, 0.01)
+        move(one.tiltY, (mx - 0.5) * 32, 0.09, 0.78, 0.01)
         move(one.lift, hot ? 1 : 0, 0.09, 0.76, 0.001)
         move(one.away, row && over >= 0 && !hot ? Math.sign(i - over) : 0, 0.07, 0.78, 0.001)
+        move(one.back, over >= 0 && !hot ? 1 : 0, 0.07, 0.78, 0.001)
         move(one.lightX, hot ? mx : 0.5, 0.14, 0.72, 0.001)
         move(one.lightY, hot ? my : 0.5, 0.14, 0.72, 0.001)
         move(one.near, hot ? 1 : 0, 0.1, 0.76, 0.001)
@@ -332,45 +359,44 @@ export default function Pricing() {
         const door = one.door.at * (1 - shut)
         const width = one.element.offsetWidth
         const lift = one.lift.at
-        one.card.style.transform = door > 0.9995 && !lift && !one.away.at && !one.tiltX.at && !one.tiltY.at && !one.door.speed
-          ? ''
-          : `perspective(${(width * 3.4).toFixed(0)}px) translate3d(${(one.away.at * width * 0.02).toFixed(2)}px, ${(-lift * width * 0.03).toFixed(2)}px, ${(lift * width * 0.05).toFixed(1)}px) ` +
-            `translateX(-50%) rotateY(${((door - 1) * 104).toFixed(2)}deg) translateX(50%) rotateX(${one.tiltX.at.toFixed(2)}deg) rotateY(${(one.tiltY.at + one.away.at * 5).toFixed(2)}deg)`
+        const near = clamp(one.near.at)
+        const float = calm * smooth(door > 0 ? Math.min(1, door) : 0) * (1 - near * 0.8)
+        const up = float * drift(now, 6.4, -i * 1.1) * 0.02 - lift * 0.05
+        const nod = one.tiltX.at + float * drift(now, 7.9, i * 1.7) * 2.2
+        const turn = one.tiltY.at + one.away.at * 7 + float * drift(now, 9.3, 1 - i * 1.3) * 4.5
+        one.card.style.transform =
+          `perspective(${(width * 3.4).toFixed(0)}px) translate3d(${(one.away.at * width * 0.055).toFixed(2)}px, ${(up * width).toFixed(2)}px, ${((lift * (row ? 0.3 : 0.14) - one.back.at * 0.16) * width).toFixed(1)}px) ` +
+          `translateX(-50%) rotateY(${((door - 1) * 104).toFixed(2)}deg) translateX(50%) rotateX(${nod.toFixed(2)}deg) rotateY(${turn.toFixed(2)}deg)`
+        one.element.style.zIndex = lift > 0.05 ? '2' : ''
+        one.card.style.setProperty('--lift', clamp(lift).toFixed(3))
         one.card.style.setProperty('--deep', clamp(door * 2 - 1).toFixed(3))
         // The last one is now the picture that grows (drawExit).
-        one.card.style.opacity = i === LAST && scrolled > GROW.from ? '0' : `${clamp(door * 5)}`
+        one.card.style.opacity = i === LAST && scrolled > GROW.from ? '0' : `${(clamp(door * 5) * (1 - clamp(one.back.at) * 0.45)).toFixed(3)}`
 
-        // The light in the picture: where the cursor is, or the wave that passes through all the cards.
-        const wave = waveAt ? (now - waveAt - i * WAVE.step) / WAVE.lasts : -1
-        const passing = wave > 0 && wave < 1 && !shut ? Math.sin(Math.PI * wave) * (1 - clamp(one.near.at)) : 0
-        const power = Math.max(clamp(one.near.at), passing)
-        one.lit.style.opacity = power.toFixed(3)
-        if (power > 0) {
-          const lx = passing ? mix(-0.2, 1.2, wave) : one.lightX.at
-          const ly = passing ? mix(0.95, 0.25, wave) : one.lightY.at
-          one.lit.style.setProperty('--lx', `${(lx * 100).toFixed(1)}%`)
-          one.lit.style.setProperty('--ly', `${(ly * 100).toFixed(1)}%`)
-        }
+        // The picture moves behind the glass, against the cursor, and in the last one the walls part.
+        const shift = (at: number) => ((0.5 - at) * 9 * near).toFixed(2)
+        one.inside.style.transform = `translate(${shift(one.lightX.at)}%, ${shift(one.lightY.at)}%) scale(${(1.001 + near * 0.13 + float * 0.02 * (1 + drift(now, 8.3, i))).toFixed(4)})`
+        if (i === LAST) one.card.style.setProperty('--ajar', (near * AJAR).toFixed(4))
+
+        // The light in it is where the cursor is, and otherwise wanders about.
+        const wander = float * (0.5 + 0.3 * drift(now, 5.3, i * 2.1))
+        const lx = `${(mix(0.5 + 0.42 * drift(now, 11, i * 1.9), one.lightX.at, near) * 100).toFixed(1)}%`
+        const ly = `${(mix(0.55 + 0.4 * drift(now, 7.3, i * 2.7), one.lightY.at, near) * 100).toFixed(1)}%`
+        one.lit.style.opacity = Math.max(near, wander).toFixed(3)
+        one.edge.style.opacity = near.toFixed(3)
+        one.card.style.setProperty('--lx', lx)
+        one.card.style.setProperty('--ly', ly)
       })
       const last = cards[LAST].element
       last.style.setProperty('--text', `${1 - between(scrolled, TEXT.from, TEXT.to)}`)
-      if (waveAt && now >= waveAt) {
-        if (now - waveAt < WAVE.lasts + LAST * WAVE.step) busy = true
-        else waveAt = now + WAVE.every
-      }
       drawExit()
-      return busy
+      return busy || (calm > 0 && onScreen())
     }
 
     /* ---------- Running it ---------- */
 
     let frame = 0
-    let timer = 0
     let last = 0
-    const near = () => {
-      const bounds = track.getBoundingClientRect()
-      return bounds.top < screen * 1.1 && bounds.bottom > 0
-    }
     const tick = (now: number) => {
       // Fixed steps, so the springs feel the same on a 60 Hz and a 120 Hz screen.
       const steps = Math.min(4, Math.floor((now - last) / FRAME + 0.1))
@@ -380,12 +406,6 @@ export default function Pricing() {
       }
       last = Math.max(last + steps * FRAME, now - FRAME)
       frame = draw(steps, now) || now - scrolledAt < 120 ? requestAnimationFrame(tick) : 0
-      if (!frame) rest(now)
-    }
-    /** Nothing moves until the next wave of light. */
-    const rest = (now: number) => {
-      window.clearTimeout(timer)
-      if (waveAt && near()) timer = window.setTimeout(wake, Math.max(0, waveAt - now) + 20)
     }
     const wake = () => {
       if (frame) return
@@ -433,13 +453,28 @@ export default function Pricing() {
     }
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
-      const on = (e.target as Element).closest('[data-plan]')
+      pick(e, (e.target as Element).closest('[data-plan]'))
+    }
+    /** The card under the cursor: its figures roll and a wave runs through its letters. */
+    const pick = (e: PointerEvent, on: Element | null) => {
       const one = on !== mouse?.on && cards.find((card) => card.element === on)
-      if (one && one.open) roll(one, performance.now())
+      if (one && one.open && scrolled < CLOSE.from) {
+        roll(one, performance.now())
+        sweep(one.element)
+      }
       mouse = { x: e.clientX, y: e.clientY, on }
       wake()
     }
-    const onLeave = () => {
+    const onTap = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return
+      const on = (e.target as Element).closest('[data-plan]')
+      if (!on) return
+      pick(e, on)
+      window.clearTimeout(tapped)
+      tapped = window.setTimeout(onLeave, TAP)
+    }
+    const onLeave = (e?: PointerEvent) => {
+      if (e && e.pointerType !== 'mouse') return
       mouse = null
       wake()
     }
@@ -452,13 +487,15 @@ export default function Pricing() {
     window.addEventListener('scroll', onScroll, { passive: true })
     pin.addEventListener('pointermove', onMove)
     pin.addEventListener('pointerleave', onLeave)
+    pin.addEventListener('click', onTap)
     return () => {
       cancelAnimationFrame(frame)
-      window.clearTimeout(timer)
+      window.clearTimeout(tapped)
       observer.disconnect()
       window.removeEventListener('scroll', onScroll)
       pin.removeEventListener('pointermove', onMove)
       pin.removeEventListener('pointerleave', onLeave)
+      pin.removeEventListener('click', onTap)
       track.style.removeProperty('--tall')
       head.style.opacity = head.style.translate = foot.style.opacity = foot.style.translate = foot.style.visibility = ''
       pin.removeAttribute('data-asleep')
@@ -467,14 +504,15 @@ export default function Pricing() {
       for (const one of cards) {
         one.element.removeAttribute('data-dark')
         one.element.style.removeProperty('--text')
-        one.card.style.transform = one.card.style.opacity = ''
-        one.card.style.removeProperty('--deep')
-        one.lit.style.opacity = ''
+        one.element.style.zIndex = ''
+        one.card.style.transform = one.card.style.opacity = one.inside.style.transform = one.lit.style.opacity = one.edge.style.opacity = ''
+        for (const name of ['--deep', '--lift', '--ajar', '--lx', '--ly']) one.card.style.removeProperty(name)
       }
     }
   }, [still, locale])
 
   const text = (value: string) => <HoverText split={split}>{value}</HoverText>
+  const small = (value: string) => <HoverText split={split} small>{value}</HoverText>
 
   return (
     <section ref={trackRef} id="pricing" className={s.track}>
@@ -486,7 +524,7 @@ export default function Pricing() {
               className={cx(h.abs, h.t, h.pricingEyebrow, h.rv, headingIn && h.rvIn)}
               style={box({ x: 220, y: 94.4, w: 1000, fs: 19.3 }, rv({ ty: 16 }))}
             >
-              {t('eyebrow')}
+              {text(t('eyebrow'))}
             </p>
             <h2
               ref={titleRef}
@@ -514,18 +552,27 @@ export default function Pricing() {
                   sizes="(max-width: 1199px) 50vw, 360px"
                 />
               )
+              const behind = { ...card.bg.box, x: (card.bg.box.x ?? 0) - (card.glass.box.x ?? 0), y: (card.bg.box.y ?? 0) - (card.glass.box.y ?? 0) }
               return (
                 <div key={card.key} className={cx(h.abs, h.priceWrap, s.plan, s[card.key])} style={box(card.wrap)} data-plan="">
                   <div
                     className={cx(h.priceCard, s.card)}
                     style={{ '--base': card.base[0], '--ar': `${card.base[0]} / ${card.base[1]}` } as CSSProperties}
                   >
-                    <div className={cx(h.ca, s.picture)} style={cbox(card.bg.box)}>{picture}</div>
-                    {/* The same picture with its light turned up, seen only where the light is. */}
-                    <div className={cx(h.ca, s.lit)} style={cbox(card.bg.box)} data-lit="">{picture}</div>
+                    {/* The rim; the last card has none that is worth keeping. */}
+                    {card.key !== 'enterprise' && <div className={cx(h.ca, s.picture)} style={cbox(card.bg.box)}>{picture}</div>}
+                    <div className={cx(h.ca, s.glass)} style={cbox(card.glass.box, { '--round': card.glass.round } as CSSProperties)}>
+                      <div className={s.inside} data-inside="">
+                        <div className={cx(h.ca, s.picture)} style={cbox(behind)}>{picture}</div>
+                        {/* The same picture with its light turned up, seen only where the light is. */}
+                        <div className={cx(h.ca, s.lit)} style={cbox(behind)} data-lit="">{picture}</div>
+                        {card.key === 'enterprise' && <><div className={s.slit} /><div className={s.leftAjar} /><div className={s.rightAjar} /></>}
+                      </div>
+                    </div>
+                    <div className={cx(h.ca, s.edge)} style={cbox(card.glass.box, { '--round': card.glass.round } as CSSProperties)} data-edge="" />
                     {card.key === 'premium' && <div className={s.ring}><div /></div>}
                     <p className={cx(h.ca, h.ct, h.priceNum, s.text)} style={cbox(card.num.box, { color: card.num.color })}>
-                      {card.num.value}
+                      {small(card.num.value)}
                     </p>
                     <h3 className={cx(h.ca, h.ct, h.priceName, s.text)} style={cbox(card.name.box, { color: card.name.color })}>
                       {text(t(card.key))}
@@ -535,13 +582,13 @@ export default function Pricing() {
                     </p>
                     {card.note && (
                       <p className={cx(h.ca, h.ct, h.priceNote, s.text)} style={cbox(card.note.box, { color: card.note.color })} data-testid={`price-note-${card.key}`}>
-                        {text(t('priceNote'))}
+                        {small(t('priceNote'))}
                       </p>
                     )}
                     <p className={cx(h.ca, h.ct, h.priceTags, s.text)} style={cbox(card.tags.box, { color: card.tags.color })}>
-                      {text(t(`${card.key}Tag1`))} {text(t(`${card.key}Tag2`))}
+                      {small(t(`${card.key}Tag1`))} {small(t(`${card.key}Tag2`))}
                     </p>
-                    {card.badge && <span className={cx(h.ca, h.priceBadge, s.badge)} style={cbox(card.badge)}>{t('mostPopular')}</span>}
+                    {card.badge && <span className={cx(h.ca, h.priceBadge, s.badge)} style={cbox(card.badge)}>{small(t('mostPopular'))}</span>}
                   </div>
                 </div>
               )
