@@ -6,13 +6,15 @@
 
 type Box = { left: number; right: number; top: number; bottom: number }
 type Point = { x: number; y: number }
-type Table = Point & { chairs: number; size: number; angle: number; light: number; rest: number }
+type Table = Point & { chairs: number; size: number; angle: number; ink: string; light: number; rest: number }
 type Wave = Point & { time: number; strength: number }
 type Label = Point & { time: number; text: string }
 
 const REACH = 210 // px around the cursor in which tables light up
 /** How visible a table is: on its own, and how much the cursor adds. Low, so the text stays in charge. */
 const SHOWN = { rest: 0.07, lit: 0.5 }
+/** Light tables on the dark part of the background, dark ones on the white part; halfway they blend. */
+const INK = { light: [255, 240, 220], dark: [150, 48, 0], from: 0.34, to: 0.56 }
 const WAVE = { speed: 820, width: 95, lasts: 1.8 }
 const LABEL = { lasts: 1.25, most: 7, rest: 1.6 }
 const TURN = Math.PI * 2
@@ -48,8 +50,10 @@ export function createFloor(canvas: HTMLCanvasElement) {
         const chance = Math.abs(Math.sin(row * 12.9 + column * 78.2) * 43758.5) % 1
         const at = { x: x + Math.sin(chance * 40) * stepX * 0.17, y: y + Math.cos(chance * 57) * stepX * 0.17 }
         if (quiet.some((box) => at.x > box.left - 34 && at.x < box.right + 34 && at.y > box.top - 30 && at.y < box.bottom + 30)) continue
+        const mix = smooth(between(at.y / h, INK.from, INK.to))
         tables.push({
           ...at,
+          ink: INK.dark.map((value, i) => Math.round(value + (INK.light[i] - value) * mix)).join(', '),
           chairs: chance < 0.3 ? 2 : chance < 0.85 ? 4 : 6,
           size: clamp(w / 1400, 0.85, 1.05),
           angle: chance * TURN,
@@ -100,12 +104,12 @@ export function createFloor(canvas: HTMLCanvasElement) {
       ctx.save()
       ctx.translate(table.x, table.y)
       ctx.rotate(table.angle + light * 1.2)
-      ctx.strokeStyle = `rgba(255, 240, 220, ${SHOWN.rest + SHOWN.lit * light})`
+      ctx.strokeStyle = `rgba(${table.ink}, ${SHOWN.rest + SHOWN.lit * light})`
       ctx.lineWidth = 1.5
       ctx.beginPath()
       ctx.arc(0, 0, radius, 0, TURN)
       if (light > 0.02) {
-        ctx.fillStyle = `rgba(255, 238, 212, ${SHOWN.lit * light})`
+        ctx.fillStyle = `rgba(${table.ink}, ${SHOWN.lit * light})`
         ctx.fill()
       }
       ctx.stroke()

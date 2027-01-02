@@ -2,15 +2,21 @@
 
 .root { --card: 300px; position: absolute; inset: 0; overflow: hidden; }
 
-.glow { position: absolute; inset: -60% 0 0; }
+/* The brandbook's gradient, top to bottom: white, the orange tints, orange, the deep reds, black. */
+.glow { position: absolute; inset: 0; }
 .glow > div {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(255, 246, 236, 0) 0%, #ffd5a7 18%, #ff8d34 37.5%, #e84f03 64%, #5d1d02 86%, #111 100%);
+  background: linear-gradient(
+    180deg,
+    #fff 0%, #fffaf3 12%, #ffeed9 22%, #ffd9b0 31%, #ffbb7a 39%, #ff9a4a 46.5%, #ff7a1f 53.5%, #ee5a08 60.5%,
+    #cf3f04 67.5%, #a12a04 74.5%, #701a05 81.5%, #471106 87.5%, #290b06 92.5%, #190907 96.5%, #120907 100%
+  );
   transition: transform 1.3s var(--ease);
 }
-/* More black below, for when the gradient moves up. */
-.glow > div::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 -20%; background: #111; }
+/* A soft edge above for when it comes up, and more black below for when it moves on. */
+.glow > div::before { content: ''; position: absolute; inset: -40% 0 calc(100% - 1px); background: linear-gradient(rgba(255, 255, 255, 0), #fff); }
+.glow > div::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 -20%; background: #120907; }
 
 .floor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
@@ -27,11 +33,11 @@
 
 /* ---------- Text ---------- */
 
-.head { grid-area: head; position: relative; z-index: 2; }
+.head { --hot: #e84f03; grid-area: head; position: relative; z-index: 2; color: #160a04; }
 
 .head h2 {
   margin: 0;
-  color: #fff;
+  color: inherit;
   font-family: inherit;
   font-size: clamp(46px, min(6.3vw, 12svh), 100px);
   font-weight: 400;

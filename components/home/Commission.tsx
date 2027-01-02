@@ -28,9 +28,9 @@ const AWAKE = { from: 2.4, to: 9.8 } // outside this there is nothing to draw
 const FEE = 2
 const CARDS = [
   { key: 'table', guests: 4, darker: 0 },
-  { key: 'evening', guests: 30, darker: 3.1 },
-  { key: 'month', guests: 30 * 26, darker: 6.8 },
-  { key: 'year', guests: 30 * 26 * 12, darker: 11.2 },
+  { key: 'evening', guests: 30, darker: 1.6 },
+  { key: 'month', guests: 30 * 26, darker: 3.4 },
+  { key: 'year', guests: 30 * 26 * 12, darker: 5.4 },
   { key: 'ours', guests: 0, darker: 0 },
 ] as const
 const LAST = CARDS.length - 1
