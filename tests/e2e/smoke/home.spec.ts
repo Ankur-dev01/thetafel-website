@@ -116,6 +116,36 @@ test.describe('marketing home smoke', () => {
     await expect(bar).toHaveAttribute('d', '')
   })
 
+  test('guest list: the cards stand up and can be used, and the sheet grows into the next section', async ({ page }) => {
+    await page.goto('/')
+    const scrollTo = (screens: number, id = 'how-it-works') =>
+      page.evaluate(([n, target]) => {
+        const element = document.getElementById(target as string)!
+        window.scrollTo({ top: element.offsetTop + Number(n) * window.innerHeight, behavior: 'instant' })
+      }, [screens, id] as const)
+    const cards = page.getByTestId('guest-cards').locator('article')
+    const next = page.locator('#how-it-works')
+    await expect(page.getByRole('heading', { level: 2, name: 'Je gastenlijst blijft van jou.' })).toHaveCount(1)
+
+    await scrollTo(-1.3)
+    for (const card of await cards.all()) await expect(card).toHaveAttribute('data-up', '')
+    await expect(page.getByText('Laatste bezoek, vrijdag 18 december')).toBeVisible()
+    await page.getByRole('button', { name: 'Toon het bezoek op zaterdag 14 juni' }).click()
+    await expect(page.getByText('Een tafel voor vier')).toBeVisible()
+    await page.getByRole('button', { name: 'Gastenlijst exporteren' }).click()
+    await expect(page.getByTestId('guest-cards').getByRole('status')).toHaveText('Gastenlijst geëxporteerd')
+    await expect(page.getByTestId('guest-cards').getByRole('status')).toHaveText('')
+
+    // On its way the next section is the sheet of paper; once there it is an ordinary section again.
+    await scrollTo(-0.4)
+    await expect(next).toHaveAttribute('style', /perspective/)
+    await scrollTo(0)
+    await expect(next).not.toHaveAttribute('style', /perspective|opacity/)
+    await expect(next.getByRole('heading', { level: 2 })).toBeInViewport()
+    await scrollTo(-1.3)
+    await expect(cards.last()).toHaveAttribute('data-up', '')
+  })
+
   test('hero: letters rise under the mouse and settle again, and the headline stays readable', async ({ page }) => {
     await page.goto('/')
     const title = page.getByRole('heading', { level: 1, name: 'Je hele zaak in één hand' })
