@@ -6,11 +6,13 @@
 
 type Box = { left: number; right: number; top: number; bottom: number }
 type Point = { x: number; y: number }
-type Table = Point & { chairs: number; size: number; angle: number; light: number; rest: number; quiet: boolean }
+type Table = Point & { chairs: number; size: number; angle: number; light: number; rest: number }
 type Wave = Point & { time: number; strength: number }
 type Label = Point & { time: number; text: string }
 
-const REACH = 165 // px around the cursor in which tables light up
+const REACH = 210 // px around the cursor in which tables light up
+/** How visible a table is: on its own, and how much the cursor adds. Low, so the text stays in charge. */
+const SHOWN = { rest: 0.07, lit: 0.5 }
 const WAVE = { speed: 820, width: 95, lasts: 1.8 }
 const LABEL = { lasts: 1.25, most: 7, rest: 1.6 }
 const TURN = Math.PI * 2
@@ -30,7 +32,7 @@ export function createFloor(canvas: HTMLCanvasElement) {
   let waves: Wave[] = []
   let labels: Label[] = []
 
-  /** Spreads the tables. Inside `quiet` (texts and cards) they stay faint and get no label. */
+  /** Spreads a few tables over the floor, and none inside `quiet` (texts and cards). */
   const layout = (w: number, h: number, quiet: Box[]) => {
     width = w
     height = h
@@ -38,21 +40,21 @@ export function createFloor(canvas: HTMLCanvasElement) {
     canvas.width = Math.round(w * density)
     canvas.height = Math.round(h * density)
     ctx?.setTransform(density, 0, 0, density, 0, 0)
-    const stepX = clamp(w / 15, 70, 104)
+    const stepX = clamp(w / 10, 116, 170)
     const stepY = stepX * 0.86
     tables = []
     for (let row = 0, y = stepY / 2; y < h + stepY / 2; y += stepY, row++) {
       for (let column = 0, x = row % 2 ? stepX : stepX / 2; x < w + stepX / 2; x += stepX, column++) {
         const chance = Math.abs(Math.sin(row * 12.9 + column * 78.2) * 43758.5) % 1
         const at = { x: x + Math.sin(chance * 40) * stepX * 0.17, y: y + Math.cos(chance * 57) * stepX * 0.17 }
+        if (quiet.some((box) => at.x > box.left - 34 && at.x < box.right + 34 && at.y > box.top - 30 && at.y < box.bottom + 30)) continue
         tables.push({
           ...at,
           chairs: chance < 0.3 ? 2 : chance < 0.85 ? 4 : 6,
-          size: clamp(stepX / 96, 0.8, 1.05),
+          size: clamp(w / 1400, 0.85, 1.05),
           angle: chance * TURN,
           light: 0,
           rest: 0,
-          quiet: quiet.some((box) => at.x > box.left - 26 && at.x < box.right + 26 && at.y > box.top - 22 && at.y < box.bottom + 22),
         })
       }
     }
@@ -81,7 +83,7 @@ export function createFloor(canvas: HTMLCanvasElement) {
         const distance = Math.abs(Math.hypot(table.x - one.x, table.y - one.y) - one.time * WAVE.speed) / WAVE.width
         if (distance < 1) goal = Math.max(goal, smooth(1 - distance) * one.strength * (1 - one.time / WAVE.lasts))
       }
-      goal = Math.min(goal, table.quiet ? 0.22 : 1)
+      goal = Math.min(goal, 1)
       const before = table.light
       // Quick to light up, slow to go out, so the cursor leaves a trail.
       table.light += (goal - table.light) * (1 - Math.exp(-dt * (goal > table.light ? 13 : 1.7)))
@@ -89,7 +91,7 @@ export function createFloor(canvas: HTMLCanvasElement) {
       else busy = true
       table.rest -= dt
       const light = table.light
-      if (cursor && !table.quiet && light > 0.62 && before <= 0.62 && table.rest <= 0 && labels.length < LABEL.most) {
+      if (cursor && light > 0.62 && before <= 0.62 && table.rest <= 0 && labels.length < LABEL.most) {
         table.rest = LABEL.rest
         labels.push({ x: table.x, y: table.y, time: 0, text: price(table.chairs) })
       }
@@ -98,12 +100,12 @@ export function createFloor(canvas: HTMLCanvasElement) {
       ctx.save()
       ctx.translate(table.x, table.y)
       ctx.rotate(table.angle + light * 1.2)
-      ctx.strokeStyle = `rgba(255, 240, 220, ${(table.quiet ? 0.05 : 0.15) + 0.8 * light})`
+      ctx.strokeStyle = `rgba(255, 240, 220, ${SHOWN.rest + SHOWN.lit * light})`
       ctx.lineWidth = 1.5
       ctx.beginPath()
       ctx.arc(0, 0, radius, 0, TURN)
       if (light > 0.02) {
-        ctx.fillStyle = `rgba(255, 238, 212, ${light * 0.92})`
+        ctx.fillStyle = `rgba(255, 238, 212, ${SHOWN.lit * light})`
         ctx.fill()
       }
       ctx.stroke()
