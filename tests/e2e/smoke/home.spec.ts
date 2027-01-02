@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures/base'
-import { switchToEnglish } from '../fixtures/locale'
+import { callUpNav, switchToEnglish } from '../fixtures/locale'
 
 test.describe('marketing home smoke', () => {
   test('Dutch home renders and locale toggles to English', async ({ page }) => {
@@ -46,6 +46,31 @@ test.describe('marketing home smoke', () => {
     await expect(risen).toHaveCount(0)
   })
 
+  test('navbar: comes while scrolling, leaves when the page rests, and comes for the mouse and the keyboard', async ({ page }) => {
+    await page.goto('/')
+    const shown = page.locator('header[data-in]')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.mouse.move(640, 500)
+    await expect(shown).toHaveCount(0)
+
+    await expect(async () => {
+      await page.mouse.wheel(0, 100)
+      await expect(shown).toHaveCount(1, { timeout: 1000 })
+    }).toPass()
+    await expect(shown).toHaveCount(0)
+
+    await page.mouse.move(640, 30, { steps: 3 })
+    await expect(shown).toHaveCount(1)
+    await page.mouse.move(640, 500)
+    await expect(shown).toHaveCount(0)
+
+    await page.keyboard.press('Tab')
+    await expect(shown).toHaveCount(1)
+    // It stays for as long as the focus is in it.
+    await page.waitForTimeout(2500)
+    await expect(shown).toHaveCount(1)
+  })
+
   for (const [name, width, height] of [['phone', 390, 844], ['phone sideways', 844, 390], ['tablet', 768, 1024]] as const) {
     test(`hero fits a ${name} and the menu opens`, async ({ page }) => {
       await page.setViewportSize({ width, height })
@@ -53,6 +78,7 @@ test.describe('marketing home smoke', () => {
       await expect(page.getByRole('link', { name: 'Bekijk prijzen' })).toBeInViewport({ ratio: 1 })
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 
+      await callUpNav(page)
       await page.getByRole('button', { name: 'Menu', exact: true }).click()
       await expect(page.getByRole('navigation', { name: 'Menu' }).getByRole('button', { name: 'Plan een gesprek' })).toBeVisible()
       await page.keyboard.press('Escape')

@@ -1,38 +1,68 @@
-/* Header: a floating glass pill. Every item keeps the same 14px from the pill's edge, the logo gets
- * an optical 30px. */
+/* Header: glass pills that only exist while the page moves. The glass is one layer whose outline is
+ * drawn as liquid (liquid.ts, useScrollNav.ts); the islands on top of it hold the contents.
+ * data-in: contents shown. data-tone: what the page behind it looks like. */
 
 .nav {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --gut: max(20px, calc((100vw - 1180px) / 2));
+  --top: 18px;
+  --h: 52px;
+  --text: #fff;
+  --tint: rgba(22, 12, 8, 0.42);
+  --rim: rgba(255, 255, 255, 0.16);
   position: fixed;
   z-index: 200;
-  top: 20px;
-  left: var(--gut);
-  right: var(--gut);
-  height: 72px;
-  padding: 0 14px 0 30px;
-  border-radius: 36px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  background: rgba(16, 10, 7, 0.42);
-  color: #fff;
+  inset: 0 0 auto;
+  padding-top: var(--top);
+  display: flex;
+  justify-content: center;
+  color: var(--text);
   font-family: var(--font-jost), sans-serif;
   font-size: 15px;
   line-height: 1.5;
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  backdrop-filter: blur(22px) saturate(1.2);
-  transition: background-color 0.5s;
+  pointer-events: none;
 }
 
-.nav.solid { background: rgba(16, 16, 16, 0.9); }
+.nav[data-tone='light'] {
+  --text: #101010;
+  --tint: rgba(255, 255, 255, 0.5);
+  --rim: rgba(16, 16, 16, 0.1);
+}
 
 .nav a:focus-visible,
-.nav button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.nav button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
-.logo { justify-self: start; color: #fff; }
-.logoSvg { display: block; width: auto; height: 25px; overflow: visible; }
-.logoSvg path { transition: transform 0.5s var(--ease); }
+.bar { position: relative; display: flex; gap: 8px; }
+
+.glass, .rim {
+  position: absolute;
+  left: -24px;
+  top: calc(var(--top) * -1);
+  width: calc(100% + 48px);
+  height: calc(100% + var(--top) + 24px);
+  visibility: hidden;
+}
+
+.glass {
+  background: var(--tint);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  transition: background-color 0.4s;
+}
+
+/* The drop falls glowing orange and cools into glass while it runs out. */
+.glass::before { content: ''; position: absolute; inset: 0; background: #ff6e0d; opacity: var(--glow, 0); }
+
+.rim path { fill: none; stroke: var(--rim); stroke-width: 1.5px; transition: stroke 0.4s; }
+
+/* ---------- Islands ---------- */
+
+.island { position: relative; display: flex; align-items: center; height: var(--h); }
+.nav[data-in] .island { pointer-events: auto; }
+
+.brand { padding: 0 24px; }
+.logo { display: block; color: inherit; }
+.logoSvg { display: block; width: auto; height: 23px; overflow: visible; }
+.logoSvg path { transition: transform 0.6s var(--ease), opacity 0.25s; }
 
 .srOnly {
   position: absolute;
@@ -46,9 +76,7 @@
   border: 0;
 }
 
-/* ---------- Links ---------- */
-
-.links { display: flex; gap: 4px; }
+.links { padding: 0 6px; }
 
 .link {
   position: relative;
@@ -59,29 +87,26 @@
   border: 0;
   border-radius: 20px;
   background: none;
-  color: rgba(255, 255, 255, 0.86);
+  color: inherit;
   font: inherit;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s;
 }
 
-.link:hover, .link:focus-visible { color: #fff; }
-
-.actions { display: flex; align-items: center; justify-content: flex-end; }
-.actions .link { padding: 0 13px; }
-.actions .call { height: 44px; margin-left: 14px; padding: 0 22px; font-size: 15px; }
+.actions { padding: 0 6px; }
+.actions .link { padding: 0 14px; }
+.actions .call { height: 40px; margin-left: 6px; padding: 0 20px; font-size: 15px; }
+.nav[data-tone='light'] .actions .call:not(:hover) { background-color: #101010; color: #fff; }
 
 .glide {
   position: absolute;
-  top: 16px;
+  top: calc(var(--top) + 6px);
   left: 0;
   right: 0;
   height: 40px;
   border-radius: 20px;
   overflow: hidden;
-  pointer-events: none;
 }
 
 .glide::before {
@@ -105,6 +130,8 @@
 .letters i { position: relative; display: block; font-style: normal; transition: transform 0.48s var(--ease) calc(var(--i) * 16ms); }
 .letters i::after { content: attr(data-x); position: absolute; left: 0; top: 40px; color: #fff; }
 
+.pop { display: block; transition: transform 0.5s var(--ease), opacity 0.2s; }
+
 @media (hover: hover) {
   .link:hover .letters i { transform: translateY(-40px); }
   .logo:hover path:nth-child(1) { transform: translateY(-2.4px); }
@@ -112,62 +139,72 @@
   .logo:hover path:nth-child(3) { transform: translate(-1.1px, 0.5px); }
 }
 
-/* ---------- Load-in, once ---------- */
+/* ---------- Contents before and after: letters roll away, the logo comes apart ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  .nav { animation: navIn 0.9s var(--ease) backwards; }
-}
-
-@keyframes navIn { from { opacity: 0; transform: translateY(14px); } }
+.nav:not([data-in]) .letters i { transform: translateY(40px); transition-duration: 0.24s; transition-delay: 0s; }
+.nav:not([data-in]) .logoSvg path { opacity: 0; transition-duration: 0.22s; }
+.nav:not([data-in]) .logoSvg path:nth-child(1) { transform: translateY(-16px); }
+.nav:not([data-in]) .logoSvg path:nth-child(2) { transform: translate(14px, 8px); }
+.nav:not([data-in]) .logoSvg path:nth-child(3) { transform: translate(-14px, 8px); }
+.nav:not([data-in]) .logoSvg path:nth-child(4) { transform: translateX(-12px); }
+.nav:not([data-in]) .pop { transform: scale(0.5); opacity: 0; transition-duration: 0.2s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav, .glide, .glide::before, .letters i, .logoSvg path, .burger i { transition: none !important; }
+  .glide, .glide::before, .letters i, .logoSvg path, .burger i, .pop { transition: none !important; }
+  .menu, .menu > * { animation: none !important; }
 }
 
 /* ---------- Tablet and phone ---------- */
 
-.burger { display: none; }
-.menu { display: none; }
+.toggle { display: none; }
 
 @media (max-width: 1080px) {
-  .link { padding: 0 12px; }
+  .link { padding: 0 14px; }
   .actions .touch { display: none; }
 }
 
 @media (max-width: 860px) {
-  .nav { top: 12px; left: 12px; right: 12px; height: 60px; padding: 0 8px 0 22px; grid-template-columns: 1fr auto; }
+  .nav { --top: 12px; --h: 48px; }
   .links, .actions, .glide { display: none; }
+  .brand { padding: 0 22px; }
+  .toggle { display: flex; }
 
   .burger {
     display: grid;
     gap: 7px;
     place-content: center;
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     padding: 0;
     border: 0;
-    border-radius: 22px;
-    background: rgba(255, 255, 255, 0.13);
+    border-radius: 24px;
+    background: none;
+    color: inherit;
     cursor: pointer;
   }
 
-  .burger i { width: 18px; height: 2px; border-radius: 1px; background: #fff; transition: transform 0.35s var(--ease); }
+  .burger i { width: 18px; height: 2px; border-radius: 1px; background: currentColor; transition: transform 0.35s var(--ease); }
   .open .burger i:first-child { transform: translateY(4.5px) rotate(45deg); }
   .open .burger i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
 
   .menu {
     position: absolute;
-    top: 68px;
-    left: 0;
-    right: 0;
+    top: calc(var(--top) + var(--h) + 8px);
+    left: max(12px, calc(50% - 210px));
+    right: max(12px, calc(50% - 210px));
     display: grid;
-    max-height: calc(100svh - 92px);
-    padding: 14px 22px 22px;
+    max-height: calc(100svh - var(--top) - var(--h) - 20px);
+    padding: 14px 24px 24px;
     border-radius: 30px;
-    background: rgba(16, 16, 16, 0.96);
+    background: rgba(18, 11, 8, 0.8);
+    color: #fff;
     font-size: 20px;
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
     overflow-y: auto;
     overscroll-behavior: contain;
+    pointer-events: auto;
+    animation: pour 0.6s var(--ease);
   }
 
   .menu a, .menu button {
@@ -183,5 +220,18 @@
     cursor: pointer;
   }
 
+  .menu > * { animation: rise 0.5s var(--ease) backwards; }
+  .menu > :nth-child(2) { animation-delay: 30ms; }
+  .menu > :nth-child(3) { animation-delay: 60ms; }
+  .menu > :nth-child(4) { animation-delay: 90ms; }
+  .menu > :nth-child(5) { animation-delay: 120ms; }
+  .menu > :nth-child(6) { animation-delay: 150ms; }
+  .menu > :nth-child(7) { animation-delay: 180ms; }
+
   .menu .menuCall { justify-content: center; margin-top: 10px; background: #fff; color: #101010; font-size: 16px; font-weight: 500; }
 }
+
+@media (min-width: 861px) { .menu { display: none; } }
+
+@keyframes pour { from { clip-path: inset(0 42% 92% 42% round 30px); } to { clip-path: inset(0 0 0 0 round 30px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }

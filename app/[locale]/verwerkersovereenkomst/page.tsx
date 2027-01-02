@@ -36,7 +36,7 @@ export default async function VerwerkersovereenkomstPage({ params }: Props) {
 
   return (
     <>
-      <Nav solid />
+      <Nav light />
       <main style={{ backgroundColor: 'var(--cream)', minHeight: '100vh' }}>
         <LegalDocument markdown={markdown} locale={lang} />
       </main>
