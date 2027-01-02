@@ -8,13 +8,15 @@ import { useHeroHover } from './useHeroHover'
 import { useStill } from './useStill'
 import HoverText from './HoverText'
 import ProductCard, { PRODUCTS } from './ProductCard'
-import { TafelBrandMark } from './svgs'
+import LogoMotion, { type LogoMotionHandle } from '../brand/LogoMotion'
+import type { LogoPose } from '../brand/logoMotion'
 import s from './products.module.css'
 
 /**
  * The products section, one pinned scene. Six cards lie in a fan under the headline; scrolling unfolds
- * them into a row and slides it along, and then the last card, which is dark, opens into the dark brand
- * mark that leads to the next section. A click, a drag, the names and the arrow keys all simply scroll
+ * them into a row and slides it along, and then the last card, which is dark, opens into a dark room where
+ * the logo plays its animation: a table for two that turns into the logo. It plays by itself, at its own
+ * pace, and back again when the card closes. A click, a drag, the names and the arrow keys all simply scroll
  * to a card. With reduced motion the CSS makes it a plain grid and none of this runs.
  *
  * The scene starts behind the hero scene, which ends on a copy of this section as it is at scroll 0 (see
@@ -27,7 +29,8 @@ const FAN = { from: 0.08, to: 0.95 } // the fan unfolds
 const FIRST = 1 // the first card is in front
 const STEP = 0.6 // scrolling per card
 const OPEN = { from: FIRST + LAST * STEP + 0.3, to: FIRST + LAST * STEP + 1.3 } // the last card opens
-const END = OPEN.to + 0.1
+const LOGO = OPEN.to - 0.14 // the logo starts
+const END = OPEN.to + 0.9 // the page stands still while it plays
 
 const FRAME = 1000 / 60
 const RIDE = 2.6 // seconds
@@ -67,7 +70,7 @@ function layFan(vw: number, vh: number, top: number, w: number, h: number, uprig
 
 export default function Products() {
   const t = useTranslations('home.products')
-  const brandMark = useTranslations('home')('brandMark')
+  const home = useTranslations('home')
   const locale = useLocale()
   const still = useStill()
   const [card, setCard] = useState(0)
@@ -81,6 +84,9 @@ export default function Products() {
   const deckRef = useRef<HTMLDivElement>(null)
   const namesRef = useRef<HTMLElement>(null)
   const afterRef = useRef<HTMLDivElement>(null)
+  const poolRef = useRef<HTMLDivElement>(null)
+  const lampRef = useRef<HTMLDivElement>(null)
+  const logoRef = useRef<LogoMotionHandle>(null)
   const goRef = useRef<(card: number) => void>(() => {})
 
   const split = useHeroHover(pinRef, still, locale)
@@ -109,7 +115,6 @@ export default function Products() {
     drawRide(0.5)
     if (still) return
 
-    const mark = after.firstElementChild as HTMLElement
     const cards = [...deck.children].map((element) => ({
       element: element as HTMLElement,
       face: element.querySelector<HTMLElement>('[data-face]')!,
@@ -134,6 +139,7 @@ export default function Products() {
     let current = 0
     let unfolded = 0
     let opened = 0
+    let inRoom = false // the logo has been told to play
     let hover = -1
     let ride = 0.5
     let cursor: { x: number; y: number } | null = null // within the front card, -0.5 to 0.5
@@ -228,7 +234,10 @@ export default function Products() {
 
       after.style.visibility = opened > 0.4 ? 'visible' : 'hidden'
       after.style.opacity = `${between(opened, 0.5, 0.95)}`
-      mark.style.transform = `scale(${mix(0.7, 1, smooth(between(opened, 0.5, 1))).toFixed(3)})`
+      if (inRoom !== scrolled > LOGO) {
+        inRoom = !inRoom
+        logoRef.current?.play(inRoom ? 1 : -1)
+      }
       return busy
     }
 
@@ -366,11 +375,21 @@ export default function Products() {
       deck.removeEventListener('pointerdown', onDown)
       deck.removeEventListener('click', onClick, true)
       deck.removeEventListener('focusin', onFocus)
-      for (const element of [warm, head, sub, names, after, mark, ...cards.flatMap((one) => [one.element, one.face, one.words, one.art])]) {
+      for (const element of [warm, head, sub, names, after, ...cards.flatMap((one) => [one.element, one.face, one.words, one.art])]) {
         element.removeAttribute('style')
       }
     }
   }, [still, locale])
+
+  /** A lamp over the table: from above we see its pool of light, from the side it hangs over the logo. */
+  const light = ({ down }: LogoPose, time: number) => {
+    const pool = poolRef.current
+    const lamp = lampRef.current
+    if (!pool || !lamp) return
+    pool.style.opacity = (smooth(clamp(time / 0.5)) * (1 - smooth(between(down, 0.55, 1)))).toFixed(3)
+    lamp.style.opacity = smooth(clamp(down / 0.8)).toFixed(3)
+    lamp.style.transform = `translateY(${(-down * 78).toFixed(2)}svh) scale(${mix(1.24, 2, down).toFixed(3)})`
+  }
 
   return (
     <section ref={trackRef} id="products" className={s.track} data-after-commission="">
@@ -409,7 +428,11 @@ export default function Products() {
           </nav>
         </div>
         <div ref={afterRef} className={s.after}>
-          <div role="img" aria-label={brandMark}><TafelBrandMark /></div>
+          <div ref={poolRef} className={s.pool} />
+          <div ref={lampRef} className={s.lamp} />
+          <button type="button" className={s.mark} disabled={still} aria-label={home(still ? 'brandMark' : 'brandMarkReplay')} onClick={() => logoRef.current?.replay()}>
+            <LogoMotion ref={logoRef} still={still} onDraw={light} />
+          </button>
         </div>
       </div>
     </section>

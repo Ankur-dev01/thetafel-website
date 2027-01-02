@@ -66,7 +66,7 @@ test.describe('marketing home smoke', () => {
     expect(await page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, 130)?.closest('#products'))).toBe(true)
   })
 
-  test('products: six cards unfold, can be picked and used, and the last one opens into the dark section', async ({ page }) => {
+  test('products: six cards unfold, can be picked and used, and the last one opens into the logo', async ({ page }) => {
     await page.goto('/')
     const scrollTo = (screens: number) =>
       page.evaluate((n) => {
@@ -103,8 +103,17 @@ test.describe('marketing home smoke', () => {
     await names.getByRole('button', { name: 'Bezorging' }).click()
     await expect(cards.last().getByText('Binnenkort', { exact: true })).toBeInViewport()
 
-    await scrollTo(5.35)
-    await expect(page.getByRole('img', { name: /Tafel/ }).last()).toBeInViewport()
+    // The logo plays by itself, rests as it is drawn in the brandbook, and is gone when the card closes.
+    const logo = page.locator('#products button[aria-label^="Het logo van The Tafel"]')
+    const bar = logo.locator('path').nth(4)
+    await scrollTo(5.8)
+    await expect(logo).toBeInViewport()
+    await expect(bar).toHaveAttribute('d', /^M596\.1 93\.2H51\.2/)
+    await logo.click()
+    await expect(bar).not.toHaveAttribute('d', /^M596\.1 93\.2H51\.2/)
+    await expect(bar).toHaveAttribute('d', /^M596\.1 93\.2H51\.2/)
+    await scrollTo(4)
+    await expect(bar).toHaveAttribute('d', '')
   })
 
   test('hero: letters rise under the mouse and settle again, and the headline stays readable', async ({ page }) => {

@@ -6,8 +6,8 @@
   --hot: #e84f03;
   position: relative;
   z-index: 1;
-  /* Scrolling through the cards takes 5.4 screens (END in Products.tsx), plus the screen it is pinned to. */
-  height: 640lvh;
+  /* Scrolling through the cards and the logo takes 6.2 screens (END in Products.tsx), plus the screen it is pinned to. */
+  height: 720lvh;
   /* Starts behind the hero scene, which ends on a copy of this section and then makes way for it (see
      .track in hero.module.css). */
   margin-top: -110lvh;
@@ -179,8 +179,15 @@
 .road { right: 0; top: 0; width: calc(var(--u) * 800); height: 100%; }
 .road > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
-.after { position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; background: #171717; color: #fff; opacity: 0; visibility: hidden; }
-.after svg { display: block; width: min(45vw, 46svh); height: auto; }
+.after { position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; overflow: hidden; background: #171717; opacity: 0; visibility: hidden; }
+/* The light in the room; Products.tsx moves it along with the logo. */
+.pool { position: absolute; inset: 0; background: radial-gradient(75vmax 62vmax at 50% 50%, #a12a04 0%, #7d1d04 22%, #4b1206 48%, #2a0f0a 74%, #171717 100%); opacity: 0; }
+.lamp { position: absolute; left: 50%; top: 50%; width: 100vmax; height: 100vmax; margin: -50vmax 0 0 -50vmax; background: radial-gradient(closest-side, #ff8d34 0%, #f9690f 12%, #e84f03 24%, #a12a04 42%, #5a1706 58%, #2c0f09 76%, rgba(23, 23, 23, 0) 100%); opacity: 0; will-change: transform; }
+/* The floor is as dark as the section below it. */
+.after::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(rgba(23, 23, 23, 0), rgba(23, 23, 23, 0.62) 55%, #171717); pointer-events: none; }
+.mark { position: relative; z-index: 1; width: min(45vw, 46svh); padding: 0; border: 0; background: none; cursor: pointer; }
+.mark svg { display: block; width: 100%; height: auto; }
+.mark:focus-visible { outline: 2px solid #ffb76f; outline-offset: 28px; border-radius: 4px; }
 
 /* ---------- The names ---------- */
 
@@ -195,6 +202,7 @@
   .head h2 { font-size: clamp(42px, min(12vw, 7.4svh), 104px); }
   .sub { font-size: clamp(16px, min(4.3vw, 2.3svh), 27px); }
 
+  .mark { width: min(56vw, 40svh); }
   .card { --cw: min(78vw, 39svh); --u: calc(var(--cw) / 700); height: calc(var(--u) * 1010); }
   .bg { object-position: 84% 50%; }
   .words { left: calc(var(--u) * 46); top: calc(var(--u) * 46); width: calc(var(--u) * 610); }
@@ -245,6 +253,7 @@
   .card:hover::after { content: none; }
   .scan, .names { display: none; }
   .after { position: relative; height: 90svh; opacity: 1; visibility: visible; }
+  .mark { cursor: default; }
   .light { height: calc(100% - 90svh); }
 }
 
