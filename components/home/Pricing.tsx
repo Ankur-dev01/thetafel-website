@@ -37,8 +37,10 @@ const TEXT = { from: HOLD + 0.05, to: HOLD + 0.22 } // the text on the last card
 const GROW = { from: HOLD + 0.2, to: HOLD + 0.86 }
 const OPEN = { from: HOLD + 0.78, to: HOLD + 1.46 }
 
-/** The picture of the last card without its rim, as a part of that card, and its shape (pricing/gate.webp). */
+/** The picture in the last card as a part of that card, and its shape (pricing/gate.webp). */
 const GATE = { x: 0, y: 6 / 806, w: 593 / 617, h: 800 / 806, ratio: 800 / 593 }
+/** The same picture with more of the scene to the left and right, for a whole screen (pricing/gate-wide.webp). Parts of GATE's width. */
+const WIDE = { left: 130 / 593, width: 873 / 593 }
 /** The gap between the walls as parts of that picture: left and right, and the corners of the light in it. */
 const GAP = { left: 284 / 593, right: 334 / 593, topLeft: 449 / 800, topRight: 413 / 800, bottomRight: 478 / 800, bottomLeft: 465 / 800 }
 
@@ -121,7 +123,7 @@ const CARDS: CardSpec[] = [
     key: 'enterprise',
     wrap: { x: 1070.2, y: 320.8, w: 308.7 },
     base: [308.7, 403.1],
-    bg: { src: '/images/home/pricing-4.png', w: 617, h: 806, box: { x: 0, y: 0, w: 308.7, h: 403.1 } },
+    bg: { src: '/images/home/pricing/gate.webp', w: 1186, h: 1600, box: { x: 0, y: 3, w: 296.7, h: 400.1 } },
     glass: { box: { x: 0, y: 3, w: 296.7, h: 400.1 }, round: 24 },
     num: { value: '04', box: { x: 15.8, y: 25.9, fs: 17 }, color: '#aaaaaa' },
     name: { box: { x: 17.8, y: 53, fs: 31 }, color: '#ffffff' },
@@ -185,7 +187,7 @@ export default function Pricing() {
     const next = document.querySelector<HTMLElement>('[data-after-pricing]')
     if (still || !track || !pin || !head || !grid || !foot || !exit || !next) return
     const [gate, glow, light] = [...exit.children] as HTMLElement[]
-    const [leftWall, rightWall] = [...gate.children] as HTMLElement[]
+    const [gap, leftWall, rightWall] = [...gate.children] as HTMLElement[]
     const tone = next.querySelector<HTMLElement>('[data-tone]')
 
     const cards = [...grid.children].map((element) => ({
@@ -243,11 +245,16 @@ export default function Pricing() {
       const gapRight = x + width * GAP.right
       const left = mix(gapLeft, -4, open)
       const right = mix(gapRight, vw + 4, open)
-      gate.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(width / full.w).toFixed(5)})`
-      // It starts with the round corners of the card.
-      const round = 1 - between(grow, 0, 0.35)
-      gate.style.borderRadius = round ? `${(round * full.w * 0.081).toFixed(1)}px` : ''
-      gate.style.overflow = round ? 'hidden' : ''
+      gate.style.transform = `translate(${(x - width * WIDE.left).toFixed(2)}px, ${y.toFixed(2)}px) scale(${(width / full.w).toFixed(5)})`
+      // The card itself opens up, round corners and all, until it is the screen. Seen from the picture:
+      const zoom = width / full.w
+      const inset = (at: number) => `${Math.max(0, at / zoom).toFixed(1)}px`
+      const atLeft = x - width * WIDE.left
+      gate.style.clipPath = grow === 1
+        ? ''
+        : `inset(${inset(mix(from.y, 0, grow) - y)} ${inset(atLeft + width * WIDE.width - mix(from.x + from.w, vw, grow))} ${inset(y + height - mix(from.y + from.w * GATE.ratio, screen, grow))} ${inset(mix(from.x, 0, grow) - atLeft)} round ${inset(from.w * 0.081 * (1 - grow) ** 0.5)})`
+      // What is seen between the walls gets wider with them, or their old edges would stay behind.
+      gap.style.transform = `translateX(${(((left + right - gapLeft - gapRight) / 2) / zoom).toFixed(2)}px) scaleX(${((right - left) / (gapRight - gapLeft) * 1.06).toFixed(4)})`
       leftWall.style.transform = `translateX(${(((left - gapLeft) * full.w) / width).toFixed(2)}px)`
       rightWall.style.transform = `translateX(${(((right - gapRight) * full.w) / width).toFixed(2)}px)`
 
@@ -443,9 +450,10 @@ export default function Pricing() {
       from = { x: x + GATE.x * width, y: y - (tall - screen) + GATE.y * height, w: width * GATE.w }
       // Large enough to fill the screen with the gap in the middle of it.
       const middle = (GAP.left + GAP.right) / 2
+      const aside = Math.min(middle + WIDE.left, WIDE.width - WIDE.left - middle)
       const level = (GAP.topLeft + GAP.bottomRight) / 2
-      full = { x: 0, y: 0, w: Math.max(vw / 2 / Math.min(middle, 1 - middle), screen / 2 / Math.min(level, 1 - level) / GATE.ratio) * 1.02 }
-      gate.style.width = `${full.w}px`
+      full = { x: 0, y: 0, w: Math.max(vw / 2 / aside, screen / 2 / Math.min(level, 1 - level) / GATE.ratio) * 1.02 }
+      gate.style.width = `${full.w * WIDE.width}px`
       gate.style.height = `${full.w * GATE.ratio}px`
       read()
       draw(0, performance.now())
@@ -480,6 +488,13 @@ export default function Pricing() {
     }
 
     cards.forEach((one) => one.element.setAttribute('data-dark', ''))
+    // The large picture is fetched two screens before this section comes up.
+    const coming = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      track.setAttribute('data-near', '')
+      coming.disconnect()
+    }, { rootMargin: '200% 0px' })
+    coming.observe(track)
     const observer = new ResizeObserver(measure)
     observer.observe(pin)
     observer.observe(exit)
@@ -492,6 +507,7 @@ export default function Pricing() {
       cancelAnimationFrame(frame)
       window.clearTimeout(tapped)
       observer.disconnect()
+      coming.disconnect()
       window.removeEventListener('scroll', onScroll)
       pin.removeEventListener('pointermove', onMove)
       pin.removeEventListener('pointerleave', onLeave)
@@ -500,7 +516,7 @@ export default function Pricing() {
       head.style.opacity = head.style.translate = foot.style.opacity = foot.style.translate = foot.style.visibility = ''
       pin.removeAttribute('data-asleep')
       tone?.removeAttribute('hidden')
-      for (const element of [exit, gate, glow, light, leftWall, rightWall, next]) element.removeAttribute('style')
+      for (const element of [exit, gate, glow, light, gap, leftWall, rightWall, next]) element.removeAttribute('style')
       for (const one of cards) {
         one.element.removeAttribute('data-dark')
         one.element.style.removeProperty('--text')
@@ -566,7 +582,7 @@ export default function Pricing() {
                         <div className={cx(h.ca, s.picture)} style={cbox(behind)}>{picture}</div>
                         {/* The same picture with its light turned up, seen only where the light is. */}
                         <div className={cx(h.ca, s.lit)} style={cbox(behind)} data-lit="">{picture}</div>
-                        {card.key === 'enterprise' && <><div className={s.slit} /><div className={s.leftAjar} /><div className={s.rightAjar} /></>}
+                        {card.key === 'enterprise' && <><div className={s.gapAjar} /><div className={s.leftAjar} /><div className={s.rightAjar} /></>}
                       </div>
                     </div>
                     <div className={cx(h.ca, s.edge)} style={cbox(card.glass.box, { '--round': card.glass.round } as CSSProperties)} data-edge="" />
@@ -612,6 +628,7 @@ export default function Pricing() {
 
         <div ref={exitRef} className={s.exit} aria-hidden="true">
           <div className={s.gate}>
+            <div className={s.gap} />
             <div className={s.leftWall} />
             <div className={s.rightWall} />
           </div>
